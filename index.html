@@ -139,7 +139,9 @@ function themeAt(f){
 }
 
 // Bänder erzeugen
-let genNext=0,genDir=1,genPrevSpecial=false;
+let genNext=0,genDir=1,genPrevSpecial=false,genRecent=[];
+// Produkt wählen, das nicht unter den letzten 4 war (damit nicht ständig dieselben nebeneinander stehen)
+function pickType(){const t=rnd(TYPES.filter(x=>!genRecent.includes(x)));genRecent.push(t);if(genRecent.length>4)genRecent.shift();return t}
 function makeBelt(i){
   if(i>=genNext){
     const d=Math.min(1,i/100);
@@ -157,7 +159,7 @@ function makeBelt(i){
   for(;;){
     const div=Math.random()<.04,n=Math.random()<.12+.45*d?2:1,w=div?.9:n*.72;
     if(pos+w+minGap>L)break;
-    items.push({p:pos,w,div,k:Array.from({length:n},()=>rnd(TYPES))});
+    items.push({p:pos,w,div,k:Array.from({length:n},pickType)});
     pos+=w+minGap+Math.random()*(3*(1-d)+.5);
   }
   // Münzen und Power-ups in die Lücken legen
@@ -171,7 +173,7 @@ function makeBelt(i){
   });
   return{i,sp,off:Math.random()*L,items,pk,kind,ph:Math.random()*10};
 }
-function fresh(char){genNext=0;genPrevSpecial=false;genDir=Math.random()<.5?1:-1;return{phase:'menu',char:char||'nuss',score:0,pts:0,coins:0,combo:0,comboT:0,streak:0,freeze:0,lupe:0,slow:0,magnet:0,shield:false,belts:[makeBelt(0)],p:{i:0,x:WU/2,jt:-1},cam:0,t:0,fx:[],deadT:0,dead:'',zone:0,themeF:0,rec:false,recBase:0,unl0:[]}}
+function fresh(char){genNext=0;genPrevSpecial=false;genRecent=[];genDir=Math.random()<.5?1:-1;return{phase:'menu',char:char||'nuss',score:0,pts:0,coins:0,combo:0,comboT:0,streak:0,freeze:0,lupe:0,slow:0,magnet:0,shield:false,belts:[makeBelt(0)],p:{i:0,x:WU/2,jt:-1},cam:0,t:0,fx:[],deadT:0,dead:'',zone:0,themeF:0,rec:false,recBase:0,unl0:[]}}
 const belt=i=>{while(S.belts[S.belts.length-1].i<i)S.belts.push(makeBelt(S.belts[S.belts.length-1].i+1));return S.belts[i-S.belts[0].i]};
 // aktuelles Tempo eines Bandes (Spezial-Bänder, Sanduhr)
 function bsp(b){
@@ -479,14 +481,16 @@ function drawItemVec(c,t){
     c.fillStyle='rgba(120,85,10,.5)';[[-.08,.08],[.05,.1],[.15,.06]].forEach(([x,y])=>circle(c,x,y,.012));
     shine(-.1,.02,.06,.012,.5,.5);break}
   case'eier':{
-    // Eierschachtel, offen, 6 Eier
+    // Eierschachtel (zu), 2x3 Mulden
     c.fillStyle='rgba(0,0,0,.22)';rr(c,-.3,-.16,.62,.38,.05);c.fill();
     c.fillStyle=lg(c,0,-.19,0,.19,[[0,'#d9c7a6'],[1,'#b59c74']]);rr(c,-.32,-.19,.62,.38,.05);c.fill();
     c.strokeStyle='#8f7752';c.lineWidth=.016;rr(c,-.32,-.19,.62,.38,.05);c.stroke();
     for(let r=0;r<2;r++)for(let q=0;q<3;q++){const x=-.21+q*.2,y=-.08+r*.17;
-      c.fillStyle='rgba(90,70,40,.35)';ell(c,x+.01,y+.02,.085,.075);c.fill();
-      c.fillStyle=rg(c,x-.03,y-.035,.005,.09,[[0,'#fffaf0'],[.6,'#f2dcc0'],[1,'#d4b48c']]);ell(c,x,y,.075,.065);c.fill();
-      shine(x-.03,y-.03,.022,.013,-.5,.75)}
+      c.fillStyle='rgba(90,70,40,.3)';ell(c,x+.012,y+.018,.08,.07);c.fill();
+      c.fillStyle=rg(c,x-.03,y-.035,.005,.09,[[0,'#eadcc2'],[.6,'#cdb790'],[1,'#a88e66']]);ell(c,x,y,.075,.065);c.fill();
+      c.strokeStyle='rgba(120,98,66,.5)';c.lineWidth=.01;c.stroke();
+      shine(x-.03,y-.03,.02,.011,-.5,.35)}
+    c.strokeStyle='rgba(120,98,66,.55)';c.lineWidth=.012;c.beginPath();c.moveTo(-.31,.005);c.lineTo(.29,.005);c.stroke();
     break}
   case'joghurt':{
     // Joghurtbecher von oben mit Deckel
