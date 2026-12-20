@@ -88,7 +88,7 @@ ol li canvas{width:22px;height:22px}
         <div class="tabs" id="tabs" role="group" aria-label="Rangliste wählen" hidden><button id="tAll" aria-pressed="true">Alle</button><button id="tDev" aria-pressed="false">Dieses Gerät</button></div>
         <ol id="top"></ol>
         <p id="gNote" class="note" hidden></p>
-        <p class="small">Tippen, Leertaste oder Pfeil hoch = springen. Rappen geben +5 Punkte. Power-ups: Lupe zeigt freie Stellen, Sanduhr bremst alle Bänder, Magnet zieht Rappen an, Schutzschild rettet dich einmal, Mini macht dich kleiner. Ab 4 schnellen Sprüngen in Folge gibt's eine Combo. Nur während einer Combo bringen 5 saubere Sprünge einen Freeze (max. 3).</p>
+        <p class="small">Tippen, Leertaste oder Pfeil hoch = springen. Rappen geben +5 Punkte. Power-ups: Lupe zeigt freie Stellen, Sanduhr bremst alle Bänder, Magnet zieht Rappen an, Schutzschild rettet dich einmal, Mini macht dich kleiner. Auf dem Warentrenner (BM) kannst du sicher landen. Ab 4 schnellen Sprüngen in Folge gibt's eine Combo. Nur während einer Combo bringen 5 saubere Sprünge einen Freeze (max. 3).</p>
       </div>
     </div>
   </div>
@@ -280,7 +280,7 @@ function coinGet(cx,bi){
 function land(){
   const p=S.p;p.i++;p.jt=-1;
   const b=belt(p.i);let hit=-1;
-  b.items.forEach((it,k)=>{const l=mod(it.p+b.off,L)-M;if(p.x+PR*.8*S.miniF>l&&p.x-PR*.8*S.miniF<l+it.w)hit=k});
+  b.items.forEach((it,k)=>{if(it.div)return;const l=mod(it.p+b.off,L)-M;if(p.x+PR*.8*S.miniF>l&&p.x-PR*.8*S.miniF<l+it.w)hit=k});
   if(hit>=0){
     if(S.shield){
       const it=b.items.splice(hit,1)[0],l=mod(it.p+b.off,L)-M;
@@ -492,11 +492,26 @@ function drawItem(c,t){
   if(!sp){sp=document.createElement('canvas');sp.width=sp.height=n;const g=sp.getContext('2d');g.scale(n/.8,n/.8);g.translate(.4,.4);drawItemVec(g,t);sprites[t]=sp}
   c.drawImage(sp,-.4,-.4,.8,.8);
 }
+// Warentrenner: sichere Landestelle, beschriftet mit "BM". Einmal pro Grösse als Bild vorgezeichnet (Schrift in Pixeln, damit sie scharf ist).
+const divSprites={};
 function drawDivider(c,w){
-  c.fillStyle='rgba(0,0,0,.25)';rr(c,.04,-.13,w,.3,.08);c.fill();
-  c.fillStyle='#9aa3b2';rr(c,0,-.17,w,.3,.08);c.fill();
-  c.fillStyle='#d5dae3';rr(c,0,-.17,w,.13,.08);c.fill();
-  c.fillStyle='#ff8c1a';c.fillRect(w/2-.18,-.12,.36,.18);
+  const k=Math.max(20,Math.round(U*dpr)),key=k+'|'+w+'|'+(document.fonts?document.fonts.status:'');
+  let sp=divSprites[key];
+  if(!sp){
+    for(const x in divSprites)if(!x.startsWith(k+'|'+w+'|'))delete divSprites[x];
+    sp=document.createElement('canvas');sp.width=Math.ceil((w+.2)*k);sp.height=Math.ceil(.5*k);
+    const g=sp.getContext('2d');g.scale(k,k);g.translate(.05,.25);
+    g.fillStyle='rgba(0,0,0,.28)';rr(g,.04,-.12,w,.3,.08);g.fill();
+    g.fillStyle=lg(g,0,-.17,0,.13,[[0,'#e4e8ef'],[.45,'#b3bcc9'],[1,'#7f8a9b']]);rr(g,0,-.17,w,.3,.08);g.fill();
+    g.strokeStyle='#6b7687';g.lineWidth=.018;rr(g,0,-.17,w,.3,.08);g.stroke();
+    g.fillStyle='rgba(255,255,255,.55)';rr(g,.05,-.155,w-.1,.04,.02);g.fill();
+    g.fillStyle=lg(g,0,-.12,0,.08,[[0,'#ffa53a'],[1,'#e8730a']]);rr(g,w/2-.21,-.12,.42,.2,.04);g.fill();
+    g.setTransform(1,0,0,1,0,0);
+    g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font=`800 ${Math.round(.17*k)}px "Baloo 2",system-ui,sans-serif`;
+    g.fillText('BM',(.05+w/2)*k,(.25-.015)*k);
+    divSprites[key]=sp;
+  }
+  c.drawImage(sp,-.05,-.25,w+.2,.5);
 }
 // Münze und Power-ups (Einheit: 1 = Bandhöhe)
 function drawPickup(c,t,spin){
@@ -586,7 +601,7 @@ function drawFigure(type,dead,frozen,R){
 }
 // freie Landestellen eines Bandes (für die Lupe)
 function freeRanges(b){
-  const bl=b.items.map(it=>{const l=mod(it.p+b.off,L)-M;return[l-PR*.8*S.miniF,l+it.w+PR*.8*S.miniF]}).sort((a,c)=>a[0]-c[0]);
+  const bl=b.items.filter(it=>!it.div).map(it=>{const l=mod(it.p+b.off,L)-M;return[l-PR*.8*S.miniF,l+it.w+PR*.8*S.miniF]}).sort((a,c)=>a[0]-c[0]);
   const out=[];let x=.15;
   for(const [a,c] of bl){if(a>x)out.push([x,Math.min(a,WU-.15)]);x=Math.max(x,c)}
   if(x<WU-.15)out.push([x,WU-.15]);
