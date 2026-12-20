@@ -71,7 +71,7 @@ ol li canvas{width:22px;height:22px}
   <header>
     <h1>Beddl<span>Rush</span></h1>
     <div class="stat">Punkte<b id="pts">0</b>Band <span id="score">0</span> · <span id="coins">0</span> Rp</div>
-    <div class="stat">Freeze<div id="frz"><i></i><i></i><i></i></div><span id="streak">0/5</span></div>
+    <div class="stat">Freeze<div id="frz"><i></i><i></i><i></i></div><span id="streak">0/4</span></div>
     <button id="pause" aria-label="Pause">II</button>
   </header>
   <div id="stage">
@@ -88,7 +88,7 @@ ol li canvas{width:22px;height:22px}
         <div class="tabs" id="tabs" role="group" aria-label="Rangliste wählen" hidden><button id="tAll" aria-pressed="true">Alle</button><button id="tDev" aria-pressed="false">Dieses Gerät</button></div>
         <ol id="top"></ol>
         <p id="gNote" class="note" hidden></p>
-        <p class="small">Tippen, Leertaste oder Pfeil hoch = springen. Rappen geben +5 Punkte. Power-ups: Lupe zeigt freie Stellen, Sanduhr bremst alle Bänder, Magnet zieht Rappen an, Schutzschild rettet dich einmal, Mini macht dich kleiner. Auf dem Warentrenner (BM) kannst du sicher landen. Ab 4 schnellen Sprüngen in Folge gibt's eine Combo. Nur während einer Combo bringen 5 saubere Sprünge einen Freeze (max. 3).</p>
+        <p class="small">Tippen, Leertaste oder Pfeil hoch = springen. Rappen geben +5 Punkte. Power-ups: Lupe zeigt freie Stellen, Sanduhr bremst alle Bänder, Magnet zieht Rappen an, Schutzschild rettet dich einmal, Mini macht dich kleiner. Auf dem Warentrenner (BM) kannst du sicher landen. Ab 4 schnellen Sprüngen in Folge gibt's eine Combo. Jede Combo bringt einen Freeze, danach alle 4 weiteren sauberen Sprünge wieder einen (max. 3).</p>
       </div>
     </div>
   </div>
@@ -192,31 +192,7 @@ function unlock(){
     if(AC.state!=='running')AC.resume();
   }catch(e){}
 }
-function boing(){juhu()}
-// kleines synthetisches "Juhu": Stimme aus Sägezahn + zwei Formantfiltern, "j" gleitet von i zu u, dazwischen ein gehauchtes "h"
-let noiseBuf=null;
-function juhu(){
-  if(!AC)return;
-  try{
-    const t=AC.currentTime+.005,k=.94+Math.random()*.12,v=.3;
-    const out=AC.createGain();out.connect(AC.destination);
-    const o=AC.createOscillator();o.type='sawtooth';
-    o.frequency.setValueAtTime(330*k,t);o.frequency.linearRampToValueAtTime(370*k,t+.09);
-    o.frequency.setValueAtTime(400*k,t+.13);o.frequency.linearRampToValueAtTime(540*k,t+.27);
-    const f1=AC.createBiquadFilter(),f2=AC.createBiquadFilter();f1.type='bandpass';f2.type='bandpass';f1.Q.value=5;f2.Q.value=7;
-    f1.frequency.setValueAtTime(300,t);f1.frequency.linearRampToValueAtTime(380,t+.05);
-    f2.frequency.setValueAtTime(2100,t);f2.frequency.exponentialRampToValueAtTime(850,t+.06);
-    const g2=AC.createGain();g2.gain.value=.6;
-    o.connect(f1).connect(out);o.connect(f2).connect(g2).connect(out);
-    const g=out.gain;g.setValueAtTime(.0001,t);g.linearRampToValueAtTime(v,t+.025);g.setValueAtTime(v,t+.08);g.linearRampToValueAtTime(.0001,t+.11);
-    g.setValueAtTime(.0001,t+.13);g.linearRampToValueAtTime(v*1.1,t+.16);g.setValueAtTime(v*1.1,t+.22);g.exponentialRampToValueAtTime(.0001,t+.32);
-    o.start(t);o.stop(t+.34);
-    if(!noiseBuf){noiseBuf=AC.createBuffer(1,Math.floor(AC.sampleRate*.06),AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
-    const n=AC.createBufferSource(),nf=AC.createBiquadFilter(),ng=AC.createGain();n.buffer=noiseBuf;nf.type='bandpass';nf.frequency.value=1300;nf.Q.value=1.2;
-    ng.gain.setValueAtTime(.0001,t+.1);ng.gain.linearRampToValueAtTime(.07,t+.12);ng.gain.linearRampToValueAtTime(.0001,t+.145);
-    n.connect(nf).connect(ng).connect(AC.destination);n.start(t+.1);n.stop(t+.16);
-  }catch(e){}
-}
+function boing(){snd(260,.18,'sine',.18,820);setTimeout(()=>snd(820,.08,'triangle',.06,1100),60)}
 function snd(f,d=.08,type='square',v=.05,f2){
   if(!AC)return;try{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start();o.stop(t+d)}catch(e){}
 }
@@ -314,10 +290,10 @@ function land(){
     }
   }
   S.combo++;S.comboT=COMBO_T;
-  // Freeze gibt es nur in einer Combo: 5 saubere Band-Sprünge während der Combo = 1 Freeze
-  if(hit<0&&!b.floor&&S.combo>=COMBO_MIN){
+  // Freeze gibt es nur mit Combo: alle 4 sauberen, schnellen Band-Sprünge in Folge = 1 Freeze (erster also beim Combo-Start)
+  if(hit<0&&!b.floor){
     S.streak++;
-    if(S.streak%5===0&&S.freeze<3){S.freeze++;S.fx.push({kind:'txt',txt:'Freeze +1',col:'#2f9fe0',x:p.x,y:p.i,age:0});arp([880,1175,1568])}
+    if(S.streak%4===0&&S.combo>=COMBO_MIN&&S.freeze<3){S.freeze++;S.fx.push({kind:'txt',txt:'Freeze +1',col:'#2f9fe0',x:p.x,y:p.i,age:0});arp([880,1175,1568])}
   }
   const bonus=S.combo>=COMBO_MIN?Math.min(S.combo-COMBO_MIN+1,5):0,gain=10+bonus;S.pts+=gain;
   if(bonus)hype(S.combo,p.x,p.i+.95);
@@ -730,7 +706,7 @@ function draw(){
 function hud(){
   $('score').textContent=S.score;$('pts').textContent=S.pts;$('coins').textContent=S.coins;
   [...$('frz').children].forEach((e,i)=>e.className=i<S.freeze?'on':'');
-  $('streak').textContent=S.freeze>=3?'max':(S.streak%5)+'/5';
+  $('streak').textContent=S.freeze>=3?'max':(S.streak%4)+'/4';
 }
 function charIcon(cvs,type,locked){
   const c=cvs.getContext('2d'),s=cvs.width;c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';c.clearRect(0,0,s,s);
