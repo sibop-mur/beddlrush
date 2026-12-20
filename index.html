@@ -667,7 +667,7 @@ async function initClaude(){
 }
 function initSupa(){
   if(!CFG.supabaseUrl||!CFG.supabaseKey)return;
-  const key=String(CFG.supabaseKey).trim(),base=String(CFG.supabaseUrl).trim().replace(/\/+$/,'')+'/rest/v1/scores',h={apikey:key};
+  const key=String(CFG.supabaseKey).trim(),base=String(CFG.supabaseUrl).trim().replace(/\/+$/,'').replace(/\/rest\/v1$/,'')+'/rest/v1/scores',h={apikey:key};
   // alte "anon"-Schlüssel (JWT, beginnen mit eyJ) brauchen zusätzlich den Authorization-Header, neue "sb_publishable_"-Schlüssel nicht
   if(/^eyJ/.test(key))h.Authorization='Bearer '+key;
   // niemals einen geheimen Schlüssel verwenden

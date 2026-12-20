@@ -1,7 +1,7 @@
 // BeddlRush Einstellungen für die eigene Website.
-// Für die gemeinsame Rangliste mit Supabase hier URL und "anon public" Schlüssel eintragen
-// (siehe ANLEITUNG.md). Leer lassen = Rangliste nur auf dem Gerät.
+// Gemeinsame Rangliste mit Supabase: Project URL und Publishable key (öffentlich, darf hier stehen).
+// NIE den Secret key (sb_secret_…) oder service_role eintragen.
 window.BEDDL_CONFIG = {
-  supabaseUrl: '',
-  supabaseKey: ''
+  supabaseUrl: 'https://rgpsroescedsvzzzaoyo.supabase.co',
+  supabaseKey: 'sb_publishable_-qhV2fLfuX3OSWqd0N2QnA_V0G_hNYE'
 };
