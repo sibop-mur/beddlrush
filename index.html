@@ -667,7 +667,11 @@ async function initClaude(){
 }
 function initSupa(){
   if(!CFG.supabaseUrl||!CFG.supabaseKey)return;
-  const base=String(CFG.supabaseUrl).replace(/\/+$/,'')+'/rest/v1/scores',h={apikey:CFG.supabaseKey,Authorization:'Bearer '+CFG.supabaseKey};
+  const key=String(CFG.supabaseKey).trim(),base=String(CFG.supabaseUrl).trim().replace(/\/+$/,'')+'/rest/v1/scores',h={apikey:key};
+  // alte "anon"-Schlüssel (JWT, beginnen mit eyJ) brauchen zusätzlich den Authorization-Header, neue "sb_publishable_"-Schlüssel nicht
+  if(/^eyJ/.test(key))h.Authorization='Bearer '+key;
+  // niemals einen geheimen Schlüssel verwenden
+  if(/^sb_secret_|service_role/.test(key)||/"role"\s*:\s*"service_role"/.test((()=>{try{return atob((key.split('.')[1]||'').replace(/-/g,'+').replace(/_/g,'/'))}catch(e){return''}})()))return;
   let id;try{id=localStorage.getItem('beddlrush-id');if(!id){id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'g'+Date.now().toString(36)+Math.random().toString(36).slice(2);localStorage.setItem('beddlrush-id',id)}}catch(e){id='g'+Math.random().toString(36).slice(2,12)}
   G.on=true;G.me=id;G.state='loading';$('tabs').hidden=false;setView('all');
   let lastLoad=0;

@@ -26,6 +26,6 @@ Aufs iPhone als App: Link in Safari öffnen → Teilen → Zum Home-Bildschirm.
 | `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png` | App-Name und App-Icon |
 | `sw.js` | Offline-Modus |
 | `supabase.sql` | Datenbank-Tabelle für die Rangliste |
-| `ANLEITUNG.md` | Schritt-für-Schritt-Anleitung |
+| `ANLEITUNG.md` | Kurzanleitung |
 
 Einrichtung der gemeinsamen Rangliste: siehe [ANLEITUNG.md](ANLEITUNG.md).
