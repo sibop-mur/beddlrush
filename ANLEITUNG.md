@@ -23,7 +23,7 @@ In `config.js` gehört **nur** der öffentliche Schlüssel. Ein **Secret key** b
 
 | Datei | Wofür |
 |---|---|
-| `index.html` | Das Spiel |
+| `index.html`, `css/`, `js/` | Das Spiel (Aufbau siehe [README](README.md)) |
 | `config.js` | Zugang zur gemeinsamen Rangliste (optional) |
 | `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png` | App-Name und Icon |
 | `sw.js` | Offline-Modus |

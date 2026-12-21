@@ -1,0 +1,173 @@
+// Wägelirase: Masse, Hindernisse und Power-ups
+// Welt: x quer (3 Spuren), y Höhe, z nach vorn (Meter). z ist relativ zum Wagen (0 = Wagen).
+
+// Meter: Breite einer Spur, Abstand der Kamera zum Wägeli, Sichtweite, halbe Gangbreite, Regalhöhe, Deckenhöhe, Länge eines Regals
+export const LANE_W = 1.15;
+export const CAM_DIST = 3.4;
+export const VIEW_FAR = 64;
+export const AISLE_HALF = LANE_W * 1.5 + 0.45;
+export const SHELF_H = 3.62;
+export const CEILING_H = 4.7;
+export const SHELF_LEN = 2.6;
+
+// Text am Rundenende, je nach Hindernis
+export const DEATH_TEXTS = {
+  regal: 'Ins Regal gekracht!',
+  wagen: 'In die Wägeli gekracht!',
+  karton: 'Über Kartons gestolpert!',
+  banner: 'Kopf einziehen!',
+  erwischt: 'Vom Detektiv erwischt!',
+  pizza: 'Pizza-Turm umgefahren!',
+  truhe: 'Glacé-Truhe erwischt!',
+  kisten: 'In die Kisten gekracht!',
+  melone: 'Von der Melone erwischt!',
+  palette: 'Palettenberg gerammt!',
+  kunde: 'Kunde angefahren!',
+  baum: 'Christbaum gerammt!',
+  geschenk: 'Über Geschenke gestolpert!',
+  baklava: 'In die Baklava gekracht!',
+  lokum: 'Über Lokum gestolpert!',
+  schwein: 'Haram! Ins Schwein gefahren!',
+  parfum: 'Parfum-Turm umgeworfen!',
+  watte: 'Über Watte gestolpert!',
+};
+
+// hohe und niedrige Hindernisse im Hauptgang (Themenbereiche haben eigene), doppelt = häufiger
+export const TALL_DEFAULT = ['regal', 'regal', 'wagen'];
+export const LOW_DEFAULT = ['karton', 'pfuetze', 'banner'];
+
+// Länge der Hindernisse in Metern
+export const OBSTACLE_LEN = {
+  regal: 0.8,
+  wagen: 3.4,
+  karton: 0.9,
+  pfuetze: 2.2,
+  banner: 0.25,
+  pizza: 0.8,
+  truhe: 1.5,
+  kisten: 0.9,
+  melone: 0.8,
+  palette: 1,
+  kunde: 1.2,
+  baum: 0.8,
+  geschenk: 0.9,
+  baklava: 0.85,
+  lokum: 0.9,
+  schwein: 0.9,
+  parfum: 0.85,
+  watte: 0.9,
+  shampoo: 2.2,
+};
+
+// Höhe, ab der man über ein Hindernis hinweg ist (alles andere: hoch, ausweichen oder Sprungfedern)
+export const CLEAR_HEIGHT = {
+  karton: 0.7,
+  truhe: 0.75,
+  geschenk: 0.7,
+  melone: 0.7,
+  lokum: 0.7,
+  schwein: 0.75,
+  watte: 0.7,
+};
+export const TALL_TYPES = new Set([
+  'regal',
+  'wagen',
+  'pizza',
+  'kisten',
+  'palette',
+  'baum',
+  'kunde',
+  'baklava',
+  'parfum',
+]);
+export const obstacleX = o => (o.x != null ? o.x : (o.l - 1) * LANE_W);
+
+// Dachhöhe der Wägeli-Schlangen, Rampenlänge, Flughöhe der Rakete (m), so lange jagt der Detektiv (s)
+export const ROOF_H = 1.13;
+export const RAMP_LEN = 2.4;
+export const FLY_H = 2.2;
+export const CHASE_TIME = 6.5;
+
+// Power-ups: d = Dauer (s), w = Gewicht beim Auslosen, col = Farbe, n = Meldung
+export const POWERUPS = {
+  magnet: { d: 8, w: 26, col: '#d62828', n: 'Magnet!' },
+  schild: { d: 10, w: 20, col: '#1f9d55', n: 'Schutzschild!' },
+  x2: { d: 10, w: 20, col: '#e8a000', n: 'Doppelte Punkte!' },
+  feder: { d: 10, w: 20, col: '#2f9fe0', n: 'Sprungfedern!' },
+  rakete: { d: 6, w: 14, col: '#ff6b1a', n: 'Rakete!' },
+  pflaster: { d: 1, w: 0, col: '#e0559a', n: 'Pflaster!' },
+};
+
+// Chance auf ein Power-up pro Hindernis-Reihe ab 120 m
+export const POWERUP_CHANCE = 0.1;
+
+export function newRunState() {
+  return {
+    phase: 'menu',
+    t: 0,
+    dist: 0,
+    v: 9,
+    lane: 1,
+    x: 0,
+    y: 0,
+    vy: 0,
+    gnd: 0,
+    duck: 0,
+    dk: 0,
+    coins: 0,
+    pts: 0,
+    ptsF: 0,
+    obs: [],
+    cns: [],
+    pks: [],
+    nextZ: 28,
+    shield: 0,
+    magnet: 0,
+    x2: 0,
+    feder: 0,
+    rakete: 0,
+    grace: 0,
+    camUp: 0,
+    chase: 0,
+    intro: 0,
+    stT: 0,
+    stum: 0,
+    wob: 0,
+    det: -6,
+    detX: 1,
+    detSide: 1,
+    halt: 0,
+    lastPu: '',
+    deadT: 0,
+    dead: '',
+    camX: 0,
+    cam: 0,
+    fx: [],
+    mile: 500,
+    unl0: [],
+    segs: [{ s: 0, e: 350, k: 'gang', i: 0 }],
+    deck: [],
+    lastTh: '',
+    stI: 0,
+    recD: 0,
+    recHit: false,
+    thN: 0,
+    tkD: 50,
+    lastBox: 0,
+    cStr: 0,
+    cLast: -9,
+    rain: 0,
+    rainT: 0,
+    lastRain: -999,
+    clouds: [],
+    sneeze: 0,
+    pflaster: 0,
+    stamps: 0,
+    vx: 0,
+    dark: 0,
+    cold: 0,
+    snow: 0,
+    br: [],
+    brT: 0,
+  };
+}

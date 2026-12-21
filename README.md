@@ -26,7 +26,9 @@ Aufs iPhone als App: Link in Safari öffnen → Teilen → Zum Home-Bildschirm.
 
 | Datei | Wofür |
 |---|---|
-| `index.html` | Das ganze Spiel |
+| `index.html` | Die Seite mit allen Fenstern und Knöpfen |
+| `css/style.css` | Aussehen der Seite |
+| `js/` | Das Spiel, aufgeteilt in kleine Dateien (Übersicht unten) |
 | `config.js` | Supabase-Zugang für die gemeinsame Rangliste (optional) |
 | `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png` | App-Name und App-Icon |
 | `sw.js` | Offline-Modus |
@@ -34,5 +36,23 @@ Aufs iPhone als App: Link in Safari öffnen → Teilen → Zum Home-Bildschirm.
 | `supabase.sql` | Datenbank-Tabelle für die Rangliste (Bandgumper) |
 | `supabase-konten.sql` | Anonyme Spielerkonten: ein Eintrag pro Spieler, nur selbst verbesserbar (legt auch die Wägelirase-Rangliste an) |
 | `ANLEITUNG.md` | Kurzanleitung |
+
+### Aufbau von `js/`
+
+Ohne Build-Schritt: Der Browser lädt die Dateien direkt als JavaScript-Module, gestartet wird mit `js/start.js`.
+
+| Ordner | Inhalt |
+|---|---|
+| `kern/` | Spielstand, Leinwand, Gerätespeicher, Effekte und kleine Hilfen |
+| `ton/` | Soundeffekte und Musik |
+| `fortschritt/` | Rekorde, Rappen, Figuren, Shop und Tagesaufgaben |
+| `rangliste/` | Ranglisten auf dem Gerät und gemeinsam (Supabase) |
+| `zeichnen/` | Figuren, Artikel, Rappen, Power-ups und Grundformen |
+| `bandgumper/` | Bandgumper: Bänder, Ladenwelten, Ablauf, Bild |
+| `waegelirase/` | Wägelirase: Regeln, Themenbereiche, Strecke, Ablauf, Bild |
+| `geheim/` | das geheime Spiel |
+| `ui/` | Fenster, Menüs und Eingabe |
+
+Neue Dateien in `js/` auch in `index.html` (Vorausladen) und in `sw.js` (Offline-Modus) eintragen.
 
 Einrichtung der gemeinsamen Rangliste: siehe [ANLEITUNG.md](ANLEITUNG.md).
