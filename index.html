@@ -123,7 +123,7 @@ ol li canvas{width:22px;height:22px}
           <li>Im Dezember: <b>Weihnachtsmarkt</b> mit Grittibänz (+5 Rappen)</li>
           <li>Die Kamera fährt nach dem Start nah ans Wägeli</li>
           <li>Je weiter du kommst, desto schneller und dichter wird es</li>
-          <li>Der Schutzschild hält jetzt 5 Sekunden</li>
+          <li>Der Schutzschild hält jetzt 10 Sekunden</li>
         </ul>
         <h3>Version 2.1</h3>
         <ul>
@@ -896,7 +896,7 @@ const obX=o=>o.x!=null?o.x:(o.l-1)*RL;
 // WTOP: Dachhöhe der Wägeli-Schlangen, RAMP: Rampenlänge, FLY: Flughöhe der Rakete, CHASE_T: so lange jagt der Detektiv
 const WTOP=1.13,RAMP=2.4,FLY=2.2,CHASE_T=6.5;
 // Power-ups: Dauer (s), Gewicht beim Auslosen, Farbe, Meldung. RPU_P = Chance pro Hindernis-Reihe ab 120 m
-const RPU={magnet:{d:8,w:26,col:'#d62828',n:'Magnet!'},schild:{d:5,w:20,col:'#1f9d55',n:'Schutzschild!'},x2:{d:10,w:20,col:'#e8a000',n:'Doppelte Punkte!'},feder:{d:10,w:20,col:'#2f9fe0',n:'Sprungfedern!'},rakete:{d:6,w:14,col:'#ff6b1a',n:'Rakete!'}};
+const RPU={magnet:{d:8,w:26,col:'#d62828',n:'Magnet!'},schild:{d:10,w:20,col:'#1f9d55',n:'Schutzschild!'},x2:{d:10,w:20,col:'#e8a000',n:'Doppelte Punkte!'},feder:{d:10,w:20,col:'#2f9fe0',n:'Sprungfedern!'},rakete:{d:6,w:14,col:'#ff6b1a',n:'Rakete!'}};
 const RPU_P=.1;
 function rFresh(){return{phase:'menu',t:0,dist:0,v:9,lane:1,x:0,y:0,vy:0,gnd:0,duck:0,dk:0,coins:0,pts:0,ptsF:0,obs:[],cns:[],pks:[],nextZ:28,shield:0,magnet:0,x2:0,feder:0,rakete:0,grace:0,camUp:0,
   chase:0,intro:0,stT:0,stum:0,wob:0,det:-6,detX:1,detSide:1,halt:0,lastPu:'',deadT:0,dead:'',camX:0,cam:0,fx:[],mile:500,unl0:[],
@@ -1657,7 +1657,7 @@ const MODES={
   band:{n:'Bandgumper',d:'Hüpf über die Kassenbänder',intro:'Hüpf vom Boden über die Kassenbänder und lande nur auf freien Stellen. Fahr nicht übers Bandende hinaus!',
     help:'Tippen, Leertaste oder Pfeil hoch = springen. Rappen geben +5 Punkte. Power-ups: Lupe zeigt freie Stellen, Sanduhr bremst alle Bänder, Magnet zieht Rappen an, Schutzschild rettet dich einmal. Auf dem Warentrenner (BM) kannst du sicher landen. Ab 4 schnellen Sprüngen in Folge gibt\'s eine Combo. Jede Combo bringt einen Freeze, danach alle 4 weiteren sauberen Sprünge wieder einen (max. 3).'},
   wagen:{n:'Wägelirase',d:'Rase im Wägeli durch die Gänge',intro:'Dein Wägeli rast durch die Gänge. Wisch nach links oder rechts zum Ausweichen, nach oben zum Springen und nach unten zum Ducken.',
-    help:'Wischen oder Pfeiltasten: ← → Spur wechseln, ↑ springen (oder tippen), ↓ ducken. Über Kartons springen, unter Aktions-Schildern ducken, Regalen und Wägeli ausweichen. Über die gelben Rampen fährst du aufs Dach der Wägeli-Schlangen. Streifst du seitlich ein Hindernis oder rutschst in einer Milchpfütze aus, stolperst du und der Ladendetektiv jagt dich. Stolperst du nochmals, bevor er aufgibt, bist du erwischt. Jeder Meter gibt 1 Punkt, Rappen +5. Power-ups: Magnet zieht Rappen an, Schutzschild rettet dich einmal (hält 5 Sekunden), x2 verdoppelt die Punkte, Sprungfedern springen sogar über Regale, die Rakete fliegt über alles. Alle 350 m wechselt die Welt: In der Kühlecke ist es rutschig, beim Night Shopping siehst du nur, was dein Scheinwerfer zeigt, auf dem Markt rollen Melonen und am Aktionstag wechseln Kunden die Spur.'}};
+    help:'Wischen oder Pfeiltasten: ← → Spur wechseln, ↑ springen (oder tippen), ↓ ducken. Über Kartons springen, unter Aktions-Schildern ducken, Regalen und Wägeli ausweichen. Über die gelben Rampen fährst du aufs Dach der Wägeli-Schlangen. Streifst du seitlich ein Hindernis oder rutschst in einer Milchpfütze aus, stolperst du und der Ladendetektiv jagt dich. Stolperst du nochmals, bevor er aufgibt, bist du erwischt. Jeder Meter gibt 1 Punkt, Rappen +5. Power-ups: Magnet zieht Rappen an, Schutzschild rettet dich einmal (hält 10 Sekunden), x2 verdoppelt die Punkte, Sprungfedern springen sogar über Regale, die Rakete fliegt über alles. Alle 350 m wechselt die Welt: In der Kühlecke ist es rutschig, beim Night Shopping siehst du nur, was dein Scheinwerfer zeigt, auf dem Markt rollen Melonen und am Aktionstag wechseln Kunden die Spur.'}};
 function previewBand(c,w,h){
   const u=h/3.2,tile=u*.9;
   for(let y=0;y<h;y+=tile)for(let x=0;x<w;x+=tile){c.fillStyle=mod(Math.round(x/tile)+Math.round(y/tile),2)?'#e9e4da':'#f4f0e8';c.fillRect(x,y,tile+1,tile+1)}
