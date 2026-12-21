@@ -4,7 +4,7 @@
 // Korrigieren: einfach die Zahl bei p ändern. Neue Produkte: eine Zeile kopieren und anpassen.
 // Sorten: kaffee, kakao, muesli, aufstrich, schoggi, guetzli, suess, chips, soft, wasser, saft,
 //         milch, kaese, pasta, sauce, backen, tkpizza, glace, tk, wasch, putz, papier, zahn, pflege, tier
-// Formen: schachtel, kapseln, beutel, glas, dose, flasche, sixpack, can, becher, tube, kanister, tafel,
+// Formen: schachtel, kapseln, beutel, glas, dose, rohr, flasche, sixpack, can, becher, tube, kanister, tafel,
 //         rolle, tetra, pizza, spray, eier, kaese, joghurt, milch, sack
 window.BEDDL_PRODUKTE=[
 // Kaffee
@@ -71,7 +71,7 @@ window.BEDDL_PRODUKTE=[
 {n:'Zweifel Paprika Chips',g:'175 g',p:4.50,s:'chips',f:'beutel',c:'#e63946'},
 {n:'Zweifel Nature Chips',g:'280 g',p:6.40,s:'chips',f:'beutel',c:'#3a86ff'},
 {n:'Zweifel Paprika Chips',g:'90 g',p:2.70,s:'chips',f:'beutel',c:'#e63946'},
-{n:'Pringles Original',g:'185 g',p:3.95,s:'chips',f:'dose',c:'#c8102e'},
+{n:'Pringles Original',g:'185 g',p:3.95,s:'chips',f:'rohr',c:'#c8102e'},
 {n:'Doritos Nacho Cheese',g:'170 g',p:3.50,s:'chips',f:'beutel',c:'#ff8c1a'},
 {n:'Saltletts Sticks',g:'250 g',p:3.20,s:'chips',f:'schachtel',c:'#3a86ff'},
 {n:'Ültje Erdnüsse gesalzen',g:'200 g',p:3.50,s:'chips',f:'dose',c:'#ffd23f'},
