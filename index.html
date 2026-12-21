@@ -228,6 +228,10 @@ ol li canvas{width:22px;height:22px}
           <li><b>Treue-Stempel</b>: sammle 5 und kassiere +15 Rp</li>
           <li>Parfum-Tester, ausgelaufenes Shampoo und ruhige Spa-Musik</li>
         </ul>
+        <h3>Bayram-Basar</h3>
+        <ul>
+          <li>Rote <b>Orientteppiche</b> im Gang</li>
+        </ul>
         <h3>Psst…</h3>
         <ul>
           <li>Im Menü versteckt sich ein <b>geheimes Spiel</b>. Kennst du das Passwort?</li>
@@ -1264,7 +1268,7 @@ const STG={
     pcol:['#c81d2b','#2e9b4a','#ffd23f','#ffffff','#e63946','#1d6b33','#d4a017','#f4f1ea','#8e0e1d','#3f9b45'],banner:'X-MAS',bcol:['#2e9b4a','#1d6b33'],lights:true,tall:['baum','baum','wagen'],low:['geschenk','geschenk','banner'],aisles:['Guetzli','Lebkuchen','Deko','Grittibänz']},
   bayram:{n:'Bayram-Basar',welcome:'İyi Bayramlar!',bg:'#f1e6d6',back:'#e6d6bf',ceil:'#eadcc8',lamp:'#fff1d0',floor:['#f4ead8','#e4d3b6'],wall:'#c9b79c',upper:'#efe3d0',stripe:'#14918c',edge:'#d4a017',
     pcol:['#d4a017','#c8102e','#14918c','#7cb518','#f4a6c8','#f4f1ea','#a0521b','#e9c46a','#8e0e1d','#2a9d8f'],banner:'BAYRAM',bcol:['#c8102e','#8e0e1d'],btxt:'#ffd23f',lights:['#ffd23f','#ffb703','#fff1b8','#ff8c1a'],lstrip:'#d4a017',fener:true,
-    tall:['baklava','baklava','wagen'],low:['lokum','schwein','schwein','banner'],aisles:['Baklava','Lokum','Çay & Kahve','Süssigkeiten']},
+    teppich:true,tall:['baklava','baklava','wagen'],low:['lokum','schwein','schwein','banner'],aisles:['Baklava','Lokum','Çay & Kahve','Süssigkeiten']},
   drogerie:{n:'Drogerie & Apotheke',welcome:'Frisch gepudert!',bg:'#f1f6f5',back:'#e1edeb',ceil:'#edf4f3',lamp:'#ffffff',floor:['#fbfbfb','#e7f0ee'],wall:'#d6e6e2',upper:'#f2f7f6',stripe:'#2fb38a',edge:'#f6c9da',
     pcol:['#f4a6c8','#ffffff','#8fd3c1','#e0559a','#c7b8ea','#2fb38a','#ffd6e5','#9ad0ec','#ff8fab','#f4f1ea'],banner:'BEAUTY -30%',bcol:['#e0559a','#b8336a'],btxt:'#ffffff',kreuz:true,
     tall:['parfum','parfum','wagen'],low:['watte','shampoo','banner'],aisles:['Parfum','Pflege','Apotheke','Make-up']}};
@@ -1360,6 +1364,8 @@ function rEnv(c,st){
     const zi=Math.round((z+d)/TZ),za=Math.max(z,zN),zb=Math.min(z+TZ,zF);if(zb<=za)continue;const fc=at(za).floor[1];
     for(let k=0;k<cols;k++){if(mod(zi+k,2))continue;const x0=-AISLE+k*cw,x1=x0+cw;rQuad(c,[P(x0,0,za),P(x1,0,za),P(x1,0,zb),P(x0,0,zb)],fc)}
   }
+  // Bayram-Basar: rote Orientteppiche im Gang
+  for(const [a,b,S] of spans)if(S.teppich){const g=stSeg(st,d+a);rTeppiche(c,d,zN,zF,g?g.s-d:a,g?g.e-d:b)}
   // Regale links und rechts, von fern nach nah
   const s0=Math.floor((d+zF)/SEG),s1=Math.floor((d+zN)/SEG);
   for(let si=s0;si>=s1;si--){
@@ -1370,6 +1376,27 @@ function rEnv(c,st){
   const [hr,hg,hb]=hex(Sf.bg),g=c.createLinearGradient(0,RP.hor-RP.h*.09,0,RP.hor+RP.h*.07);
   g.addColorStop(0,`rgba(${hr},${hg},${hb},0)`);g.addColorStop(.55,`rgba(${hr},${hg},${hb},.8)`);g.addColorStop(1,`rgba(${hr},${hg},${hb},0)`);
   c.fillStyle=g;c.fillRect(0,RP.hor-RP.h*.09,RP.w,RP.h*.16);
+}
+// roter Orientteppich: Bordüre mit Goldlinien, Medaillon in der Mitte, Fransen an den Enden
+function rTeppiche(c,d,zN,zF,gs,ge){
+  const P=rProj,TL=9,TP=10.5,W0=1.55,Y=.006;
+  const q=(x0,x1,z0,z1,col)=>{z0=Math.max(z0,zN);z1=Math.min(z1,zF);if(z1>z0)rQuad(c,[P(x0,Y,z0),P(x1,Y,z0),P(x1,Y,z1),P(x0,Y,z1)],col)};
+  const dia=(x,z,hx,hz,col)=>{if(z-hz<zN||z+hz>zF)return;rQuad(c,[P(x,Y,z-hz),P(x+hx,Y,z),P(x,Y,z+hz),P(x-hx,Y,z)],col)};
+  for(let s0=Math.ceil((d+Math.max(gs+1,zN-TL))/TP)*TP-d;s0<Math.min(zF,ge-1-TL);s0+=TP){
+    const e0=s0+TL,zc=s0+TL/2;
+    q(-W0,W0,s0,e0,'#a4161a');
+    // Bordüre aussen und an den Enden
+    for(const sg of [-1,1]){q(sg*W0,sg*(W0-.28),s0,e0,'#1d2a5b');q(sg*(W0-.06),sg*(W0-.1),s0+.06,e0-.06,'#e0a526');q(sg*(W0-.32),sg*(W0-.36),s0+.32,e0-.32,'#e0a526')}
+    q(-W0,W0,s0,s0+.28,'#1d2a5b');q(-W0,W0,e0-.28,e0,'#1d2a5b');
+    q(-W0+.32,W0-.32,s0+.32,s0+.36,'#e0a526');q(-W0+.32,W0-.32,e0-.36,e0-.32,'#e0a526');
+    // Fransen
+    if(QL>1&&s0<24)for(const [z0,z1] of [[s0-.2,s0],[e0,e0+.2]])for(let k=0;k<10;k++){const x=-W0+.08+k*(2*W0-.16)/9;q(x-.04,x+.04,z0,z1,'#f3e6c4')}
+    else{q(-W0+.05,W0-.05,s0-.18,s0,'#f3e6c4');q(-W0+.05,W0-.05,e0,e0+.18,'#f3e6c4')}
+    // Medaillon
+    dia(0,zc,1,2.7,'#1d2a5b');dia(0,zc,.84,2.25,'#e0a526');dia(0,zc,.74,2.02,'#7a1216');dia(0,zc,.46,1.25,'#1d2a5b');dia(0,zc,.3,.8,'#e0a526');dia(0,zc,.12,.32,'#f3e6c4');
+    // kleine Motive an den Enden und in den Ecken
+    for(const z of [s0+1.15,e0-1.15]){dia(0,z,.34,.5,'#1d2a5b');dia(0,z,.13,.2,'#e0a526');for(const x of [-.82,.82])dia(x,z+(z<zc?.55:-.55),.16,.34,'#e0a526')}
+  }
 }
 // Kasten mit sichtbaren Flächen, gibt das Bildschirm-Rechteck der Vorderseite zurück
 function rBox(c,x0,x1,y0,y1,z0,z1,cf,ct,cs){
