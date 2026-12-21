@@ -12,7 +12,8 @@ Tipp: Lautlos-Schalter auf laut, sonst gibt es keine Musik.
 Ohne diesen Teil funktioniert das Spiel auch, die Rangliste gilt dann pro Gerät.
 
 1. Auf **supabase.com** ein Konto erstellen und ein **neues Projekt** anlegen (Free-Plan, Region Zürich oder Frankfurt).
-2. Im **SQL Editor** den Inhalt von [`supabase.sql`](supabase.sql) einfügen und **Run** klicken. Danach dasselbe mit [`supabase-wagen.sql`](supabase-wagen.sql) für den Wägelirase. Wer die Tabellen schon vor Version 2.1 angelegt hat, führt einmal [`supabase-update-2.1.sql`](supabase-update-2.1.sql) aus, damit Chriesi und Brokkoli in die Rangliste dürfen.
+2. Unter **Authentication → Sign In / Providers** die Option **Allow anonymous sign-ins** einschalten. Damit bekommt jedes Gerät beim ersten Rekord unsichtbar ein anonymes Spielerkonto (ohne Name, E-Mail oder Passwort).
+   Im **SQL Editor** zuerst den Inhalt von [`supabase.sql`](supabase.sql) einfügen und **Run** klicken, danach dasselbe mit [`supabase-konten.sql`](supabase-konten.sql). Das zweite Skript legt auch die Rangliste für den Wägelirase an und sorgt dafür, dass jeder Spieler genau einen Eintrag hat, den nur er selbst verbessern kann.
 3. Unter **Project Settings → API Keys** die **Project URL** und den **Publishable key** (bzw. „anon public“) kopieren.
 4. In [`config.js`](config.js) beide Werte eintragen und speichern.
 
@@ -28,4 +29,5 @@ In `config.js` gehört **nur** der öffentliche Schlüssel. Ein **Secret key** b
 | `sw.js` | Offline-Modus |
 | `supabase.sql` | Datenbank-Tabelle für die Rangliste (Bandgumper) |
 | `supabase-wagen.sql` | Datenbank-Tabelle für die Rangliste (Wägelirase) |
+| `supabase-konten.sql` | Anonyme Spielerkonten: ein Eintrag pro Spieler, nur selbst verbesserbar (legt auch die Wägelirase-Rangliste an) |
 | `supabase-update-2.1.sql` | Update für bestehende Ranglisten: erlaubt die neuen Figuren Chriesi und Brokkoli |

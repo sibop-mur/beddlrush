@@ -1349,7 +1349,7 @@ function rUpdate(dt){
   const dec=k=>R[k]=Math.max(0,R[k]-dt);
   ['stum','wob','stT','intro','chase','magnet','x2','feder','grace'].forEach(dec);
   R.v=(9+9*Math.min(1,R.dist/2600))*(1-.35*R.stum/.5);
-  const step=R.v*dt,mul=R.x2>0?2:1;R.dist+=step;R.ptsF+=step*mul;
+  const step=R.v*dt,mul=R.x2>0?2:1;R.dist+=step;R.ptsF+=step*mul;R.pts=Math.floor(R.ptsF);
   R.x+=((R.lane-1)*RL-R.x)*Math.min(1,dt*15);
   R.camX+=(R.x*.55-R.camX)*Math.min(1,dt*6);
   // Höhe: Rakete, Sprung, Rampe und Wägeli-Dach
@@ -1565,7 +1565,19 @@ function initSupa(){
   // niemals einen geheimen Schlüssel verwenden
   if(/^sb_secret_|service_role/.test(key)||/"role"\s*:\s*"service_role"/.test((()=>{try{return atob((key.split('.')[1]||'').replace(/-/g,'+').replace(/_/g,'/'))}catch(e){return''}})()))return;
   let id;try{id=localStorage.getItem('beddlrush-id');if(!id){id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'g'+Date.now().toString(36)+Math.random().toString(36).slice(2);localStorage.setItem('beddlrush-id',id)}}catch(e){id='g'+Math.random().toString(36).slice(2,12)}
-  const root=String(CFG.supabaseUrl).trim().replace(/\/+$/,'').replace(/\/rest\/v1$/,'')+'/rest/v1/';
+  const origin=String(CFG.supabaseUrl).trim().replace(/\/+$/,'').replace(/\/rest\/v1$/,''),root=origin+'/rest/v1/';
+  // Anonymes Spielerkonto (Supabase Auth): wird erst beim ersten Rekord angelegt, ohne Name, E-Mail oder Passwort.
+  // Die Datenbank lässt dann jeden nur seinen eigenen Eintrag verbessern.
+  const AKEY='beddlrush-auth';let sess=null,noKonto=false;try{sess=JSON.parse(localStorage.getItem(AKEY))}catch(e){}
+  const keep=j=>{if(!j||!j.access_token)throw{code:'noauth'};sess={access_token:j.access_token,refresh_token:j.refresh_token,expires_at:j.expires_at||Math.floor(Date.now()/1000)+(+j.expires_in||3600)};try{localStorage.setItem(AKEY,JSON.stringify(sess))}catch(e){}return sess.access_token};
+  const authPost=(path,body)=>fetch(origin+'/auth/v1/'+path,{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>r.ok?r.json():Promise.reject({code:r.status>=500?'http':'noauth',status:r.status}));
+  const signUp=()=>authPost('signup',{data:{}}).then(keep);
+  const token=(force)=>{
+    if(sess&&sess.access_token&&!force&&sess.expires_at>Date.now()/1000+60)return Promise.resolve(sess.access_token);
+    if(sess&&sess.refresh_token)return authPost('token?grant_type=refresh_token',{refresh_token:sess.refresh_token}).then(keep).catch(err=>{if(err&&err.code==='http')throw err;sess=null;return signUp()});
+    return signUp();
+  };
+  const rpc=(tok,body)=>fetch(root+'rpc/save_score',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify(body)});
   // g: Ranglisten-Objekt, table: Tabelle, optional: Tabelle darf (noch) fehlen
   const hook=(g,table,optional)=>{
     const url=root+table;let lastLoad=0;
@@ -1577,8 +1589,18 @@ function initSupa(){
         .then(a=>{clearTimeout(timer);g.on=true;g.state='ok';const best={};for(const x of a){const k=String(x.player);if(!best[k]||x.s>best[k].s)best[k]=x}setRows(Object.entries(best).map(([k,x])=>cleanRow(k,x)),g)})
         .catch(()=>{clearTimeout(timer);if(g.on)g.state='err';renderTop()});
     };
-    g.save=e=>fetch(url,{method:'POST',headers:{...h,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({player:id,n:e.n,s:e.s,b:e.b,c:e.c})})
-      .then(r=>{if(!r.ok)throw{code:'http'};lastLoad=0;g.refresh()});
+    // bisheriger Weg (nur solange in Supabase noch keine Spielerkonten eingerichtet sind)
+    const direct=e=>fetch(url,{method:'POST',headers:{...h,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({player:id,n:e.n,s:e.s,b:e.b,c:e.c})})
+      .then(r=>{if(!r.ok)throw{code:'http'}});
+    const viaKonto=async e=>{
+      if(noKonto)throw{code:'noauth'};
+      const body={p_table:table,p_player:id,p_n:e.n,p_s:e.s,p_b:e.b,p_c:e.c};
+      let r=await rpc(await token(),body);
+      if(r.status===401){r=await rpc(await token(true),body)}
+      if(r.status===404)throw{code:'norpc'};
+      if(!r.ok)throw{code:'http'};
+    };
+    g.save=e=>viaKonto(e).catch(err=>{if(err&&(err.code==='noauth'||err.code==='norpc')){noKonto=true;return direct(e)}throw err}).then(()=>{lastLoad=0;g.refresh()});
     g.refresh();
   };
   hook(G,'scores',false);hook(GW,'scores_wagen',true);
@@ -1595,7 +1617,7 @@ $('nameF').addEventListener('submit',e=>{
     lastEntry=topW.indexOf(entry);saveTopW();$('nameF').hidden=true;
     if(GW.on&&GW.write&&GW.save&&R.pts>GW.mine){
       GW.mine=R.pts;GW.saved='Wird gespeichert …';renderTop();
-      GW.save({n,s:R.pts,b:Math.max(1,Math.floor(R.dist)),c:S.char})
+      GW.save({n,s:R.pts,b:Math.max(1,Math.min(R.pts,Math.floor(R.dist))),c:S.char})
         .then(()=>{GW.saved='Dein Score ist in der gemeinsamen Rangliste.';renderTop()})
         .catch(()=>{GW.saved='Speichern hat nicht geklappt. Dein Score ist auf diesem Gerät gespeichert.';renderTop()});
     }else if(GW.on&&GW.write&&R.pts<=GW.mine){GW.saved='In der gemeinsamen Rangliste zählt dein bester Score ('+GW.mine+').';renderTop()}
