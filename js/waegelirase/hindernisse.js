@@ -932,9 +932,9 @@ function drawShopper(c, o, x, z) {
   c.restore();
 }
 
-// rosa Parfumwolke über einer Spur
+// rosa Parfumwolke über einer Spur, hoch genug zum Drunterducken
 export function drawCloud(c, k, zr, t) {
-  const p = project((k.l - 1) * LANE_W, 1.05 + 0.08 * Math.sin(t * 1.7 + k.ph), zr);
+  const p = project((k.l - 1) * LANE_W, 1.4 + 0.06 * Math.sin(t * 1.7 + k.ph), zr);
   if (!p) return;
   const a = Math.min(clamp((VIEW_FAR - zr) / 12, 0, 1), clamp((zr + 0.5) / 1.5, 0, 1));
   if (a <= 0) return;

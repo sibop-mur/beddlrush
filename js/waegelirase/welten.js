@@ -215,7 +215,6 @@ export const STAGES = {
     lights: ['#ffd23f', '#ffb703', '#fff1b8', '#ff8c1a'],
     lstrip: '#d4a017',
     fener: true,
-    teppich: true,
     tall: ['baklava', 'baklava', 'wagen'],
     low: ['lokum', 'schwein', 'schwein', 'banner'],
     aisles: ['Baklava', 'Lokum', 'Çay & Kahve', 'Süssigkeiten'],

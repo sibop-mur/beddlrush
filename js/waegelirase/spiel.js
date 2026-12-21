@@ -647,7 +647,8 @@ function collectThings() {
     if (pulled || (reaches(k, 0.55, 0.55) && Math.abs(run.y + 0.6 - k.y) < 0.75)) collectCoin(k);
   }
   for (const k of run.clouds) {
-    if (!k.hit && reaches(k, 0.5, 0.6) && run.y < 1.6) {
+    // darunter ducken oder darüber springen hilft
+    if (!k.hit && reaches(k, 0.5, 0.6) && run.y < 1.6 && run.duck <= 0) {
       k.hit = true;
       sneeze();
     }
@@ -722,7 +723,7 @@ export const runGame = {
   name: 'Wägelirase',
   intro:
     'Dein Wägeli rast durch die Gänge. Wisch nach links oder rechts zum Ausweichen, nach oben zum Springen und nach unten zum Ducken.',
-  help: 'Wischen oder Pfeiltasten: ← → Spur wechseln, ↑ springen (oder tippen), ↓ ducken. Über Kartons springen, unter Aktions-Schildern ducken, Regalen und Wägeli ausweichen. Über die gelben Rampen fährst du aufs Dach der Wägeli-Schlangen. Streifst du seitlich ein Hindernis oder rutschst in einer Milchpfütze aus, stolperst du und der Ladendetektiv jagt dich. Stolperst du nochmals, bevor er aufgibt, bist du erwischt. Jeder Meter gibt 1 Punkt, Rappen +5. Power-ups: Magnet zieht Rappen an, Schutzschild rettet dich einmal (hält 10 Sekunden), x2 verdoppelt die Punkte, Sprungfedern springen sogar über Regale, die Rakete fliegt über alles. Nach 350 m kommt der erste Themenbereich, danach wechseln sich Themenbereiche und Hauptgang ab: In der Kühlecke ist es rutschig, beim Night Shopping siehst du nur, was dein Scheinwerfer zeigt, auf dem Markt rollen Melonen, am Aktionstag wechseln Kunden die Spur, im Bayram-Basar gibt es Harçlık-Umschläge (+5 Rp) und in der Drogerie lassen dich Parfumwolken niesen; dort gibt es Pflaster gegen den Detektiv und Treue-Stempel (5 Stempel = +15 Rp). Im Shop gibt es Wägeli-Farben, Hüte und den Start-Schild; nach einem Unfall kannst du einmal pro Runde für 50 Rp weiterfahren. Die violette Mystery-Box enthält Rappen, einen Start-Schild oder einen seltenen Hut. Sammelst du 35 Rappen am Stück, gibt es einen Rappen-Regen. Das gelbe Banner zeigt deinen Rekord.',
+  help: 'Wischen oder Pfeiltasten: ← → Spur wechseln, ↑ springen (oder tippen), ↓ ducken. Über Kartons springen, unter Aktions-Schildern ducken, Regalen und Wägeli ausweichen. Über die gelben Rampen fährst du aufs Dach der Wägeli-Schlangen. Streifst du seitlich ein Hindernis oder rutschst in einer Milchpfütze aus, stolperst du und der Ladendetektiv jagt dich. Stolperst du nochmals, bevor er aufgibt, bist du erwischt. Jeder Meter gibt 1 Punkt, Rappen +5. Power-ups: Magnet zieht Rappen an, Schutzschild rettet dich einmal (hält 10 Sekunden), x2 verdoppelt die Punkte, Sprungfedern springen sogar über Regale, die Rakete fliegt über alles. Nach 350 m kommt der erste Themenbereich, danach wechseln sich Themenbereiche und Hauptgang ab: In der Kühlecke ist es rutschig, beim Night Shopping siehst du nur, was dein Scheinwerfer zeigt, auf dem Markt rollen Melonen, am Aktionstag wechseln Kunden die Spur, im Bayram-Basar gibt es Harçlık-Umschläge (+5 Rp) und in der Drogerie lassen dich Parfumwolken niesen (duck dich darunter durch); dort gibt es Pflaster gegen den Detektiv und Treue-Stempel (5 Stempel = +15 Rp). Im Shop gibt es Wägeli-Farben, Hüte und den Start-Schild; nach einem Unfall kannst du einmal pro Runde für 50 Rp weiterfahren. Die violette Mystery-Box enthält Rappen, einen Start-Schild oder einen seltenen Hut. Sammelst du 35 Rappen am Stück, gibt es einen Rappen-Regen. Das gelbe Banner zeigt deinen Rekord.',
   before: '',
   after: ' m',
   watchFps: true,

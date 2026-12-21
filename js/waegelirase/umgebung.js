@@ -1,4 +1,4 @@
-// Wägelirase: Decke, Lampen, Boden, Regale, Teppiche und Schilder
+// Wägelirase: Decke, Lampen, Boden, Regale und Schilder
 import { mod, clamp, hash } from '../kern/helfer.js';
 import { toRgb } from '../kern/farben.js';
 import { quality } from '../kern/leinwand.js';
@@ -31,11 +31,12 @@ function drawShelfGoods(c, { side, si, za, zb, d, S, X, Xp, near }) {
         }
         wallQuad(c, Xp, y0, y1, a, b, S.pcol[ci]);
         if (S.crate) {
-          // Gemüse liegt in Holzkisten: runde Früchte obendrauf
-          for (let q = a + 0.15; q < b - 0.1; q += 0.28) {
-            const f = project(Xp, y1, q);
+          // Gemüse liegt in Holzkisten: runde Früchte obendrauf. Sie hängen fest an ihrer Kiste (pz0) und
+          // haben pro Kiste eine Farbe, sonst flackern die Regale beim Fahren.
+          c.fillStyle = S.pcol[ci];
+          for (let q = pz0 + 0.15; q < pz1 - 0.1; q += 0.28) {
+            const f = q > a && q < b && project(Xp, y1, q);
             if (f) {
-              c.fillStyle = S.pcol[(ci + ((q * 7) | 0)) % S.pcol.length];
               ellipse(c, f[0], f[1], f[2] * 0.13, f[2] * 0.1);
               c.fill();
             }
@@ -141,7 +142,7 @@ function drawGlassDoors(c, { side, si, za, zb, d, near }) {
 function drawMist(c, { side, si, d, t, Xp }) {
   const f = project(Xp - side * 0.1, 3.0, si * SHELF_LEN - d + SHELF_LEN / 2);
   if (f) {
-    c.fillStyle = `rgba(255,255,255,${0.16 + 0.1 * Math.sin(t * 2 + si)})`;
+    c.fillStyle = `rgba(255,255,255,${0.14 + 0.03 * Math.sin(t + si)})`;
     ellipse(c, f[0], f[1], f[2] * 0.75, f[2] * 0.3);
     c.fill();
   }
@@ -216,13 +217,6 @@ export function drawSurroundings(c, st) {
       floorQuad(c, x0, x1, 0, za, zb, fc);
     }
   }
-  // Bayram-Basar: rote Orientteppiche im Gang
-  for (const [a, b, S] of spans) {
-    if (S.teppich) {
-      const g = segmentAt(st, d + a);
-      drawCarpets(c, d, zN, zF, g ? g.s - d : a, g ? g.e - d : b);
-    }
-  }
   // Regale links und rechts, von fern nach nah
   const s0 = Math.floor((d + zF) / SHELF_LEN);
   const s1 = Math.floor((d + zN) / SHELF_LEN);
@@ -242,66 +236,6 @@ export function drawSurroundings(c, st) {
   g.addColorStop(1, `rgba(${hr},${hg},${hb},0)`);
   c.fillStyle = g;
   c.fillRect(0, camera.hor - camera.h * 0.09, camera.w, camera.h * 0.16);
-}
-
-// roter Orientteppich: Bordüre mit Goldlinien, Medaillon in der Mitte, Fransen an den Enden
-function drawCarpets(c, d, zN, zF, gs, ge) {
-  const TL = 9;
-  const TP = 10.5;
-  const W0 = 1.55;
-  const Y = 0.006;
-  const q = (x0, x1, z0, z1, col) => {
-    z0 = Math.max(z0, zN);
-    z1 = Math.min(z1, zF);
-    if (z1 > z0) floorQuad(c, x0, x1, Y, z0, z1, col);
-  };
-  const dia = (x, z, hx, hz, col) => {
-    if (z - hz < zN || z + hz > zF) return;
-    quad(c, [project(x, Y, z - hz), project(x + hx, Y, z), project(x, Y, z + hz), project(x - hx, Y, z)], col);
-  };
-  for (let s0 = Math.ceil((d + Math.max(gs + 1, zN - TL)) / TP) * TP - d; s0 < Math.min(zF, ge - 1 - TL); s0 += TP) {
-    const e0 = s0 + TL;
-    const zc = s0 + TL / 2;
-    q(-W0, W0, s0, e0, '#a4161a');
-    // Bordüre aussen und an den Enden
-    for (const sg of [-1, 1]) {
-      q(sg * W0, sg * (W0 - 0.28), s0, e0, '#1d2a5b');
-      q(sg * (W0 - 0.06), sg * (W0 - 0.1), s0 + 0.06, e0 - 0.06, '#e0a526');
-      q(sg * (W0 - 0.32), sg * (W0 - 0.36), s0 + 0.32, e0 - 0.32, '#e0a526');
-    }
-    q(-W0, W0, s0, s0 + 0.28, '#1d2a5b');
-    q(-W0, W0, e0 - 0.28, e0, '#1d2a5b');
-    q(-W0 + 0.32, W0 - 0.32, s0 + 0.32, s0 + 0.36, '#e0a526');
-    q(-W0 + 0.32, W0 - 0.32, e0 - 0.36, e0 - 0.32, '#e0a526');
-    // Fransen
-    if (quality > 1 && s0 < 24) {
-      for (const [z0, z1] of [
-        [s0 - 0.2, s0],
-        [e0, e0 + 0.2],
-      ]) {
-        for (let k = 0; k < 10; k++) {
-          const x = -W0 + 0.08 + (k * (2 * W0 - 0.16)) / 9;
-          q(x - 0.04, x + 0.04, z0, z1, '#f3e6c4');
-        }
-      }
-    } else {
-      q(-W0 + 0.05, W0 - 0.05, s0 - 0.18, s0, '#f3e6c4');
-      q(-W0 + 0.05, W0 - 0.05, e0, e0 + 0.18, '#f3e6c4');
-    }
-    // Medaillon
-    dia(0, zc, 1, 2.7, '#1d2a5b');
-    dia(0, zc, 0.84, 2.25, '#e0a526');
-    dia(0, zc, 0.74, 2.02, '#7a1216');
-    dia(0, zc, 0.46, 1.25, '#1d2a5b');
-    dia(0, zc, 0.3, 0.8, '#e0a526');
-    dia(0, zc, 0.12, 0.32, '#f3e6c4');
-    // kleine Motive an den Enden und in den Ecken
-    for (const z of [s0 + 1.15, e0 - 1.15]) {
-      dia(0, z, 0.34, 0.5, '#1d2a5b');
-      dia(0, z, 0.13, 0.2, '#e0a526');
-      for (const x of [-0.82, 0.82]) dia(x, z + (z < zc ? 0.55 : -0.55), 0.16, 0.34, '#e0a526');
-    }
-  }
 }
 
 // Torschild am Anfang jeder Welt, vor der Kühlecke zusätzlich ein Streifenvorhang
