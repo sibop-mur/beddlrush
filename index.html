@@ -149,7 +149,23 @@ ol li canvas{width:22px;height:22px}
     </div>
     <div id="news" role="dialog" aria-modal="true" aria-labelledby="newsT" hidden>
       <div class="card">
-        <h2 id="newsT">Was ist neu <span class="ver">2.4</span></h2>
+        <h2 id="newsT">Was ist neu <span class="ver">2.5</span></h2>
+        <h3>Neuer Themenbereich: Drogerie & Apotheke</h3>
+        <ul>
+          <li>Rosa <b>Parfumwolken</b>: fährst du hindurch, musst du niesen. Hatschi!</li>
+          <li><b>Pflaster</b>: jagt dich der Detektiv, gibt er sofort auf, sonst schützt es dich beim nächsten Stolpern</li>
+          <li><b>Treue-Stempel</b>: sammle 5 und kassiere +15 Rp</li>
+          <li>Parfum-Tester, ausgelaufenes Shampoo und ruhige Spa-Musik</li>
+        </ul>
+        <h3>Münzen</h3>
+        <ul>
+          <li>Jeder Themenbereich hat eigene Münzen: eisig, leuchtend, mit Blatt, Prozent, Stern, Tulpe oder Herz</li>
+        </ul>
+        <h3>Version 2.4</h3>
+        <ul>
+          <li><b>Tagesaufgaben</b> mit Bonus, <b>Rekord-Linie</b>, Fortschritt nach jeder Runde</li>
+          <li><b>Mystery-Box</b>, <b>Rappen-Regen</b> und der <b>Bayram-Basar</b></li>
+        </ul>
         <h3>Tagesaufgaben</h3>
         <ul>
           <li>Jeden Tag <b>drei neue Aufgaben</b>, jede bringt Rappen</li>
@@ -468,7 +484,9 @@ const MUS={
   aktion:{lead:[72,74,76,72,79,0,79,0,76,77,79,76,84,0,84,0,81,79,77,76,74,0,72,0,74,76,74,72,71,0,72,0],bass:[48,48,53,53,55,55,48,48],wave:'square',tempo:1.14,hat:1,clap:1},
   xmas:{lead:[79,0,79,0,81,0,79,0,76,0,74,0,76,0,0,0,79,0,79,0,83,0,81,0,79,0,76,0,79,0,0,0],bass:[43,43,48,48,50,50,43,43],wave:'square',tempo:1,hat:0,bells:1},
   // Bayram: Hicaz-Tonleiter (D Es Fis G A B C) mit Darbuka-Rhythmus
-  bayram:{lead:[69,0,70,69,66,0,67,69,70,0,72,70,69,0,0,0,69,0,70,69,66,0,63,0,66,67,66,63,62,0,0,0],bass:[50,50,50,50,48,48,50,50],wave:'square',vol:.018,tempo:1.04,hat:0,darb:1}};
+  bayram:{lead:[69,0,70,69,66,0,67,69,70,0,72,70,69,0,0,0,69,0,70,69,66,0,63,0,66,67,66,63,62,0,0,0],bass:[50,50,50,50,48,48,50,50],wave:'square',vol:.018,tempo:1.04,hat:0,darb:1},
+  // Drogerie: ruhige Spa-Musik mit Glöckchen
+  drogerie:{lead:[76,0,0,79,0,0,83,0,81,0,0,79,0,0,76,0,74,0,0,76,0,0,79,0,81,0,0,0,0,0,0,0],bass:[52,52,57,57,48,48,55,55],wave:'sine',ring:2.5,vol:.032,tempo:.86,hat:0,glass:1,soft:1}};
 let mCur=MUS.gang,mNoise=null;
 function noiseHit(t,freq,d,v,type='highpass'){
   if(!mNoise){mNoise=AC.createBuffer(1,Math.floor(AC.sampleRate*.2),AC.sampleRate);const x=mNoise.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1}
@@ -815,7 +833,28 @@ function drawDivider(c,w){
   c.drawImage(sp,-.05,-.25,w+.2,.5);
 }
 // Münze und Power-ups (Einheit: 1 = Bandhöhe)
-function drawPickup(c,t,spin){
+// Münzen je Welt: Farben und kleines Zeichen in der Mitte
+const COINSTY={kuehl:{rim:'#5f8fb5',body:'#bfe0f7',core:'#eef9ff',ring:'#8fc2e6',em:'snow'},nacht:{glow:1},markt:{em:'leaf'},aktion:{rim:'#a5121f',em:'pct'},
+  xmas:{ring:'#c81d2b',em:'star'},bayram:{rim:'#0d6e6a',ring:'#14918c',em:'tulip'},drogerie:{rim:'#a8584d',body:'#e8a598',core:'#f8d6ce',ring:'#c97a6e',em:'heart'}};
+function coinEmblem(c,em){
+  c.save();c.lineCap='round';c.lineJoin='round';
+  if(em==='snow'){c.strokeStyle='#ffffff';c.lineWidth=.022;c.beginPath();for(let k=0;k<3;k++){const a=k*Math.PI/3;c.moveTo(Math.cos(a)*-.075,Math.sin(a)*-.075);c.lineTo(Math.cos(a)*.075,Math.sin(a)*.075)}c.stroke()}
+  else if(em==='leaf'){c.fillStyle='#3f9b45';ell(c,0,0,.07,.035,-.7);c.fill();c.strokeStyle='#2e6b1f';c.lineWidth=.012;c.beginPath();c.moveTo(-.05,.045);c.lineTo(.045,-.04);c.stroke()}
+  else if(em==='pct'){c.font='900 .15px "Baloo 2",system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#c81d2b';c.fillText('%',0,.01)}
+  else if(em==='star'){c.fillStyle='#c81d2b';c.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=k%2?.035:.08;c.lineTo(Math.cos(a)*r,Math.sin(a)*r)}c.closePath();c.fill()}
+  else if(em==='tulip'){c.strokeStyle='#2e9b4a';c.lineWidth=.016;c.beginPath();c.moveTo(0,.08);c.lineTo(0,0);c.stroke();c.fillStyle='#c8102e';c.beginPath();c.moveTo(-.05,-.06);c.lineTo(-.025,-.02);c.lineTo(0,-.075);c.lineTo(.025,-.02);c.lineTo(.05,-.06);c.quadraticCurveTo(.05,.02,0,.02);c.quadraticCurveTo(-.05,.02,-.05,-.06);c.fill()}
+  else if(em==='heart'){c.fillStyle='#e0559a';c.beginPath();c.moveTo(0,.06);c.bezierCurveTo(-.09,0,-.06,-.08,0,-.035);c.bezierCurveTo(.06,-.08,.09,0,0,.06);c.fill()}
+  c.restore();
+}
+function drawPickup(c,t,spin,w){
+  if(t==='pflaster'){
+    c.save();c.rotate(-.5+Math.sin(spin)*.1);
+    c.fillStyle='rgba(224,85,154,.25)';circle(c,0,0,.3);
+    c.fillStyle='#f1c7a3';rr(c,-.27,-.09,.54,.18,.09);c.fill();c.strokeStyle='#d9a47c';c.lineWidth=.015;c.stroke();
+    c.fillStyle='#fbe3cf';rr(c,-.09,-.075,.18,.15,.03);c.fill();
+    c.fillStyle='#d9a47c';for(const x of [-.2,-.15,.15,.2])for(const y of [-.03,.03])circle(c,x,y,.012);
+    c.restore();return;
+  }
   if(t==='box'){
     c.save();c.rotate(Math.sin(spin*1.3)*.12);
     c.fillStyle='rgba(255,210,63,.35)';circle(c,0,0,.34+.03*Math.sin(spin*3));
@@ -825,9 +864,13 @@ function drawPickup(c,t,spin){
     c.restore();return;
   }
   if(t==='coin'){
+    const y=w&&COINSTY[w]||{};
+    if(y.glow){c.fillStyle='rgba(255,214,90,.38)';circle(c,0,0,.3)}
     c.save();c.scale(.25+.75*Math.abs(Math.cos(spin)),1);
-    c.fillStyle='#b07d00';circle(c,0,0,.2);c.fillStyle='#f2b705';circle(c,0,0,.175);c.fillStyle='#ffd54a';circle(c,0,0,.12);
-    c.strokeStyle='#c99400';c.lineWidth=.025;c.beginPath();c.arc(0,0,.085,0,7);c.stroke();c.fillStyle='rgba(255,255,255,.6)';ell(c,-.06,-.07,.04,.025,-.6);c.fill();
+    c.fillStyle=y.rim||'#b07d00';circle(c,0,0,.2);c.fillStyle=y.body||'#f2b705';circle(c,0,0,.175);c.fillStyle=y.core||'#ffd54a';circle(c,0,0,.12);
+    c.strokeStyle=y.ring||'#c99400';c.lineWidth=.025;c.beginPath();c.arc(0,0,y.em?.13:.085,0,7);c.stroke();
+    if(y.em)coinEmblem(c,y.em);
+    c.fillStyle='rgba(255,255,255,.6)';ell(c,-.06,-.07,.04,.025,-.6);c.fill();
     c.restore();return;
   }
   const pulse=1+.06*Math.sin(spin*2);
@@ -1105,21 +1148,21 @@ const saveTopW=()=>{try{localStorage.setItem(RUN_TOP_KEY,JSON.stringify(topW))}c
 let R=null;
 const RP={n:-RD,f:300,hor:200,camY:3,w:390,h:700,camX:0};
 const RDEATH={regal:'Ins Regal gekracht!',wagen:'In die Wägeli gekracht!',karton:'Über Kartons gestolpert!',banner:'Kopf einziehen!',erwischt:'Vom Detektiv erwischt!',
-  pizza:'Pizza-Turm umgefahren!',truhe:'Glacé-Truhe erwischt!',kisten:'In die Kisten gekracht!',melone:'Von der Melone erwischt!',palette:'Palettenberg gerammt!',kunde:'Kunde angefahren!',baum:'Christbaum gerammt!',geschenk:'Über Geschenke gestolpert!',baklava:'In die Baklava gekracht!',lokum:'Über Lokum gestolpert!',schwein:'Haram! Ins Schwein gefahren!'};
+  pizza:'Pizza-Turm umgefahren!',truhe:'Glacé-Truhe erwischt!',kisten:'In die Kisten gekracht!',melone:'Von der Melone erwischt!',palette:'Palettenberg gerammt!',kunde:'Kunde angefahren!',baum:'Christbaum gerammt!',geschenk:'Über Geschenke gestolpert!',baklava:'In die Baklava gekracht!',lokum:'Über Lokum gestolpert!',schwein:'Haram! Ins Schwein gefahren!',parfum:'Parfum-Turm umgeworfen!',watte:'Über Watte gestolpert!'};
 const TALL=['regal','regal','wagen'],LOW=['karton','pfuetze','banner'];
-const OLEN={regal:.8,wagen:3.4,karton:.9,pfuetze:2.2,banner:.25,pizza:.8,truhe:1.5,kisten:.9,melone:.8,palette:1,kunde:1.2,baum:.8,geschenk:.9,baklava:.85,lokum:.9,schwein:.9};
+const OLEN={regal:.8,wagen:3.4,karton:.9,pfuetze:2.2,banner:.25,pizza:.8,truhe:1.5,kisten:.9,melone:.8,palette:1,kunde:1.2,baum:.8,geschenk:.9,baklava:.85,lokum:.9,schwein:.9,parfum:.85,watte:.9,shampoo:2.2};
 // Höhe, ab der man über ein Hindernis hinweg ist (alles andere: hoch, ausweichen oder Sprungfedern)
-const OHIT={karton:.7,truhe:.75,geschenk:.7,melone:.7,lokum:.7,schwein:.75};
-const TALLS=new Set(['regal','wagen','pizza','kisten','palette','baum','kunde','baklava']);
+const OHIT={karton:.7,truhe:.75,geschenk:.7,melone:.7,lokum:.7,schwein:.75,watte:.7};
+const TALLS=new Set(['regal','wagen','pizza','kisten','palette','baum','kunde','baklava','parfum']);
 const obX=o=>o.x!=null?o.x:(o.l-1)*RL;
 // WTOP: Dachhöhe der Wägeli-Schlangen, RAMP: Rampenlänge, FLY: Flughöhe der Rakete, CHASE_T: so lange jagt der Detektiv
 const WTOP=1.13,RAMP=2.4,FLY=2.2,CHASE_T=6.5;
 // Power-ups: Dauer (s), Gewicht beim Auslosen, Farbe, Meldung. RPU_P = Chance pro Hindernis-Reihe ab 120 m
-const RPU={magnet:{d:8,w:26,col:'#d62828',n:'Magnet!'},schild:{d:10,w:20,col:'#1f9d55',n:'Schutzschild!'},x2:{d:10,w:20,col:'#e8a000',n:'Doppelte Punkte!'},feder:{d:10,w:20,col:'#2f9fe0',n:'Sprungfedern!'},rakete:{d:6,w:14,col:'#ff6b1a',n:'Rakete!'}};
+const RPU={magnet:{d:8,w:26,col:'#d62828',n:'Magnet!'},schild:{d:10,w:20,col:'#1f9d55',n:'Schutzschild!'},x2:{d:10,w:20,col:'#e8a000',n:'Doppelte Punkte!'},feder:{d:10,w:20,col:'#2f9fe0',n:'Sprungfedern!'},rakete:{d:6,w:14,col:'#ff6b1a',n:'Rakete!'},pflaster:{d:1,w:0,col:'#e0559a',n:'Pflaster!'}};
 const RPU_P=.1;
 function rFresh(){return{phase:'menu',t:0,dist:0,v:9,lane:1,x:0,y:0,vy:0,gnd:0,duck:0,dk:0,coins:0,pts:0,ptsF:0,obs:[],cns:[],pks:[],nextZ:28,shield:0,magnet:0,x2:0,feder:0,rakete:0,grace:0,camUp:0,
   chase:0,intro:0,stT:0,stum:0,wob:0,det:-6,detX:1,detSide:1,halt:0,lastPu:'',deadT:0,dead:'',camX:0,cam:0,fx:[],mile:500,unl0:[],
-  segs:[{s:0,e:350,k:'gang',i:0}],deck:[],lastTh:'',stI:0,recD:0,recHit:false,thN:0,tkD:50,lastBox:0,cStr:0,cLast:-9,rain:0,rainT:0,lastRain:-999,vx:0,dark:0,cold:0,snow:0,br:[],brT:0}}
+  segs:[{s:0,e:350,k:'gang',i:0}],deck:[],lastTh:'',stI:0,recD:0,recHit:false,thN:0,tkD:50,lastBox:0,cStr:0,cLast:-9,rain:0,rainT:0,lastRain:-999,clouds:[],sneeze:0,pflaster:0,stamps:0,vx:0,dark:0,cold:0,snow:0,br:[],brT:0}}
 // dz: so viele Meter fährt die Kamera näher ans Wägeli heran (0 = weite Ansicht)
 function rSetView(w,h,cartY,horY,camX,zoom=1,camMax=3.1,dz=0){
   RP.w=w;RP.h=h;RP.f=w*1.02*RD/(2*AISLE)*zoom;
@@ -1148,7 +1191,10 @@ const STG={
     pcol:['#c81d2b','#2e9b4a','#ffd23f','#ffffff','#e63946','#1d6b33','#d4a017','#f4f1ea','#8e0e1d','#3f9b45'],banner:'X-MAS',bcol:['#2e9b4a','#1d6b33'],lights:true,tall:['baum','baum','wagen'],low:['geschenk','geschenk','banner'],aisles:['Guetzli','Lebkuchen','Deko','Grittibänz']},
   bayram:{n:'Bayram-Basar',welcome:'İyi Bayramlar!',bg:'#f1e6d6',back:'#e6d6bf',ceil:'#eadcc8',lamp:'#fff1d0',floor:['#f4ead8','#e4d3b6'],wall:'#c9b79c',upper:'#efe3d0',stripe:'#14918c',edge:'#d4a017',
     pcol:['#d4a017','#c8102e','#14918c','#7cb518','#f4a6c8','#f4f1ea','#a0521b','#e9c46a','#8e0e1d','#2a9d8f'],banner:'BAYRAM',bcol:['#c8102e','#8e0e1d'],btxt:'#ffd23f',lights:['#ffd23f','#ffb703','#fff1b8','#ff8c1a'],lstrip:'#d4a017',fener:true,
-    tall:['baklava','baklava','wagen'],low:['lokum','schwein','schwein','banner'],aisles:['Baklava','Lokum','Çay & Kahve','Süssigkeiten']}};
+    tall:['baklava','baklava','wagen'],low:['lokum','schwein','schwein','banner'],aisles:['Baklava','Lokum','Çay & Kahve','Süssigkeiten']},
+  drogerie:{n:'Drogerie & Apotheke',welcome:'Frisch gepudert!',bg:'#f1f6f5',back:'#e1edeb',ceil:'#edf4f3',lamp:'#ffffff',floor:['#fbfbfb','#e7f0ee'],wall:'#d6e6e2',upper:'#f2f7f6',stripe:'#2fb38a',edge:'#f6c9da',
+    pcol:['#f4a6c8','#ffffff','#8fd3c1','#e0559a','#c7b8ea','#2fb38a','#ffd6e5','#9ad0ec','#ff8fab','#f4f1ea'],banner:'BEAUTY -30%',bcol:['#e0559a','#b8336a'],btxt:'#ffffff',kreuz:true,
+    tall:['parfum','parfum','wagen'],low:['watte','shampoo','banner'],aisles:['Parfum','Pflege','Apotheke','Make-up']}};
 for(const k in STG)STG[k].pcold=STG[k].pcol.map(c=>shade(c,.72));
 // Welt an der Stelle zw (Meter seit Start). Die Reihenfolge wird pro Runde ausgelost, nie zweimal dieselbe hintereinander.
 // Abschnitt an der Stelle zw (Meter seit Start): {s: Anfang, e: Ende, k: Welt, i: Nummer}. Die Abschnitte werden pro Runde bei Bedarf ausgelost.
@@ -1157,7 +1203,7 @@ function stSeg(st,zw){
   while(g[g.length-1].e<=zw){
     const l=g[g.length-1];
     if(l.k==='gang'||(!l.chain&&Math.random()<TH_CHAIN)){
-      if(!st.deck||!st.deck.length)st.deck=['kuehl','nacht','markt','aktion','bayram'].concat(XMAS?['xmas']:[]).sort(()=>Math.random()-.5);
+      if(!st.deck||!st.deck.length)st.deck=['kuehl','nacht','markt','aktion','bayram','drogerie'].concat(XMAS?['xmas']:[]).sort(()=>Math.random()-.5);
       let j=st.deck.findIndex(x=>x!==st.lastTh);if(j<0)j=0;const k=st.deck.splice(j,1)[0];st.lastTh=k;
       g.push({s:l.e,e:l.e+TH_LEN,k,i:g.length,chain:l.k!=='gang'});
     }else g.push({s:l.e,e:l.e+GANG_LEN,k:'gang',i:g.length});
@@ -1205,6 +1251,10 @@ function rShelfSeg(c,side,si,za,zb,d,S,t){
     if(S.lights&&za<40)for(let q=Math.ceil((za+d)/.55)*.55-d;q<zb;q+=.55){const f=P(Xb,y+.03,q);if(!f)continue;const n=Math.round((q+d)/.55)+j;const lc=Array.isArray(S.lights)?S.lights:['#ff4d4d','#ffd23f','#4dd2ff','#7dff7a'];c.fillStyle=lc[n%lc.length];const a0=c.globalAlpha;c.globalAlpha=a0*(.55+.45*Math.sin(t*4+n));circle(c,f[0],f[1],Math.max(1.2,f[2]*.035));c.globalAlpha=a0}
   }
   if(S.lights)rQuad(c,[P(X,SHELF_H-.02,za),P(X,SHELF_H+.14,za),P(X,SHELF_H+.14,zb),P(X,SHELF_H-.02,zb)],S.lstrip||'#ffffff');
+  // Drogerie: leuchtende grüne Apothekenkreuze an der Wand über den Regalen
+  if(S.kreuz&&za<40&&(si+(side>0?2:0))%4===0){const zc=si*SEG-d+SEG/2;if(zc>RP.n+.5){
+    const q=(y0,y1,z0,z1,col)=>rQuad(c,[P(X,y0,z0),P(X,y1,z0),P(X,y1,z1),P(X,y0,z1)],col);
+    q(4.06,4.54,zc-.3,zc+.3,'rgba(47,179,138,.18)');q(4.12,4.48,zc-.07,zc+.07,'#2fb38a');q(4.25,4.35,zc-.19,zc+.19,'#2fb38a');}}
   // Bayram: farbige Laternen hängen über den Regalen
   if(S.fener&&za<44&&(si+(side>0?1:0))%3===0){const z=si*SEG-d+SEG/2,x=side*(AISLE-.85),top=P(x,CEIL,z),f=P(x,3.95,z);
     if(top&&f&&z>RP.n+.5){c.strokeStyle='#8a6d2f';c.lineWidth=Math.max(1,f[2]*.012);c.beginPath();c.moveTo(top[0],top[1]);c.lineTo(f[0],f[1]);c.stroke();c.save();c.translate(f[0],f[1]);const k=f[2]*.42;c.scale(k,k);drawFener(c,['#c8102e','#14918c','#d4a017','#8f50d9'][(si>>1)%4],t+si);c.restore()}}
@@ -1408,6 +1458,30 @@ function rObs(c,o,zr){
     if(rQuad(c,pts,'rgba(255,255,255,.96)')){c.strokeStyle='#c6d8e6';c.lineWidth=1.5;c.stroke();rQuad(c,hi,'rgba(214,233,248,.8)')}
     for(const [dx,dz] of [[.62,.1],[-.58,.5],[.5,1.05]]){const p=P(cx+dx*RL*.6,.01,zc+dz-.5);if(p){c.fillStyle='rgba(255,255,255,.95)';ell(c,p[0],p[1],p[2]*.07,p[2]*.025);c.fill()}}
     const m=P(cx+RL*.16,.15,zr+o.len*.9);if(m){c.save();c.translate(m[0],m[1]);c.rotate(-1.4);const k=m[2]*.62;c.scale(k,k);drawItem(c,'milch');c.restore()}
+  }else if(o.t==='shampoo'){
+    // ausgelaufenes Shampoo mit Seifenblasen
+    const zc=zr+o.len/2,pts=[],hi=[];
+    for(let k=0;k<24;k++){const a=k/24*Math.PI*2,wob=1+.13*Math.sin(a*3+o.z),x=Math.cos(a)*RL*.46*wob,z=Math.sin(a)*o.len*.5*wob;pts.push(P(cx+x,.01,zc+z));hi.push(P(cx+x*.5-.1,.012,zc+z*.45-.15))}
+    if(rQuad(c,pts,'rgba(244,166,200,.92)')){c.strokeStyle='#e0559a';c.lineWidth=1.5;c.stroke();rQuad(c,hi,'rgba(255,224,236,.85)')}
+    for(const [dx,dy,dz,r] of [[.5,.25,.2,.09],[-.45,.4,.6,.12],[.2,.6,1,.07],[-.15,.2,.1,.06]]){const p=P(cx+dx*RL*.6,dy+.05*Math.sin(R?R.t*3+dz*5:0),zc+dz-.5);if(p){c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=Math.max(1,p[2]*.012);c.beginPath();c.arc(p[0],p[1],p[2]*r,0,7);c.stroke();c.fillStyle='rgba(200,230,255,.25)';c.fill()}}
+    const m=P(cx+RL*.16,.12,zr+o.len*.9);if(m){c.save();c.translate(m[0],m[1]);c.rotate(-1.45);const k=m[2]*.5;c.scale(k,k);
+      c.fillStyle='#e0559a';rr(c,-.16,-.2,.32,.5,.07);c.fill();c.fillStyle='#ffffff';rr(c,-.08,-.33,.16,.14,.03);c.fill();c.fillStyle='rgba(255,255,255,.85)';rr(c,-.1,-.05,.2,.18,.03);c.fill();c.restore()}
+  }else if(o.t==='parfum'){
+    // Tester-Stand mit Parfum-Pyramide
+    rShadow(c,cx-hw,cx+hw,z0,z1);
+    const r=rBox(c,cx-hw,cx+hw,0,.75,z0,z1,'#ffffff','#f3f5f8','#dfe3ea');
+    if(r&&r.h>4){c.fillStyle='#e0559a';c.fillRect(r.x,r.y+r.h*.1,r.w,r.h*.12);rText(c,'TESTER',r.x+r.w/2,r.y+r.h*.6,Math.min(r.h*.3,r.w*.17),'#b8336a')}
+    const gl=[['rgba(244,166,200,.92)','rgba(255,214,229,.95)','rgba(214,120,166,.92)'],['rgba(199,184,234,.92)','rgba(228,220,248,.95)','rgba(160,140,210,.92)'],['rgba(143,211,193,.92)','rgba(200,238,226,.95)','rgba(100,180,160,.92)']];
+    for(let k=0;k<3;k++){const y=.75+k*.4,w=hw*(.92-k*.22),za=z0+.05+k*.07,zb=z1-.05-k*.07;if(zb<=za)continue;
+      const b=rBox(c,cx-w,cx+w,y,y+.32,za,zb,gl[k][0],gl[k][1],gl[k][2]);if(b&&b.h>3){c.fillStyle='rgba(255,255,255,.55)';c.fillRect(b.x+b.w*.1,b.y+b.h*.15,Math.max(1,b.w*.06),b.h*.7)}
+      rBox(c,cx-w*.35,cx+w*.35,y+.32,y+.4,za+.05,Math.max(za+.06,zb-.05),'#d4a017','#f2c94c','#b8860b')}
+  }else if(o.t==='watte'){
+    // Kartons mit Wattepads und Pflaster
+    rShadow(c,cx-hw,cx+hw,z0,z1);
+    const r=rBox(c,cx-hw,cx+hw,0,.42,z0,z1,'#ffffff','#f6f8fb','#dfe3ea');
+    if(r&&r.h>4){c.fillStyle='#8fd3c1';c.fillRect(r.x,r.y+r.h*.78,r.w,r.h*.14);rText(c,'WATTE',r.x+r.w/2,r.y+r.h*.42,Math.min(r.h*.42,r.w*.17),'#2fb38a')}
+    const r2=rBox(c,cx-hw*.8,cx+hw*.7,.42,.66,Math.max(z0,zr+.12),z1-.12,'#f4a6c8','#ffd6e5','#e0559a');
+    if(r2&&r2.h>4)rText(c,'PFLASTER',r2.x+r2.w/2,r2.y+r2.h*.55,Math.min(r2.h*.45,r2.w*.12),'#ffffff');
   }else if(o.t==='banner'){
     const A=P(cx-hw,1.9,zr),B=P(cx+hw,1.18,zr);
     if(A&&B){
@@ -1431,6 +1505,14 @@ function drawFener(c,col,t){
   c.strokeStyle='#b8860b';c.lineWidth=.035;c.beginPath();c.moveTo(-.32,.42);c.lineTo(.32,.42);c.moveTo(0,.14);c.lineTo(0,.72);c.stroke();
   c.fillStyle='#b8860b';poly(c,[[-.22,.72],[.22,.72],[.12,.82],[-.12,.82]]);c.fill();c.fillRect(-.02,.82,.04,.12);circle(c,0,.97,.035);
 }
+// Treue-Stempel der Drogerie
+function drawStempel(c,t){
+  c.save();c.rotate(Math.sin(t*2)*.15);
+  c.fillStyle='#ffffff';rr(c,-.19,-.14,.38,.28,.04);c.fill();c.strokeStyle='#2fb38a';c.lineWidth=.025;c.stroke();
+  c.strokeStyle='#e0559a';c.lineWidth=.022;c.beginPath();c.arc(0,0,.095,0,7);c.stroke();
+  c.fillStyle='#e0559a';c.beginPath();c.moveTo(0,.05);c.bezierCurveTo(-.08,0,-.055,-.07,0,-.03);c.bezierCurveTo(.055,-.07,.08,0,0,.05);c.fill();
+  c.restore();
+}
 // Bayram-Harçlık: Umschlag mit Geld, +5 Rp
 function drawZarf(c){
   c.fillStyle='#fff7e6';rr(c,-.2,-.13,.4,.27,.03);c.fill();c.strokeStyle='#c8102e';c.lineWidth=.025;c.stroke();
@@ -1444,10 +1526,10 @@ function drawBaenz(c){
   c.fillStyle='#3b2412';circle(c,-.03,-.14,.014);circle(c,.03,-.14,.014);circle(c,0,0,.014);circle(c,0,.06,.014);
   c.fillStyle='rgba(255,255,255,.85)';for(const [x,y] of [[-.05,-.2],[.04,-.06],[-.04,.08],[.06,.1]])circle(c,x,y,.01);
 }
-function rCoin(c,k,zr,t){
+function rCoin(c,k,zr,t,st){
   const p=rProj((k.l-1)*RL,k.y,zr);if(!p)return;
   const a=Math.min(clamp((RFAR-zr)/12,0,1),clamp((zr+1.5)/1,0,1));if(a<=0)return;
-  c.save();c.globalAlpha=a;c.translate(p[0],p[1]);const s=p[2]*1.35;c.scale(s,s);if(k.b){c.scale(1.3,1.3);if(k.b==='h')drawZarf(c);else drawBaenz(c)}else drawPickup(c,'coin',t*4+k.z);c.restore();
+  c.save();c.globalAlpha=a;c.translate(p[0],p[1]);const s=p[2]*1.35;c.scale(s,s);if(k.b){c.scale(1.3,1.3);if(k.b==='h')drawZarf(c);else if(k.b==='s')drawStempel(c,t+k.z);else drawBaenz(c)}else{if(!k.w&&st)k.w=st.segs?stOf(st,k.z):'gang';drawPickup(c,'coin',t*4+k.z,k.w)}c.restore();
 }
 function rPk(c,k,zr,t){
   const p=rProj((k.l-1)*RL,(k.y||.7)+.08*Math.sin(t*3),zr);if(!p)return;
@@ -1486,6 +1568,15 @@ function rGate(c,s,zr){
   c.strokeStyle='#8a93a3';c.lineWidth=Math.max(1,A[2]*.014);c.beginPath();c.moveTo(t1[0],t1[1]);c.lineTo(t1[0],A[1]);c.moveTo(A[0]+w-(t1[0]-A[0]),t1[1]);c.lineTo(A[0]+w-(t1[0]-A[0]),A[1]);c.stroke();
   c.fillStyle=S.stripe;rr(c,A[0],A[1],w,h,h*.2);c.fill();c.fillStyle='rgba(255,255,255,.9)';c.fillRect(A[0]+h*.15,A[1]+h*.8,w-h*.3,h*.07);
   rText(c,S.n,A[0]+w/2,A[1]+h*.45,Math.min(h*.5,w*1.6/Math.max(8,S.n.length)),'#fff');c.globalAlpha=1;
+}
+// rosa Parfumwolke über einer Spur
+function rCloud(c,k,zr,t){
+  const p=rProj((k.l-1)*RL,1.05+.08*Math.sin(t*1.7+k.ph),zr);if(!p)return;
+  const a=Math.min(clamp((RFAR-zr)/12,0,1),clamp((zr+.5)/1.5,0,1));if(a<=0)return;
+  c.save();c.translate(p[0],p[1]);const s=p[2];c.globalAlpha=a*.55;
+  for(const [x,y,r] of [[-.38,.05,.3],[-.1,-.14,.36],[.25,-.06,.32],[.42,.1,.24],[0,.14,.3],[-.25,.18,.22]]){c.fillStyle=y<0?'#ffc2dd':'#f79cc8';circle(c,(x+.04*Math.sin(t*2+k.ph+x*4))*s,y*s,r*s)}
+  c.globalAlpha=a*.9;c.fillStyle='#ffffff';for(let i=0;i<4;i++){const an=t*1.5+i*1.6+k.ph;circle(c,Math.cos(an)*.45*s,Math.sin(an*1.3)*.22*s,Math.max(1,.03*s))}
+  c.restore();c.globalAlpha=1;
 }
 // persönliche Rekord-Linie: karierter Streifen am Boden und gelbes Banner
 function rRec(c,d,zr){
@@ -1645,9 +1736,10 @@ function rRender(c,w,h,st,cartY,horY,zoom,camMax,dz=0){
     const al=STG[stOf(st,zw)].aisles;list.push([z,3,al[mod(Math.round((zw-20)/45),al.length)],z,z>.15]);
   }
   if(st.segs){stSeg(st,st.dist+RFAR);for(const g of st.segs){const z=g.s-st.dist;if(g.i>0&&z>RP.n+.6&&z<RFAR)list.push([z,4,g.k,z,z>.15])}}
+  for(const k of st.clouds||[])if(!k.hit){const zr=k.z-st.dist;if(zr<RFAR&&zr>RP.n+.3)list.push([zr,6,k,zr,zr>.15])}
   if(st.recD>=50&&!st.recHit){const z=st.recD-st.dist;if(z>RP.n+.4&&z<RFAR)list.push([z,5,st.recD,z,z>.15])}
   list.sort((a,b)=>b[0]-a[0]);
-  const one=e=>{if(e[1]===0)rObs(c,e[2],e[3]);else if(e[1]===1)rCoin(c,e[2],e[3],st.t);else if(e[1]===2)rPk(c,e[2],e[3],st.t);else if(e[1]===3)rSign(c,e[2],e[3]);else if(e[1]===4)rGate(c,e[2],e[3]);else rRec(c,e[2],e[3])};
+  const one=e=>{if(e[1]===0)rObs(c,e[2],e[3]);else if(e[1]===1)rCoin(c,e[2],e[3],st.t,st);else if(e[1]===2)rPk(c,e[2],e[3],st.t);else if(e[1]===3)rSign(c,e[2],e[3]);else if(e[1]===4)rGate(c,e[2],e[3]);else if(e[1]===5)rRec(c,e[2],e[3]);else rCloud(c,e[2],e[3],st.t)};
   for(const e of list)if(e[4])one(e);
   rCart(c,st);
   for(const e of list)if(!e[4])one(e);
@@ -1657,7 +1749,7 @@ function rRender(c,w,h,st,cartY,horY,zoom,camMax,dz=0){
 // Spiellogik Runner
 // Power-up auslosen (nie zweimal dasselbe hintereinander)
 function rPick(){
-  const ks=Object.keys(RPU).filter(k=>k!==R.lastPu);let x=Math.random()*ks.reduce((a,k)=>a+RPU[k].w,0);
+  const ks=Object.keys(RPU).filter(k=>k!==R.lastPu&&RPU[k].w>0);let x=Math.random()*ks.reduce((a,k)=>a+RPU[k].w,0);
   for(const k of ks){x-=RPU[k].w;if(x<0)return R.lastPu=k}
   return R.lastPu=ks[0];
 }
@@ -1696,9 +1788,11 @@ function rRow(z,lv){
   else{const t=rnd(LW);add(L3[0],t);add(L3[1],Math.random()<.6?t:rnd(LW));add(L3[2],rnd(LW))}
   // Melonen rollen ohnehin über alle Spuren: höchstens eine pro Reihe
   {let m=0;for(const o of R.obs)if(o.z===z&&o.t==='melone'&&m++>0){o.t='pfuetze';o.len=OLEN.pfuetze;delete o.x}}
-  if(free.length&&Math.random()<.6){const l=rnd(free),b=(S===STG.xmas||S===STG.bayram)&&Math.random()<.5,bk=S===STG.bayram?'h':1;for(let k=0;k<6;k++)R.cns.push({z:z-4+k*1.4,l,y:.6,b:b&&k===3?bk:0})}
-  else if(Math.random()<.45){const o=R.obs.find(o=>o.z===z&&o.x==null&&(o.t==='karton'||o.t==='pfuetze'||o.t==='truhe'||o.t==='geschenk'||o.t==='lokum'||o.t==='schwein'));if(o)for(let k=0;k<5;k++){const u=k/4;R.cns.push({z:z-2.6+u*(o.len+4.4),l:o.l,y:.6+1.05*Math.sin(Math.PI*u)})}}
-  if(free.length&&R.dist>120&&Math.random()<RPU_P)R.pks.push({z:z+maxLen+3,l:rnd(free),t:rPick(),y:.7});
+  if(free.length&&Math.random()<.6){const l=rnd(free),b=(S===STG.xmas||S===STG.bayram||S===STG.drogerie)&&Math.random()<.5,bk=S===STG.bayram?'h':S===STG.drogerie?'s':1;for(let k=0;k<6;k++)R.cns.push({z:z-4+k*1.4,l,y:.6,b:b&&k===3?bk:0})}
+  else if(Math.random()<.45){const o=R.obs.find(o=>o.z===z&&o.x==null&&(o.t==='karton'||o.t==='pfuetze'||o.t==='truhe'||o.t==='geschenk'||o.t==='lokum'||o.t==='schwein'||o.t==='watte'||o.t==='shampoo'));if(o)for(let k=0;k<5;k++){const u=k/4;R.cns.push({z:z-2.6+u*(o.len+4.4),l:o.l,y:.6+1.05*Math.sin(Math.PI*u)})}}
+  // Drogerie: Parfumwolken in freien Spuren (Niesen), Pflaster als eigenes Power-up
+  if(S===STG.drogerie&&free.length&&Math.random()<.4)R.clouds.push({z,l:rnd(free),ph:Math.random()*6});
+  if(free.length&&R.dist>120&&Math.random()<(S===STG.drogerie?.14:RPU_P))R.pks.push({z:z+maxLen+3,l:rnd(free),t:S===STG.drogerie&&Math.random()<.55?'pflaster':rPick(),y:.7});
   else if(free.length&&z>200&&z-R.lastBox>350&&Math.random()<.045){R.lastBox=z;R.pks.push({z:z+maxLen+3,l:rnd(free),t:'box',y:.75})}
   return maxLen;
 }
@@ -1763,6 +1857,7 @@ function pfiff(){
 // Stolpern: beim ersten Mal jagt dich der Detektiv, stolperst du wieder bevor er aufgibt, bist du erwischt
 function rStumble(t){
   if(R.stT>0)return false;
+  if(R.pflaster>0){R.pflaster=0;R.stT=.6;R.wob=.3;R.fx.push({txt:'Pflaster hilft!',col:'#e0559a',age:0});snd(520,.15,'triangle',.05,780);return false}
   R.stT=.6;R.stum=.5;R.wob=.5;bump(.2);
   snd(300,.12,'square',.05,140);setTimeout(()=>snd(180,.12,'square',.04,110),90);
   try{navigator.vibrate&&navigator.vibrate(50)}catch(_){}
@@ -1800,7 +1895,9 @@ function rAirCoins(d){
 }
 function rPower(t){
   if(t==='box'){openBox();return}
-  taskUp('wp',1);const u=RPU[t];R.fx.push({txt:u.n,col:u.col,age:0});
+  taskUp('wp',1);
+  if(t==='pflaster'){if(R.chase>0){R.chase=0;R.fx.push({txt:'Pflaster! Detektiv gibt auf',col:'#e0559a',age:0})}else{R.pflaster=1;R.fx.push({txt:'Pflaster!',col:'#e0559a',age:0})}arp([659,880,1319],70);return}
+  const u=RPU[t];R.fx.push({txt:u.n,col:u.col,age:0});
   if(t==='magnet'){R.magnet=u.d;arp([440,660,880],60)}
   else if(t==='schild'){R.shield=u.d;arp([523,784,1047],70)}
   else if(t==='x2'){R.x2=u.d;arp([660,880,1320],60)}
@@ -1816,6 +1913,12 @@ function openBox(){
   else if(r<.42){ST.bonus=(ST.bonus||0)+75;msg='Jackpot: +75 Rp!';arp([784,988,1175,1568,1976],60,.06)}
   else{const n=15+Math.floor(Math.random()*16);ST.bonus=(ST.bonus||0)+n;msg=`+${n} Rp`;arp([659,880,1175],60)}
   saveST();showBanner('Mystery-Box: '+msg);confetti();R.fx.push({txt:'Mystery-Box!',col:'#8f50d9',age:0});
+}
+// Parfumwolke: Hatschi! Kurzer ungewollter Hüpfer, das Bild wird kurz rosa
+function rSneeze(){
+  R.fx.push({txt:'Hatschi!',col:'#e0559a',age:0});R.sneeze=.8;R.wob=Math.max(R.wob,.3);
+  if(R.rakete<=0&&R.y<=R.gnd+.01){R.vy=6;R.y+=.001;R.duck=0}
+  try{if(AC){noiseHit(AC.currentTime+.01,1500,.22,.09,'bandpass');snd(600,.18,'sine',.04,250)}}catch(_){}
 }
 // Rappen-Regen: Belohnung für eine lange Rappen-Serie
 const RAIN_AT=35,RAIN_T=5,RAIN_GAP=1000;
@@ -1842,13 +1945,13 @@ function rUpdate(dt){
   if(R.phase!=='play')return;
   rDetMove(dt);
   const dec=k=>R[k]=Math.max(0,R[k]-dt);
-  ['stum','wob','stT','intro','chase','magnet','x2','feder','grace','shield','rain'].forEach(dec);
+  ['stum','wob','stT','intro','chase','magnet','x2','feder','grace','shield','rain','sneeze'].forEach(dec);
   // Tempo: 9 m/s am Start, ca. 13 bei 700 m, 16 bei 1500 m, gegen 20 hin
   R.v=(9+11*(1-Math.exp(-R.dist/1500)))*(1-.35*R.stum/.5);
   const step=R.v*dt,mul=R.x2>0?2:1;R.dist+=step;R.ptsF+=step*mul;R.pts=Math.floor(R.ptsF);
   // Welt: Begrüssung beim Wechsel, Licht, Kälte, Schnee
   const sg=stSeg(R,R.dist),here=sg.k,si=sg.i;
-  if(si!==R.stI){R.stI=si;showBanner(STG[here].welcome);arp([659,784,988,1319],90,.05);if(here!=='gang')taskUp('ww',++R.thN)}
+  if(si!==R.stI){R.stI=si;showBanner(STG[here].welcome);arp([659,784,988,1319],90,.05);if(here!=='gang')taskUp('ww',++R.thN);if(here==='drogerie')R.stamps=0}
   if(R.dist>=R.tkD){R.tkD+=50;taskUp('wd',Math.floor(R.dist))}
   if(!R.recHit&&R.recD>=50&&R.dist>R.recD){R.recHit=true;confetti();showBanner('Neuer Rekord!');arp([784,988,1175,1568],90,.06)}
   if(R.rain>0){R.rainT-=dt;while(R.rainT<=0){R.rainT+=.12;R.cns.push({z:R.dist+14+Math.random()*6,l:Math.floor(Math.random()*3),y:.6+Math.random()*1.2,rain:1})}}
@@ -1885,7 +1988,7 @@ function rUpdate(dt){
   if(R.rakete<=0&&R.grace<=0)for(const o of R.obs){
     if(o.gone||o.t==='rampe')continue;const zr=o.z-R.dist;if(zr>.45||zr+o.len<-.45)continue;
     if(Math.abs(R.x-obX(o))>RL*.6)continue;
-    if(o.t==='pfuetze'){if(R.y<.1&&!o.slip){o.slip=true;if(rStumble('Ausgerutscht!'))return}continue}
+    if(o.t==='pfuetze'||o.t==='shampoo'){if(R.y<.1&&!o.slip){o.slip=true;if(rStumble('Ausgerutscht!'))return}continue}
     let hit;
     if(o.t==='banner')hit=R.y<1.9&&R.y+(R.duck>0?.9:1.45)>1.18;
     else if(o.t==='wagen')hit=R.y<WTOP-.3;
@@ -1898,10 +2001,16 @@ function rUpdate(dt){
   for(const k of R.cns){
     if(k.got)continue;const zr=k.z-R.dist;if(zr<-.8||zr>7)continue;
     const near=zr<.55&&zr>-.55&&Math.abs(R.x-(k.l-1)*RL)<RL*.55&&Math.abs(R.y+.6-k.y)<.75;
-    if(near||(R.magnet>0&&zr<6)){k.got=true;const n=k.b?5:1;R.coins+=n;ST.coins+=n;R.ptsF+=5*n*mul;taskUp('wc',n);
+    if(near||(R.magnet>0&&zr<6)){k.got=true;const n=k.b&&k.b!=='s'?5:1;R.coins+=n;ST.coins+=n;R.ptsF+=5*n*mul;taskUp('wc',n);
       if(!k.rain&&R.rain<=0){if(R.t-R.cLast>2)R.cStr=0;R.cStr++;R.cLast=R.t;if(R.cStr===20||R.cStr===30)R.fx.push({txt:`Serie ${R.cStr}!`,col:'#c48a00',age:0});if(R.cStr>=RAIN_AT&&R.dist-R.lastRain>RAIN_GAP)rRain()}
-      if(k.b){R.fx.push(k.b==='h'?{txt:'Bayram-Harçlık +5 Rp',col:'#c8102e',age:0}:{txt:'Grittibänz +5 Rp',col:'#a0521b',age:0});arp([784,988,1175,1568],60,.05)}else{snd(1320,.05,'square',.03);setTimeout(()=>snd(1760,.08,'square',.03),45)}}
+      if(k.b==='s'){R.stamps++;if(R.stamps>=5){R.stamps=0;R.coins+=15;ST.coins+=15;R.ptsF+=75*mul;taskUp('wc',15);R.fx.push({txt:'Treuekarte voll! +15 Rp',col:'#2fb38a',age:0});confetti();arp([784,988,1175,1568,1976],60,.06)}else{R.fx.push({txt:`Stempel ${R.stamps}/5`,col:'#e0559a',age:0});arp([880,1175],60,.04)}}
+      else if(k.b){R.fx.push(k.b==='h'?{txt:'Bayram-Harçlık +5 Rp',col:'#c8102e',age:0}:{txt:'Grittibänz +5 Rp',col:'#a0521b',age:0});arp([784,988,1175,1568],60,.05)}else{snd(1320,.05,'square',.03);setTimeout(()=>snd(1760,.08,'square',.03),45)}}
   }
+  for(const k of R.clouds){
+    if(k.hit)continue;const zr=k.z-R.dist;
+    if(zr<.5&&zr>-.5&&Math.abs(R.x-(k.l-1)*RL)<RL*.6&&R.y<1.6){k.hit=true;rSneeze()}
+  }
+  R.clouds=R.clouds.filter(k=>k.z-R.dist>-RD);
   for(const k of R.pks){
     if(k.got)continue;const zr=k.z-R.dist;
     if(zr<.6&&zr>-.6&&Math.abs(R.x-(k.l-1)*RL)<RL*.6&&Math.abs(R.y+.7-(k.y||.7))<.9){k.got=true;rPower(k.t)}
@@ -1950,10 +2059,11 @@ function rDraw(){
   rRender(ctx,W,H,R,H*.83,H*.36,1.25,undefined,R.cam*CAM_DZ);
   ctx.setTransform(dpr,0,0,dpr,0,0);
   rWorldFx();
+  if(R.sneeze>0){ctx.fillStyle=`rgba(255,160,205,${.3*Math.min(1,R.sneeze)})`;ctx.fillRect(0,0,W,H)}
   for(const f of R.fx){ctx.globalAlpha=clamp(1-f.age,0,1);ctx.lineWidth=5;txt(f.txt,W/2,H*.48-Math.max(0,f.age)*40+(f.dy||0)*U,U*.45,f.col,'#fff');ctx.globalAlpha=1}
   // aktive Power-ups mit Restzeit
   let hx=10,hy=10;
-  for(const t of ['rakete','feder','x2','magnet','schild']){
+  for(const t of ['rakete','feder','x2','magnet','schild','pflaster']){
     const v=R[t==='schild'?'shield':t];if(!(v>0))continue;
     if(hx+74>W-6){hx=10;hy+=36}
     ctx.fillStyle='rgba(255,255,255,.88)';rr(ctx,hx,hy,70,30,15);ctx.fill();
@@ -1976,7 +2086,7 @@ const MODES={
   band:{n:'Bandgumper',d:'Hüpf über die Kassenbänder',intro:'Hüpf vom Boden über die Kassenbänder und lande nur auf freien Stellen. Fahr nicht übers Bandende hinaus!',
     help:'Tippen, Leertaste oder Pfeil hoch = springen. Rappen geben +5 Punkte. Power-ups: Lupe zeigt freie Stellen, Sanduhr bremst alle Bänder, Magnet zieht Rappen an, Schutzschild rettet dich einmal. Auf dem Warentrenner (BM) kannst du sicher landen. Ab 4 schnellen Sprüngen in Folge gibt\'s eine Combo. Jede Combo bringt einen Freeze, danach alle 4 weiteren sauberen Sprünge wieder einen (max. 3). Die gelbe Linie zeigt dein Rekord-Band.'},
   wagen:{n:'Wägelirase',d:'Rase im Wägeli durch die Gänge',intro:'Dein Wägeli rast durch die Gänge. Wisch nach links oder rechts zum Ausweichen, nach oben zum Springen und nach unten zum Ducken.',
-    help:'Wischen oder Pfeiltasten: ← → Spur wechseln, ↑ springen (oder tippen), ↓ ducken. Über Kartons springen, unter Aktions-Schildern ducken, Regalen und Wägeli ausweichen. Über die gelben Rampen fährst du aufs Dach der Wägeli-Schlangen. Streifst du seitlich ein Hindernis oder rutschst in einer Milchpfütze aus, stolperst du und der Ladendetektiv jagt dich. Stolperst du nochmals, bevor er aufgibt, bist du erwischt. Jeder Meter gibt 1 Punkt, Rappen +5. Power-ups: Magnet zieht Rappen an, Schutzschild rettet dich einmal (hält 10 Sekunden), x2 verdoppelt die Punkte, Sprungfedern springen sogar über Regale, die Rakete fliegt über alles. Nach 350 m kommt der erste Themenbereich, danach wechseln sich Themenbereiche und Hauptgang ab: In der Kühlecke ist es rutschig, beim Night Shopping siehst du nur, was dein Scheinwerfer zeigt, auf dem Markt rollen Melonen, am Aktionstag wechseln Kunden die Spur und im Bayram-Basar gibt es Harçlık-Umschläge (+5 Rp). Im Shop gibt es Wägeli-Farben, Hüte und den Start-Schild; nach einem Unfall kannst du einmal pro Runde für 50 Rp weiterfahren. Die violette Mystery-Box enthält Rappen, einen Start-Schild oder einen seltenen Hut. Sammelst du 35 Rappen am Stück, gibt es einen Rappen-Regen. Das gelbe Banner zeigt deinen Rekord.'}};
+    help:'Wischen oder Pfeiltasten: ← → Spur wechseln, ↑ springen (oder tippen), ↓ ducken. Über Kartons springen, unter Aktions-Schildern ducken, Regalen und Wägeli ausweichen. Über die gelben Rampen fährst du aufs Dach der Wägeli-Schlangen. Streifst du seitlich ein Hindernis oder rutschst in einer Milchpfütze aus, stolperst du und der Ladendetektiv jagt dich. Stolperst du nochmals, bevor er aufgibt, bist du erwischt. Jeder Meter gibt 1 Punkt, Rappen +5. Power-ups: Magnet zieht Rappen an, Schutzschild rettet dich einmal (hält 10 Sekunden), x2 verdoppelt die Punkte, Sprungfedern springen sogar über Regale, die Rakete fliegt über alles. Nach 350 m kommt der erste Themenbereich, danach wechseln sich Themenbereiche und Hauptgang ab: In der Kühlecke ist es rutschig, beim Night Shopping siehst du nur, was dein Scheinwerfer zeigt, auf dem Markt rollen Melonen, am Aktionstag wechseln Kunden die Spur, im Bayram-Basar gibt es Harçlık-Umschläge (+5 Rp) und in der Drogerie lassen dich Parfumwolken niesen; dort gibt es Pflaster gegen den Detektiv und Treue-Stempel (5 Stempel = +15 Rp). Im Shop gibt es Wägeli-Farben, Hüte und den Start-Schild; nach einem Unfall kannst du einmal pro Runde für 50 Rp weiterfahren. Die violette Mystery-Box enthält Rappen, einen Start-Schild oder einen seltenen Hut. Sammelst du 35 Rappen am Stück, gibt es einen Rappen-Regen. Das gelbe Banner zeigt deinen Rekord.'}};
 function previewBand(c,w,h){
   const u=h/3.2,tile=u*.9;
   for(let y=0;y<h;y+=tile)for(let x=0;x<w;x+=tile){c.fillStyle=mod(Math.round(x/tile)+Math.round(y/tile),2)?'#e9e4da':'#f4f0e8';c.fillRect(x,y,tile+1,tile+1)}
@@ -2013,7 +2123,7 @@ function drawModePreviews(){
   });
 }
 // "Was ist neu"-Fenster: erscheint einmal pro Version automatisch
-const NEWS_V='2.4';
+const NEWS_V='2.5';
 // Versionsnummer an allen Stellen aus NEWS_V, damit Link und Fenster nie auseinanderlaufen
 $('newsLink').textContent='Was ist neu? · Version '+NEWS_V;document.querySelector('#newsT .ver').textContent=NEWS_V;
 function showNews(){$('news').hidden=false;setTimeout(()=>{try{$('newsOk').focus()}catch(_){}},50)}
