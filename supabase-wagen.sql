@@ -9,7 +9,7 @@ create table if not exists public.scores_wagen (
   n text not null check (char_length(n) between 1 and 12),
   s integer not null check (s between 1 and 2000000),
   b integer not null check (b between 1 and 500000),
-  c text not null default 'nuss' check (c in ('nuss','mand','baum','zitr','rueb')),
+  c text not null default 'nuss' check (c in ('nuss','mand','baum','zitr','rueb','chri','brok')),
   created_at timestamptz not null default now(),
   -- Punkte sind mindestens die Meter und höchstens etwa 5-mal so viel
   constraint scores_wagen_plausibel check (s >= b and s <= b * 5 + 50)

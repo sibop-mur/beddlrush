@@ -31,6 +31,7 @@ Aufs iPhone als App: Link in Safari öffnen → Teilen → Zum Home-Bildschirm.
 | `sw.js` | Offline-Modus |
 | `supabase.sql` | Datenbank-Tabelle für die Rangliste (Bandgumper) |
 | `supabase-wagen.sql` | Datenbank-Tabelle für die Rangliste (Wägelirase) |
+| `supabase-update-2.1.sql` | Update für bestehende Ranglisten: erlaubt die neuen Figuren Chriesi und Brokkoli |
 | `ANLEITUNG.md` | Kurzanleitung |
 
 Einrichtung der gemeinsamen Rangliste: siehe [ANLEITUNG.md](ANLEITUNG.md).

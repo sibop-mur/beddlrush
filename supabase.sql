@@ -9,7 +9,7 @@ create table if not exists public.scores (
   n text not null check (char_length(n) between 1 and 12),
   s integer not null check (s between 1 and 1000000),
   b integer not null check (b between 1 and 100000),
-  c text not null default 'nuss' check (c in ('nuss','mand','baum','zitr','rueb')),
+  c text not null default 'nuss' check (c in ('nuss','mand','baum','zitr','rueb','chri','brok')),
   created_at timestamptz not null default now(),
   -- mehr als 25 Punkte pro Band sind im Spiel nicht möglich
   constraint scores_plausibel check (s <= b * 25 + 50)

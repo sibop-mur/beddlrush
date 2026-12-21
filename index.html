@@ -108,24 +108,28 @@ ol li canvas{width:22px;height:22px}
           <button class="mode" type="button" disabled><canvas aria-hidden="true"></canvas><b>Bald</b><small>Neues Spiel kommt</small></button>
           <button class="mode" type="button" disabled><canvas aria-hidden="true"></canvas><b>Bald</b><small>Neues Spiel kommt</small></button>
         </div>
-        <button id="newsLink" type="button">Was ist neu? · Version 2.0</button>
+        <button id="newsLink" type="button">Was ist neu? · Version 2.1</button>
       </div>
     </div>
     <div id="news" role="dialog" aria-modal="true" aria-labelledby="newsT" hidden>
       <div class="card">
-        <h2 id="newsT">Was ist neu <span class="ver">2.0</span></h2>
-        <h3>Neu</h3>
+        <h2 id="newsT">Was ist neu <span class="ver">2.1</span></h2>
+        <h3>Wägelirase</h3>
         <ul>
-          <li><b>Spielauswahl</b> beim Start, mit Vorschaubildern</li>
-          <li><b>Wägelirase (Beta):</b> Im Einkaufswagen durch die Gänge rasen. Wischen zum Ausweichen, Springen und Ducken.</li>
-          <li>Eigene Rangliste für den Wägelirase</li>
+          <li><b>Ladendetektiv:</b> Wer stolpert, wird gejagt. Zweimal stolpern und du bist erwischt!</li>
+          <li><b>Rampen:</b> Fahr hinauf und rase über das Dach der Wägeli-Schlangen</li>
+          <li>Neue Power-ups: <b>Rakete</b>, <b>Sprungfedern</b> und <b>doppelte Punkte</b></li>
+          <li>Fröhliches „Huiii!“ beim Springen</li>
         </ul>
-        <h3>Bandgumper (bisher BeddlRush)</h3>
+        <h3>Neue Figuren</h3>
         <ul>
-          <li>Neue Produkte: Kaffee, Banane, Eierschachtel, Joghurt</li>
-          <li>Warentrenner „BM“: sichere Landestelle</li>
-          <li>Freeze schon nach 4 schnellen Sprüngen</li>
-          <li>Mehr Abwechslung bei Produkten und Spezialbändern</li>
+          <li><b>Chriesi:</b> nur im Bandgumper (Combo 12)</li>
+          <li><b>Brokkoli:</b> nur im Wägelirase (100 Rappen in einer Runde)</li>
+        </ul>
+        <h3>Version 2.0</h3>
+        <ul>
+          <li>Spielauswahl mit dem neuen Spiel Wägelirase (Beta) und eigener Rangliste</li>
+          <li>Bandgumper: neue Produkte, Warentrenner „BM“, Freeze nach 4 Sprüngen</li>
         </ul>
         <button id="newsOk" type="button">Alles klar</button>
       </div>
@@ -165,12 +169,15 @@ let U=50,W=350,H=600,dpr=1;
 const CHARS={
   nuss:{n:'Erdnüssli'},
   mand:{n:'Mandarinli'},
-  baum:{n:'Baumnüssli',req:'500 Punkte in einer Runde',test:s=>s.bestPts>=500},
+  baum:{n:'Baumnüssli',req:'500 Punkte im Bandgumper',test:s=>s.bestPts>=500},
   zitr:{n:'Zitröneli',req:'Band 50 erreichen',test:s=>s.bestBand>=50},
-  rueb:{n:'Rüebli',req:'150 Rappen sammeln',test:s=>s.coins>=150}};
+  rueb:{n:'Rüebli',req:'150 Rappen sammeln',test:s=>s.coins>=150},
+  // diese zwei gibt es nur in ihrem eigenen Spiel
+  chri:{n:'Chriesi',req:'Combo 12 im Bandgumper',test:s=>s.bestCombo>=12},
+  brok:{n:'Brokkoli',req:'100 Rappen in einer Wägelirase-Runde',test:s=>s.bestRunCoins>=100}};
 let top=[];try{top=JSON.parse(localStorage.getItem('beddlrush-top'))||(JSON.parse(localStorage.getItem('kassensprung-top'))||[]).map(e=>({...e,b:e.s,s:e.s*10}))}catch(e){top=[]}
 const saveTop=()=>{try{localStorage.setItem('beddlrush-top',JSON.stringify(top))}catch(e){}};
-const ST={bestPts:0,bestBand:0,coins:0};
+const ST={bestPts:0,bestBand:0,coins:0,bestCombo:0,bestRunCoins:0};
 try{Object.assign(ST,JSON.parse(localStorage.getItem('beddlrush-stats'))||{})}catch(e){}
 top.forEach(e=>{ST.bestPts=Math.max(ST.bestPts,+e.s||0);ST.bestBand=Math.max(ST.bestBand,+e.b||0)});
 const saveST=()=>{try{localStorage.setItem('beddlrush-stats',JSON.stringify(ST))}catch(e){}};
@@ -368,7 +375,7 @@ function land(){
       else{S.slow=5;S.fx.push({kind:'txt',txt:'Zeitlupe!',col:'#7b4fd0',x:cx,y:p.i+.2,age:0});arp([1320,990,660],80)}
     }
   }
-  S.combo++;S.comboT=COMBO_T;
+  S.combo++;S.comboT=COMBO_T;if(S.combo>ST.bestCombo)ST.bestCombo=S.combo;
   // Freeze gibt es nur mit Combo: alle 4 sauberen, schnellen Band-Sprünge in Folge = 1 Freeze (erster also beim Combo-Start)
   if(hit<0&&!b.floor){
     S.streak++;
@@ -623,11 +630,20 @@ function drawPickup(c,t,spin){
   }
   const pulse=1+.06*Math.sin(spin*2);
   c.save();c.scale(pulse,pulse);
-  c.fillStyle={lupe:'#d4efff',uhr:'#ece0ff',magnet:'#ffe1e1',schild:'#d9f6e4'}[t];c.strokeStyle='#fff';c.lineWidth=.05;c.beginPath();c.arc(0,0,.27,0,7);c.fill();c.stroke();
+  c.fillStyle={lupe:'#d4efff',uhr:'#ece0ff',magnet:'#ffe1e1',schild:'#d9f6e4',rakete:'#ffe3cf',feder:'#dcefff',x2:'#fff0b3'}[t];c.strokeStyle='#fff';c.lineWidth=.05;c.beginPath();c.arc(0,0,.27,0,7);c.fill();c.stroke();
   c.lineCap='round';
   if(t==='lupe'){c.strokeStyle='#1d5f8a';c.lineWidth=.055;c.beginPath();c.arc(-.04,-.04,.11,0,7);c.stroke();c.lineWidth=.07;c.beginPath();c.moveTo(.05,.05);c.lineTo(.15,.15);c.stroke()}
   else if(t==='magnet'){c.strokeStyle='#d62828';c.lineWidth=.08;c.beginPath();c.moveTo(-.11,-.13);c.lineTo(-.11,-.01);c.arc(0,-.01,.11,Math.PI,0,true);c.lineTo(.11,-.13);c.stroke();c.strokeStyle='#9aa3b2';c.beginPath();c.moveTo(-.11,-.13);c.lineTo(-.11,-.18);c.moveTo(.11,-.13);c.lineTo(.11,-.18);c.stroke()}
   else if(t==='schild'){c.fillStyle='#1f9d55';c.beginPath();c.moveTo(0,-.18);c.lineTo(.15,-.12);c.lineTo(.13,.05);c.quadraticCurveTo(.07,.15,0,.19);c.quadraticCurveTo(-.07,.15,-.13,.05);c.lineTo(-.15,-.12);c.closePath();c.fill();c.fillStyle='#7ee2a8';c.beginPath();c.moveTo(0,-.13);c.lineTo(.1,-.09);c.lineTo(.09,.04);c.quadraticCurveTo(.05,.11,0,.14);c.closePath();c.fill()}
+  else if(t==='rakete'){c.save();c.rotate(.785);
+    c.fillStyle='#ff8c1a';poly(c,[[-.05,.12],[.05,.12],[0,.22]]);c.fill();c.fillStyle='#ffd23f';poly(c,[[-.03,.12],[.03,.12],[0,.18]]);c.fill();
+    c.fillStyle='#c81d2b';poly(c,[[-.06,.04],[-.12,.13],[-.05,.11]]);c.fill();poly(c,[[.06,.04],[.12,.13],[.05,.11]]);c.fill();
+    c.fillStyle='#eef1f5';c.beginPath();c.moveTo(-.06,.12);c.lineTo(-.06,-.06);c.quadraticCurveTo(0,-.2,.06,-.06);c.lineTo(.06,.12);c.closePath();c.fill();
+    c.fillStyle='#e63946';c.beginPath();c.moveTo(-.06,-.06);c.quadraticCurveTo(0,-.2,.06,-.06);c.closePath();c.fill();
+    c.fillStyle='#3a86ff';circle(c,0,.01,.03);c.restore()}
+  else if(t==='feder'){c.strokeStyle='#2f9fe0';c.lineWidth=.035;c.beginPath();c.moveTo(-.1,.14);for(let k=0;k<6;k++)c.lineTo(k%2?-.1:.1,.1-k*.045);c.lineTo(0,-.13);c.stroke();
+    c.fillStyle='#14213d';rr(c,-.13,-.18,.26,.05,.02);c.fill();rr(c,-.13,.13,.26,.05,.02);c.fill()}
+  else if(t==='x2'){c.save();c.scale(.01,.01);c.font='800 30px "Baloo 2",system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.lineWidth=6;c.strokeStyle='#14213d';c.strokeText('x2',0,1);c.fillStyle='#ff8c1a';c.fillText('x2',0,1);c.restore()}
   else{c.fillStyle='#7b4fd0';poly(c,[[-.12,-.16],[.12,-.16],[0,0]]);c.fill();poly(c,[[-.12,.16],[.12,.16],[0,0]]);c.fill();c.fillStyle='#ffd23f';poly(c,[[-.06,.13],[.06,.13],[0,.05]]);c.fill()}
   c.restore();
 }
@@ -666,6 +682,31 @@ function drawChar(c,type,dead){
     c.strokeStyle='#d36500';c.lineWidth=.05;[[.22,-.36,.4],[.42,-.3,.6],[.7,-.22,.3]].forEach(([y,x,w])=>{c.beginPath();c.moveTo(x,y);c.lineTo(x+w*.5,y);c.stroke()});
     c.fillStyle='rgba(255,255,255,.3)';ell(c,-.3,-.55,.16,.08,-.3);c.fill();
     face(c,0,-.32,.9,dead);
+  }else if(type==='chri'){
+    // zwei Kirschen an einem Stiel, die vordere hat das Gesicht
+    c.strokeStyle='#4e7d2a';c.lineWidth=.09;
+    c.beginPath();c.moveTo(-.28,-.6);c.quadraticCurveTo(-.12,-1.06,.26,-1.24);c.stroke();
+    c.beginPath();c.moveTo(.6,-.02);c.quadraticCurveTo(.58,-.72,.26,-1.24);c.stroke();
+    c.fillStyle='#3f9b45';ell(c,.56,-1.22,.3,.12,-.35);c.fill();
+    c.strokeStyle='#2d7a33';c.lineWidth=.04;c.beginPath();c.moveTo(.3,-1.16);c.lineTo(.82,-1.32);c.stroke();
+    c.fillStyle='#8e0e1d';circle(c,.6,.4,.5);c.fillStyle='#c8102e';circle(c,.6,.4,.44);
+    c.fillStyle='rgba(255,255,255,.35)';ell(c,.44,.22,.12,.06,-.6);c.fill();
+    if(!dead){c.fillStyle='#1d1d1d';circle(c,.5,.42,.055);circle(c,.72,.42,.055);c.strokeStyle='#3b0a10';c.lineWidth=.04;c.beginPath();c.arc(.61,.5,.08,.3,Math.PI-.3);c.stroke()}
+    c.fillStyle='#8e0e1d';circle(c,-.28,.1,.8);c.fillStyle='#d7263d';circle(c,-.28,.1,.72);
+    c.fillStyle='#b8142c';ell(c,-.28,-.6,.12,.05);c.fill();
+    c.fillStyle='rgba(255,255,255,.38)';ell(c,-.58,-.22,.2,.1,-.6);c.fill();
+    face(c,-.28,.12,.85,dead);
+  }else if(type==='brok'){
+    // Brokkoli: heller Stiel mit Gesicht, darüber die Röschen
+    const stem=(s,col)=>{c.fillStyle=col;c.beginPath();c.moveTo(-.56*s,-.25);c.quadraticCurveTo(-.4*s,.55,-.5*s,1.0*s);c.quadraticCurveTo(0,1.1*s,.5*s,1.0*s);c.quadraticCurveTo(.4*s,.55,.56*s,-.25);c.closePath();c.fill()};
+    stem(1,'#689f38');stem(.9,'#9ccc65');
+    c.fillStyle='rgba(255,255,255,.25)';ell(c,-.28,.25,.07,.3,.05);c.fill();
+    const fl=[[-.66,-.42,.38],[.66,-.42,.38],[-.38,-.78,.42],[.38,-.78,.42],[0,-1.0,.4],[0,-.5,.44]];
+    c.fillStyle='#2e6b1f';for(const [x,y,r] of fl)circle(c,x,y,r+.07);
+    c.fillStyle='#3d8b2a';for(const [x,y,r] of fl)circle(c,x,y,r);
+    c.fillStyle='#55a63a';for(const [x,y,r] of fl){circle(c,x-r*.3,y-r*.3,r*.36);circle(c,x+r*.35,y-r*.1,r*.26)}
+    c.fillStyle='#2e6b1f';for(const [x,y,r] of fl){circle(c,x+r*.1,y+r*.35,r*.09);circle(c,x-r*.45,y+r*.15,r*.08)}
+    face(c,0,.38,.78,dead);
   }else{
     c.fillStyle='#d9650a';circle(c,0,0,1);c.fillStyle='#ff8c1a';circle(c,0,0,.9);
     c.fillStyle='#ef7a0c';for(let a=0;a<6.2;a+=.7)for(let r=.3;r<.85;r+=.25)circle(c,Math.cos(a+r*3)*r,Math.sin(a+r*3)*r,.035);
@@ -833,10 +874,16 @@ let topW=[];try{topW=JSON.parse(localStorage.getItem(RUN_TOP_KEY))||[]}catch(e){
 const saveTopW=()=>{try{localStorage.setItem(RUN_TOP_KEY,JSON.stringify(topW))}catch(e){}};
 let R=null;
 const RP={f:300,hor:200,camY:3,w:390,h:700,camX:0};
-const RDEATH={regal:'Ins Regal gekracht!',wagen:'In die Wägeli gekracht!',karton:'Über Kartons gestolpert!',pfuetze:'Ausgerutscht!',banner:'Kopf einziehen!'};
+const RDEATH={regal:'Ins Regal gekracht!',wagen:'In die Wägeli gekracht!',karton:'Über Kartons gestolpert!',banner:'Kopf einziehen!',erwischt:'Vom Detektiv erwischt!'};
 const TALL=['regal','regal','wagen'],LOW=['karton','pfuetze','banner'];
 const OLEN={regal:.8,wagen:3.4,karton:.9,pfuetze:2.2,banner:.25};
-function rFresh(){return{phase:'menu',t:0,dist:0,v:9,lane:1,x:0,y:0,vy:0,duck:0,dk:0,coins:0,pts:0,obs:[],cns:[],pks:[],nextZ:28,shield:false,magnet:0,deadT:0,dead:'',camX:0,fx:[],mile:500,unl0:[]}}
+// WTOP: Dachhöhe der Wägeli-Schlangen, RAMP: Rampenlänge, FLY: Flughöhe der Rakete, CHASE_T: so lange jagt der Detektiv
+const WTOP=1.13,RAMP=2.4,FLY=2.2,CHASE_T=6.5;
+// Power-ups: Dauer (s), Gewicht beim Auslosen, Farbe, Meldung. RPU_P = Chance pro Hindernis-Reihe ab 120 m
+const RPU={magnet:{d:8,w:26,col:'#d62828',n:'Magnet!'},schild:{d:1,w:20,col:'#1f9d55',n:'Schutzschild!'},x2:{d:10,w:20,col:'#e8a000',n:'Doppelte Punkte!'},feder:{d:10,w:20,col:'#2f9fe0',n:'Sprungfedern!'},rakete:{d:6,w:14,col:'#ff6b1a',n:'Rakete!'}};
+const RPU_P=.1;
+function rFresh(){return{phase:'menu',t:0,dist:0,v:9,lane:1,x:0,y:0,vy:0,gnd:0,duck:0,dk:0,coins:0,pts:0,ptsF:0,obs:[],cns:[],pks:[],nextZ:28,shield:false,magnet:0,x2:0,feder:0,rakete:0,grace:0,camUp:0,
+  chase:0,intro:0,stT:0,stum:0,wob:0,det:-6,detX:1,detSide:1,halt:0,lastPu:'',deadT:0,dead:'',camX:0,fx:[],mile:500,unl0:[]}}
 function rSetView(w,h,cartY,horY,camX,zoom=1,camMax=3.1){
   RP.w=w;RP.h=h;RP.f=w*1.02*RD/(2*AISLE)*zoom;
   RP.camY=clamp((cartY-horY)*RD/RP.f,1.6,camMax);RP.hor=cartY-RP.camY*RP.f/RD;RP.camX=camX||0;
@@ -965,6 +1012,15 @@ function rObs(c,o,zr){
       for(const bx of [.06,.13]){const x=r.x+r.w*bx,y=r.y+r.h*.62;c.moveTo(x,y+r.h*.22);c.lineTo(x,y);c.moveTo(x-r.w*.025,y+r.h*.07);c.lineTo(x,y);c.lineTo(x+r.w*.025,y+r.h*.07)}
       c.stroke();
     }
+  }else if(o.t==='rampe'){
+    // gelbe Auffahrtsrampe, führt auf das Dach der Wägeli-Schlange
+    const x0=cx-hw,x1=cx+hw,ya=WTOP*(z0-zr)/o.len;
+    const sx=x1<RP.camX?x1:x0>RP.camX?x0:null;
+    if(sx!==null)rQuad(c,[P(sx,0,z0),P(sx,ya,z0),P(sx,WTOP,z1),P(sx,0,z1)],'#c99a12');
+    if(rQuad(c,[P(x0,ya,z0),P(x1,ya,z0),P(x1,WTOP,z1),P(x0,WTOP,z1)],'#ffd23f')){
+      for(let k=1;k<7;k++){const z=zr+o.len*k/7;if(z<=z0)continue;const y=WTOP*k/7,a=P(x0+.05,y,z),b=P(cx,y+.07,z+.25),d2=P(x1-.05,y,z);if(a&&b&&d2){c.strokeStyle='rgba(20,33,61,.55)';c.lineWidth=Math.max(1.5,b[2]*.06);c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.lineTo(d2[0],d2[1]);c.stroke()}}
+      for(const x of [x0,x1]){const a=P(x,ya,z0),b=P(x,WTOP,z1);if(a&&b){c.strokeStyle='#ff8c1a';c.lineWidth=Math.max(1.5,b[2]*.05);c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke()}}
+    }
   }else if(o.t==='pfuetze'){
     const zc=zr+o.len/2,pts=[],hi=[];
     for(let k=0;k<24;k++){const a=k/24*Math.PI*2,wob=1+.13*Math.sin(a*3+o.z),x=Math.cos(a)*RL*.46*wob,z=Math.sin(a)*o.len*.5*wob;pts.push(P(cx+x,.01,zc+z));hi.push(P(cx+x*.5-.1,.012,zc+z*.45-.15))}
@@ -987,16 +1043,18 @@ function rObs(c,o,zr){
 }
 function rCoin(c,k,zr,t){
   const p=rProj((k.l-1)*RL,k.y,zr);if(!p)return;
-  c.save();c.globalAlpha=clamp((RFAR-zr)/12,0,1);c.translate(p[0],p[1]);const s=p[2]*1.35;c.scale(s,s);drawPickup(c,'coin',t*4+k.z);c.restore();
+  const a=Math.min(clamp((RFAR-zr)/12,0,1),clamp((zr+1.5)/1,0,1));if(a<=0)return;
+  c.save();c.globalAlpha=a;c.translate(p[0],p[1]);const s=p[2]*1.35;c.scale(s,s);drawPickup(c,'coin',t*4+k.z);c.restore();
 }
 function rPk(c,k,zr,t){
-  const p=rProj((k.l-1)*RL,.7+.08*Math.sin(t*3),zr);if(!p)return;
-  c.save();c.globalAlpha=clamp((RFAR-zr)/12,0,1);c.translate(p[0],p[1]);const s=p[2]*1.25;c.scale(s,s);drawPickup(c,k.t,t*3);c.restore();
+  const p=rProj((k.l-1)*RL,(k.y||.7)+.08*Math.sin(t*3),zr);if(!p)return;
+  const a=Math.min(clamp((RFAR-zr)/12,0,1),clamp((zr+1.5)/1,0,1));if(a<=0)return;
+  c.save();c.globalAlpha=a;c.translate(p[0],p[1]);const s=p[2]*1.25;c.scale(s,s);drawPickup(c,k.t,t*3);c.restore();
 }
 // hängendes Gang-Schild (nur Dekoration, hoch oben)
 function rSign(c,name,zr){
-  const P=rProj,A=P(-1.25,3.55,zr),B=P(1.25,3.05,zr);if(!A||!B)return;
-  c.globalAlpha=clamp((RFAR-zr)/12,0,1);
+  const P=rProj,A=P(-1.25,4.58,zr),B=P(1.25,4.12,zr);if(!A||!B)return;
+  c.globalAlpha=Math.min(clamp((RFAR-zr)/12,0,1),clamp((zr-1)/5,0,1));if(c.globalAlpha<=0){c.globalAlpha=1;return}
   const t1=P(-.9,CEIL,zr),w=B[0]-A[0],h=B[1]-A[1];
   c.strokeStyle='#8a93a3';c.lineWidth=Math.max(1,A[2]*.014);c.beginPath();c.moveTo(t1[0],t1[1]);c.lineTo(t1[0],A[1]);c.moveTo(A[0]+w-(t1[0]-A[0]),t1[1]);c.lineTo(A[0]+w-(t1[0]-A[0]),A[1]);c.stroke();
   c.fillStyle='#14213d';rr(c,A[0],A[1],w,h,h*.18);c.fill();c.fillStyle='#ff8c1a';c.fillRect(A[0]+h*.12,A[1]+h*.78,w-h*.24,h*.08);
@@ -1005,13 +1063,17 @@ function rSign(c,name,zr){
 // Wagen mit Figur und den Händen der Person, die schiebt
 function rCart(c,st){
   const P=rProj,dead=st.phase==='dead'||st.phase==='over',dt=dead?Math.min(1,st.deadT/.8):0;
-  const X=st.x,Y=st.y,bob=st.phase==='play'?Math.sin(st.t*18)*.012:0;
+  const X=st.x,Y=st.y,G=st.gnd||0,lift=st.feder>0&&!dead?.13:0,bob=(st.phase==='play'?Math.sin(st.t*18)*.012:0)+lift;
   const p=(dx,dy,dz)=>P(X+dx,Y+dy+bob,dz);
-  const sh=P(X,0,0),k=1/(1+Y*.7);
-  c.fillStyle='rgba(0,0,0,.24)';ell(c,sh[0],sh[1],.55*sh[2]*k,.15*sh[2]*k);c.fill();
+  const sh=P(X,G,0),k=1/(1+(Y-G)*.7);
+  if(sh){c.fillStyle='rgba(0,0,0,.24)';ell(c,sh[0],sh[1],.55*sh[2]*k,.15*sh[2]*k);c.fill()}
   c.save();
   if(dead){const pv=P(X,Y,.45);c.translate(pv[0],pv[1]);c.rotate((X>=0?-1:1)*.22*dt);c.translate(-pv[0],-pv[1])}
+  else if(st.wob>0){const pv=P(X,Y,0);c.translate(pv[0],pv[1]);c.rotate(Math.sin(st.t*38)*.1*st.wob/.5);c.translate(-pv[0],-pv[1])}
   const s0=p(0,0,0)[2],lw=v=>Math.max(1,v*s0);
+  // Sprungfedern unter den Rädern
+  if(lift){c.strokeStyle='#2f9fe0';c.lineWidth=lw(.022);
+    for(const [x,z] of [[-.33,.42],[.33,.42],[-.36,-.42],[.36,-.42]]){const a=P(X+x,Y,z),b=P(X+x,Y+bob-.02,z);if(!a||!b)continue;const w=a[2]*.05;c.beginPath();c.moveTo(a[0],a[1]);for(let i=1;i<=6;i++){const u=i/7;c.lineTo(a[0]+(i%2?w:-w),a[1]+(b[1]-a[1])*u)}c.lineTo(b[0],b[1]);c.stroke()}}
   const wheel=(q,r)=>{if(!q)return;c.fillStyle='#262a31';ell(c,q[0],q[1],q[2]*r*.75,q[2]*r);c.fill();c.fillStyle='#8a93a3';circle(c,q[0],q[1],q[2]*r*.32)};
   // Vorderräder und Gestell
   wheel(p(-.33,.07,.42),.065);wheel(p(.33,.07,.42),.065);
@@ -1068,38 +1130,110 @@ function rCart(c,st){
     const q=P(X,Y+1+2.2*dt-1.4*dt*dt,-.08+dt*2.6);
     if(q){c.save();c.translate(q[0],q[1]);c.rotate(dt*5);const s=.4*q[2];c.scale(s,s);drawChar(c,ch,true);c.restore()}
   }
+  // Raketen links und rechts am Korb
+  if(st.rakete>0&&!dead){
+    for(const sx of [-1,1]){
+      const tp=p(sx*.55,1.05,-.25),bt=p(sx*.55,.38,-.25);if(!tp||!bt)continue;const w=bt[2]*.085;
+      const fl=bt[2]*(.32+.12*Math.sin(st.t*47+sx*2));
+      c.fillStyle='rgba(255,140,26,.85)';c.beginPath();c.moveTo(bt[0]-w*.9,bt[1]);c.quadraticCurveTo(bt[0],bt[1]+fl*1.25,bt[0]+w*.9,bt[1]);c.fill();
+      c.fillStyle='rgba(255,226,90,.95)';c.beginPath();c.moveTo(bt[0]-w*.5,bt[1]);c.quadraticCurveTo(bt[0],bt[1]+fl*.7,bt[0]+w*.5,bt[1]);c.fill();
+      c.fillStyle='#c81d2b';poly(c,[[bt[0]-w,bt[1]-w*.2],[bt[0]-w*1.8,bt[1]+w*.3],[bt[0]-w,bt[1]-w*1.4]]);c.fill();poly(c,[[bt[0]+w,bt[1]-w*.2],[bt[0]+w*1.8,bt[1]+w*.3],[bt[0]+w,bt[1]-w*1.4]]);c.fill();
+      c.fillStyle=lg(c,bt[0]-w,0,bt[0]+w,0,[[0,'#cfd5de'],[.45,'#ffffff'],[1,'#a9b2c0']]);rr(c,bt[0]-w,tp[1]+w,w*2,bt[1]-tp[1]-w,w*.3);c.fill();
+      c.fillStyle='#e63946';c.beginPath();c.moveTo(bt[0]-w,tp[1]+w*1.1);c.quadraticCurveTo(bt[0],tp[1]-w*1.2,bt[0]+w,tp[1]+w*1.1);c.closePath();c.fill();
+      c.fillStyle='#ff8c1a';c.fillRect(bt[0]-w,bt[1]-w*.9,w*2,w*.45);
+    }
+  }
   // Schutzschild und Magnet
   if(st.shield&&!dead){const q=p(0,.75,0),r=q[2]*.78;c.fillStyle='rgba(46,204,113,.1)';circle(c,q[0],q[1],r);c.strokeStyle=`rgba(31,157,85,${.6+.25*Math.sin(st.t*4)})`;c.lineWidth=3;c.beginPath();for(let k=0;k<=6;k++){const a=k*Math.PI/3+st.t*.6;c[k?'lineTo':'moveTo'](q[0]+Math.cos(a)*r,q[1]+Math.sin(a)*r)}c.stroke()}
   if(st.magnet>0&&!dead){const q=p(0,.75,0);c.strokeStyle='rgba(214,40,40,.3)';c.lineWidth=2;for(let k=0;k<2;k++){const f=mod(st.t*2+k*.5,1);c.globalAlpha=1-f;c.beginPath();c.arc(q[0],q[1],q[2]*(.6+f*.9),0,7);c.stroke()}c.globalAlpha=1}
 }
+// Ladendetektiv: rennt neben dem Wägeli her, wenn du gestolpert bist
+function rDetective(c,st){
+  if(st.det<-RD+.6)return;
+  const f=rProj(st.detX,0,st.det);if(!f)return;
+  const s=f[2],run=st.phase==='play'?st.t*13:st.phase==='dead'?st.deadT*8:0,sw=Math.sin(run),dir=-st.detSide;
+  c.save();c.globalAlpha=clamp((st.det+RD-.6)/1.2,0,1);c.translate(f[0],f[1]);c.scale(s,s);c.lineCap='round';c.lineJoin='round';
+  c.fillStyle='rgba(0,0,0,.2)';ell(c,0,0,.32,.07);c.fill();
+  // Beine
+  c.strokeStyle='#1b2440';c.lineWidth=.15;
+  for(const k of [-1,1]){const q=k*sw;c.beginPath();c.moveTo(k*.09,-.9);c.lineTo(k*.09+q*.16,-.47);c.lineTo(k*.09+q*.07,-.06);c.stroke();c.fillStyle='#111';ell(c,k*.09+q*.07+dir*.03,-.03,.11,.05);c.fill()}
+  // Arm hinten
+  c.strokeStyle='#22335c';c.lineWidth=.12;c.beginPath();c.moveTo(-dir*.2,-1.42);c.lineTo(-dir*(.3+sw*.06),-1.12);c.lineTo(-dir*(.26-sw*.1),-.88);c.stroke();
+  // Jacke
+  c.fillStyle='#2b3d6b';rr(c,-.25,-1.52,.5,.7,.13);c.fill();
+  c.fillStyle='#1f2d52';c.fillRect(-.02,-1.48,.04,.62);
+  c.fillStyle='#ffd23f';circle(c,dir*-.12,-1.3,.045);
+  // Lichtkegel der Taschenlampe Richtung Wägeli
+  const hx=dir*.42,hy=-1.3;
+  c.fillStyle='rgba(255,240,150,.28)';poly(c,[[hx,hy],[hx+dir*1.5,hy-.42],[hx+dir*1.5,hy+.36]]);c.fill();
+  // Arm vorne mit Taschenlampe
+  c.strokeStyle='#2b3d6b';c.lineWidth=.12;c.beginPath();c.moveTo(dir*.2,-1.42);c.lineTo(dir*.34,-1.3);c.lineTo(hx,hy);c.stroke();
+  c.fillStyle='#f1c27d';circle(c,hx,hy,.06);c.fillStyle='#14213d';rr(c,hx-.02+(dir>0?0:-.14),hy-.04,.16,.08,.02);c.fill();c.fillStyle='#fff6b0';c.fillRect(hx+(dir>0?.14:-.16),hy-.045,.02,.09);
+  // Kopf mit Mütze, Schnauz und strengem Blick zum Wägeli
+  c.fillStyle='#f1c27d';circle(c,0,-1.73,.2);
+  c.fillStyle='#1f2d52';c.beginPath();c.arc(0,-1.79,.2,Math.PI,0);c.fill();rr(c,-.22,-1.82,.44,.07,.03);c.fill();ell(c,dir*.15,-1.77,.13,.035);c.fill();
+  c.fillStyle='#ffd23f';circle(c,0,-1.9,.035);
+  c.fillStyle='#fff';circle(c,-.07,-1.71,.05);circle(c,.07,-1.71,.05);c.fillStyle='#1d1d1d';circle(c,-.07+dir*.022,-1.71,.026);circle(c,.07+dir*.022,-1.71,.026);
+  c.strokeStyle='#3b2412';c.lineWidth=.025;c.beginPath();c.moveTo(-.12,-1.79);c.lineTo(-.03,-1.76);c.moveTo(.12,-1.79);c.lineTo(.03,-1.76);c.stroke();
+  c.fillStyle='#5a3a1a';ell(c,-.055,-1.615,.07,.028,.25);c.fill();ell(c,.055,-1.615,.07,.028,-.25);c.fill();
+  c.fillStyle='#7a1f1f';ell(c,0,-1.56,.035,.03);c.fill();
+  c.restore();
+  if(st.halt>0){
+    const q=rProj(st.detX,2.12,st.det);if(q){const w=q[2]*.62,h=q[2]*.3;c.save();c.globalAlpha=Math.min(1,st.halt/.25);
+      c.fillStyle='#fff';c.strokeStyle='#14213d';c.lineWidth=2;rr(c,q[0]-w/2,q[1]-h,w,h,h*.4);c.fill();c.stroke();
+      c.beginPath();c.moveTo(q[0]-w*.1,q[1]-1);c.lineTo(q[0],q[1]+h*.35);c.lineTo(q[0]+w*.12,q[1]-1);c.fill();
+      rText(c,'Halt!',q[0],q[1]-h*.48,h*.62,'#e63946');c.restore()}
+  }
+}
 // ganze Szene zeichnen (auch für das Vorschaubild)
 function rRender(c,w,h,st,cartY,horY,zoom,camMax){
-  rSetView(w,h,cartY,horY,st.camX,zoom,camMax);
+  rSetView(w,h,cartY,horY,st.camX,zoom,camMax);RP.camY+=st.camUp||0;
   rEnv(c,st);
+  // [Sortier-z, Art, Objekt, z relativ, vor dem Wägeli zeichnen?] Was hinter dem Wägeli noch weitergeht (z. B. das Dach, auf dem es fährt), kommt zuerst
   const list=[];
-  for(const o of st.obs)if(!o.gone){const zr=o.z-st.dist;if(zr<RFAR&&zr+o.len>-RD+.35)list.push([zr+o.len/2,0,o,zr])}
-  for(const k of st.cns)if(!k.got){const zr=k.z-st.dist;if(zr<RFAR&&zr>-RD+.5)list.push([zr,1,k,zr])}
-  for(const k of st.pks)if(!k.got){const zr=k.z-st.dist;if(zr<RFAR&&zr>-RD+.5)list.push([zr,2,k,zr])}
-  for(let z=Math.ceil(st.dist/45)*45+20-st.dist-45;z<RFAR;z+=45)if(z>-RD+.6)list.push([z,3,AISLES[mod(Math.round((z+st.dist-20)/45),AISLES.length)],z]);
+  for(const o of st.obs)if(!o.gone){const zr=o.z-st.dist;if(zr<RFAR&&zr+o.len>-RD+.35)list.push([zr+o.len/2,0,o,zr,zr+o.len>.15])}
+  for(const k of st.cns)if(!k.got){const zr=k.z-st.dist;if(zr<RFAR&&zr>-RD+.5)list.push([zr,1,k,zr,zr>.15])}
+  for(const k of st.pks)if(!k.got){const zr=k.z-st.dist;if(zr<RFAR&&zr>-RD+.5)list.push([zr,2,k,zr,zr>.15])}
+  for(let z=Math.ceil(st.dist/45)*45+20-st.dist-45;z<RFAR;z+=45)if(z>-RD+.6)list.push([z,3,AISLES[mod(Math.round((z+st.dist-20)/45),AISLES.length)],z,z>.15]);
   list.sort((a,b)=>b[0]-a[0]);
   const one=e=>{if(e[1]===0)rObs(c,e[2],e[3]);else if(e[1]===1)rCoin(c,e[2],e[3],st.t);else if(e[1]===2)rPk(c,e[2],e[3],st.t);else rSign(c,e[2],e[3])};
-  let i=0;
-  for(;i<list.length&&list[i][0]>.15;i++)one(list[i]);
+  for(const e of list)if(e[4])one(e);
   rCart(c,st);
-  for(;i<list.length;i++)one(list[i]);
+  for(const e of list)if(!e[4])one(e);
+  rDetective(c,st);
 }
 
 // Spiellogik Runner
+// Power-up auslosen (nie zweimal dasselbe hintereinander)
+function rPick(){
+  const ks=Object.keys(RPU).filter(k=>k!==R.lastPu);let x=Math.random()*ks.reduce((a,k)=>a+RPU[k].w,0);
+  for(const k of ks){x-=RPU[k].w;if(x<0)return R.lastPu=k}
+  return R.lastPu=ks[0];
+}
+// Reihe mit gelber Rampe: hinauf aufs Dach einer langen Wägeli-Schlange, oben liegen Rappen
+function rRampRow(z){
+  const L3=[0,1,2].sort(()=>Math.random()-.5),A=L3[0],B=L3[1],C=L3[2],lc=7+2*Math.floor(Math.random()*3),w0=z+RAMP;
+  let maxLen=RAMP+lc;
+  R.obs.push({z,l:A,t:'rampe',len:RAMP,h:0});
+  R.obs.push({z:w0,l:A,t:'wagen',len:lc,h:WTOP});
+  for(let q=w0+.7;q<w0+lc-.3;q+=1.4)R.cns.push({z:q,l:A,y:WTOP+.6});
+  // oft daneben eine zweite Schlange ohne Rampe: oben kann man hinüberwechseln
+  if(Math.random()<.6){const off=Math.random()<.5?0:1.5,lb=lc+2+2*Math.floor(Math.random()*2);R.obs.push({z:w0+off,l:B,t:'wagen',len:lb,h:WTOP});maxLen=Math.max(maxLen,RAMP+off+lb)}
+  if(Math.random()<.5){const t=rnd(LOW);R.obs.push({z:w0+lc*.45,l:C,t,len:OLEN[t],h:t==='karton'?.8:0})}
+  if(R.dist>120&&Math.random()<.3)R.pks.push({z:w0+lc*.55,l:A,t:rPick(),y:WTOP+.7});
+  return maxLen;
+}
 function rRow(z,lv){
+  if(z>=150&&Math.random()<.17)return rRampRow(z);
   const L3=[0,1,2].sort(()=>Math.random()-.5),r=Math.random(),free=[];let maxLen=1;
-  const add=(l,t)=>{const o={z,l,t,len:OLEN[t],h:t==='karton'?.8:0,it:t==='regal'?Array.from({length:12},pickType):null};R.obs.push(o);maxLen=Math.max(maxLen,o.len)};
+  const add=(l,t)=>{const o={z,l,t,len:OLEN[t],h:t==='karton'?.8:t==='wagen'?WTOP:0,it:t==='regal'?Array.from({length:12},pickType):null};R.obs.push(o);maxLen=Math.max(maxLen,o.len)};
   if(z<70||r<.32-.14*lv){add(L3[0],rnd(Math.random()<.5?TALL:LOW));free.push(L3[1],L3[2])}
   else if(r<.62){add(L3[0],rnd(TALL));add(L3[1],rnd(TALL));free.push(L3[2])}
   else if(r<.86){add(L3[0],rnd(TALL));add(L3[1],rnd(TALL));add(L3[2],rnd(LOW))}
   else{const t=rnd(LOW);add(L3[0],t);add(L3[1],Math.random()<.6?t:rnd(LOW));add(L3[2],rnd(LOW))}
   if(free.length&&Math.random()<.6){const l=rnd(free);for(let k=0;k<6;k++)R.cns.push({z:z-4+k*1.4,l,y:.6})}
   else if(Math.random()<.45){const o=R.obs.find(o=>o.z===z&&(o.t==='karton'||o.t==='pfuetze'));if(o)for(let k=0;k<5;k++){const u=k/4;R.cns.push({z:z-2.6+u*(o.len+4.4),l:o.l,y:.6+1.05*Math.sin(Math.PI*u)})}}
-  if(free.length&&R.dist>120&&Math.random()<.07)R.pks.push({z:z+maxLen+3,l:rnd(free),t:rnd(['magnet','schild'])});
+  if(free.length&&R.dist>120&&Math.random()<RPU_P)R.pks.push({z:z+maxLen+3,l:rnd(free),t:rPick(),y:.7});
   return maxLen;
 }
 function rGen(){
@@ -1110,29 +1244,97 @@ function rGen(){
 }
 function rStart(){
   R=rFresh();R.phase='play';R.unl0=Object.keys(CHARS).filter(unlocked);
+  // zum Start schaut kurz der Detektiv vorbei (zählt noch nicht)
+  R.intro=2.3;R.det=-1.2;R.detX=.98;R.halt=1.1;
   rGen();conf=[];banner=null;$('ov').hidden=true;rHud();
 }
 function rHud(){$('pts').textContent=R.pts;$('score').textContent=Math.floor(R.dist);$('coins').textContent=R.coins}
 function rPause(){if(R&&R.phase==='play'){R.phase='pause';saveST();showOv('Pause','Dein Wägeli wartet im Gang.','Weiter',false,false)}}
+// Boden unter dem Wägeli in Spur l: Rampe oder Dach einer Wägeli-Schlange (nur wenn man schon hoch genug ist)
+function rSurf(l,y){
+  let g=0;
+  for(const o of R.obs){
+    if(o.gone||o.l!==l)continue;const zr=o.z-R.dist;
+    if(o.t==='rampe'){if(zr<=0&&zr+o.len>=0)g=Math.max(g,WTOP*clamp(-zr/o.len,0,1))}
+    else if(o.t==='wagen'){if(zr<.3&&zr+o.len>-.3&&y>=WTOP-.3)g=Math.max(g,WTOP)}
+  }
+  return g;
+}
+// steht in Spur l gerade etwas Hohes neben dem Wägeli?
+function rBlocked(l){
+  for(const o of R.obs){
+    if(o.gone||o.l!==l)continue;const zr=o.z-R.dist;
+    if(o.t==='rampe'){if(zr<=0&&zr+o.len>=0&&WTOP*(-zr/o.len)>R.y+.35)return true;continue}
+    if(o.t!=='regal'&&o.t!=='wagen')continue;
+    if(zr<.55&&zr+o.len>-.55&&R.y<(o.t==='regal'?1.95:WTOP-.3))return true;
+  }
+  return false;
+}
+// Trillerpfeife des Detektivs
+function pfiff(){
+  if(!AC)return;
+  try{const t=AC.currentTime+.01;
+    for(const [a,d] of [[0,.12],[.18,.32]]){
+      const o=AC.createOscillator(),g=AC.createGain(),lf=AC.createOscillator(),lg2=AC.createGain();
+      o.type='sine';o.frequency.value=2650;lf.frequency.value=27;lg2.gain.value=160;lf.connect(lg2).connect(o.frequency);
+      g.gain.setValueAtTime(.0001,t+a);g.gain.linearRampToValueAtTime(.07,t+a+.015);g.gain.setValueAtTime(.07,t+a+d-.03);g.gain.linearRampToValueAtTime(.0001,t+a+d);
+      o.connect(g).connect(AC.destination);o.start(t+a);lf.start(t+a);o.stop(t+a+d+.02);lf.stop(t+a+d+.02);
+    }
+  }catch(e){}
+}
+// Stolpern: beim ersten Mal jagt dich der Detektiv, stolperst du wieder bevor er aufgibt, bist du erwischt
+function rStumble(t){
+  if(R.stT>0)return false;
+  R.stT=.6;R.stum=.5;R.wob=.5;bump(.2);
+  snd(300,.12,'square',.05,140);setTimeout(()=>snd(180,.12,'square',.04,110),90);
+  try{navigator.vibrate&&navigator.vibrate(50)}catch(_){}
+  if(R.chase>0){
+    if(R.shield){R.shield=false;R.chase=0;R.fx.push({txt:'Schild!',col:'#1f9d55',age:0});snd(520,.2,'triangle',.07,1040);return false}
+    rDie('erwischt');return true;
+  }
+  R.chase=CHASE_T;R.halt=1.3;R.intro=0;pfiff();R.fx.push({txt:t,col:'#e63946',age:0});
+  return false;
+}
 function rSwipe(d){
   if(!R||R.phase!=='play')return;
   if(d==='l'||d==='r'){
     const nl=clamp(R.lane+(d==='l'?-1:1),0,2);if(nl===R.lane){bump(.08);return}
-    const blocked=R.obs.some(o=>!o.gone&&o.l===nl&&(o.t==='regal'||o.t==='wagen')&&o.z-R.dist<.55&&o.z+o.len-R.dist>-.55);
-    if(blocked){bump(.15);snd(140,.08,'square',.05);return}
+    if(R.rakete<=0&&rBlocked(nl)){rStumble('Gestolpert!');return}
     R.lane=nl;snd(520,.06,'triangle',.04,880);
-  }else if(d==='u'){if(R.y<=.001){R.vy=8.2;R.y=.001;R.duck=0;huii()}}
-  else if(d==='d'){R.duck=.7;if(R.y>0)R.vy=Math.min(R.vy,-14);snd(320,.08,'sine',.06,150)}
+  }else if(d==='u'){if(R.rakete<=0&&R.y<=R.gnd+.001){R.vy=R.feder>0?11.5:8.2;R.y+=.001;R.duck=0;huii()}}
+  else if(d==='d'){R.duck=.7;if(R.y>R.gnd&&R.rakete<=0)R.vy=Math.min(R.vy,-14);snd(320,.08,'sine',.06,150)}
 }
-function rDie(t){R.phase='dead';R.v=0;R.dead=t;R.deadT=0;bump(.45);snd(160,.45,'sawtooth',.06,60);try{navigator.vibrate&&navigator.vibrate(120)}catch(_){}}
+function rDie(t){R.phase='dead';R.v=0;R.dead=t;R.deadT=0;bump(.45);snd(160,.45,'sawtooth',.06,60);if(t==='erwischt')pfiff();try{navigator.vibrate&&navigator.vibrate(120)}catch(_){}}
 function rGameOver(){
-  R.phase='over';saveST();
+  R.phase='over';ST.bestRunCoins=Math.max(ST.bestRunCoins||0,R.coins);saveST();
   const neu=Object.keys(CHARS).filter(k=>unlocked(k)&&R.unl0.length&&!R.unl0.includes(k)).map(k=>CHARS[k].n);
   const qual=R.pts>0&&(topW.length<10||R.pts>topW[topW.length-1].s||(GW.on&&GW.write&&R.pts>GW.mine));GW.saved='';
   let t=`Du hast ${R.pts} Punkte geholt (${Math.floor(R.dist)} m, ${R.coins} Rp).`;
   if(qual)t+=' Das reicht für die Rangliste!';
   if(neu.length){t+=` Neu freigeschaltet: ${neu.join(', ')}!`;confetti()}
   buildPick();showOv(RDEATH[R.dead]||'Autsch!',t,'Nochmal',true,qual);
+}
+// Rappen-Spur in der Luft für die Rakete
+function rAirCoins(d){
+  let l=R.lane,z=R.dist+7;const end=R.dist+(d-.5)*R.v;
+  while(z<end){for(let k=0;k<7&&z<end;k++,z+=1.3)R.cns.push({z,l,y:FLY+.6});l=clamp(l+(Math.random()<.5?-1:1),0,2);z+=2.5}
+}
+function rPower(t){
+  const u=RPU[t];R.fx.push({txt:u.n,col:u.col,age:0});
+  if(t==='magnet'){R.magnet=u.d;arp([440,660,880],60)}
+  else if(t==='schild'){R.shield=true;arp([523,784,1047],70)}
+  else if(t==='x2'){R.x2=u.d;arp([660,880,1320],60)}
+  else if(t==='feder'){R.feder=u.d;arp([392,587,784,1175],55)}
+  else{R.rakete=u.d;R.chase=0;R.vy=0;R.duck=0;rAirCoins(u.d);snd(160,.8,'sawtooth',.05,880);arp([523,659,784,1047],80)}
+}
+// Detektiv neben dem Wägeli: kommt nah, solange er jagt, sonst fällt er zurück
+function rDetMove(dt){
+  if(R.lane===0)R.detSide=1;else if(R.lane===2)R.detSide=-1;
+  const caught=R.dead==='erwischt'&&R.phase!=='play',near=caught||((R.chase>0||R.intro>0)&&R.rakete<=0);
+  const tz=caught?.15:near?-.45:-6;
+  R.det+=(tz-R.det)*Math.min(1,dt*(tz>R.det?2.6:1.1));
+  R.detX+=(R.x+R.detSide*(caught?.75:.98)-R.detX)*Math.min(1,dt*5);
+  R.halt=Math.max(0,R.halt-dt);
 }
 function rUpdate(dt){
   for(const c of conf){c.vy+=700*dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.vx*=.99;c.r+=c.vr*dt;c.age+=dt}
@@ -1141,20 +1343,34 @@ function rUpdate(dt){
   shake=Math.max(0,shake-dt);
   if(!R)return;
   R.t+=dt;for(const f of R.fx)f.age+=dt;R.fx=R.fx.filter(f=>f.age<1);
-  if(R.phase==='dead'){R.deadT+=dt;if(R.deadT>1.3)rGameOver();return}
+  if(R.phase==='dead'){R.deadT+=dt;rDetMove(dt);if(R.deadT>1.3)rGameOver();return}
   if(R.phase!=='play')return;
-  R.v=9+9*Math.min(1,R.dist/2600);R.dist+=R.v*dt;
+  rDetMove(dt);
+  const dec=k=>R[k]=Math.max(0,R[k]-dt);
+  ['stum','wob','stT','intro','chase','magnet','x2','feder','grace'].forEach(dec);
+  R.v=(9+9*Math.min(1,R.dist/2600))*(1-.35*R.stum/.5);
+  const step=R.v*dt,mul=R.x2>0?2:1;R.dist+=step;R.ptsF+=step*mul;
   R.x+=((R.lane-1)*RL-R.x)*Math.min(1,dt*15);
   R.camX+=(R.x*.55-R.camX)*Math.min(1,dt*6);
-  if(R.y>0||R.vy>0){R.vy-=26*dt;R.y+=R.vy*dt;if(R.y<=0){R.y=0;R.vy=0;snd(170,.07,'sine',.07)}}
-  R.duck=Math.max(0,R.duck-dt);R.dk+=((R.duck>0?1:0)-R.dk)*Math.min(1,dt*22);R.magnet=Math.max(0,R.magnet-dt);
+  // Höhe: Rakete, Sprung, Rampe und Wägeli-Dach
+  if(R.rakete>0){R.rakete=Math.max(0,R.rakete-dt);if(R.rakete===0){R.grace=1.2;snd(700,.4,'sawtooth',.04,200)}}
+  const g=rSurf(R.lane,R.y);R.gnd=g;
+  if(R.rakete>0){R.y+=(FLY-R.y)*Math.min(1,dt*4);R.vy=0}
+  else if(R.vy>0||R.y>g+.002){R.vy-=26*dt;R.y+=R.vy*dt;if(R.y<=g){R.y=g;R.vy=0;snd(170,.07,'sine',.07)}}
+  else{R.y=g;R.vy=0}
+  R.camUp+=((R.rakete>0?1:clamp(g*.4+Math.max(0,R.y-1.6)*.5,0,.8))-R.camUp)*Math.min(1,dt*4);
+  R.duck=Math.max(0,R.duck-dt);R.dk+=((R.duck>0?1:0)-R.dk)*Math.min(1,dt*22);
   rGen();
-  // Hindernisse
-  for(const o of R.obs){
-    if(o.gone)continue;const zr=o.z-R.dist;if(zr>.45||zr+o.len<-.45)continue;
+  // Hindernisse (in der Luft mit der Rakete und kurz nach der Landung passiert nichts)
+  if(R.rakete<=0&&R.grace<=0)for(const o of R.obs){
+    if(o.gone||o.t==='rampe')continue;const zr=o.z-R.dist;if(zr>.45||zr+o.len<-.45)continue;
     if(Math.abs(R.x-(o.l-1)*RL)>RL*.6)continue;
-    let hit=true;
-    if(o.t==='karton')hit=R.y<o.h-.1;else if(o.t==='pfuetze')hit=R.y<.1;else if(o.t==='banner')hit=!(R.duck>0&&R.y<.3);
+    if(o.t==='pfuetze'){if(R.y<.1&&!o.slip){o.slip=true;if(rStumble('Ausgerutscht!'))return}continue}
+    let hit;
+    if(o.t==='karton')hit=R.y<o.h-.1;
+    else if(o.t==='banner')hit=R.y<1.9&&R.y+(R.duck>0?.9:1.45)>1.18;
+    else if(o.t==='wagen')hit=R.y<WTOP-.3;
+    else hit=R.y<1.95;
     if(!hit)continue;
     if(R.shield){R.shield=false;o.gone=true;bump(.25);R.fx.push({txt:'Schild!',col:'#1f9d55',age:0});snd(520,.2,'triangle',.07,1040);continue}
     rDie(o.t);return;
@@ -1163,17 +1379,15 @@ function rUpdate(dt){
   for(const k of R.cns){
     if(k.got)continue;const zr=k.z-R.dist;if(zr<-.8||zr>7)continue;
     const near=zr<.55&&zr>-.55&&Math.abs(R.x-(k.l-1)*RL)<RL*.55&&Math.abs(R.y+.6-k.y)<.75;
-    if(near||(R.magnet>0&&zr<6)){k.got=true;R.coins++;ST.coins++;snd(1320,.05,'square',.03);setTimeout(()=>snd(1760,.08,'square',.03),45)}
+    if(near||(R.magnet>0&&zr<6)){k.got=true;R.coins++;ST.coins++;R.ptsF+=5*mul;snd(1320,.05,'square',.03);setTimeout(()=>snd(1760,.08,'square',.03),45)}
   }
   for(const k of R.pks){
     if(k.got)continue;const zr=k.z-R.dist;
-    if(zr<.6&&zr>-.6&&Math.abs(R.x-(k.l-1)*RL)<RL*.6){k.got=true;
-      if(k.t==='magnet'){R.magnet=8;R.fx.push({txt:'Magnet!',col:'#d62828',age:0});arp([440,660,880],60)}
-      else{R.shield=true;R.fx.push({txt:'Schutzschild!',col:'#1f9d55',age:0});arp([523,784,1047],70)}}
+    if(zr<.6&&zr>-.6&&Math.abs(R.x-(k.l-1)*RL)<RL*.6&&Math.abs(R.y+.7-(k.y||.7))<.9){k.got=true;rPower(k.t)}
   }
   const keep=z=>z-R.dist>-RD;
   R.obs=R.obs.filter(o=>keep(o.z+o.len));R.cns=R.cns.filter(k=>!k.got&&keep(k.z));R.pks=R.pks.filter(k=>!k.got&&keep(k.z));
-  R.pts=Math.floor(R.dist)+R.coins*5;
+  R.pts=Math.floor(R.ptsF);
   if(R.dist>=R.mile){showBanner(R.mile+' m!');arp([523,659,784],90,.04);R.mile+=500}
   rHud();
 }
@@ -1183,13 +1397,15 @@ function rDraw(){
   rRender(ctx,W,H,R,H*.83,H*.36,1.25);
   ctx.setTransform(dpr,0,0,dpr,0,0);
   for(const f of R.fx){ctx.globalAlpha=Math.max(0,1-f.age);ctx.lineWidth=5;txt(f.txt,W/2,H*.48-f.age*40,U*.45,f.col,'#fff');ctx.globalAlpha=1}
-  let hx=10;
-  for(const [t,v,max] of [['magnet',R.magnet,8],['schild',R.shield?1:0,1]]){
-    if(v<=0)continue;
-    ctx.fillStyle='rgba(255,255,255,.88)';rr(ctx,hx,10,86,30,15);ctx.fill();
-    ctx.save();ctx.translate(hx+15,25);ctx.scale(28,28);drawPickup(ctx,t,0);ctx.restore();
-    ctx.fillStyle='rgba(20,33,61,.15)';ctx.fillRect(hx+34,22,44,6);ctx.fillStyle={magnet:'#d62828',schild:'#1f9d55'}[t];ctx.fillRect(hx+34,22,44*v/max,6);
-    hx+=94;
+  // aktive Power-ups mit Restzeit
+  let hx=10,hy=10;
+  for(const t of ['rakete','feder','x2','magnet','schild']){
+    const v=t==='schild'?(R.shield?1:0):R[t];if(v<=0)continue;
+    if(hx+74>W-6){hx=10;hy+=36}
+    ctx.fillStyle='rgba(255,255,255,.88)';rr(ctx,hx,hy,70,30,15);ctx.fill();
+    ctx.save();ctx.translate(hx+16,hy+15);ctx.scale(44,44);drawPickup(ctx,t,0);ctx.restore();
+    ctx.fillStyle='rgba(20,33,61,.15)';ctx.fillRect(hx+33,hy+12,28,6);ctx.fillStyle=RPU[t].col;ctx.fillRect(hx+33,hy+12,28*Math.min(1,v/RPU[t].d),6);
+    hx+=76;
   }
   if(R.phase==='play'&&R.t<4){ctx.globalAlpha=Math.min(1,(4-R.t)/.6);ctx.fillStyle='rgba(20,33,61,.72)';rr(ctx,20,H*.55-21,W-40,42,21);ctx.fill();txt('← → ausweichen · ↑ springen · ↓ ducken',W/2,H*.55,Math.min(16,(W-60)/21),'#fff');ctx.globalAlpha=1}
   if(banner){
@@ -1206,7 +1422,7 @@ const MODES={
   band:{n:'Bandgumper',d:'Hüpf über die Kassenbänder',intro:'Hüpf vom Boden über die Kassenbänder und lande nur auf freien Stellen. Fahr nicht übers Bandende hinaus!',
     help:'Tippen, Leertaste oder Pfeil hoch = springen. Rappen geben +5 Punkte. Power-ups: Lupe zeigt freie Stellen, Sanduhr bremst alle Bänder, Magnet zieht Rappen an, Schutzschild rettet dich einmal. Auf dem Warentrenner (BM) kannst du sicher landen. Ab 4 schnellen Sprüngen in Folge gibt\'s eine Combo. Jede Combo bringt einen Freeze, danach alle 4 weiteren sauberen Sprünge wieder einen (max. 3).'},
   wagen:{n:'Wägelirase',d:'Rase im Wägeli durch die Gänge',intro:'Dein Wägeli rast durch die Gänge. Wisch nach links oder rechts zum Ausweichen, nach oben zum Springen und nach unten zum Ducken.',
-    help:'Wischen oder Pfeiltasten: ← → Spur wechseln, ↑ springen (oder tippen), ↓ ducken. Über Kartons und Milchpfützen springen, unter Aktions-Schildern ducken, Regalen und Wägeli ausweichen. Jeder Meter gibt 1 Punkt, Rappen +5. Magnet zieht Rappen an, Schutzschild rettet dich einmal.'}};
+    help:'Wischen oder Pfeiltasten: ← → Spur wechseln, ↑ springen (oder tippen), ↓ ducken. Über Kartons springen, unter Aktions-Schildern ducken, Regalen und Wägeli ausweichen. Über die gelben Rampen fährst du aufs Dach der Wägeli-Schlangen. Streifst du seitlich ein Hindernis oder rutschst in einer Milchpfütze aus, stolperst du und der Ladendetektiv jagt dich. Stolperst du nochmals, bevor er aufgibt, bist du erwischt. Jeder Meter gibt 1 Punkt, Rappen +5. Power-ups: Magnet zieht Rappen an, Schutzschild rettet dich einmal, x2 verdoppelt die Punkte, Sprungfedern springen sogar über Regale, die Rakete fliegt über alles.'}};
 function previewBand(c,w,h){
   const u=h/3.2,tile=u*.9;
   for(let y=0;y<h;y+=tile)for(let x=0;x<w;x+=tile){c.fillStyle=mod(Math.round(x/tile)+Math.round(y/tile),2)?'#e9e4da':'#f4f0e8';c.fillRect(x,y,tile+1,tile+1)}
@@ -1243,7 +1459,7 @@ function drawModePreviews(){
   });
 }
 // "Was ist neu"-Fenster: erscheint einmal pro Version automatisch
-const NEWS_V='2.0';
+const NEWS_V='2.1';
 function showNews(){$('news').hidden=false;setTimeout(()=>{try{$('newsOk').focus()}catch(_){}},50)}
 function closeNews(){$('news').hidden=true;try{localStorage.setItem('beddlrush-news',NEWS_V)}catch(_){}}
 function setModeUI(){
