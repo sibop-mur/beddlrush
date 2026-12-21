@@ -116,7 +116,7 @@ ol li canvas{width:22px;height:22px}
         <h2 id="newsT">Was ist neu <span class="ver">2.2</span></h2>
         <h3>Neue Welten im Wägelirase</h3>
         <ul>
-          <li>Alle 500 m wechselt der Laden: <b>Kühlecke</b>, <b>Night Shopping</b>, <b>Gemüse-Markt</b> und <b>Aktionstag</b></li>
+          <li>Alle 350 m wechselt der Laden: <b>Kühlecke</b>, <b>Night Shopping</b>, <b>Gemüse-Markt</b> und <b>Aktionstag</b></li>
           <li>Kühlecke: eisig und rutschig, mit Tiefkühltruhen und Pizza-Türmen</li>
           <li>Night Shopping: nur dein Scheinwerfer zeigt den Weg</li>
           <li>Markt: rollende Melonen und Gemüsekisten, Aktionstag: Kunden wechseln plötzlich die Spur</li>
@@ -910,7 +910,7 @@ const PCOLD=PCOL.map(hx=>'#'+hex(hx).map(v=>Math.round(v*.72).toString(16).padSt
 function hsh(a,b){let h=Math.imul(a|0,374761393)^Math.imul((b|0)+7,668265263);h=Math.imul(h^(h>>>13),1274126177);return (h^(h>>>16))>>>0}
 const shade=(hx,f)=>'#'+hex(hx).map(v=>clamp(Math.round(v*f),0,255).toString(16).padStart(2,'0')).join('');
 // Welten (Stages): alle STG_LEN Meter wechselt der Laden. Weihnachtsmarkt nur im Dezember.
-const STG_LEN=500,XMAS=new Date().getMonth()===11;
+const STG_LEN=350,XMAS=new Date().getMonth()===11;
 const STG={
   gang:{n:'Hauptgang',welcome:'Zurück im Hauptgang',bg:'#dfe4ec',back:'#cfd6e1',ceil:'#d3dae5',lamp:'#fffdf2',floor:['#efe9de','#e0d8ca'],wall:'#cdd4de',upper:'#e4e9f0',stripe:'#ff8c1a',edge:'#eef1f5',pcol:PCOL,banner:'AKTION',bcol:['#f04a52','#c81d2b'],aisles:AISLES},
   kuehl:{n:'Kühlecke',welcome:'Brrr, die Kühlecke!',bg:'#e2eef8',back:'#cddff0',ceil:'#d6e4f0',lamp:'#f4fbff',floor:['#eef6fb','#d7e8f4'],wall:'#c3d8ea',upper:'#dde9f4',stripe:'#2f9fe0',edge:'#f4f9fd',
@@ -1577,7 +1577,7 @@ function rUpdate(dt){
   const keep=z=>z-R.dist>-RD;
   R.obs=R.obs.filter(o=>keep(o.z+o.len));R.cns=R.cns.filter(k=>!k.got&&keep(k.z));R.pks=R.pks.filter(k=>!k.got&&keep(k.z));
   R.pts=Math.floor(R.ptsF);
-  // alle 500 m beginnt eine neue Welt: deren Begrüssung ist das grosse Banner, die Meter kommen klein dazu
+  // alle 500 m ein kleiner Meter-Hinweis (das grosse Banner gehört der Begrüssung der neuen Welt)
   if(R.dist>=R.mile){R.fx.push({txt:R.mile+' m!',col:'#ff8c1a',age:0});R.mile+=500}
   rHud();
 }
@@ -1644,7 +1644,7 @@ const MODES={
   band:{n:'Bandgumper',d:'Hüpf über die Kassenbänder',intro:'Hüpf vom Boden über die Kassenbänder und lande nur auf freien Stellen. Fahr nicht übers Bandende hinaus!',
     help:'Tippen, Leertaste oder Pfeil hoch = springen. Rappen geben +5 Punkte. Power-ups: Lupe zeigt freie Stellen, Sanduhr bremst alle Bänder, Magnet zieht Rappen an, Schutzschild rettet dich einmal. Auf dem Warentrenner (BM) kannst du sicher landen. Ab 4 schnellen Sprüngen in Folge gibt\'s eine Combo. Jede Combo bringt einen Freeze, danach alle 4 weiteren sauberen Sprünge wieder einen (max. 3).'},
   wagen:{n:'Wägelirase',d:'Rase im Wägeli durch die Gänge',intro:'Dein Wägeli rast durch die Gänge. Wisch nach links oder rechts zum Ausweichen, nach oben zum Springen und nach unten zum Ducken.',
-    help:'Wischen oder Pfeiltasten: ← → Spur wechseln, ↑ springen (oder tippen), ↓ ducken. Über Kartons springen, unter Aktions-Schildern ducken, Regalen und Wägeli ausweichen. Über die gelben Rampen fährst du aufs Dach der Wägeli-Schlangen. Streifst du seitlich ein Hindernis oder rutschst in einer Milchpfütze aus, stolperst du und der Ladendetektiv jagt dich. Stolperst du nochmals, bevor er aufgibt, bist du erwischt. Jeder Meter gibt 1 Punkt, Rappen +5. Power-ups: Magnet zieht Rappen an, Schutzschild rettet dich einmal, x2 verdoppelt die Punkte, Sprungfedern springen sogar über Regale, die Rakete fliegt über alles. Alle 500 m wechselt die Welt: In der Kühlecke ist es rutschig, beim Night Shopping siehst du nur, was dein Scheinwerfer zeigt, auf dem Markt rollen Melonen und am Aktionstag wechseln Kunden die Spur.'}};
+    help:'Wischen oder Pfeiltasten: ← → Spur wechseln, ↑ springen (oder tippen), ↓ ducken. Über Kartons springen, unter Aktions-Schildern ducken, Regalen und Wägeli ausweichen. Über die gelben Rampen fährst du aufs Dach der Wägeli-Schlangen. Streifst du seitlich ein Hindernis oder rutschst in einer Milchpfütze aus, stolperst du und der Ladendetektiv jagt dich. Stolperst du nochmals, bevor er aufgibt, bist du erwischt. Jeder Meter gibt 1 Punkt, Rappen +5. Power-ups: Magnet zieht Rappen an, Schutzschild rettet dich einmal, x2 verdoppelt die Punkte, Sprungfedern springen sogar über Regale, die Rakete fliegt über alles. Alle 350 m wechselt die Welt: In der Kühlecke ist es rutschig, beim Night Shopping siehst du nur, was dein Scheinwerfer zeigt, auf dem Markt rollen Melonen und am Aktionstag wechseln Kunden die Spur.'}};
 function previewBand(c,w,h){
   const u=h/3.2,tile=u*.9;
   for(let y=0;y<h;y+=tile)for(let x=0;x<w;x+=tile){c.fillStyle=mod(Math.round(x/tile)+Math.round(y/tile),2)?'#e9e4da':'#f4f0e8';c.fillRect(x,y,tile+1,tile+1)}
