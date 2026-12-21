@@ -881,7 +881,7 @@ const RUN_TOP_KEY='beddlrush-top-wagen';
 let topW=[];try{topW=JSON.parse(localStorage.getItem(RUN_TOP_KEY))||[]}catch(e){topW=[]}
 const saveTopW=()=>{try{localStorage.setItem(RUN_TOP_KEY,JSON.stringify(topW))}catch(e){}};
 let R=null;
-const RP={f:300,hor:200,camY:3,w:390,h:700,camX:0};
+const RP={n:-RD,f:300,hor:200,camY:3,w:390,h:700,camX:0};
 const RDEATH={regal:'Ins Regal gekracht!',wagen:'In die Wägeli gekracht!',karton:'Über Kartons gestolpert!',banner:'Kopf einziehen!',erwischt:'Vom Detektiv erwischt!',
   pizza:'Pizza-Turm umgefahren!',truhe:'Glacé-Truhe erwischt!',kisten:'In die Kisten gekracht!',melone:'Von der Melone erwischt!',palette:'Palettenberg gerammt!',kunde:'Kunde angefahren!',baum:'Christbaum gerammt!',geschenk:'Über Geschenke gestolpert!'};
 const TALL=['regal','regal','wagen'],LOW=['karton','pfuetze','banner'];
@@ -896,13 +896,14 @@ const WTOP=1.13,RAMP=2.4,FLY=2.2,CHASE_T=6.5;
 const RPU={magnet:{d:8,w:26,col:'#d62828',n:'Magnet!'},schild:{d:1,w:20,col:'#1f9d55',n:'Schutzschild!'},x2:{d:10,w:20,col:'#e8a000',n:'Doppelte Punkte!'},feder:{d:10,w:20,col:'#2f9fe0',n:'Sprungfedern!'},rakete:{d:6,w:14,col:'#ff6b1a',n:'Rakete!'}};
 const RPU_P=.1;
 function rFresh(){return{phase:'menu',t:0,dist:0,v:9,lane:1,x:0,y:0,vy:0,gnd:0,duck:0,dk:0,coins:0,pts:0,ptsF:0,obs:[],cns:[],pks:[],nextZ:28,shield:false,magnet:0,x2:0,feder:0,rakete:0,grace:0,camUp:0,
-  chase:0,intro:0,stT:0,stum:0,wob:0,det:-6,detX:1,detSide:1,halt:0,lastPu:'',deadT:0,dead:'',camX:0,fx:[],mile:500,unl0:[],
+  chase:0,intro:0,stT:0,stum:0,wob:0,det:-6,detX:1,detSide:1,halt:0,lastPu:'',deadT:0,dead:'',camX:0,cam:0,fx:[],mile:500,unl0:[],
   stg:['gang'],deck:[],stI:0,vx:0,dark:0,cold:0,snow:0,br:[],brT:0}}
-function rSetView(w,h,cartY,horY,camX,zoom=1,camMax=3.1){
+// dz: so viele Meter fährt die Kamera näher ans Wägeli heran (0 = weite Ansicht)
+function rSetView(w,h,cartY,horY,camX,zoom=1,camMax=3.1,dz=0){
   RP.w=w;RP.h=h;RP.f=w*1.02*RD/(2*AISLE)*zoom;
-  RP.camY=clamp((cartY-horY)*RD/RP.f,1.6,camMax);RP.hor=cartY-RP.camY*RP.f/RD;RP.camX=camX||0;
+  RP.camY=clamp((cartY-horY)*RD/RP.f,1.6,camMax);RP.hor=cartY-RP.camY*RP.f/RD;RP.camX=camX||0;RP.n=dz-RD;
 }
-function rProj(x,y,z){const zc=z+RD;if(zc<.2)return null;const s=RP.f/zc;return[RP.w/2+(x-RP.camX)*s,RP.hor+(RP.camY-y)*s,s]}
+function rProj(x,y,z){const zc=z-RP.n;if(zc<.2)return null;const s=RP.f/zc;return[RP.w/2+(x-RP.camX)*s,RP.hor+(RP.camY-y)*s,s]}
 function rQuad(c,pts,fill){if(pts.some(p=>!p))return false;c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();if(fill){c.fillStyle=fill;c.fill()}return true}
 function rText(c,s,x,y,size,col,stroke){c.font=`800 ${Math.max(6,Math.round(size))}px "Baloo 2",system-ui,sans-serif`;c.textAlign='center';c.textBaseline='middle';if(stroke){c.lineWidth=Math.max(2,size*.2);c.strokeStyle=stroke;c.lineJoin='round';c.strokeText(s,x,y)}c.fillStyle=col;c.fillText(s,x,y)}
 const PCOL=['#e63946','#3a86ff','#ffd23f','#06d6a0','#ff8c1a','#8f50d9','#f4a261','#2a9d8f','#ef476f','#118ab2','#fdfdfd','#7cb518'];
@@ -910,7 +911,7 @@ const PCOLD=PCOL.map(hx=>'#'+hex(hx).map(v=>Math.round(v*.72).toString(16).padSt
 function hsh(a,b){let h=Math.imul(a|0,374761393)^Math.imul((b|0)+7,668265263);h=Math.imul(h^(h>>>13),1274126177);return (h^(h>>>16))>>>0}
 const shade=(hx,f)=>'#'+hex(hx).map(v=>clamp(Math.round(v*f),0,255).toString(16).padStart(2,'0')).join('');
 // Welten (Stages): alle STG_LEN Meter wechselt der Laden. Weihnachtsmarkt nur im Dezember.
-const STG_LEN=350,XMAS=new Date().getMonth()===11;
+const CAM_DZ=.8,STG_LEN=350,XMAS=new Date().getMonth()===11;
 const STG={
   gang:{n:'Hauptgang',welcome:'Zurück im Hauptgang',bg:'#dfe4ec',back:'#cfd6e1',ceil:'#d3dae5',lamp:'#fffdf2',floor:['#efe9de','#e0d8ca'],wall:'#cdd4de',upper:'#e4e9f0',stripe:'#ff8c1a',edge:'#eef1f5',pcol:PCOL,banner:'AKTION',bcol:['#f04a52','#c81d2b'],aisles:AISLES},
   kuehl:{n:'Kühlecke',welcome:'Brrr, die Kühlecke!',bg:'#e2eef8',back:'#cddff0',ceil:'#d6e4f0',lamp:'#f4fbff',floor:['#eef6fb','#d7e8f4'],wall:'#c3d8ea',upper:'#dde9f4',stripe:'#2f9fe0',edge:'#f4f9fd',
@@ -983,7 +984,7 @@ function rShelfSeg(c,side,si,za,zb,d,S,t){
   if(S.mist&&near&&si%3===0){const f=P(Xp-side*.1,3.0,si*SEG-d+SEG/2);if(f){c.fillStyle=`rgba(255,255,255,${.16+.1*Math.sin(t*2+si)})`;ell(c,f[0],f[1],f[2]*.75,f[2]*.3);c.fill()}}
 }
 function rEnv(c,st){
-  const P=rProj,d=st.dist,zN=-RD+.3,zF=RFAR,Sf=STG[stOf(st,d+zF)],at=z=>STG[stOf(st,d+z)];
+  const P=rProj,d=st.dist,zN=RP.n+.3,zF=RFAR,Sf=STG[stOf(st,d+zF)],at=z=>STG[stOf(st,d+z)];
   // Hintergrund (Ende des Gangs)
   c.fillStyle=Sf.bg;c.fillRect(0,0,RP.w,RP.h);
   // Abschnitte: jede Welt hat eigene Decke und eigenen Boden
@@ -1023,8 +1024,8 @@ function rBox(c,x0,x1,y0,y1,z0,z1,cf,ct,cs){
 }
 function rShadow(c,x0,x1,z0,z1){const P=rProj;rQuad(c,[P(x0-.08,0,z0-.08),P(x1+.08,0,z0-.08),P(x1+.08,0,z1+.08),P(x0-.08,0,z1+.08)],'rgba(0,0,0,.13)')}
 function rObs(c,o,zr){
-  const P=rProj,cx=obX(o),hw=RL*.45,z0=Math.max(zr,-RD+.35),z1=zr+o.len;
-  if(z1<=-RD+.35)return;
+  const P=rProj,cx=obX(o),hw=RL*.45,z0=Math.max(zr,RP.n+.35),z1=zr+o.len;
+  if(z1<=RP.n+.35)return;
   c.globalAlpha=clamp((RFAR-zr)/12,0,1);
   if(o.t==='regal'){
     rShadow(c,cx-hw,cx+hw,z0,z1);
@@ -1115,12 +1116,12 @@ function rObs(c,o,zr){
     const A=P(cx-hw*.75,1.62,z0),B=P(cx+hw*.75,.98,z0);if(A&&B){const h=B[1]-A[1];c.fillStyle='#e63946';rr(c,A[0],A[1],B[0]-A[0],h,h*.15);c.fill();rText(c,'%',(A[0]+B[0])/2,A[1]+h*.52,h*.75,'#ffd23f')}
   }else if(o.t==='kunde'){
     // anderer Kunde: sein Wägeli (weiter weg) und er selbst (näher)
-    const cz0=Math.max(zr+.5,-RD+.35);
+    const cz0=Math.max(zr+.5,RP.n+.35);
     if(zr+o.len>cz0){rShadow(c,cx-.38,cx+.38,cz0,zr+o.len);
       const r=rBox(c,cx-.36,cx+.36,.2,.95,cz0,zr+o.len,'rgba(200,207,218,.92)','#5a6372','rgba(176,185,198,.92)');
       if(r){c.strokeStyle='rgba(85,95,110,.7)';c.lineWidth=1;c.beginPath();for(let k=1;k<6;k++){const x=r.x+r.w*k/6;c.moveTo(x,r.y);c.lineTo(x,r.y+r.h)}c.stroke()}
       for(const [dx,col] of [[-.15,'#ffd23f'],[.13,'#e63946'],[0,'#3a86ff']]){const q=P(cx+dx,.98,zr+.9);if(q){c.fillStyle=col;rr(c,q[0]-q[2]*.08,q[1]-q[2]*.17,q[2]*.16,q[2]*.19,q[2]*.03);c.fill()}}}
-    rShopper(c,o,cx,Math.max(zr+.15,-RD+.5));
+    rShopper(c,o,cx,Math.max(zr+.15,RP.n+.5));
   }else if(o.t==='baum'){
     // Christbaum im Topf
     const f=P(cx,0,zr+o.len/2);
@@ -1265,14 +1266,13 @@ function rCart(c,st){
   for(const [A,B] of [[bA,bB],[fA,fB],[bA,fA],[bB,fB]]){c.moveTo(A[0],A[1]);c.lineTo(B[0],B[1])}c.stroke();
   // Hinterräder
   wheel(p(-.36,.08,-.42),.08);wheel(p(.36,.08,-.42),.08);
-  // Arme der schiebenden Person: kurze Unterarme, der Ellbogen bewegt sich mit dem Wägeli
+  // Arme der schiebenden Person
   for(const sx of [-1,1]){
-    const h=p(sx*.27,1.1,-.66),m=p(sx*.43,.8,-1.3);
-    if(h&&m){
-      const w1=h[2]*.085,w2=m[2]*.08,dx=m[0]-h[0],dy=m[1]-h[1],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;
-      c.fillStyle='#1f2d52';c.beginPath();c.moveTo(h[0]+nx*w1,h[1]+ny*w1);c.lineTo(m[0]+nx*w2,m[1]+ny*w2);c.lineTo(m[0]-nx*w2,m[1]-ny*w2);c.lineTo(h[0]-nx*w1,h[1]-ny*w1);c.closePath();c.fill();
-      circle(c,m[0],m[1],w2);
-      c.strokeStyle='rgba(255,255,255,.18)';c.lineWidth=Math.max(1,w1*.5);c.beginPath();c.moveTo(h[0]+nx*w1*.4,h[1]+ny*w1*.4);c.lineTo(m[0]+nx*w2*.4,m[1]+ny*w2*.4);c.stroke();
+    const h=p(sx*.27,1.1,-.66),e=P(RP.camX+sx*.8,Y*.6+.5,RP.n+.5); // Schultern der Person hinter der Kamera
+    if(h&&e){
+      const dx=e[0]-h[0],dy=e[1]-h[1],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,w1=h[2]*.085,w2=e[2]*.2;
+      c.fillStyle='#1f2d52';c.beginPath();c.moveTo(h[0]+nx*w1,h[1]+ny*w1);c.lineTo(e[0]+nx*w2,e[1]+ny*w2);c.lineTo(e[0]-nx*w2,e[1]-ny*w2);c.lineTo(h[0]-nx*w1,h[1]-ny*w1);c.closePath();c.fill();
+      c.strokeStyle='rgba(255,255,255,.18)';c.lineWidth=Math.max(1,w1*.5);c.beginPath();c.moveTo(h[0]+nx*w1*.4,h[1]+ny*w1*.4);c.lineTo(e[0]+nx*w2*.4,e[1]+ny*w2*.4);c.stroke();
     }
   }
   // Griff
@@ -1306,10 +1306,10 @@ function rCart(c,st){
 }
 // Ladendetektiv: rennt neben dem Wägeli her, wenn du gestolpert bist
 function rDetective(c,st){
-  if(st.det<-RD+.6)return;
+  if(st.det<RP.n+.6)return;
   const f=rProj(st.detX,0,st.det);if(!f)return;
   const s=f[2],run=st.phase==='play'?st.t*13:st.phase==='dead'?st.deadT*8:0,sw=Math.sin(run),dir=-st.detSide;
-  c.save();c.globalAlpha=clamp((st.det+RD-.6)/1.2,0,1);c.translate(f[0],f[1]);c.scale(s,s);c.lineCap='round';c.lineJoin='round';
+  c.save();c.globalAlpha=clamp((st.det-RP.n-.6)/1.2,0,1);c.translate(f[0],f[1]);c.scale(s,s);c.lineCap='round';c.lineJoin='round';
   c.fillStyle='rgba(0,0,0,.2)';ell(c,0,0,.32,.07);c.fill();
   // Beine
   c.strokeStyle='#1b2440';c.lineWidth=.15;
@@ -1343,19 +1343,19 @@ function rDetective(c,st){
   }
 }
 // ganze Szene zeichnen (auch für das Vorschaubild)
-function rRender(c,w,h,st,cartY,horY,zoom,camMax){
-  rSetView(w,h,cartY,horY,st.camX,zoom,camMax);RP.camY+=st.camUp||0;
+function rRender(c,w,h,st,cartY,horY,zoom,camMax,dz=0){
+  rSetView(w,h,cartY,horY,st.camX,zoom,camMax,dz);RP.camY+=st.camUp||0;
   rEnv(c,st);
   // [Sortier-z, Art, Objekt, z relativ, vor dem Wägeli zeichnen?] Was hinter dem Wägeli noch weitergeht (z. B. das Dach, auf dem es fährt), kommt zuerst
   const list=[];
-  for(const o of st.obs)if(!o.gone){const zr=o.z-st.dist;if(zr<RFAR&&zr+o.len>-RD+.35)list.push([zr+o.len/2,0,o,zr,zr+o.len>.15])}
-  for(const k of st.cns)if(!k.got){const zr=k.z-st.dist;if(zr<RFAR&&zr>-RD+.5)list.push([zr,1,k,zr,zr>.15])}
-  for(const k of st.pks)if(!k.got){const zr=k.z-st.dist;if(zr<RFAR&&zr>-RD+.5)list.push([zr,2,k,zr,zr>.15])}
+  for(const o of st.obs)if(!o.gone){const zr=o.z-st.dist;if(zr<RFAR&&zr+o.len>RP.n+.35)list.push([zr+o.len/2,0,o,zr,zr+o.len>.15])}
+  for(const k of st.cns)if(!k.got){const zr=k.z-st.dist;if(zr<RFAR&&zr>RP.n+.5)list.push([zr,1,k,zr,zr>.15])}
+  for(const k of st.pks)if(!k.got){const zr=k.z-st.dist;if(zr<RFAR&&zr>RP.n+.5)list.push([zr,2,k,zr,zr>.15])}
   for(let z=Math.ceil(st.dist/45)*45+20-st.dist-45;z<RFAR;z+=45){
-    const zw=z+st.dist,rem=mod(zw,STG_LEN);if(z<=-RD+.6||rem<30||rem>STG_LEN-30)continue;
+    const zw=z+st.dist,rem=mod(zw,STG_LEN);if(z<=RP.n+.6||rem<30||rem>STG_LEN-30)continue;
     const al=STG[stOf(st,zw)].aisles;list.push([z,3,al[mod(Math.round((zw-20)/45),al.length)],z,z>.15]);
   }
-  for(let i=Math.max(1,Math.ceil((st.dist-RD)/STG_LEN));i*STG_LEN-st.dist<RFAR;i++){const z=i*STG_LEN-st.dist;if(z>-RD+.6)list.push([z,4,stOf(st,i*STG_LEN),z,z>.15])}
+  for(let i=Math.max(1,Math.ceil((st.dist+RP.n)/STG_LEN));i*STG_LEN-st.dist<RFAR;i++){const z=i*STG_LEN-st.dist;if(z>RP.n+.6)list.push([z,4,stOf(st,i*STG_LEN),z,z>.15])}
   list.sort((a,b)=>b[0]-a[0]);
   const one=e=>{if(e[1]===0)rObs(c,e[2],e[3]);else if(e[1]===1)rCoin(c,e[2],e[3],st.t);else if(e[1]===2)rPk(c,e[2],e[3],st.t);else if(e[1]===3)rSign(c,e[2],e[3]);else rGate(c,e[2],e[3])};
   for(const e of list)if(e[4])one(e);
@@ -1517,6 +1517,8 @@ function rUpdate(dt){
   shake=Math.max(0,shake-dt);
   if(!R)return;
   R.t+=dt;for(const f of R.fx)f.age+=dt;R.fx=R.fx.filter(f=>f.age<1);
+  // Kamera: zuerst weite Ansicht mit den Armen, kurz nach dem Start fährt sie nah ans Wägeli, beim Unfall wieder zurück
+  {const k=(R.phase==='play'||R.phase==='pause')&&R.t>1.5?1:0;R.cam+=(k-R.cam)*Math.min(1,dt*(k?1.7:2.4))}
   if(R.phase==='dead'){R.deadT+=dt;rDetMove(dt);if(R.deadT>1.3)rGameOver();return}
   if(R.phase!=='play')return;
   rDetMove(dt);
@@ -1621,7 +1623,7 @@ function rWorldFx(){
 function rDraw(){
   const sx=shake>0?(Math.random()-.5)*16*shake:0,syk=shake>0?(Math.random()-.5)*16*shake:0;
   ctx.setTransform(dpr,0,0,dpr,sx*dpr,syk*dpr);
-  rRender(ctx,W,H,R,H*.83,H*.36,1.25);
+  rRender(ctx,W,H,R,H*.83,H*.36,1.25,undefined,R.cam*CAM_DZ);
   ctx.setTransform(dpr,0,0,dpr,0,0);
   rWorldFx();
   for(const f of R.fx){ctx.globalAlpha=Math.max(0,1-f.age);ctx.lineWidth=5;txt(f.txt,W/2,H*.48-f.age*40,U*.45,f.col,'#fff');ctx.globalAlpha=1}
