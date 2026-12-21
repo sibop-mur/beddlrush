@@ -89,6 +89,19 @@ ol li canvas{width:22px;height:22px}
 .sx button{min-height:40px;padding:0 14px;border:0;border-radius:999px;background:var(--org);color:#fff;font:800 15px "Baloo 2",sans-serif;cursor:pointer}
 .sx button:disabled{background:#c5cad5;cursor:default}
 #chance .card{max-width:340px}
+#tasks{display:flex;flex-direction:column;gap:6px;margin:2px 0 4px;text-align:left}
+.tk{display:flex;align-items:center;gap:8px;border:2px solid #e3e6ee;border-radius:12px;padding:6px 9px;background:#f6f7fb;font:600 14px/1.2 "Baloo 2",sans-serif}
+.tk.ok{border-color:#bfe8cd;background:#eefaf2}
+.tk span{flex:1}
+.tk .tb{display:block;height:5px;border-radius:9px;background:#e3e6ee;margin-top:4px;overflow:hidden}
+.tk .tb i{display:block;height:100%;background:var(--org)}
+.tk b{font:800 13px "Baloo 2",sans-serif;color:var(--org);white-space:nowrap}
+.tk.ok b{color:#1f9d55}
+#tkC{font:700 13px "Baloo 2",sans-serif;color:#6b7280}
+#prog{display:flex;flex-direction:column;gap:5px;margin:0 0 10px}
+#prog[hidden]{display:none}
+#prog div{background:#fff7ec;border:2px solid #ffe0bd;border-radius:12px;padding:5px 10px;font:700 14px/1.25 "Baloo 2",sans-serif}
+#prog div.win{background:#fff9db;border-color:#ffd23f}
 #chance .bar{height:8px;border-radius:99px;background:#e3e6ee;overflow:hidden;margin:6px 0 14px}
 #chance .bar i{display:block;height:100%;width:100%;background:var(--org);transition:width .1s linear}
 #chance .mini{display:block;margin:10px auto 0}
@@ -136,14 +149,27 @@ ol li canvas{width:22px;height:22px}
     </div>
     <div id="news" role="dialog" aria-modal="true" aria-labelledby="newsT" hidden>
       <div class="card">
-        <h2 id="newsT">Was ist neu <span class="ver">2.2</span></h2>
-        <h3>Rappen-Shop</h3>
+        <h2 id="newsT">Was ist neu <span class="ver">2.4</span></h2>
+        <h3>Tagesaufgaben</h3>
         <ul>
-          <li>Gib deine Rappen aus: <b>Wägeli-Farben</b>, <b>Hüte</b> für alle Figuren und den <b>Start-Schild</b></li>
-          <li>Wägelirase: <b>Zweite Chance</b> nach einem Unfall, einmal pro Runde für 50 Rp</li>
+          <li>Jeden Tag <b>drei neue Aufgaben</b>, jede bringt Rappen</li>
+          <li>Schaffst du alle drei, gibt es <b>+50 Rp Bonus</b></li>
         </ul>
         <h3>Wägelirase</h3>
         <ul>
+          <li><b>Rekord-Linie</b>: ein gelbes Banner zeigt, wo dein bester Lauf endete</li>
+          <li><b>Mystery-Box</b>: selten auf der Strecke, mit Rappen, einem Start-Schild oder einem Hut, den es nur dort gibt</li>
+          <li><b>Rappen-Regen</b>: sammle 25 Rappen am Stück und es regnet Rappen</li>
+        </ul>
+        <h3>Nach jeder Runde</h3>
+        <ul>
+          <li>Du siehst, wie weit es noch bis zum Rekord und zum nächsten Shop-Artikel ist</li>
+          <li>Bandgumper: eine gelbe Linie markiert dein Rekord-Band</li>
+        </ul>
+        <h3>Version 2.3</h3>
+        <ul>
+          <li>Rappen-Shop: <b>Wägeli-Farben</b>, <b>Hüte</b> für alle Figuren und der <b>Start-Schild</b></li>
+          <li>Wägelirase: <b>Zweite Chance</b> nach einem Unfall, einmal pro Runde für 50 Rp</li>
           <li>Jede Welt hat ihre eigene Musik</li>
           <li>Themenbereiche wechseln sich mit dem Hauptgang ab, manchmal folgen zwei direkt hintereinander</li>
           <li>Läuft dein Handy nicht flüssig, passt sich die Grafik automatisch an</li>
@@ -205,11 +231,14 @@ ol li canvas{width:22px;height:22px}
     <div id="ov">
       <div class="card">
         <h2 id="ovT">BeddlRush</h2>
-        <p id="ovP">Hüpf vom Boden über die Kassenbänder und lande nur auf freien Stellen. Fahr nicht übers Bandende hinaus!</p>
+        <p id="ovP" class="ovp">Hüpf vom Boden über die Kassenbänder und lande nur auf freien Stellen. Fahr nicht übers Bandende hinaus!</p>
+        <div id="prog" hidden></div>
         <form id="nameF" hidden><input id="name" maxlength="12" placeholder="Dein Name" autocomplete="nickname" aria-label="Dein Name"><button>Eintragen</button></form>
         <div id="pick" role="group" aria-label="Figur wählen"></div>
         <button id="go">Los geht's</button><br>
         <button id="music" class="mini" aria-pressed="true">Musik: an</button> <button id="shopB" class="mini" type="button">Shop</button> <button id="back" class="mini" type="button">Spiel wechseln</button>
+        <h3>Tagesaufgaben <span id="tkC"></span></h3>
+        <div id="tasks"></div>
         <h3>Rangliste</h3>
         <div class="tabs" id="tabs" role="group" aria-label="Rangliste wählen" hidden><button id="tAll" aria-pressed="true">Alle</button><button id="tDev" aria-pressed="false">Dieses Gerät</button></div>
         <ol id="top"></ol>
@@ -245,19 +274,78 @@ const CHARS={
   brok:{n:'Brokkoli',req:'100 Rappen in einer Wägelirase-Runde',test:s=>s.bestRunCoins>=100}};
 let top=[];try{top=JSON.parse(localStorage.getItem('beddlrush-top'))||(JSON.parse(localStorage.getItem('kassensprung-top'))||[]).map(e=>({...e,b:e.s,s:e.s*10}))}catch(e){top=[]}
 const saveTop=()=>{try{localStorage.setItem('beddlrush-top',JSON.stringify(top))}catch(e){}};
-const ST={bestPts:0,bestBand:0,coins:0,bestCombo:0,bestRunCoins:0,spent:0,own:['cart:orange','hat:'],cart:'orange',hat:'',startShield:0};
+const ST={bestPts:0,bestBand:0,coins:0,bestCombo:0,bestRunCoins:0,spent:0,own:['cart:orange','hat:'],cart:'orange',hat:'',startShield:0,bonus:0,bestWDist:0,daily:null};
 try{Object.assign(ST,JSON.parse(localStorage.getItem('beddlrush-stats'))||{})}catch(e){}
 top.forEach(e=>{ST.bestPts=Math.max(ST.bestPts,+e.s||0);ST.bestBand=Math.max(ST.bestBand,+e.b||0)});
 const saveST=()=>{try{localStorage.setItem('beddlrush-stats',JSON.stringify(ST))}catch(e){}};
 const unlocked=k=>!!CHARS[k]&&(!CHARS[k].test||CHARS[k].test(ST));
-// Rappen-Shop: Guthaben = alle je gesammelten Rappen minus die ausgegebenen
+// Rappen-Shop: Guthaben = alle je gesammelten Rappen plus Belohnungen minus die ausgegebenen
 const SHOP={
   cart:[{k:'orange',n:'Orange',p:0,c:['#ffa53a','#e8730a','#ff8c1a']},{k:'blau',n:'Blau',p:80,c:['#6cb4ff','#1f6fd1','#3a86ff']},{k:'gruen',n:'Grün',p:80,c:['#74d982','#2e9b4a','#3fb35a']},
         {k:'pink',n:'Pink',p:120,c:['#ff9acb','#e0448f','#f06aa8']},{k:'schwarz',n:'Schwarz',p:150,c:['#5b6473','#1f2937','#3b4451']},{k:'gold',n:'Gold',p:300,c:['#ffe58a','#d4a017','#f2c230']}],
-  hat:[{k:'',n:'Kein Hut',p:0},{k:'cap',n:'Cap',p:150},{k:'zipfel',n:'Zipfelmütze',p:200},{k:'krone',n:'Krone',p:400}]};
+  hat:[{k:'',n:'Kein Hut',p:0},{k:'cap',n:'Cap',p:150},{k:'zipfel',n:'Zipfelmütze',p:200},{k:'krone',n:'Krone',p:400},{k:'party',n:'Partyhut',p:-1},{k:'koch',n:'Kochmütze',p:-1}]};
 const START_SHIELD_P=30,CHANCE_P=50;
-const wallet=()=>Math.max(0,(ST.coins||0)-(ST.spent||0));
+const wallet=()=>Math.max(0,(ST.coins||0)+(ST.bonus||0)-(ST.spent||0));
 function spend(n){if(wallet()<n)return false;ST.spent=(ST.spent||0)+n;saveST();return true}
+// Tagesaufgaben: jeden Tag drei neue (eine pro Spiel plus eine beliebige), Belohnung in Rappen, alle drei geben einen Bonus
+const TASKS=[
+  {id:'wc',m:'wagen',t:'Sammle {n} Rappen im Wägelirase',n:[40,60,80],r:[20,25,30],sum:1},
+  {id:'wd',m:'wagen',t:'Fahr {n} m in einer Wägelirase-Runde',n:[400,600,800],r:[20,25,35]},
+  {id:'wj',m:'wagen',t:'Spring {n}-mal im Wägelirase',n:[25,40,60],r:[15,20,25],sum:1},
+  {id:'wp',m:'wagen',t:'Sammle {n} Power-ups im Wägelirase',n:[3,5,7],r:[20,25,30],sum:1},
+  {id:'ww',m:'wagen',t:'Erreiche {n} Themenbereiche in einer Wägelirase-Runde',t1:'Erreiche einen Themenbereich im Wägelirase',n:[1,2,3],r:[20,30,40]},
+  {id:'bc',m:'band',t:'Mach eine Combo {n} im Bandgumper',n:[6,8,10],r:[20,25,35]},
+  {id:'bb',m:'band',t:'Schaffe {n} Bänder in einer Bandgumper-Runde',n:[20,30,40],r:[20,25,35]},
+  {id:'bm',m:'band',t:'Sammle {n} Rappen im Bandgumper',n:[5,8,12],r:[15,20,25],sum:1},
+  {id:'rr',m:'',t:'Spiel {n} Runden',n:[3,5,8],r:[15,20,25],sum:1}];
+const DAY_BONUS=50;
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+function daily(){
+  const d=today();
+  if(!ST.daily||ST.daily.d!==d){
+    let h=7;for(const ch of d)h=hsh(h,ch.charCodeAt(0));
+    const Wt=TASKS.filter(t=>t.m==='wagen'),Bt=TASKS.filter(t=>t.m==='band'),a=Wt[h%Wt.length],b=Bt[hsh(h,1)%Bt.length],rest=TASKS.filter(t=>t!==a&&t!==b),c=rest[hsh(h,2)%rest.length];
+    ST.daily={d,bonus:false,tasks:[a,b,c].map((T,k)=>{const lv=hsh(h,10+k)%3;return{id:T.id,n:T.n[lv],r:T.r[lv],p:0,done:false}})};saveST();
+  }
+  return ST.daily;
+}
+const taskText=t=>{const T=TASKS.find(x=>x.id===t.id);return t.n===1&&T.t1?T.t1:T.t.replace('{n}',t.n)};
+function taskToast(txt){
+  if(MODE==='wagen'&&R&&R.phase==='play')R.fx.push({txt,col:'#1f9d55',age:-.4,dy:-1.1});
+  else if(S&&S.phase==='play')S.fx.push({kind:'txt',txt,col:'#1f9d55',x:clamp(S.p.x,2,WU-2),y:S.p.i+1.1,age:0});
+}
+// Fortschritt melden: bei Summen-Aufgaben wird val addiert, sonst zählt der beste Wert
+function taskUp(id,val){
+  const D=daily();let ch=false;
+  for(const t of D.tasks){
+    if(t.id!==id||t.done)continue;const T=TASKS.find(x=>x.id===id),np=T.sum?t.p+val:Math.max(t.p,val);if(np===t.p)continue;
+    t.p=Math.min(np,t.n);ch=true;
+    if(t.p>=t.n){t.done=true;ST.bonus=(ST.bonus||0)+t.r;taskToast(`Aufgabe erledigt! +${t.r} Rp`);arp([660,880,1175],70,.05);
+      if(!D.bonus&&D.tasks.every(x=>x.done)){D.bonus=true;ST.bonus+=DAY_BONUS;setTimeout(()=>{taskToast(`Alle Aufgaben! +${DAY_BONUS} Rp`);confetti()},1100)}}
+  }
+  if(ch)saveST();
+}
+function renderTasks(){
+  const D=daily(),el=$('tasks');el.textContent='';const n=D.tasks.filter(t=>t.done).length;
+  $('tkC').textContent=n===3?'· alle erledigt, morgen gibt es neue':`· ${n}/3 erledigt`;
+  for(const t of D.tasks){
+    const d=document.createElement('div');d.className='tk'+(t.done?' ok':'');
+    const sp=document.createElement('span');sp.textContent=(t.done?'✓ ':'')+taskText(t);
+    if(!t.done){const bar=document.createElement('i');bar.className='tb';const f=document.createElement('i');f.style.width=Math.round(100*t.p/t.n)+'%';bar.append(f);sp.append(bar)}
+    const b=document.createElement('b');b.textContent=t.done?`+${t.r} Rp ✓`:`${t.p}/${t.n} · +${t.r} Rp`;d.append(sp,b);el.append(d);
+  }
+}
+// nächstes Ziel im Shop für die Fortschrittsanzeige nach der Runde
+function shopGoal(){
+  const own=ST.own||[],items=[...SHOP.cart.map(x=>({...x,id:'cart:'+x.k})),...SHOP.hat.map(x=>({...x,id:'hat:'+x.k}))].filter(x=>x.p>0&&!own.includes(x.id)).sort((a,b)=>a.p-b.p);
+  if(!items.length)return null;const w=wallet(),can=items.filter(x=>x.p<=w);
+  return can.length?`Im Shop kannst du dir jetzt etwas leisten: ${can[can.length-1].n} (${can[can.length-1].p} Rp)!`:`Noch ${items[0].p-w} Rp bis: ${items[0].n}`;
+}
+function roundProg(rec,win){
+  const D=daily(),n=D.tasks.filter(t=>t.done).length,g=shopGoal(),L=rec?[[rec,win]]:[];
+  if(g)L.push([g,g.startsWith('Im Shop')]);L.push([n===3?'Alle Tagesaufgaben erledigt!':`Tagesaufgaben: ${n}/3 erledigt`,n===3]);showProg(L);
+}
+function showProg(lines){const el=$('prog');el.textContent='';for(const [t,win] of lines){const d=document.createElement('div');if(win)d.className='win';d.textContent=t;el.append(d)}el.hidden=!lines.length}
 const cartCol=()=>(SHOP.cart.find(x=>x.k===ST.cart)||SHOP.cart[0]).c;
 // Grafikqualität: 2 = volle Schärfe und alle Effekte, 1 = weniger Effekte, 0 = sparsam. Wird automatisch gesenkt, wenn das Spiel ruckelt.
 let QL=2;try{const q=localStorage.getItem('beddlrush-q');if(q!==null)QL=clamp(+q||0,0,2)}catch(e){}
@@ -415,7 +503,7 @@ function bump(a){if(!RM)shake=Math.max(shake,a)}
 
 // Spiellogik
 function start(){
-  const c=S.char;S=fresh(c);S.phase='play';S.recBase=ST.bestPts;S.unl0=Object.keys(CHARS).filter(unlocked);
+  const c=S.char;S=fresh(c);S.phase='play';S.recBase=ST.bestPts;S.recBand=ST.bestBand||0;taskUp('rr',1);S.unl0=Object.keys(CHARS).filter(unlocked);
   if(ST.startShield>0){ST.startShield--;saveST();S.shield=true;S.fx.push({kind:'txt',txt:'Start-Schild!',col:'#1f9d55',x:WU/2,y:1.2,age:0})}
   conf=[];banner=null;$('ov').hidden=true;hud();
 }
@@ -436,7 +524,7 @@ function hype(c,x,y){
   S.fx.push({kind:'hype',txt:h,x,y,age:0});
 }
 function coinGet(cx,bi){
-  S.pts+=5;S.coins++;ST.coins++;saveST();hud();
+  S.pts+=5;S.coins++;ST.coins++;saveST();hud();taskUp('bm',1);
   S.fx.push({kind:'txt',txt:'+5',col:'#c48a00',x:cx,y:bi+.2,age:0});
   if(S.magnet>0&&Math.abs(cx-S.p.x)>.5)S.fx.push({kind:'coinfly',x:cx,y:bi,age:0});
   snd(1320,.05,'square',.035);setTimeout(()=>snd(1760,.09,'square',.035),50);
@@ -476,7 +564,7 @@ function land(){
       else{S.slow=5;S.fx.push({kind:'txt',txt:'Zeitlupe!',col:'#7b4fd0',x:cx,y:p.i+.2,age:0});arp([1320,990,660],80)}
     }
   }
-  S.combo++;S.comboT=COMBO_T;if(S.combo>ST.bestCombo)ST.bestCombo=S.combo;
+  S.combo++;S.comboT=COMBO_T;if(S.combo>ST.bestCombo)ST.bestCombo=S.combo;taskUp('bc',S.combo);
   // Freeze gibt es nur mit Combo: alle 4 sauberen, schnellen Band-Sprünge in Folge = 1 Freeze (erster also beim Combo-Start)
   if(hit<0&&!b.floor){
     S.streak++;
@@ -486,7 +574,7 @@ function land(){
   if(bonus)hype(S.combo,p.x,p.i+.95);
   if(bonus){S.fx.push({kind:'txt',txt:`Combo +${bonus}`,col:'#f06a0a',x:p.x,y:p.i+.35,age:0});snd(500+bonus*60,.08,'square',.03)}
   if(!S.rec&&S.recBase>0&&S.pts>S.recBase){S.rec=true;confetti();showBanner('Neuer Rekord!');arp([784,988,1175,1568],90,.06)}
-  S.score=Math.max(S.score,p.i);hud();
+  S.score=Math.max(S.score,p.i);hud();taskUp('bb',S.score);
   while(S.belts.length>1&&S.belts[0].i<p.i-6)S.belts.shift();
 }
 function die(kind){
@@ -503,10 +591,11 @@ function gameOver(){
   if(neu.length){txt+=` Neu freigeschaltet: ${neu.join(', ')}!`;confetti()}
   buildPick();
   showOv(S.dead==='hit'?'Autsch!':'Vom Band gefallen!',txt,'Nochmal',true,qual);
+  roundProg(!S.score&&!S.recBand?'':S.score>S.recBand?`Neuer Rekord: ${S.score} Bänder!`:`Noch ${S.recBand-S.score} ${S.recBand-S.score===1?'Band':'Bänder'} bis zu deinem Rekord (${S.recBand})`,S.score>S.recBand);
 }
 function pause(){if(MODE==='wagen'){rPause();return}if(S&&S.phase==='play'){S.phase='pause';showOv('Pause','Deine Figur wartet auf dem Band.','Weiter',false,false)}}
 function showOv(t,p,btn,pick,name){
-  shopLabel();$('ovT').textContent=t;$('ovP').textContent=p;$('go').textContent=btn;
+  shopLabel();showProg([]);renderTasks();$('ovT').textContent=t;$('ovP').textContent=p;$('go').textContent=btn;
   $('pick').hidden=!pick;$('nameF').hidden=!name;$('back').hidden=btn==='Weiter';$('ov').hidden=false;
   {const g=curG();if(g.refresh)g.refresh()}renderTop();
   if(name)setTimeout(()=>{try{$('name').focus()}catch(_){}},50);
@@ -723,6 +812,14 @@ function drawDivider(c,w){
 }
 // Münze und Power-ups (Einheit: 1 = Bandhöhe)
 function drawPickup(c,t,spin){
+  if(t==='box'){
+    c.save();c.rotate(Math.sin(spin*1.3)*.12);
+    c.fillStyle='rgba(255,210,63,.35)';circle(c,0,0,.34+.03*Math.sin(spin*3));
+    c.fillStyle='#5b2a9e';rr(c,-.22,-.14,.44,.36,.05);c.fill();c.fillStyle='#8f50d9';rr(c,-.25,-.24,.5,.13,.04);c.fill();
+    c.fillStyle='#ffd23f';c.fillRect(-.035,-.24,.07,.46);ell(c,-.08,-.28,.08,.05,.4);c.fill();ell(c,.08,-.28,.08,.05,-.4);c.fill();
+    c.font='900 .22px "Baloo 2",system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.fillText('?',-.12,.06);c.fillText('?',.12,.06);
+    c.restore();return;
+  }
   if(t==='coin'){
     c.save();c.scale(.25+.75*Math.abs(Math.cos(spin)),1);
     c.fillStyle='#b07d00';circle(c,0,0,.2);c.fillStyle='#f2b705';circle(c,0,0,.175);c.fillStyle='#ffd54a';circle(c,0,0,.12);
@@ -829,6 +926,14 @@ function drawHat(c,type,hat){
     c.fillStyle='#c81d2b';c.beginPath();c.moveTo(-.5,0);c.quadraticCurveTo(-.25,-.95,.52,-.8);c.quadraticCurveTo(.2,-.55,.5,0);c.closePath();c.fill();
     c.fillStyle='rgba(255,255,255,.18)';c.beginPath();c.moveTo(-.35,-.05);c.quadraticCurveTo(-.15,-.7,.35,-.72);c.quadraticCurveTo(-.05,-.5,-.1,-.05);c.fill();
     c.fillStyle='#fff';rr(c,-.58,-.13,1.16,.24,.12);c.fill();circle(c,.55,-.8,.15);
+  }else if(hat==='party'){
+    const cols=['#3a86ff','#ffd23f','#e63946'];c.save();c.beginPath();c.moveTo(-.4,.02);c.lineTo(0,-.95);c.lineTo(.4,.02);c.closePath();c.clip();
+    c.fillStyle='#8f50d9';c.fillRect(-.5,-1,1,1.1);for(let k=0;k<4;k++){c.fillStyle=cols[k%3];c.save();c.translate(0,-.2-k*.22);c.rotate(-.5);c.fillRect(-.6,-.05,1.2,.08);c.restore()}c.restore();
+    c.fillStyle='#ffd23f';circle(c,0,-.95,.11);c.fillStyle='#fff';circle(c,-.04,-.99,.04);
+  }else if(hat==='koch'){
+    c.fillStyle='#fff';c.strokeStyle='#d8dde6';c.lineWidth=.04;
+    for(const [a,b,r] of [[-.24,-.5,.24],[.24,-.5,.24],[0,-.66,.28]]){circle(c,a,b,r);c.beginPath();c.arc(a,b,r,0,7);c.stroke()}
+    rr(c,-.4,-.48,.8,.5,.06);c.fill();c.stroke();c.strokeStyle='#e3e6ee';c.beginPath();for(const x of [-.15,.15]){c.moveTo(x,-.4);c.lineTo(x,-.04)}c.stroke();
   }else if(hat==='krone'){
     c.fillStyle='#f2c230';c.strokeStyle='#c99a00';c.lineWidth=.05;poly(c,[[-.46,.08],[-.46,-.38],[-.22,-.14],[0,-.5],[.22,-.14],[.46,-.38],[.46,.08]]);c.fill();c.stroke();
     c.fillStyle='#e63946';circle(c,0,-.08,.08);c.fillStyle='#3a86ff';circle(c,-.28,-.04,.06);circle(c,.28,-.04,.06);
@@ -909,7 +1014,8 @@ function draw(){
       const edge=v>0?W:0,dist=Math.abs(edge-S.p.x*U)/U;
       if(dist<1.8){ctx.fillStyle=`rgba(230,57,70,${(1-dist/1.8)*.55*(.6+.4*Math.sin(S.t*14))})`;ctx.fillRect(v>0?W-U*.35:0,y-U*.5,U*.35,U)}
     }
-    if(i%10===0)txt(String(i),U*.12,y-U*.84,U*.32,TH.ed,null,'left');
+    if(i%10===0&&i!==S.recBand)txt(String(i),U*.12,y-U*.84,U*.32,TH.ed,null,'left');
+    if(i===S.recBand&&S.recBand>=5){ctx.fillStyle='#ffd23f';ctx.fillRect(0,y-U*.6,W,U*.07);txt(S.score>=S.recBand?'★ Rekord geknackt':'★ Rekord '+S.recBand,U*.12,y-U*.84,U*.3,'#b37800','rgba(255,255,255,.9)','left')}
     if(kd)txt(kd.n,W-U*.12,y-U*.84,U*.28,kd.c,'rgba(255,255,255,.85)','right');
     // Lupe: freie Stellen grün markieren
     if(S.lupe>0&&(i===S.p.i+1||i===S.p.i+2)&&S.phase==='play'){
@@ -1009,7 +1115,7 @@ const RPU={magnet:{d:8,w:26,col:'#d62828',n:'Magnet!'},schild:{d:10,w:20,col:'#1
 const RPU_P=.1;
 function rFresh(){return{phase:'menu',t:0,dist:0,v:9,lane:1,x:0,y:0,vy:0,gnd:0,duck:0,dk:0,coins:0,pts:0,ptsF:0,obs:[],cns:[],pks:[],nextZ:28,shield:0,magnet:0,x2:0,feder:0,rakete:0,grace:0,camUp:0,
   chase:0,intro:0,stT:0,stum:0,wob:0,det:-6,detX:1,detSide:1,halt:0,lastPu:'',deadT:0,dead:'',camX:0,cam:0,fx:[],mile:500,unl0:[],
-  segs:[{s:0,e:350,k:'gang',i:0}],deck:[],lastTh:'',stI:0,vx:0,dark:0,cold:0,snow:0,br:[],brT:0}}
+  segs:[{s:0,e:350,k:'gang',i:0}],deck:[],lastTh:'',stI:0,recD:0,recHit:false,thN:0,tkD:50,lastBox:0,cStr:0,cLast:-9,rain:0,rainT:0,lastRain:-999,vx:0,dark:0,cold:0,snow:0,br:[],brT:0}}
 // dz: so viele Meter fährt die Kamera näher ans Wägeli heran (0 = weite Ansicht)
 function rSetView(w,h,cartY,horY,camX,zoom=1,camMax=3.1,dz=0){
   RP.w=w;RP.h=h;RP.f=w*1.02*RD/(2*AISLE)*zoom;
@@ -1327,6 +1433,16 @@ function rGate(c,s,zr){
   c.fillStyle=S.stripe;rr(c,A[0],A[1],w,h,h*.2);c.fill();c.fillStyle='rgba(255,255,255,.9)';c.fillRect(A[0]+h*.15,A[1]+h*.8,w-h*.3,h*.07);
   rText(c,S.n,A[0]+w/2,A[1]+h*.45,Math.min(h*.5,w*1.6/Math.max(8,S.n.length)),'#fff');c.globalAlpha=1;
 }
+// persönliche Rekord-Linie: karierter Streifen am Boden und gelbes Banner
+function rRec(c,d,zr){
+  const P=rProj,a=Math.min(clamp((RFAR-zr)/12,0,1),clamp((zr+.2)/2.5,0,1));if(a<=0)return;c.globalAlpha=a;
+  const n=10,w=2*AISLE/n;for(let k=0;k<n;k++)for(let j=0;j<2;j++)rQuad(c,[P(-AISLE+k*w,0,zr+j*.35),P(-AISLE+(k+1)*w,0,zr+j*.35),P(-AISLE+(k+1)*w,0,zr+(j+1)*.35),P(-AISLE+k*w,0,zr+(j+1)*.35)],(k+j)%2?'#14213d':'#ffd23f');
+  const A=P(-1.6,3.3,zr),B=P(1.6,2.75,zr);
+  if(A&&B&&zr>1){const w2=B[0]-A[0],h=B[1]-A[1],t1=P(-AISLE+.05,0,zr),t2=P(AISLE-.05,0,zr);
+    c.strokeStyle='#b37800';c.lineWidth=Math.max(1,A[2]*.03);c.beginPath();c.moveTo(t1[0],t1[1]);c.lineTo(A[0]-w2*.08,A[1]+h/2);c.moveTo(t2[0],t2[1]);c.lineTo(B[0]+w2*.08,A[1]+h/2);c.stroke();
+    c.fillStyle='#ffd23f';rr(c,A[0],A[1],w2,h,h*.25);c.fill();rText(c,`★ REKORD ${d} m`,A[0]+w2/2,A[1]+h*.52,Math.min(h*.55,w2/7),'#14213d')}
+  c.globalAlpha=1;
+}
 // hängendes Gang-Schild (nur Dekoration, hoch oben)
 function rSign(c,name,zr){
   const P=rProj,A=P(-1.25,4.58,zr),B=P(1.25,4.12,zr);if(!A||!B)return;
@@ -1475,8 +1591,9 @@ function rRender(c,w,h,st,cartY,horY,zoom,camMax,dz=0){
     const al=STG[stOf(st,zw)].aisles;list.push([z,3,al[mod(Math.round((zw-20)/45),al.length)],z,z>.15]);
   }
   if(st.segs){stSeg(st,st.dist+RFAR);for(const g of st.segs){const z=g.s-st.dist;if(g.i>0&&z>RP.n+.6&&z<RFAR)list.push([z,4,g.k,z,z>.15])}}
+  if(st.recD>=50&&!st.recHit){const z=st.recD-st.dist;if(z>RP.n+.4&&z<RFAR)list.push([z,5,st.recD,z,z>.15])}
   list.sort((a,b)=>b[0]-a[0]);
-  const one=e=>{if(e[1]===0)rObs(c,e[2],e[3]);else if(e[1]===1)rCoin(c,e[2],e[3],st.t);else if(e[1]===2)rPk(c,e[2],e[3],st.t);else if(e[1]===3)rSign(c,e[2],e[3]);else rGate(c,e[2],e[3])};
+  const one=e=>{if(e[1]===0)rObs(c,e[2],e[3]);else if(e[1]===1)rCoin(c,e[2],e[3],st.t);else if(e[1]===2)rPk(c,e[2],e[3],st.t);else if(e[1]===3)rSign(c,e[2],e[3]);else if(e[1]===4)rGate(c,e[2],e[3]);else rRec(c,e[2],e[3])};
   for(const e of list)if(e[4])one(e);
   rCart(c,st);
   for(const e of list)if(!e[4])one(e);
@@ -1527,6 +1644,7 @@ function rRow(z,lv){
   if(free.length&&Math.random()<.6){const l=rnd(free),b=S===STG.xmas&&Math.random()<.5;for(let k=0;k<6;k++)R.cns.push({z:z-4+k*1.4,l,y:.6,b:b&&k===3})}
   else if(Math.random()<.45){const o=R.obs.find(o=>o.z===z&&o.x==null&&(o.t==='karton'||o.t==='pfuetze'||o.t==='truhe'||o.t==='geschenk'));if(o)for(let k=0;k<5;k++){const u=k/4;R.cns.push({z:z-2.6+u*(o.len+4.4),l:o.l,y:.6+1.05*Math.sin(Math.PI*u)})}}
   if(free.length&&R.dist>120&&Math.random()<RPU_P)R.pks.push({z:z+maxLen+3,l:rnd(free),t:rPick(),y:.7});
+  else if(free.length&&z>200&&z-R.lastBox>350&&Math.random()<.045){R.lastBox=z;R.pks.push({z:z+maxLen+3,l:rnd(free),t:'box',y:.75})}
   return maxLen;
 }
 function rGen(){
@@ -1540,6 +1658,7 @@ function rStart(){
   R=rFresh();R.phase='play';R.unl0=Object.keys(CHARS).filter(unlocked);
   // zum Start schaut kurz der Detektiv vorbei (zählt noch nicht)
   R.intro=2.3;R.det=-1.2;R.detX=.98;R.halt=1.1;
+  if(!ST.bestWDist&&topW.length)ST.bestWDist=Math.max(0,...topW.map(e=>e.b||0));R.recD=ST.bestWDist||0;taskUp('rr',1);
   if(ST.startShield>0){ST.startShield--;saveST();R.shield=RPU.schild.d;R.fx.push({txt:'Start-Schild!',col:'#1f9d55',age:0})}
   rGen();conf=[];banner=null;$('ov').hidden=true;rHud();
 }
@@ -1605,18 +1724,19 @@ function rSwipe(d){
     const nl=clamp(R.lane+(d==='l'?-1:1),0,2);if(nl===R.lane){bump(.08);return}
     if(R.rakete<=0&&rBlocked(nl)){rStumble('Gestolpert!');return}
     R.lane=nl;snd(520,.06,'triangle',.04,880);
-  }else if(d==='u'){if(R.rakete<=0&&R.y<=R.gnd+.001){R.vy=R.feder>0?11.5:8.2;R.y+=.001;R.duck=0;huii()}}
+  }else if(d==='u'){if(R.rakete<=0&&R.y<=R.gnd+.001){R.vy=R.feder>0?11.5:8.2;R.y+=.001;R.duck=0;huii();taskUp('wj',1)}}
   else if(d==='d'){R.duck=.7;if(R.y>R.gnd&&R.rakete<=0)R.vy=Math.min(R.vy,-14);snd(320,.08,'sine',.06,150)}
 }
 function rDie(t){R.phase='dead';R.v=0;R.dead=t;R.deadT=0;bump(.45);snd(160,.45,'sawtooth',.06,60);if(t==='erwischt')pfiff();try{navigator.vibrate&&navigator.vibrate(120)}catch(_){}}
 function rGameOver(){
-  R.phase='over';ST.bestRunCoins=Math.max(ST.bestRunCoins||0,R.coins);saveST();
+  R.phase='over';ST.bestRunCoins=Math.max(ST.bestRunCoins||0,R.coins);const rec0=R.recD,dm=Math.floor(R.dist);ST.bestWDist=Math.max(ST.bestWDist||0,dm);saveST();
   const neu=Object.keys(CHARS).filter(k=>unlocked(k)&&R.unl0.length&&!R.unl0.includes(k)).map(k=>CHARS[k].n);
   const qual=R.pts>0&&(topW.length<10||R.pts>topW[topW.length-1].s||(GW.on&&GW.write&&R.pts>GW.mine));GW.saved='';
   let t=`Du hast ${R.pts} Punkte geholt (${Math.floor(R.dist)} m, ${R.coins} Rp).`;
   if(qual)t+=' Das reicht für die Rangliste!';
   if(neu.length){t+=` Neu freigeschaltet: ${neu.join(', ')}!`;confetti()}
   buildPick();showOv(RDEATH[R.dead]||'Autsch!',t,'Nochmal',true,qual);
+  roundProg(!rec0?(dm>=50?`Erster Rekord: ${dm} m. Den knackst du!`:''):dm>rec0?`Neuer Rekord: ${dm} m!`:`Noch ${rec0-dm} m bis zu deinem Rekord (${rec0} m)`,dm>rec0);
 }
 // Rappen-Spur in der Luft für die Rakete
 function rAirCoins(d){
@@ -1624,7 +1744,8 @@ function rAirCoins(d){
   while(z<end){for(let k=0;k<7&&z<end;k++,z+=1.3)R.cns.push({z,l,y:FLY+.6});l=clamp(l+(Math.random()<.5?-1:1),0,2);z+=2.5}
 }
 function rPower(t){
-  const u=RPU[t];R.fx.push({txt:u.n,col:u.col,age:0});
+  if(t==='box'){openBox();return}
+  taskUp('wp',1);const u=RPU[t];R.fx.push({txt:u.n,col:u.col,age:0});
   if(t==='magnet'){R.magnet=u.d;arp([440,660,880],60)}
   else if(t==='schild'){R.shield=u.d;arp([523,784,1047],70)}
   else if(t==='x2'){R.x2=u.d;arp([660,880,1320],60)}
@@ -1632,6 +1753,18 @@ function rPower(t){
   else{R.rakete=u.d;R.chase=0;R.vy=0;R.duck=0;rAirCoins(u.d);snd(160,.8,'sawtooth',.05,880);arp([523,659,784,1047],80)}
 }
 // Detektiv neben dem Wägeli: kommt nah, solange er jagt, sonst fällt er zurück
+// Mystery-Box: meist Rappen, manchmal ein Start-Schild, selten ein Hut, den es nur hier gibt
+function openBox(){
+  const r=Math.random(),hats=SHOP.hat.filter(h=>h.p<0&&!(ST.own||[]).includes('hat:'+h.k));let msg;
+  if(r<.1&&hats.length){const h=rnd(hats);ST.own.push('hat:'+h.k);msg=`Seltener Hut: ${h.n}!`;arp([523,659,784,1047,1319,1568],80,.06)}
+  else if(r<.3&&(ST.startShield||0)<5){ST.startShield=(ST.startShield||0)+1;msg='Start-Schild für die nächste Runde!';arp([523,784,1047],70)}
+  else if(r<.42){ST.bonus=(ST.bonus||0)+75;msg='Jackpot: +75 Rp!';arp([784,988,1175,1568,1976],60,.06)}
+  else{const n=15+Math.floor(Math.random()*16);ST.bonus=(ST.bonus||0)+n;msg=`+${n} Rp`;arp([659,880,1175],60)}
+  saveST();showBanner('Mystery-Box: '+msg);confetti();R.fx.push({txt:'Mystery-Box!',col:'#8f50d9',age:0});
+}
+// Rappen-Regen: Belohnung für eine lange Rappen-Serie
+const RAIN_AT=25,RAIN_T=5;
+function rRain(){R.rain=RAIN_T;R.rainT=0;R.cStr=0;R.lastRain=R.dist;R.magnet=Math.max(R.magnet,RAIN_T+.5);showBanner('Rappen-Regen!');confetti();arp([1047,1319,1568,2093],60,.05)}
 function rDetMove(dt){
   if(R.lane===0)R.detSide=1;else if(R.lane===2)R.detSide=-1;
   const caught=R.dead==='erwischt'&&R.phase!=='play',near=caught||((R.chase>0||R.intro>0)&&R.rakete<=0);
@@ -1654,13 +1787,16 @@ function rUpdate(dt){
   if(R.phase!=='play')return;
   rDetMove(dt);
   const dec=k=>R[k]=Math.max(0,R[k]-dt);
-  ['stum','wob','stT','intro','chase','magnet','x2','feder','grace','shield'].forEach(dec);
+  ['stum','wob','stT','intro','chase','magnet','x2','feder','grace','shield','rain'].forEach(dec);
   // Tempo: 9 m/s am Start, ca. 13 bei 700 m, 16 bei 1500 m, gegen 20 hin
   R.v=(9+11*(1-Math.exp(-R.dist/1500)))*(1-.35*R.stum/.5);
   const step=R.v*dt,mul=R.x2>0?2:1;R.dist+=step;R.ptsF+=step*mul;R.pts=Math.floor(R.ptsF);
   // Welt: Begrüssung beim Wechsel, Licht, Kälte, Schnee
   const sg=stSeg(R,R.dist),here=sg.k,si=sg.i;
-  if(si!==R.stI){R.stI=si;showBanner(STG[here].welcome);arp([659,784,988,1319],90,.05)}
+  if(si!==R.stI){R.stI=si;showBanner(STG[here].welcome);arp([659,784,988,1319],90,.05);if(here!=='gang')taskUp('ww',++R.thN)}
+  if(R.dist>=R.tkD){R.tkD+=50;taskUp('wd',Math.floor(R.dist))}
+  if(!R.recHit&&R.recD>=50&&R.dist>R.recD){R.recHit=true;confetti();showBanner('Neuer Rekord!');arp([784,988,1175,1568],90,.06)}
+  if(R.rain>0){R.rainT-=dt;while(R.rainT<=0){R.rainT+=.12;R.cns.push({z:R.dist+14+Math.random()*6,l:Math.floor(Math.random()*3),y:.6+Math.random()*1.2,rain:1})}}
   const ease=(k,v,r)=>R[k]+=(v-R[k])*Math.min(1,dt*r);
   ease('dark',stOf(R,R.dist+6)==='nacht'?1:0,1.2);ease('cold',here==='kuehl'?1:0,1.5);ease('snow',here==='kuehl'||here==='xmas'?1:0,1);
   if(R.cold>.6&&QL>1){R.brT-=dt;if(R.brT<=0){R.brT=.9;R.br.push({a:0})}}
@@ -1707,7 +1843,8 @@ function rUpdate(dt){
   for(const k of R.cns){
     if(k.got)continue;const zr=k.z-R.dist;if(zr<-.8||zr>7)continue;
     const near=zr<.55&&zr>-.55&&Math.abs(R.x-(k.l-1)*RL)<RL*.55&&Math.abs(R.y+.6-k.y)<.75;
-    if(near||(R.magnet>0&&zr<6)){k.got=true;const n=k.b?5:1;R.coins+=n;ST.coins+=n;R.ptsF+=5*n*mul;
+    if(near||(R.magnet>0&&zr<6)){k.got=true;const n=k.b?5:1;R.coins+=n;ST.coins+=n;R.ptsF+=5*n*mul;taskUp('wc',n);
+      if(!k.rain&&R.rain<=0){if(R.t-R.cLast>2.2)R.cStr=0;R.cStr++;R.cLast=R.t;if(R.cStr===10||R.cStr===20)R.fx.push({txt:`Serie ${R.cStr}!`,col:'#c48a00',age:0});if(R.cStr>=RAIN_AT&&R.dist-R.lastRain>250)rRain()}
       if(k.b){R.fx.push({txt:'Grittibänz +5 Rp',col:'#a0521b',age:0});arp([784,988,1175,1568],60,.05)}else{snd(1320,.05,'square',.03);setTimeout(()=>snd(1760,.08,'square',.03),45)}}
   }
   for(const k of R.pks){
@@ -1758,7 +1895,7 @@ function rDraw(){
   rRender(ctx,W,H,R,H*.83,H*.36,1.25,undefined,R.cam*CAM_DZ);
   ctx.setTransform(dpr,0,0,dpr,0,0);
   rWorldFx();
-  for(const f of R.fx){ctx.globalAlpha=Math.max(0,1-f.age);ctx.lineWidth=5;txt(f.txt,W/2,H*.48-f.age*40,U*.45,f.col,'#fff');ctx.globalAlpha=1}
+  for(const f of R.fx){ctx.globalAlpha=clamp(1-f.age,0,1);ctx.lineWidth=5;txt(f.txt,W/2,H*.48-Math.max(0,f.age)*40+(f.dy||0)*U,U*.45,f.col,'#fff');ctx.globalAlpha=1}
   // aktive Power-ups mit Restzeit
   let hx=10,hy=10;
   for(const t of ['rakete','feder','x2','magnet','schild']){
@@ -1782,9 +1919,9 @@ function rDraw(){
 let MODE='band';
 const MODES={
   band:{n:'Bandgumper',d:'Hüpf über die Kassenbänder',intro:'Hüpf vom Boden über die Kassenbänder und lande nur auf freien Stellen. Fahr nicht übers Bandende hinaus!',
-    help:'Tippen, Leertaste oder Pfeil hoch = springen. Rappen geben +5 Punkte. Power-ups: Lupe zeigt freie Stellen, Sanduhr bremst alle Bänder, Magnet zieht Rappen an, Schutzschild rettet dich einmal. Auf dem Warentrenner (BM) kannst du sicher landen. Ab 4 schnellen Sprüngen in Folge gibt\'s eine Combo. Jede Combo bringt einen Freeze, danach alle 4 weiteren sauberen Sprünge wieder einen (max. 3).'},
+    help:'Tippen, Leertaste oder Pfeil hoch = springen. Rappen geben +5 Punkte. Power-ups: Lupe zeigt freie Stellen, Sanduhr bremst alle Bänder, Magnet zieht Rappen an, Schutzschild rettet dich einmal. Auf dem Warentrenner (BM) kannst du sicher landen. Ab 4 schnellen Sprüngen in Folge gibt\'s eine Combo. Jede Combo bringt einen Freeze, danach alle 4 weiteren sauberen Sprünge wieder einen (max. 3). Die gelbe Linie zeigt dein Rekord-Band.'},
   wagen:{n:'Wägelirase',d:'Rase im Wägeli durch die Gänge',intro:'Dein Wägeli rast durch die Gänge. Wisch nach links oder rechts zum Ausweichen, nach oben zum Springen und nach unten zum Ducken.',
-    help:'Wischen oder Pfeiltasten: ← → Spur wechseln, ↑ springen (oder tippen), ↓ ducken. Über Kartons springen, unter Aktions-Schildern ducken, Regalen und Wägeli ausweichen. Über die gelben Rampen fährst du aufs Dach der Wägeli-Schlangen. Streifst du seitlich ein Hindernis oder rutschst in einer Milchpfütze aus, stolperst du und der Ladendetektiv jagt dich. Stolperst du nochmals, bevor er aufgibt, bist du erwischt. Jeder Meter gibt 1 Punkt, Rappen +5. Power-ups: Magnet zieht Rappen an, Schutzschild rettet dich einmal (hält 10 Sekunden), x2 verdoppelt die Punkte, Sprungfedern springen sogar über Regale, die Rakete fliegt über alles. Nach 350 m kommt der erste Themenbereich, danach wechseln sich Themenbereiche und Hauptgang ab: In der Kühlecke ist es rutschig, beim Night Shopping siehst du nur, was dein Scheinwerfer zeigt, auf dem Markt rollen Melonen und am Aktionstag wechseln Kunden die Spur. Im Shop gibt es Wägeli-Farben, Hüte und den Start-Schild; nach einem Unfall kannst du einmal pro Runde für 50 Rp weiterfahren.'}};
+    help:'Wischen oder Pfeiltasten: ← → Spur wechseln, ↑ springen (oder tippen), ↓ ducken. Über Kartons springen, unter Aktions-Schildern ducken, Regalen und Wägeli ausweichen. Über die gelben Rampen fährst du aufs Dach der Wägeli-Schlangen. Streifst du seitlich ein Hindernis oder rutschst in einer Milchpfütze aus, stolperst du und der Ladendetektiv jagt dich. Stolperst du nochmals, bevor er aufgibt, bist du erwischt. Jeder Meter gibt 1 Punkt, Rappen +5. Power-ups: Magnet zieht Rappen an, Schutzschild rettet dich einmal (hält 10 Sekunden), x2 verdoppelt die Punkte, Sprungfedern springen sogar über Regale, die Rakete fliegt über alles. Nach 350 m kommt der erste Themenbereich, danach wechseln sich Themenbereiche und Hauptgang ab: In der Kühlecke ist es rutschig, beim Night Shopping siehst du nur, was dein Scheinwerfer zeigt, auf dem Markt rollen Melonen und am Aktionstag wechseln Kunden die Spur. Im Shop gibt es Wägeli-Farben, Hüte und den Start-Schild; nach einem Unfall kannst du einmal pro Runde für 50 Rp weiterfahren. Die violette Mystery-Box enthält Rappen, einen Start-Schild oder einen seltenen Hut. Sammelst du 25 Rappen am Stück, gibt es einen Rappen-Regen. Das gelbe Banner zeigt deinen Rekord.'}};
 function previewBand(c,w,h){
   const u=h/3.2,tile=u*.9;
   for(let y=0;y<h;y+=tile)for(let x=0;x<w;x+=tile){c.fillStyle=mod(Math.round(x/tile)+Math.round(y/tile),2)?'#e9e4da':'#f4f0e8';c.fillRect(x,y,tile+1,tile+1)}
@@ -1821,7 +1958,7 @@ function drawModePreviews(){
   });
 }
 // "Was ist neu"-Fenster: erscheint einmal pro Version automatisch
-const NEWS_V='2.3';
+const NEWS_V='2.4';
 // Versionsnummer an allen Stellen aus NEWS_V, damit Link und Fenster nie auseinanderlaufen
 $('newsLink').textContent='Was ist neu? · Version '+NEWS_V;document.querySelector('#newsT .ver').textContent=NEWS_V;
 function showNews(){$('news').hidden=false;setTimeout(()=>{try{$('newsOk').focus()}catch(_){}},50)}
@@ -1873,8 +2010,8 @@ function shopItem(kind,it,draw){
   b.type='button';b.className='si';b.setAttribute('aria-pressed',on);
   const cv=document.createElement('canvas');cv.width=cv.height=112;draw(cv.getContext('2d'),112);
   const n=document.createElement('span');n.textContent=it.n;const sm=document.createElement('small');
-  sm.textContent=on?'Gewählt':own?'Wählen':it.p+' Rp';b.append(cv,n,sm);
-  if(!own&&wallet()<it.p)b.disabled=true;
+  sm.textContent=on?'Gewählt':own?'Wählen':it.p<0?'Mystery-Box':it.p+' Rp';b.append(cv,n,sm);
+  if(!own&&(it.p<0||wallet()<it.p))b.disabled=true;
   b.addEventListener('click',()=>{
     if(own){ST[kind]=it.k;saveST();renderShop();return}
     if(!b.classList.contains('arm')){document.querySelectorAll('.si.arm').forEach(x=>{x.classList.remove('arm');x.lastChild.textContent=x.dataset.p+' Rp'});b.classList.add('arm');sm.textContent='Kaufen?';return}
