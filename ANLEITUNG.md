@@ -12,7 +12,7 @@ Tipp: Lautlos-Schalter auf laut, sonst gibt es keine Musik.
 Ohne diesen Teil funktioniert das Spiel auch, die Rangliste gilt dann pro Gerät.
 
 1. Auf **supabase.com** ein Konto erstellen und ein **neues Projekt** anlegen (Free-Plan, Region Zürich oder Frankfurt).
-2. Im **SQL Editor** den Inhalt von [`supabase.sql`](supabase.sql) einfügen und **Run** klicken.
+2. Im **SQL Editor** den Inhalt von [`supabase.sql`](supabase.sql) einfügen und **Run** klicken. Danach dasselbe mit [`supabase-wagen.sql`](supabase-wagen.sql) für den Wägelirase.
 3. Unter **Project Settings → API Keys** die **Project URL** und den **Publishable key** (bzw. „anon public“) kopieren.
 4. In [`config.js`](config.js) beide Werte eintragen und speichern.
 
@@ -26,4 +26,5 @@ In `config.js` gehört **nur** der öffentliche Schlüssel. Ein **Secret key** b
 | `config.js` | Zugang zur gemeinsamen Rangliste (optional) |
 | `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png` | App-Name und Icon |
 | `sw.js` | Offline-Modus |
-| `supabase.sql` | Datenbank-Tabelle für die Rangliste |
+| `supabase.sql` | Datenbank-Tabelle für die Rangliste (Bandgumper) |
+| `supabase-wagen.sql` | Datenbank-Tabelle für die Rangliste (Wägelirase) |

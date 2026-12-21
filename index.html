@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#14213d">
 <title>BeddlRush</title>
-<meta name="claude:search" content="BeddlRush ist ein endloses Hüpfspiel im Supermarkt: Man spielt als Erdnüssli, Mandarinli oder freischaltbare Figuren und springt per Tippen über Kassenbänder, landet nur auf freien Stellen, sammelt Rappen-Münzen und Power-ups wie Lupe, Sanduhr, Magnet und Schutzschild. Spezial-Bänder, Combos mit Flamme, Freezes, Musik, wechselnde Ladenwelten wie Frischmarkt, Weihnachten und Nacht-Shopping sowie eine gemeinsame Rangliste. Ähnlich wie Frogger oder Crossy Road.">
+<meta name="claude:search" content="BeddlRush ist eine Sammlung endloser Supermarkt-Spiele fürs iPhone mit Spielauswahl. Bandgumper: als Erdnüssli, Mandarinli oder freischaltbare Figur per Tippen über Kassenbänder springen, nur auf freien Stellen landen, Rappen und Power-ups sammeln, Combos und Freezes. Wägelirase (Beta): im Einkaufswagen durch Ladengänge rasen, mit Wischen ausweichen, springen und ducken, Regalen, Wägeli, Kartons, Milchpfützen und Aktions-Schildern ausweichen. Musik, Ladenwelten und gemeinsame Ranglisten.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -75,6 +75,7 @@ ol li canvas{width:22px;height:22px}
 .mode small{font-size:12px;line-height:1.2;color:#5b6475}
 .mode:not(:disabled):hover,.mode:not(:disabled):focus-visible{border-color:var(--org);background:#fff2e3}
 .mode:disabled{cursor:default;color:#7a8191}
+.beta{display:inline-block;vertical-align:middle;margin-left:4px;padding:1px 7px 0;border-radius:999px;background:var(--org);color:#fff;font:800 11px/1.5 "Baloo 2",sans-serif;letter-spacing:.02em}
 </style>
 </head>
 <body>
@@ -93,7 +94,7 @@ ol li canvas{width:22px;height:22px}
         <p>Wähl dein Spiel</p>
         <div id="mgrid" role="group" aria-label="Spiel wählen">
           <button class="mode" data-m="band" type="button"><canvas aria-hidden="true"></canvas><b>Bandgumper</b><small>Hüpf über die Kassenbänder</small></button>
-          <button class="mode" data-m="wagen" type="button"><canvas aria-hidden="true"></canvas><b>Wägelirase</b><small>Rase im Wägeli durch die Gänge</small></button>
+          <button class="mode" data-m="wagen" type="button"><canvas aria-hidden="true"></canvas><b>Wägelirase <span class="beta">Beta</span></b><small>Rase im Wägeli durch die Gänge</small></button>
           <button class="mode" type="button" disabled><canvas aria-hidden="true"></canvas><b>Bald</b><small>Neues Spiel kommt</small></button>
           <button class="mode" type="button" disabled><canvas aria-hidden="true"></canvas><b>Bald</b><small>Neues Spiel kommt</small></button>
         </div>
@@ -346,7 +347,7 @@ function pause(){if(MODE==='wagen'){rPause();return}if(S&&S.phase==='play'){S.ph
 function showOv(t,p,btn,pick,name){
   $('ovT').textContent=t;$('ovP').textContent=p;$('go').textContent=btn;
   $('pick').hidden=!pick;$('nameF').hidden=!name;$('back').hidden=btn==='Weiter';$('ov').hidden=false;
-  if(G.refresh)G.refresh();renderTop();
+  {const g=curG();if(g.refresh)g.refresh()}renderTop();
   if(name)setTimeout(()=>{try{$('name').focus()}catch(_){}},50);
 }
 
@@ -1074,7 +1075,7 @@ function rDie(t){R.phase='dead';R.v=0;R.dead=t;R.deadT=0;bump(.45);snd(160,.45,'
 function rGameOver(){
   R.phase='over';saveST();
   const neu=Object.keys(CHARS).filter(k=>unlocked(k)&&R.unl0.length&&!R.unl0.includes(k)).map(k=>CHARS[k].n);
-  const qual=R.pts>0&&(topW.length<10||R.pts>topW[topW.length-1].s);
+  const qual=R.pts>0&&(topW.length<10||R.pts>topW[topW.length-1].s||(GW.on&&GW.write&&R.pts>GW.mine));GW.saved='';
   let t=`Du hast ${R.pts} Punkte geholt (${Math.floor(R.dist)} m, ${R.coins} Rp).`;
   if(qual)t+=' Das reicht für die Rangliste!';
   if(neu.length){t+=` Neu freigeschaltet: ${neu.join(', ')}!`;confetti()}
@@ -1238,31 +1239,30 @@ function rowEl(i,e,me){
 }
 function msg(ol,t){const li=document.createElement('li');li.className='empty';li.style.display='block';li.textContent=t;ol.append(li)}
 function renderTop(){
-  const ol=$('top'),note=$('gNote');ol.textContent='';note.hidden=true;
-  $('tabs').hidden=MODE==='wagen'||!G.on;
-  if(MODE==='wagen'){
-    if(!topW.length){msg(ol,'Noch keine Einträge. Spiel die erste Runde!');return}
-    topW.forEach((e,i)=>ol.append(rowEl(i,{...e,c:CHARS[e.c]?e.c:'nuss'},i===lastEntry)));return;
-  }
-  if(view==='all'&&G.on){
-    if(G.state==='loading'&&!G.rows)msg(ol,'Rangliste lädt …');
-    else if((G.state==='slow'||G.state==='err')&&!G.rows)msg(ol,'Die gemeinsame Rangliste ist gerade nicht erreichbar.');
-    else if(!G.rows||!G.rows.length)msg(ol,'Noch niemand eingetragen. Sei die erste Person!');
-    else G.rows.slice(0,10).forEach((e,i)=>ol.append(rowEl(i,e,e.id===G.me)));
-    if(G.rows&&G.me&&!G.rows.slice(0,10).some(e=>e.id===G.me)){const k=G.rows.findIndex(e=>e.id===G.me);if(k>=10)ol.append(rowEl(k,G.rows[k],true))}
-    if(!G.write){note.textContent='Du kannst die Rangliste ansehen, aber nicht eintragen. Deine Scores landen unter „Dieses Gerät“.';note.hidden=false}
-    else if(G.saved){note.textContent=G.saved;note.hidden=false}
+  const ol=$('top'),note=$('gNote'),g=curG(),loc=MODE==='wagen'?topW:top;ol.textContent='';note.hidden=true;
+  $('tabs').hidden=!g.on;
+  if(view==='all'&&g.on){
+    if(g.state==='loading'&&!g.rows)msg(ol,'Rangliste lädt …');
+    else if((g.state==='slow'||g.state==='err')&&!g.rows)msg(ol,'Die gemeinsame Rangliste ist gerade nicht erreichbar.');
+    else if(!g.rows||!g.rows.length)msg(ol,'Noch niemand eingetragen. Sei die erste Person!');
+    else g.rows.slice(0,10).forEach((e,i)=>ol.append(rowEl(i,e,e.id===g.me)));
+    if(g.rows&&g.me&&!g.rows.slice(0,10).some(e=>e.id===g.me)){const k=g.rows.findIndex(e=>e.id===g.me);if(k>=10)ol.append(rowEl(k,g.rows[k],true))}
+    if(!g.write){note.textContent='Du kannst die Rangliste ansehen, aber nicht eintragen. Deine Scores landen unter „Dieses Gerät“.';note.hidden=false}
+    else if(g.saved){note.textContent=g.saved;note.hidden=false}
     return;
   }
-  if(!top.length){msg(ol,'Noch keine Einträge. Spiel die erste Runde!');return}
-  top.forEach((e,i)=>ol.append(rowEl(i,{...e,c:CHARS[e.c]?e.c:'nuss'},i===lastEntry)));
+  if(!loc.length){msg(ol,'Noch keine Einträge. Spiel die erste Runde!');return}
+  loc.forEach((e,i)=>ol.append(rowEl(i,{...e,c:CHARS[e.c]?e.c:'nuss'},i===lastEntry)));
 }
 
 // Gemeinsame Rangliste: bei Claude über db, auf der eigenen Website über Supabase
 const CFG=window.BEDDL_CONFIG||{};
 const G={on:false,me:null,write:true,rows:null,state:'off',mine:0,saved:'',save:null,refresh:null};let view='dev';
+// gemeinsame Rangliste für Wägelirase (eigene Tabelle scores_wagen, nur auf der eigenen Website)
+const GW={on:false,me:null,write:true,rows:null,state:'off',mine:0,saved:'',save:null,refresh:null};
+const curG=()=>MODE==='wagen'?GW:G;
 const cleanRow=(id,x)=>({id:String(id),n:String(x.n||'Anonym').slice(0,12),s:Math.max(0,Math.floor(+x.s||0)),b:Math.floor(+x.b||0),c:CHARS[x.c]?x.c:'nuss'});
-function setRows(list){G.rows=list.filter(e=>e.s>0).sort((a,b)=>b.s-a.s);const m=G.rows.find(e=>e.id===G.me);if(m)G.mine=Math.max(G.mine,m.s);renderTop()}
+function setRows(list,g=G){g.rows=list.filter(e=>e.s>0).sort((a,b)=>b.s-a.s);const m=g.rows.find(e=>e.id===g.me);if(m)g.mine=Math.max(g.mine,m.s);renderTop()}
 function setView(v){view=v;$('tAll').setAttribute('aria-pressed',v==='all');$('tDev').setAttribute('aria-pressed',v==='dev');renderTop()}
 $('tAll').addEventListener('click',()=>setView('all'));
 $('tDev').addEventListener('click',()=>setView('dev'));
@@ -1292,18 +1292,24 @@ function initSupa(){
   // niemals einen geheimen Schlüssel verwenden
   if(/^sb_secret_|service_role/.test(key)||/"role"\s*:\s*"service_role"/.test((()=>{try{return atob((key.split('.')[1]||'').replace(/-/g,'+').replace(/_/g,'/'))}catch(e){return''}})()))return;
   let id;try{id=localStorage.getItem('beddlrush-id');if(!id){id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'g'+Date.now().toString(36)+Math.random().toString(36).slice(2);localStorage.setItem('beddlrush-id',id)}}catch(e){id='g'+Math.random().toString(36).slice(2,12)}
-  G.on=true;G.me=id;G.state='loading';$('tabs').hidden=false;setView('all');
-  let lastLoad=0;
-  G.refresh=()=>{
-    if(Date.now()-lastLoad<8000)return;lastLoad=Date.now();
-    const timer=setTimeout(()=>{if(!G.rows){G.state='slow';renderTop()}},10000);
-    fetch(base+'?select=player,n,s,b,c&order=s.desc&limit=300',{headers:h}).then(r=>{if(!r.ok)throw new Error('http');return r.json()})
-      .then(a=>{clearTimeout(timer);G.state='ok';const best={};for(const x of a){const k=String(x.player);if(!best[k]||x.s>best[k].s)best[k]=x}setRows(Object.entries(best).map(([k,x])=>cleanRow(k,x)))})
-      .catch(()=>{clearTimeout(timer);G.state='err';renderTop()});
+  const root=String(CFG.supabaseUrl).trim().replace(/\/+$/,'').replace(/\/rest\/v1$/,'')+'/rest/v1/';
+  // g: Ranglisten-Objekt, table: Tabelle, optional: Tabelle darf (noch) fehlen
+  const hook=(g,table,optional)=>{
+    const url=root+table;let lastLoad=0;
+    g.me=id;if(!optional){g.on=true;g.state='loading'}
+    g.refresh=()=>{
+      if(Date.now()-lastLoad<8000)return;lastLoad=Date.now();
+      const timer=setTimeout(()=>{if(!g.rows&&g.on){g.state='slow';renderTop()}},10000);
+      fetch(url+'?select=player,n,s,b,c&order=s.desc&limit=300',{headers:h}).then(r=>{if(r.status===404&&optional){g.on=false;throw new Error('fehlt')}if(!r.ok)throw new Error('http');return r.json()})
+        .then(a=>{clearTimeout(timer);g.on=true;g.state='ok';const best={};for(const x of a){const k=String(x.player);if(!best[k]||x.s>best[k].s)best[k]=x}setRows(Object.entries(best).map(([k,x])=>cleanRow(k,x)),g)})
+        .catch(()=>{clearTimeout(timer);if(g.on)g.state='err';renderTop()});
+    };
+    g.save=e=>fetch(url,{method:'POST',headers:{...h,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({player:id,n:e.n,s:e.s,b:e.b,c:e.c})})
+      .then(r=>{if(!r.ok)throw{code:'http'};lastLoad=0;g.refresh()});
+    g.refresh();
   };
-  G.save=e=>fetch(base,{method:'POST',headers:{...h,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({player:id,n:e.n,s:e.s,b:e.b,c:e.c})})
-    .then(r=>{if(!r.ok)throw{code:'http'};lastLoad=0;G.refresh()});
-  G.refresh();
+  hook(G,'scores',false);hook(GW,'scores_wagen',true);
+  setView('all');
 }
 async function initGlobal(){if(!(await initClaude()))initSupa()}
 
@@ -1313,7 +1319,15 @@ $('nameF').addEventListener('submit',e=>{
   try{localStorage.setItem('beddlrush-name',n)}catch(_){}
   if(MODE==='wagen'){
     const entry={n,s:R.pts,b:Math.floor(R.dist),c:S.char,d:Date.now()};topW.push(entry);topW.sort((a,b)=>b.s-a.s||a.d-b.d);topW=topW.slice(0,10);
-    lastEntry=topW.indexOf(entry);saveTopW();$('nameF').hidden=true;renderTop();return;
+    lastEntry=topW.indexOf(entry);saveTopW();$('nameF').hidden=true;
+    if(GW.on&&GW.write&&GW.save&&R.pts>GW.mine){
+      GW.mine=R.pts;GW.saved='Wird gespeichert …';renderTop();
+      GW.save({n,s:R.pts,b:Math.max(1,Math.floor(R.dist)),c:S.char})
+        .then(()=>{GW.saved='Dein Score ist in der gemeinsamen Rangliste.';renderTop()})
+        .catch(()=>{GW.saved='Speichern hat nicht geklappt. Dein Score ist auf diesem Gerät gespeichert.';renderTop()});
+    }else if(GW.on&&GW.write&&R.pts<=GW.mine){GW.saved='In der gemeinsamen Rangliste zählt dein bester Score ('+GW.mine+').';renderTop()}
+    else renderTop();
+    return;
   }
   const entry={n,s:S.pts,b:S.score,c:S.char,d:Date.now()};top.push(entry);top.sort((a,b)=>b.s-a.s||a.d-b.d);top=top.slice(0,10);
   lastEntry=top.indexOf(entry);saveTop();$('nameF').hidden=true;
