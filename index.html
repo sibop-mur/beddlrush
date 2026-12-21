@@ -121,7 +121,21 @@ ol li canvas{width:22px;height:22px}
 .mode small{font-size:12px;line-height:1.2;color:#5b6475}
 .mode:not(:disabled):hover,.mode:not(:disabled):focus-visible{border-color:var(--org);background:#fff2e3}
 .mode:disabled{cursor:default;color:#7a8191}
-.beta.test{background:#8f50d9}
+.beta.sec{background:#14213d}
+.mode.secret{background:#f1ecfb;border-color:#d9cdf3}
+#lock{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;background:rgba(20,33,61,.9);padding:14px;overflow:auto}
+#lock[hidden]{display:none}
+#lock .card{max-width:340px}
+#lock canvas{width:84px;height:84px;display:block;margin:0 auto 4px}
+#lockF{display:flex;gap:8px;margin:6px 0 0}
+#lockIn{flex:1;min-width:0;font:700 18px "Baloo 2",sans-serif;padding:8px 12px;border:2px solid #cfd4e0;border-radius:12px;min-height:46px;text-align:center;letter-spacing:.12em;-webkit-text-security:disc}
+#lockF button{min-height:46px;padding:0 18px;border:0;border-radius:12px;background:var(--org);color:#fff;font:800 17px "Baloo 2",sans-serif;cursor:pointer;box-shadow:0 3px 0 #c45f00}
+#lockMsg{min-height:22px;margin:10px 0 0;font:700 15px "Baloo 2",sans-serif;color:#e63946}
+#lockMsg.ok{color:#1f9d55}
+#lockNo{display:block;margin:8px auto 0}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+@media (prefers-reduced-motion:reduce){.shake{animation:none}}
 #duel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:10px 12px 8px;gap:8px;color:var(--navy);overflow:hidden}
 #duel[hidden]{display:none}
 #duel.blur{filter:blur(9px)}
@@ -198,7 +212,7 @@ ol li canvas{width:22px;height:22px}
         <div id="mgrid" role="group" aria-label="Spiel wählen">
           <button class="mode" data-m="band" type="button"><canvas aria-hidden="true"></canvas><b>Bandgumper</b><small>Hüpf über die Kassenbänder</small></button>
           <button class="mode" data-m="wagen" type="button"><canvas aria-hidden="true"></canvas><b>Wägelirase <span class="beta">Beta</span></b><small>Rase im Wägeli durch die Gänge</small></button>
-          <button class="mode" data-m="duell" type="button"><canvas aria-hidden="true"></canvas><b>Priis-Duell <span class="beta test">Test</span></b><small>Was ist teurer?</small></button>
+          <button class="mode secret" data-m="duell" type="button" aria-label="Geheimes Spiel"><canvas aria-hidden="true"></canvas><b>??? <span class="beta sec">Secret</span></b><small id="secS">Nur mit Passwort</small></button>
           <button class="mode" type="button" disabled><canvas aria-hidden="true"></canvas><b>Bald</b><small>Neues Spiel kommt</small></button>
         </div>
         <button id="newsLink" type="button">Was ist neu? · Version 2.2</button>
@@ -214,31 +228,20 @@ ol li canvas{width:22px;height:22px}
           <li><b>Treue-Stempel</b>: sammle 5 und kassiere +15 Rp</li>
           <li>Parfum-Tester, ausgelaufenes Shampoo und ruhige Spa-Musik</li>
         </ul>
+        <h3>Psst…</h3>
+        <ul>
+          <li>Im Menü versteckt sich ein <b>geheimes Spiel</b>. Kennst du das Passwort?</li>
+        </ul>
         <h3>Münzen</h3>
         <ul>
           <li>Jeder Themenbereich hat eigene Münzen: eisig, leuchtend, mit Blatt, Prozent, Stern, Tulpe oder Herz</li>
         </ul>
         <h3>Version 2.4</h3>
         <ul>
-          <li><b>Tagesaufgaben</b> mit Bonus, <b>Rekord-Linie</b>, Fortschritt nach jeder Runde</li>
-          <li><b>Mystery-Box</b>, <b>Rappen-Regen</b> und der <b>Bayram-Basar</b></li>
-        </ul>
-        <h3>Tagesaufgaben</h3>
-        <ul>
-          <li>Jeden Tag <b>drei neue Aufgaben</b>, jede bringt Rappen</li>
-          <li>Schaffst du alle drei, gibt es <b>+50 Rp Bonus</b></li>
-        </ul>
-        <h3>Wägelirase</h3>
-        <ul>
-          <li><b>Rekord-Linie</b>: ein gelbes Banner zeigt, wo dein bester Lauf endete</li>
-          <li><b>Mystery-Box</b>: selten auf der Strecke, mit Rappen, einem Start-Schild oder einem Hut, den es nur dort gibt</li>
-          <li><b>Rappen-Regen</b>: sammle 35 Rappen am Stück und es regnet Rappen (höchstens alle 1000 m)</li>
-          <li>Neuer Themenbereich <b>Bayram-Basar</b>: Laternen, Baklava-Türme, Lokum-Schachteln, eigene Musik und Bayram-Harçlık-Umschläge (+5 Rp)</li>
-        </ul>
-        <h3>Nach jeder Runde</h3>
-        <ul>
-          <li>Du siehst, wie weit es noch bis zum Rekord und zum nächsten Shop-Artikel ist</li>
-          <li>Bandgumper: eine gelbe Linie markiert dein Rekord-Band</li>
+          <li><b>Tagesaufgaben</b>: jeden Tag drei Aufgaben, alle drei geben +50 Rp Bonus</li>
+          <li>Wägelirase: <b>Rekord-Linie</b>, <b>Mystery-Box</b> und <b>Rappen-Regen</b> (35 Rappen am Stück)</li>
+          <li>Neuer Themenbereich <b>Bayram-Basar</b> mit Harçlık-Umschlägen (+5 Rp)</li>
+          <li>Nach jeder Runde siehst du, wie weit es noch bis zum Rekord und zum nächsten Shop-Artikel ist</li>
         </ul>
         <h3>Version 2.3</h3>
         <ul>
@@ -291,6 +294,16 @@ ol li canvas{width:22px;height:22px}
         <div class="sx"><canvas id="sShC" width="88" height="88" aria-hidden="true"></canvas><div><b>Start-Schild</b> · 30 Rp<br><span id="sShN"></span></div><button id="sShB" type="button">Kaufen</button></div>
         <p class="small" style="margin-top:10px">Rappen sammelst du in beiden Spielen. Zum Kaufen zweimal tippen. Im Wägelirase kannst du nach einem Unfall einmal pro Runde für 50 Rp weiterfahren.</p>
         <button id="shopOk" type="button">Fertig</button>
+      </div>
+    </div>
+    <div id="lock" role="dialog" aria-modal="true" aria-labelledby="lockT" hidden>
+      <div class="card">
+        <canvas id="lockC" width="168" height="168" aria-hidden="true"></canvas>
+        <h2 id="lockT">Psst… geheim!</h2>
+        <p>Hier kommt nur rein, wer das Passwort kennt.</p>
+        <form id="lockF" autocomplete="off"><input id="lockIn" type="text" maxlength="24" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Passwort" aria-label="Passwort"><button type="submit">Rein</button></form>
+        <p id="lockMsg" aria-live="polite"></p>
+        <button id="lockNo" class="mini" type="button">Abbrechen</button>
       </div>
     </div>
     <div id="chance" role="dialog" aria-modal="true" aria-labelledby="chT" hidden>
@@ -2181,10 +2194,45 @@ function drawModePreviews(){
   document.querySelectorAll('#mgrid .mode').forEach(b=>{
     const cv2=b.querySelector('canvas'),r=cv2.getBoundingClientRect(),w=Math.round(r.width)||140,h=Math.round(r.height)||105,k=Math.min(3,window.devicePixelRatio||1);
     cv2.width=Math.round(w*k);cv2.height=Math.round(h*k);const c=cv2.getContext('2d');c.setTransform(k,0,0,k,0,0);c.lineCap='butt';c.lineJoin='miter';
-    try{const m=b.dataset.m;if(m==='band')previewBand(c,w,h);else if(m==='wagen')previewWagen(c,w,h);else if(m==='duell')previewDuell(c,w,h);else previewSoon(c,w,h)}catch(e){}
+    try{const m=b.dataset.m;if(m==='band')previewBand(c,w,h);else if(m==='wagen')previewWagen(c,w,h);else if(m==='duell')previewSecret(c,w,h);else previewSoon(c,w,h)}catch(e){}
   });
 }
-// ===================== Priis-Duell (Testmodus) =====================
+// ===================== Geheimes Spiel: nur mit Passwort =====================
+// Nur ein Spass, kein echter Schutz: verglichen wird ein kurzer Prüfwert, damit das Wort nicht offen im Code steht.
+const SKEY='beddlrush-secret',SHASH=2715596726;
+const fnv=t=>{let h=2166136261;for(const ch of t){h^=ch.codePointAt(0);h=Math.imul(h,16777619)>>>0}return h};
+let secretOpen=(()=>{try{return localStorage.getItem(SKEY)==='1'}catch(e){return false}})(),lockTries=0;
+const LOCK_NO=['Falsch! Der Ladendetektiv schaut schon.','Nope. Nochmal?','Netter Versuch!','Zugang verweigert.','Hmm, nein.'];
+function drawLock(c,open){
+  c.save();c.lineCap='round';
+  c.strokeStyle='#c9ced8';c.lineWidth=.13;c.beginPath();if(open)c.arc(.3,-.2,.28,Math.PI*1.05,0);else c.arc(0,-.2,.28,Math.PI,0);c.lineTo(open?.58:.28,.05);if(!open){c.moveTo(-.28,-.2);c.lineTo(-.28,.05)}c.stroke();
+  c.fillStyle='#ffd23f';rr(c,-.45,0,.9,.7,.12);c.fill();c.fillStyle='#e0a800';rr(c,-.45,.52,.9,.18,.08);c.fill();
+  c.fillStyle='#14213d';circle(c,0,.26,.09);c.fillRect(-.035,.28,.07,.2);
+  c.restore();
+}
+function previewSecret(c,w,h){
+  const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#2b1d52');g.addColorStop(1,'#14213d');c.fillStyle=g;c.fillRect(0,0,w,h);
+  c.fillStyle='rgba(255,255,255,.75)';for(const [x,y,r] of [[.14,.2,.012],[.85,.16,.016],[.78,.8,.012],[.2,.78,.016],[.5,.12,.01],[.92,.5,.01],[.07,.5,.012]])circle(c,w*x,h*y,h*r*2);
+  c.save();c.translate(w*.5,h*.5);c.scale(h*.62,h*.62);drawLock(c,secretOpen);c.restore();
+  if(!secretOpen){rText(c,'?',w*.16,h*.42,h*.26,'#8f50d9');rText(c,'?',w*.84,h*.58,h*.22,'#8f50d9')}
+}
+function secretTile(){$('secS').textContent=secretOpen?'Entsperrt':'Nur mit Passwort'}
+function lockIcon(open){const cv2=$('lockC'),c=cv2.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,168,168);c.translate(84,84);c.scale(120,120);drawLock(c,open)}
+function openLock(){lockTries=0;$('lockMsg').textContent='';$('lockMsg').className='';$('lockIn').value='';$('lockIn').disabled=false;lockIcon(false);$('lock').hidden=false;setTimeout(()=>$('lockIn').focus(),60)}
+function closeLock(){$('lock').hidden=true}
+function tryLock(){
+  const v=$('lockIn').value.trim(),m=$('lockMsg');if(!v)return;
+  if(fnv(v)===SHASH){
+    secretOpen=true;try{localStorage.setItem(SKEY,'1')}catch(e){}
+    m.className='ok';m.textContent='Zugang gewährt!';$('lockIn').disabled=true;lockIcon(true);unlock();arp([523,659,784,1047],80,.06);secretTile();
+    setTimeout(()=>{closeLock();drawModePreviews();pickMode('duell')},900);return;
+  }
+  lockTries++;const card=$('lock').querySelector('.card');card.classList.remove('shake');void card.offsetWidth;card.classList.add('shake');
+  unlock();snd(160,.25,'square',.05,110);
+  m.className='';m.textContent=fnv(v.toLowerCase())===SHASH?'Fast! Aber alles klein schreiben.':lockTries>=5?'Tipp: Wie heisst dieses Spiel?':LOCK_NO[(lockTries-1)%LOCK_NO.length];
+  $('lockIn').select();
+}
+// ===================== Priis-Duell (geheim) =====================
 // Zwei Produkte, nur eines mit Preis: Tipp auf das teurere. Je mehr richtige Antworten, desto näher liegen die Preise.
 const PRODS=(Array.isArray(window.BEDDL_PRODUKTE)?window.BEDDL_PRODUKTE:[]).filter(p=>p&&p.n&&+p.p>0).map(p=>({...p,p:+p.p,g:p.g||''}));
 // Sorte -> Abteilung
@@ -2637,10 +2685,15 @@ $('sShB').addEventListener('click',()=>{if(ST.startShield<5&&spend(START_SHIELD_
 $('chYes').addEventListener('click',()=>{unlock();chanceEnd(true)});
 $('chNo').addEventListener('click',()=>{unlock();chanceEnd(false)});
 $('newsOk').addEventListener('click',()=>{unlock();closeNews()});
-document.querySelectorAll('#mgrid .mode[data-m]').forEach(b=>b.addEventListener('click',()=>pickMode(b.dataset.m)));
+document.querySelectorAll('#mgrid .mode[data-m]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.m==='duell'&&!secretOpen){openLock();return}pickMode(b.dataset.m)}));
+$('lockF').addEventListener('submit',e=>{e.preventDefault();tryLock()});
+$('lockNo').addEventListener('click',closeLock);
+$('lock').addEventListener('click',e=>{if(e.target.id==='lock')closeLock()});
+$('lock').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeLock()}});
+secretTile();
 $('dA').addEventListener('click',()=>dAnswer('A'));$('dB').addEventListener('click',()=>dAnswer('B'));
 let swp=null;
-stage.addEventListener('pointerdown',e=>{if(e.target.closest('#ov,#modes,#news,#shop,#chance'))return;if(MODE==='duell'){unlock();return}e.preventDefault();unlock();
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('#ov,#modes,#news,#shop,#chance,#lock'))return;if(MODE==='duell'){unlock();return}e.preventDefault();unlock();
   if(MODE==='wagen'){swp={x:e.clientX,y:e.clientY,done:false};return}
   jump()});
 stage.addEventListener('pointermove',e=>{if(!swp||swp.done||MODE!=='wagen')return;const dx=e.clientX-swp.x,dy=e.clientY-swp.y;
