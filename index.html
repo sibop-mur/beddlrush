@@ -1265,13 +1265,14 @@ function rCart(c,st){
   for(const [A,B] of [[bA,bB],[fA,fB],[bA,fA],[bB,fB]]){c.moveTo(A[0],A[1]);c.lineTo(B[0],B[1])}c.stroke();
   // Hinterräder
   wheel(p(-.36,.08,-.42),.08);wheel(p(.36,.08,-.42),.08);
-  // Arme der schiebenden Person
+  // Arme der schiebenden Person: kurze Unterarme, der Ellbogen bewegt sich mit dem Wägeli
   for(const sx of [-1,1]){
-    const h=p(sx*.27,1.1,-.66),e=P(X+sx*1.05,Y*.6+.5,-RD+.5);
-    if(h&&e){
-      const dx=e[0]-h[0],dy=e[1]-h[1],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,w1=h[2]*.085,w2=e[2]*.2;
-      c.fillStyle='#1f2d52';c.beginPath();c.moveTo(h[0]+nx*w1,h[1]+ny*w1);c.lineTo(e[0]+nx*w2,e[1]+ny*w2);c.lineTo(e[0]-nx*w2,e[1]-ny*w2);c.lineTo(h[0]-nx*w1,h[1]-ny*w1);c.closePath();c.fill();
-      c.strokeStyle='rgba(255,255,255,.18)';c.lineWidth=Math.max(1,w1*.5);c.beginPath();c.moveTo(h[0]+nx*w1*.4,h[1]+ny*w1*.4);c.lineTo(e[0]+nx*w2*.4,e[1]+ny*w2*.4);c.stroke();
+    const h=p(sx*.27,1.1,-.66),m=p(sx*.43,.8,-1.3);
+    if(h&&m){
+      const w1=h[2]*.085,w2=m[2]*.08,dx=m[0]-h[0],dy=m[1]-h[1],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;
+      c.fillStyle='#1f2d52';c.beginPath();c.moveTo(h[0]+nx*w1,h[1]+ny*w1);c.lineTo(m[0]+nx*w2,m[1]+ny*w2);c.lineTo(m[0]-nx*w2,m[1]-ny*w2);c.lineTo(h[0]-nx*w1,h[1]-ny*w1);c.closePath();c.fill();
+      circle(c,m[0],m[1],w2);
+      c.strokeStyle='rgba(255,255,255,.18)';c.lineWidth=Math.max(1,w1*.5);c.beginPath();c.moveTo(h[0]+nx*w1*.4,h[1]+ny*w1*.4);c.lineTo(m[0]+nx*w2*.4,m[1]+ny*w2*.4);c.stroke();
     }
   }
   // Griff
