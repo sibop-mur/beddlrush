@@ -67,6 +67,16 @@ ol li canvas{width:22px;height:22px}
 .stat[hidden],#back[hidden]{display:none}
 #modes{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;background:rgba(20,33,61,.8);padding:14px;overflow:auto}
 #modes[hidden]{display:none}
+#news{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;background:rgba(20,33,61,.82);padding:14px;overflow:auto}
+#news[hidden]{display:none}
+#news .card{text-align:left}
+#news h2{text-align:center}
+#news .ver,.ver{display:inline-block;vertical-align:middle;margin-left:6px;padding:2px 10px 0;border-radius:999px;background:var(--org);color:#fff!important;font:800 15px/1.5 "Baloo 2",sans-serif}
+#news h3{margin:12px 0 4px;font-size:16px;color:var(--org)}
+#news ul{margin:0;padding-left:20px;font-size:15px;line-height:1.35}
+#news li{margin:3px 0}
+#newsOk{display:block;margin:16px auto 0;min-height:48px;padding:0 30px;border:0;border-radius:14px;background:var(--org);color:#fff;font:800 19px "Baloo 2",sans-serif;cursor:pointer;box-shadow:0 4px 0 #c45f00}
+#newsLink{display:block;margin:12px auto 0;border:0;background:none;color:#5b6475;font:700 14px "Baloo 2",sans-serif;text-decoration:underline;cursor:pointer;min-height:32px}
 .card h2 span{color:var(--org)}
 #mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
 .mode{border:3px solid #e3e6ee;border-radius:18px;background:#f6f7fb;padding:6px 6px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:stretch;gap:2px;font:inherit;color:var(--navy);text-align:center}
@@ -98,6 +108,26 @@ ol li canvas{width:22px;height:22px}
           <button class="mode" type="button" disabled><canvas aria-hidden="true"></canvas><b>Bald</b><small>Neues Spiel kommt</small></button>
           <button class="mode" type="button" disabled><canvas aria-hidden="true"></canvas><b>Bald</b><small>Neues Spiel kommt</small></button>
         </div>
+        <button id="newsLink" type="button">Was ist neu? · Version 2.0</button>
+      </div>
+    </div>
+    <div id="news" role="dialog" aria-modal="true" aria-labelledby="newsT" hidden>
+      <div class="card">
+        <h2 id="newsT">Was ist neu <span class="ver">2.0</span></h2>
+        <h3>Neu</h3>
+        <ul>
+          <li><b>Spielauswahl</b> beim Start, mit Vorschaubildern</li>
+          <li><b>Wägelirase (Beta):</b> Im Einkaufswagen durch die Gänge rasen. Wischen zum Ausweichen, Springen und Ducken.</li>
+          <li>Eigene Rangliste für den Wägelirase</li>
+        </ul>
+        <h3>Bandgumper (bisher BeddlRush)</h3>
+        <ul>
+          <li>Neue Produkte: Kaffee, Banane, Eierschachtel, Joghurt</li>
+          <li>Warentrenner „BM“: sichere Landestelle</li>
+          <li>Freeze schon nach 4 schnellen Sprüngen</li>
+          <li>Mehr Abwechslung bei Produkten und Spezialbändern</li>
+        </ul>
+        <button id="newsOk" type="button">Alles klar</button>
       </div>
     </div>
     <div id="ov">
@@ -1189,6 +1219,10 @@ function drawModePreviews(){
     try{const m=b.dataset.m;if(m==='band')previewBand(c,w,h);else if(m==='wagen')previewWagen(c,w,h);else previewSoon(c,w,h)}catch(e){}
   });
 }
+// "Was ist neu"-Fenster: erscheint einmal pro Version automatisch
+const NEWS_V='2.0';
+function showNews(){$('news').hidden=false;setTimeout(()=>{try{$('newsOk').focus()}catch(_){}},50)}
+function closeNews(){$('news').hidden=true;try{localStorage.setItem('beddlrush-news',NEWS_V)}catch(_){}}
 function setModeUI(){
   const band=MODE==='band';
   $('scoreL').textContent=band?'Band ':'';$('scoreU').textContent=band?'':' m';$('frzStat').hidden=!band;
@@ -1347,9 +1381,11 @@ $('go').addEventListener('click',()=>{
 $('music').addEventListener('click',()=>{unlock();setMusic(!musicOn)});
 $('pause').addEventListener('click',pause);
 $('back').addEventListener('click',()=>{unlock();showModes()});
+$('newsLink').addEventListener('click',showNews);
+$('newsOk').addEventListener('click',()=>{unlock();closeNews()});
 document.querySelectorAll('#mgrid .mode[data-m]').forEach(b=>b.addEventListener('click',()=>pickMode(b.dataset.m)));
 let swp=null;
-stage.addEventListener('pointerdown',e=>{if(e.target.closest('#ov,#modes'))return;e.preventDefault();unlock();
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('#ov,#modes,#news'))return;e.preventDefault();unlock();
   if(MODE==='wagen'){swp={x:e.clientX,y:e.clientY,done:false};return}
   jump()});
 stage.addEventListener('pointermove',e=>{if(!swp||swp.done||MODE!=='wagen')return;const dx=e.clientX-swp.x,dy=e.clientY-swp.y;
@@ -1358,6 +1394,7 @@ stage.addEventListener('pointerup',()=>{if(swp&&!swp.done&&MODE==='wagen')rSwipe
 stage.addEventListener('pointercancel',()=>{swp=null});
 addEventListener('keydown',e=>{
   if(e.target.tagName==='INPUT')return;
+  if(!$('news').hidden){if(e.key==='Escape'){e.preventDefault();closeNews()}return}
   if(MODE==='wagen'){const k={ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r',ArrowUp:'u',w:'u',' ':'u',ArrowDown:'d',s:'d'}[e.key];if(k&&R&&R.phase==='play'){e.preventDefault();rSwipe(k)}if(e.key==='Escape'||e.key==='p')pause();return}
   if(e.key===' '||e.key==='ArrowUp'||e.key==='w'){e.preventDefault();if(S.phase==='play')jump()}
   if(e.key==='Escape'||e.key==='p')pause();
@@ -1388,7 +1425,7 @@ function boot(data){
   else if(S.phase==='dead'||S.phase==='over'){S.phase='dead';S.deadT=1;gameOver()}
   else{S=fresh(S.char);$('ov').hidden=true}
   setModeUI();hud();resize();requestAnimationFrame(loop);initGlobal();
-  if(S.phase==='menu'){showModes();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(!$('modes').hidden)drawModePreviews()})}
+  if(S.phase==='menu'){showModes();{let seen='';try{seen=localStorage.getItem('beddlrush-news')||''}catch(_){}if(seen!==NEWS_V)showNews()}if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(!$('modes').hidden)drawModePreviews()})}
 }
 window.claude?.hot?.snapshot?.(()=>({S,name:$('name').value}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
