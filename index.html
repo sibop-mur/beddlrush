@@ -249,6 +249,29 @@ function unlock(){
   }catch(e){}
 }
 function boing(){snd(260,.18,'sine',.18,820);setTimeout(()=>snd(820,.08,'triangle',.06,1100),60)}
+// kleines "Huiii!" beim Springen im Wägelirase: gehauchtes h, Vokal gleitet von u nach i, Tonhöhe steigt vor Freude
+let hNoise=null;
+function huii(){
+  if(!AC)return;
+  try{
+    const t=AC.currentTime+.005,k=.95+Math.random()*.1,v=.5,D=.42;
+    const out=AC.createGain();out.connect(AC.destination);
+    const o=AC.createOscillator();o.type='sawtooth';
+    o.frequency.setValueAtTime(420*k,t);o.frequency.exponentialRampToValueAtTime(560*k,t+.12);o.frequency.exponentialRampToValueAtTime(880*k,t+D);
+    const vib=AC.createOscillator(),vg=AC.createGain();vib.frequency.value=9;vg.gain.setValueAtTime(0,t);vg.gain.linearRampToValueAtTime(14*k,t+D);vib.connect(vg).connect(o.frequency);
+    const f1=AC.createBiquadFilter(),f2=AC.createBiquadFilter();f1.type=f2.type='bandpass';f1.Q.value=4;f2.Q.value=6;
+    f1.frequency.setValueAtTime(330,t);f1.frequency.linearRampToValueAtTime(300,t+.16);
+    f2.frequency.setValueAtTime(820,t);f2.frequency.setValueAtTime(820,t+.07);f2.frequency.exponentialRampToValueAtTime(2300,t+.17);
+    const g2=AC.createGain();g2.gain.value=.75;
+    o.connect(f1).connect(out);o.connect(f2).connect(g2).connect(out);
+    const g=out.gain;g.setValueAtTime(.0001,t);g.setValueAtTime(.0001,t+.035);g.linearRampToValueAtTime(v,t+.07);g.setValueAtTime(v,t+D-.14);g.exponentialRampToValueAtTime(.0001,t+D);
+    o.start(t);vib.start(t);o.stop(t+D+.02);vib.stop(t+D+.02);
+    if(!hNoise){hNoise=AC.createBuffer(1,Math.floor(AC.sampleRate*.08),AC.sampleRate);const d=hNoise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+    const n=AC.createBufferSource(),nf=AC.createBiquadFilter(),ng=AC.createGain();n.buffer=hNoise;nf.type='bandpass';nf.frequency.value=1500;nf.Q.value=.9;
+    ng.gain.setValueAtTime(.0001,t);ng.gain.linearRampToValueAtTime(.06,t+.02);ng.gain.linearRampToValueAtTime(.0001,t+.07);
+    n.connect(nf).connect(ng).connect(AC.destination);n.start(t);n.stop(t+.08);
+  }catch(e){}
+}
 function snd(f,d=.08,type='square',v=.05,f2){
   if(!AC)return;try{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start();o.stop(t+d)}catch(e){}
 }
@@ -1098,7 +1121,7 @@ function rSwipe(d){
     const blocked=R.obs.some(o=>!o.gone&&o.l===nl&&(o.t==='regal'||o.t==='wagen')&&o.z-R.dist<.55&&o.z+o.len-R.dist>-.55);
     if(blocked){bump(.15);snd(140,.08,'square',.05);return}
     R.lane=nl;snd(520,.06,'triangle',.04,880);
-  }else if(d==='u'){if(R.y<=.001){R.vy=8.2;R.y=.001;R.duck=0;boing()}}
+  }else if(d==='u'){if(R.y<=.001){R.vy=8.2;R.y=.001;R.duck=0;huii()}}
   else if(d==='d'){R.duck=.7;if(R.y>0)R.vy=Math.min(R.vy,-14);snd(320,.08,'sine',.06,150)}
 }
 function rDie(t){R.phase='dead';R.v=0;R.dead=t;R.deadT=0;bump(.45);snd(160,.45,'sawtooth',.06,60);try{navigator.vibrate&&navigator.vibrate(120)}catch(_){}}
