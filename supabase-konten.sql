@@ -103,7 +103,7 @@ begin
   if u is null then
     raise exception 'Nicht angemeldet';
   end if;
-  if p_table not in ('scores', 'scores_wagen') then
+  if p_table not in ('scores', 'scores_wagen', 'scores_duell') then
     raise exception 'Unbekannte Rangliste';
   end if;
   -- Geräte-Kennung ungültig oder schon von einem anderen Konto benutzt: dann die Konto-Kennung nehmen

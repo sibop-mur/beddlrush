@@ -78,7 +78,8 @@ function bestRows(list) {
   return Object.entries(best).map(([k, row]) => cleanRow(k, row));
 }
 
-// Figuren, welche die Datenbank von Anfang an kennt. Lehnt sie eine neuere ab (Prüfregel, Code 23514),
+// Figuren, welche die Datenbank von Anfang an kennt. Lehnt sie eine neuere ab (Prüfregel, Code 23514;
+// erst supabase-duell.sql erlaubt beliebige Figuren),
 // wird der Score trotzdem gespeichert, einfach mit dem Erdnüssli.
 const BASE_CHARS = ['nuss', 'mand', 'baum', 'zitr', 'rueb', 'chri', 'brok'];
 
@@ -192,5 +193,6 @@ export function connectSupabase() {
   };
   connectBoard(api, boards.band, 'scores', false);
   connectBoard(api, boards.wagen, 'scores_wagen', true);
+  connectBoard(api, boards.duell, 'scores_duell', true);
   setView('all');
 }

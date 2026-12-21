@@ -704,11 +704,14 @@ ol li canvas {
 #dHearts i {
   font-style: normal;
   display: inline-block;
-  transition: transform 0.2s;
+  transition:
+    transform 0.3s,
+    opacity 0.3s;
 }
+/* verlorenes Herz verschwindet, der Platz bleibt frei */
 #dHearts i.off {
-  color: #c5cad5;
-  transform: scale(0.8);
+  opacity: 0;
+  transform: scale(1.6);
 }
 #dStufe {
   background: var(--navy);

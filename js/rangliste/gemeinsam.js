@@ -11,10 +11,10 @@ export function qualifies(pts) {
   return pts > 0 && (l.length < 10 || pts > l[l.length - 1].s || (g.on && g.write && pts > g.mine));
 }
 
-const newBoard = write => ({
+const newBoard = () => ({
   on: false,
   me: null,
-  write,
+  write: true,
   rows: null,
   state: 'off',
   mine: 0,
@@ -23,8 +23,8 @@ const newBoard = write => ({
   refresh: null,
 });
 
-// Wägelirase hat eine eigene Tabelle (nur auf der eigenen Website), das Priis-Duell noch keine gemeinsame Rangliste
-export const boards = { band: newBoard(true), wagen: newBoard(true), duell: newBoard(false) };
+// Jedes Spiel hat eine eigene Tabelle. Bei Claude gibt es nur jene vom Bandgumper.
+export const boards = { band: newBoard(), wagen: newBoard(), duell: newBoard() };
 export const currentBoard = () => boards[mode];
 
 export const cleanRow = (id, x) => ({
