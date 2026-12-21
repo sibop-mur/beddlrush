@@ -121,6 +121,49 @@ ol li canvas{width:22px;height:22px}
 .mode small{font-size:12px;line-height:1.2;color:#5b6475}
 .mode:not(:disabled):hover,.mode:not(:disabled):focus-visible{border-color:var(--org);background:#fff2e3}
 .mode:disabled{cursor:default;color:#7a8191}
+.beta.test{background:#8f50d9}
+#duel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:10px 12px 8px;gap:8px;color:var(--navy);overflow:hidden}
+#duel[hidden]{display:none}
+#duel.blur{filter:blur(9px)}
+.dtop{width:100%;display:flex;justify-content:space-between;align-items:center;font:800 16px "Baloo 2",sans-serif;gap:8px}
+#dHearts{font-size:26px;line-height:1;letter-spacing:2px;color:#e63946;min-width:90px}
+#dHearts i{font-style:normal;display:inline-block;transition:transform .2s}
+#dHearts i.off{color:#c5cad5;transform:scale(.8)}
+#dStufe{background:var(--navy);color:#fff;border-radius:999px;padding:3px 14px 1px}
+#dSerie{color:#f06a0a;min-width:90px;text-align:right}
+.dq{font:800 27px/1.1 "Baloo 2",sans-serif;margin-top:auto;text-align:center}
+.dq b{color:var(--org)}
+.dcards{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;width:100%}
+.dc{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:3px solid #e3e6ee;border-radius:20px;padding:10px 6px 12px;min-height:272px;font:inherit;color:var(--navy);cursor:pointer;box-shadow:0 6px 0 #d5d9e3;transition:border-color .2s,background .2s}
+.dc:active{transform:translateY(3px);box-shadow:0 3px 0 #d5d9e3}
+.dc canvas{width:108px;height:108px;display:block}
+.dn{font:800 15px/1.15 "Baloo 2",sans-serif;text-align:center;min-height:52px;display:flex;align-items:center;justify-content:center}
+.dg{font:600 13px "Baloo 2",sans-serif;color:#6b7280}
+.dp{margin-top:6px;font:800 23px/1.3 "Baloo 2",sans-serif;background:#f3f4f8;border-radius:12px;padding:2px 10px 0;min-width:100px;text-align:center;font-variant-numeric:tabular-nums}
+.dc.q .dp{color:var(--org)}
+.dc.picked{border-color:var(--navy)}
+.dc.win{border-color:#1f9d55;background:#eefaf2}
+.dc.win .dp{background:#c9f0d8;color:#14713d}
+.dc.lose{border-color:#e63946;background:#fdecee;animation:dshake .45s}
+.dc.in{animation:din .35s ease-out}
+.dc.shift{animation:dshift .35s ease-out}
+.dvs{width:40px;height:40px;border-radius:50%;background:var(--org);color:#fff;font:800 15px/42px "Baloo 2",sans-serif;text-align:center;box-shadow:0 3px 0 #c45f00}
+.dtime{width:100%;height:10px;border-radius:99px;background:rgba(20,33,61,.12);overflow:hidden;flex:none}
+.dtime i{display:block;height:100%;width:100%;background:#1f9d55;border-radius:99px}
+.dtime i.warn{background:#e63946}
+#dFb{margin:0;min-height:27px;font:800 18px/1.3 "Baloo 2",sans-serif;text-align:center}
+#dFb.ok{color:#1f9d55}
+#dFb.bad{color:#e63946}
+#dChar{width:84px;height:84px;margin-top:auto;flex:none}
+#dFb{flex:none}
+.dnote{margin:0;font:600 11px/1.3 "Baloo 2",sans-serif;color:#7a8191;text-align:center}
+#dBan{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:var(--navy);color:#fff;font:800 22px "Baloo 2",sans-serif;padding:10px 20px 6px;border-radius:16px;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.3);animation:dpop 1.9s forwards;pointer-events:none}
+#dBan[hidden]{display:none}
+@keyframes dshake{0%,100%{transform:none}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(4px)}}
+@keyframes din{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+@keyframes dshift{from{opacity:.4;transform:translateX(30px)}to{opacity:1;transform:none}}
+@keyframes dpop{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}20%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
+@media (prefers-reduced-motion:reduce){.dc.in,.dc.shift,.dc.lose,#dBan{animation:none}}
 .beta{display:inline-block;vertical-align:middle;margin-left:4px;padding:1px 7px 0;border-radius:999px;background:var(--org);color:#fff;font:800 11px/1.5 "Baloo 2",sans-serif;letter-spacing:.02em}
 </style>
 </head>
@@ -134,6 +177,20 @@ ol li canvas{width:22px;height:22px}
   </header>
   <div id="stage">
     <canvas id="c"></canvas>
+    <div id="duel" hidden>
+      <div class="dtop"><span id="dHearts" role="img" aria-label="3 Leben"><i>♥</i><i>♥</i><i>♥</i></span><span id="dStufe">Stufe 1</span><span id="dSerie"></span></div>
+      <div class="dq">Was ist <b>teurer</b>?</div>
+      <div class="dcards">
+        <button class="dc" id="dA" type="button"><canvas aria-hidden="true"></canvas><span class="dn"></span><span class="dg"></span><span class="dp"></span></button>
+        <div class="dvs" aria-hidden="true">VS</div>
+        <button class="dc" id="dB" type="button"><canvas aria-hidden="true"></canvas><span class="dn"></span><span class="dg"></span><span class="dp"></span></button>
+      </div>
+      <div class="dtime" aria-hidden="true"><i id="dTime"></i></div>
+      <p id="dFb" aria-live="polite"></p>
+      <canvas id="dChar" aria-hidden="true"></canvas>
+      <p class="dnote">Richtpreise Schweiz, Stand Dezember 2026. Keine offiziellen Preise eines Ladens.</p>
+      <div id="dBan" hidden></div>
+    </div>
     <div id="modes" hidden>
       <div class="card">
         <h2>Beddl<span>Rush</span></h2>
@@ -141,7 +198,7 @@ ol li canvas{width:22px;height:22px}
         <div id="mgrid" role="group" aria-label="Spiel wählen">
           <button class="mode" data-m="band" type="button"><canvas aria-hidden="true"></canvas><b>Bandgumper</b><small>Hüpf über die Kassenbänder</small></button>
           <button class="mode" data-m="wagen" type="button"><canvas aria-hidden="true"></canvas><b>Wägelirase <span class="beta">Beta</span></b><small>Rase im Wägeli durch die Gänge</small></button>
-          <button class="mode" type="button" disabled><canvas aria-hidden="true"></canvas><b>Bald</b><small>Neues Spiel kommt</small></button>
+          <button class="mode" data-m="duell" type="button"><canvas aria-hidden="true"></canvas><b>Priis-Duell <span class="beta test">Test</span></b><small>Was ist teurer?</small></button>
           <button class="mode" type="button" disabled><canvas aria-hidden="true"></canvas><b>Bald</b><small>Neues Spiel kommt</small></button>
         </div>
         <button id="newsLink" type="button">Was ist neu? · Version 2.2</button>
@@ -267,6 +324,7 @@ ol li canvas{width:22px;height:22px}
 </main>
 
 <script src="config.js"></script>
+<script src="produkte.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -291,7 +349,7 @@ const CHARS={
   brok:{n:'Brokkoli',req:'100 Rappen in einer Wägelirase-Runde',test:s=>s.bestRunCoins>=100}};
 let top=[];try{top=JSON.parse(localStorage.getItem('beddlrush-top'))||(JSON.parse(localStorage.getItem('kassensprung-top'))||[]).map(e=>({...e,b:e.s,s:e.s*10}))}catch(e){top=[]}
 const saveTop=()=>{try{localStorage.setItem('beddlrush-top',JSON.stringify(top))}catch(e){}};
-const ST={bestPts:0,bestBand:0,coins:0,bestCombo:0,bestRunCoins:0,spent:0,own:['cart:orange','hat:'],cart:'orange',hat:'',startShield:0,bonus:0,bestWDist:0,daily:null};
+const ST={bestPts:0,bestBand:0,coins:0,bestCombo:0,bestRunCoins:0,spent:0,own:['cart:orange','hat:'],cart:'orange',hat:'',startShield:0,bonus:0,bestWDist:0,daily:null,bestDuel:0};
 try{Object.assign(ST,JSON.parse(localStorage.getItem('beddlrush-stats'))||{})}catch(e){}
 top.forEach(e=>{ST.bestPts=Math.max(ST.bestPts,+e.s||0);ST.bestBand=Math.max(ST.bestBand,+e.b||0)});
 const saveST=()=>{try{localStorage.setItem('beddlrush-stats',JSON.stringify(ST))}catch(e){}};
@@ -484,6 +542,8 @@ const MUS={
   aktion:{lead:[72,74,76,72,79,0,79,0,76,77,79,76,84,0,84,0,81,79,77,76,74,0,72,0,74,76,74,72,71,0,72,0],bass:[48,48,53,53,55,55,48,48],wave:'square',tempo:1.14,hat:1,clap:1},
   xmas:{lead:[79,0,79,0,81,0,79,0,76,0,74,0,76,0,0,0,79,0,79,0,83,0,81,0,79,0,76,0,79,0,0,0],bass:[43,43,48,48,50,50,43,43],wave:'square',tempo:1,hat:0,bells:1},
   // Bayram: Hicaz-Tonleiter (D Es Fis G A B C) mit Darbuka-Rhythmus
+  // Priis-Duell: verspielte Quiz-Melodie
+  duell:{lead:[72,0,76,0,79,0,76,0,74,0,77,0,81,0,77,0,76,0,79,0,84,0,79,0,77,0,74,0,72,0,0,0],bass:[48,48,53,53,55,55,48,48],wave:'triangle',vol:.022,tempo:.92,hat:1},
   bayram:{lead:[69,0,70,69,66,0,67,69,70,0,72,70,69,0,0,0,69,0,70,69,66,0,63,0,66,67,66,63,62,0,0,0],bass:[50,50,50,50,48,48,50,50],wave:'square',vol:.018,tempo:1.04,hat:0,darb:1},
   // Drogerie: ruhige Spa-Musik mit Glöckchen
   drogerie:{lead:[76,0,0,79,0,0,83,0,81,0,0,79,0,0,76,0,74,0,0,76,0,0,79,0,81,0,0,0,0,0,0,0],bass:[52,52,57,57,48,48,55,55],wave:'sine',ring:2.5,vol:.032,tempo:.86,hat:0,glass:1,soft:1}};
@@ -495,12 +555,12 @@ function noiseHit(t,freq,d,v,type='highpass'){
 }
 setInterval(()=>{
   try{
-    const playing=MODE==='wagen'?R&&R.phase==='play':S&&S.phase==='play';
+    const playing=MODE==='wagen'?R&&R.phase==='play':MODE==='duell'?D&&(D.phase==='play'||D.phase==='rev'):S&&S.phase==='play';
     if(!AC||!musicOn||!playing||AC.state!=='running'){mNext=0;return}
-    const lv=MODE==='wagen'?clamp(Math.floor((R.v-9)/1.1),0,8):clamp(S.combo-COMBO_MIN+1,0,8);
+    const lv=MODE==='wagen'?clamp(Math.floor((R.v-9)/1.1),0,8):MODE==='duell'?dStage(D.n)*2:clamp(S.combo-COMBO_MIN+1,0,8);
     if(mNext<AC.currentTime)mNext=AC.currentTime+.05;
     while(mNext<AC.currentTime+.15){
-      if(mStep%16===0)mCur=MODE==='wagen'?(MUS[stOf(R,R.dist)]||MUS.gang):MUS.gang;
+      if(mStep%16===0)mCur=MODE==='wagen'?(MUS[stOf(R,R.dist)]||MUS.gang):MODE==='duell'?MUS.duell:MUS.gang;
       const m=mCur,step=60/(112+lv*6)/2/m.tempo,n=m.lead[mStep%32];
       if(n){tone(mtof(n),mNext,step*(m.ring||1.6),m.wave,m.vol||.02);if(m.harm)tone(mtof(n-4),mNext,step*1.4,'triangle',.012)}
       if(m.oompah){if(mStep%2===0){const r=m.bass[(mStep>>2)%8];tone(mtof(mStep%4===0?r:r+7),mNext,step*1.2,'triangle',mStep%4===0?.06:.035)}}
@@ -615,7 +675,7 @@ function gameOver(){
   showOv(S.dead==='hit'?'Autsch!':'Vom Band gefallen!',txt,'Nochmal',true,qual);
   roundProg(!S.score&&!S.recBand?'':S.score>S.recBand?`Neuer Rekord: ${S.score} Bänder!`:`Noch ${S.recBand-S.score} ${S.recBand-S.score===1?'Band':'Bänder'} bis zu deinem Rekord (${S.recBand})`,S.score>S.recBand);
 }
-function pause(){if(MODE==='wagen'){rPause();return}if(S&&S.phase==='play'){S.phase='pause';showOv('Pause','Deine Figur wartet auf dem Band.','Weiter',false,false)}}
+function pause(){if(MODE==='duell'){dPause();return}if(MODE==='wagen'){rPause();return}if(S&&S.phase==='play'){S.phase='pause';showOv('Pause','Deine Figur wartet auf dem Band.','Weiter',false,false)}}
 function showOv(t,p,btn,pick,name){
   shopLabel();showProg([]);renderTasks();$('ovT').textContent=t;$('ovP').textContent=p;$('go').textContent=btn;
   $('pick').hidden=!pick;$('nameF').hidden=!name;$('back').hidden=btn==='Weiter';$('ov').hidden=false;
@@ -2086,7 +2146,9 @@ const MODES={
   band:{n:'Bandgumper',d:'Hüpf über die Kassenbänder',intro:'Hüpf vom Boden über die Kassenbänder und lande nur auf freien Stellen. Fahr nicht übers Bandende hinaus!',
     help:'Tippen, Leertaste oder Pfeil hoch = springen. Rappen geben +5 Punkte. Power-ups: Lupe zeigt freie Stellen, Sanduhr bremst alle Bänder, Magnet zieht Rappen an, Schutzschild rettet dich einmal. Auf dem Warentrenner (BM) kannst du sicher landen. Ab 4 schnellen Sprüngen in Folge gibt\'s eine Combo. Jede Combo bringt einen Freeze, danach alle 4 weiteren sauberen Sprünge wieder einen (max. 3). Die gelbe Linie zeigt dein Rekord-Band.'},
   wagen:{n:'Wägelirase',d:'Rase im Wägeli durch die Gänge',intro:'Dein Wägeli rast durch die Gänge. Wisch nach links oder rechts zum Ausweichen, nach oben zum Springen und nach unten zum Ducken.',
-    help:'Wischen oder Pfeiltasten: ← → Spur wechseln, ↑ springen (oder tippen), ↓ ducken. Über Kartons springen, unter Aktions-Schildern ducken, Regalen und Wägeli ausweichen. Über die gelben Rampen fährst du aufs Dach der Wägeli-Schlangen. Streifst du seitlich ein Hindernis oder rutschst in einer Milchpfütze aus, stolperst du und der Ladendetektiv jagt dich. Stolperst du nochmals, bevor er aufgibt, bist du erwischt. Jeder Meter gibt 1 Punkt, Rappen +5. Power-ups: Magnet zieht Rappen an, Schutzschild rettet dich einmal (hält 10 Sekunden), x2 verdoppelt die Punkte, Sprungfedern springen sogar über Regale, die Rakete fliegt über alles. Nach 350 m kommt der erste Themenbereich, danach wechseln sich Themenbereiche und Hauptgang ab: In der Kühlecke ist es rutschig, beim Night Shopping siehst du nur, was dein Scheinwerfer zeigt, auf dem Markt rollen Melonen, am Aktionstag wechseln Kunden die Spur, im Bayram-Basar gibt es Harçlık-Umschläge (+5 Rp) und in der Drogerie lassen dich Parfumwolken niesen; dort gibt es Pflaster gegen den Detektiv und Treue-Stempel (5 Stempel = +15 Rp). Im Shop gibt es Wägeli-Farben, Hüte und den Start-Schild; nach einem Unfall kannst du einmal pro Runde für 50 Rp weiterfahren. Die violette Mystery-Box enthält Rappen, einen Start-Schild oder einen seltenen Hut. Sammelst du 35 Rappen am Stück, gibt es einen Rappen-Regen. Das gelbe Banner zeigt deinen Rekord.'}};
+    help:'Wischen oder Pfeiltasten: ← → Spur wechseln, ↑ springen (oder tippen), ↓ ducken. Über Kartons springen, unter Aktions-Schildern ducken, Regalen und Wägeli ausweichen. Über die gelben Rampen fährst du aufs Dach der Wägeli-Schlangen. Streifst du seitlich ein Hindernis oder rutschst in einer Milchpfütze aus, stolperst du und der Ladendetektiv jagt dich. Stolperst du nochmals, bevor er aufgibt, bist du erwischt. Jeder Meter gibt 1 Punkt, Rappen +5. Power-ups: Magnet zieht Rappen an, Schutzschild rettet dich einmal (hält 10 Sekunden), x2 verdoppelt die Punkte, Sprungfedern springen sogar über Regale, die Rakete fliegt über alles. Nach 350 m kommt der erste Themenbereich, danach wechseln sich Themenbereiche und Hauptgang ab: In der Kühlecke ist es rutschig, beim Night Shopping siehst du nur, was dein Scheinwerfer zeigt, auf dem Markt rollen Melonen, am Aktionstag wechseln Kunden die Spur, im Bayram-Basar gibt es Harçlık-Umschläge (+5 Rp) und in der Drogerie lassen dich Parfumwolken niesen; dort gibt es Pflaster gegen den Detektiv und Treue-Stempel (5 Stempel = +15 Rp). Im Shop gibt es Wägeli-Farben, Hüte und den Start-Schild; nach einem Unfall kannst du einmal pro Runde für 50 Rp weiterfahren. Die violette Mystery-Box enthält Rappen, einen Start-Schild oder einen seltenen Hut. Sammelst du 35 Rappen am Stück, gibt es einen Rappen-Regen. Das gelbe Banner zeigt deinen Rekord.'},
+  duell:{n:'Priis-Duell',d:'Was ist teurer?',intro:'Zwei Produkte, nur ein Preis ist bekannt. Tipp auf das teurere! Je weiter du kommst, desto näher liegen die Preise beieinander.',
+    help:'Tippe auf das teurere Produkt (oder Pfeil links/rechts). Du hast 3 Herzen; jeder Fehler und jede abgelaufene Zeit kostet eins. Eine richtige Antwort gibt 10 Punkte plus bis zu 5 Punkte Zeitbonus. Ab 5 richtigen in Folge zählt es doppelt, ab 10 dreifach. Jede richtige Antwort bringt 1 Rp, jede 10er-Serie 5 Rp extra. Stufe 1: mindestens doppelt so teuer. Stufe 2: 50 bis 100 % Unterschied. Stufe 3: gleiche Abteilung, 25 bis 50 %. Stufe 4: gleiche Sorte, 12 bis 25 %. Stufe 5: 5 bis 12 %. Die Zeit sinkt von 10 auf 6 Sekunden. Die Preise sind Richtpreise und keine offiziellen Preise eines Ladens.'}};
 function previewBand(c,w,h){
   const u=h/3.2,tile=u*.9;
   for(let y=0;y<h;y+=tile)for(let x=0;x<w;x+=tile){c.fillStyle=mod(Math.round(x/tile)+Math.round(y/tile),2)?'#e9e4da':'#f4f0e8';c.fillRect(x,y,tile+1,tile+1)}
@@ -2119,8 +2181,230 @@ function drawModePreviews(){
   document.querySelectorAll('#mgrid .mode').forEach(b=>{
     const cv2=b.querySelector('canvas'),r=cv2.getBoundingClientRect(),w=Math.round(r.width)||140,h=Math.round(r.height)||105,k=Math.min(3,window.devicePixelRatio||1);
     cv2.width=Math.round(w*k);cv2.height=Math.round(h*k);const c=cv2.getContext('2d');c.setTransform(k,0,0,k,0,0);c.lineCap='butt';c.lineJoin='miter';
-    try{const m=b.dataset.m;if(m==='band')previewBand(c,w,h);else if(m==='wagen')previewWagen(c,w,h);else previewSoon(c,w,h)}catch(e){}
+    try{const m=b.dataset.m;if(m==='band')previewBand(c,w,h);else if(m==='wagen')previewWagen(c,w,h);else if(m==='duell')previewDuell(c,w,h);else previewSoon(c,w,h)}catch(e){}
   });
+}
+// ===================== Priis-Duell (Testmodus) =====================
+// Zwei Produkte, nur eines mit Preis: Tipp auf das teurere. Je mehr richtige Antworten, desto näher liegen die Preise.
+const PRODS=(Array.isArray(window.BEDDL_PRODUKTE)?window.BEDDL_PRODUKTE:[]).filter(p=>p&&p.n&&+p.p>0).map(p=>({...p,p:+p.p,g:p.g||''}));
+// Sorte -> Abteilung
+const ABT={kaffee:'fr',kakao:'fr',muesli:'fr',aufstrich:'fr',schoggi:'su',guetzli:'su',suess:'su',chips:'su',soft:'ge',wasser:'ge',saft:'ge',milch:'ku',kaese:'ku',
+  pasta:'vo',sauce:'vo',backen:'vo',tkpizza:'tk',glace:'tk',tk:'tk',wasch:'ha',putz:'ha',papier:'ha',zahn:'pf',pflege:'pf',tier:'ti'};
+const abt=p=>ABT[p.s]||p.s;
+// Stufen: ab n richtigen Antworten; Preisverhältnis teuer zu günstig zwischen lo und hi; welche Produkte; Sekunden pro Frage
+const DST=[
+  {n:0,lo:2,hi:99,cat:'diff',t:10,ban:''},
+  {n:5,lo:1.5,hi:2,cat:'any',t:9,ban:'Stufe 2: Näher dran!'},
+  {n:12,lo:1.25,hi:1.5,cat:'abt',t:8,ban:'Stufe 3: Gleiche Abteilung!'},
+  {n:20,lo:1.12,hi:1.25,cat:'sorte',t:7,ban:'Stufe 4: Es wird knapp!'},
+  {n:30,lo:1.05,hi:1.12,cat:'sorte',t:6,ban:'Stufe 5: Profi-Einkauf!'}];
+const dStage=n=>{let k=0;DST.forEach((s,i)=>{if(n>=s.n)k=i});return k};
+const DUEL_TOP_KEY='beddlrush-top-duell';
+let topD=[];try{topD=JSON.parse(localStorage.getItem(DUEL_TOP_KEY))||[]}catch(e){topD=[]}
+const saveTopD=()=>{try{localStorage.setItem(DUEL_TOP_KEY,JSON.stringify(topD))}catch(e){}};
+// im Test noch ohne gemeinsame Rangliste
+const GD={on:false,me:null,write:false,rows:null,state:'off',mine:0,saved:'',save:null,refresh:null};
+const fr=v=>'Fr. '+v.toFixed(2);
+let D=null,dBanT=0;
+function dFresh(){return{phase:'menu',n:0,pts:0,coins:0,hearts:3,serie:0,used:new Set(),A:null,B:null,tl:10,tm:10,rv:0,ok:null,pick:'',wait:0,tick:0,beep:0,t:0,cheer:0,sad:0,prev:'',recBase:0,recHit:false}}
+// neues Produkt zum bekannten Produkt A: passend zur Stufe, zufällig teurer oder günstiger; wenn nichts passt, wird gelockert
+function dPickB(A){
+  const s=DST[dStage(D.n)],pool=PRODS.filter(p=>p!==A&&!D.used.has(p));
+  const ratio=p=>Math.max(p.p,A.p)/Math.min(p.p,A.p);
+  const cats={diff:p=>abt(p)!==abt(A),any:()=>true,abt:p=>abt(p)===abt(A),sorte:p=>p.s===A.s};
+  const relax={sorte:['sorte','abt','any'],abt:['abt','any'],diff:['diff','any'],any:['any']}[s.cat];
+  const wins=[[s.lo,s.hi],[1+(s.lo-1)*.75,1+(s.hi-1)*1.35],[1.05,99]],up=Math.random()<.5;
+  // Reihenfolge: zuerst die passende Sorte/Abteilung (auch mit etwas lockererem Preisabstand), erst dann beliebige Produkte
+  const order=[];for(const w of [0,1])for(const cat of relax)if(cat!=='any'||s.cat==='any')order.push([w,cat]);order.push([0,'any'],[1,'any'],[2,'any']);
+  for(const [w,cat] of order){const [lo,hi]=wins[w];
+    const c=pool.filter(p=>{const r=ratio(p);return r>=lo&&r<=hi&&Math.abs(p.p-A.p)>=.2&&cats[cat](p)});
+    if(!c.length)continue;
+    const dir=c.filter(p=>(p.p>A.p)===up);return rnd(dir.length?dir:c);
+  }
+  return null;
+}
+function dHud(){
+  if(!D)return;$('pts').textContent=D.pts;$('score').textContent=D.n;$('coins').textContent=D.coins;
+  [...$('dHearts').children].forEach((e,i)=>e.className=i<D.hearts?'':'off');$('dHearts').setAttribute('aria-label',D.hearts+(D.hearts===1?' Leben':' Leben'));
+  $('dStufe').textContent='Stufe '+(dStage(D.n)+1);
+  const mul=D.serie>=10?3:D.serie>=5?2:1;$('dSerie').textContent=D.serie>=2?`Serie ${D.serie}`+(mul>1?` · ×${mul}`:''):'';
+}
+function dCard(id,p,show,anim){
+  const el=$(id);el.className='dc';void el.offsetWidth;el.className='dc'+(show?'':' q')+(anim?' '+anim:'');
+  el.querySelector('.dn').textContent=p.n;el.querySelector('.dg').textContent=p.g;el.querySelector('.dp').textContent=show?fr(p.p):'?';
+  el.setAttribute('aria-label',`${id==='dA'?'Links':'Rechts'}: ${p.n}, ${p.g}, ${show?fr(p.p):'Preis unbekannt'}`);
+  packIcon(el.querySelector('canvas'),p);
+}
+function dShowPair(first){dCard('dA',D.A,true,first?'':'shift');dCard('dB',D.B,false,'in');$('dFb').textContent='';$('dFb').className='';$('dTime').style.width='100%';$('dTime').className=''}
+function dBanner(t){const el=$('dBan');el.hidden=true;void el.offsetWidth;el.textContent=t;el.hidden=false;clearTimeout(dBanT);dBanT=setTimeout(()=>{el.hidden=true},1900)}
+function dStart(){
+  D=dFresh();D.phase='play';D.recBase=ST.bestDuel||0;
+  const mid=PRODS.filter(p=>p.p>=2&&p.p<=12);D.A=rnd(mid.length?mid:PRODS);D.used.add(D.A);
+  D.B=dPickB(D.A);D.used.add(D.B);D.tm=D.tl=DST[0].t;taskUp('rr',1);
+  conf=[];$('ov').hidden=true;$('duel').hidden=false;$('duel').classList.remove('blur');dShowPair(true);dHud();
+}
+function dAnswer(side){
+  if(!D||D.phase!=='play')return;unlock();
+  D.pick=side;D.ok=side===(D.B.p>D.A.p?'B':'A');D.phase='rev';D.rv=0;D.wait=0;D.tick=0;
+  $('d'+side).classList.add('picked');snd(660,.06,'triangle',.04);
+}
+// Preis fertig hochgezählt: auswerten
+function dResult(){
+  const A=D.A,B=D.B,exp=B.p>A.p?'B':'A',diff=Math.abs(B.p-A.p),fb=$('dFb');
+  $('dB').querySelector('.dp').textContent=fr(B.p);$('dB').classList.remove('q');$('d'+exp).classList.add('win');
+  if(D.ok){
+    const st0=dStage(D.n);D.n++;D.serie++;
+    const mul=D.serie>=10?3:D.serie>=5?2:1,gain=(10+Math.round(5*D.tl/D.tm))*mul;D.pts+=gain;D.coins++;ST.coins++;
+    let txt=`Richtig! +${gain} Punkte`;
+    if(D.serie%10===0){D.coins+=5;ST.coins+=5;txt=`${D.serie}er-Serie! +5 Rp`;confetti()}
+    saveST();fb.className='ok';fb.textContent=txt;arp([660,880,1175],60,.05);D.cheer=1;
+    const st1=dStage(D.n);
+    if(!D.recHit&&D.recBase>0&&D.n>D.recBase){D.recHit=true;confetti();dBanner('Neuer Rekord!');arp([784,988,1175,1568],90,.06)}
+    else if(st1>st0){dBanner(DST[st1].ban);arp([523,659,784,1047],80,.05)}
+  }else{
+    D.serie=0;D.hearts--;if(D.pick)$('d'+D.pick).classList.add('lose');
+    fb.className='bad';fb.textContent=(D.pick?'Falsch! ':'Zeit abgelaufen! ')+(exp==='A'?'Links':'Rechts')+` ist ${fr(diff)} teurer`;
+    snd(220,.35,'sawtooth',.05,90);D.sad=1.6;try{navigator.vibrate&&navigator.vibrate(90)}catch(_){}
+  }
+  dHud();
+}
+function dNext(){
+  if(D.hearts<=0){dGameOver(false);return}
+  const nb=dPickB(D.B);if(!nb){dGameOver(true);return}
+  D.A=D.B;D.B=nb;D.used.add(nb);D.tm=D.tl=DST[dStage(D.n)].t;D.phase='play';D.ok=null;D.pick='';D.beep=0;dShowPair(false);
+}
+function dPause(){if(D&&(D.phase==='play'||D.phase==='rev')){D.prev=D.phase;D.phase='pause';$('duel').classList.add('blur');showOv('Pause','Die Preise warten auf dich.','Weiter',false,false)}}
+function dResume(){D.phase=D.prev||'play';$('duel').classList.remove('blur');$('ov').hidden=true}
+function dGameOver(all){
+  D.phase='over';const best0=ST.bestDuel||0;ST.bestDuel=Math.max(best0,D.n);saveST();
+  const qual=D.pts>0&&(topD.length<10||D.pts>topD[topD.length-1].s);
+  let t=`Du hast ${D.pts} Punkte geholt (${D.n} richtig, Stufe ${dStage(D.n)+1}, ${D.coins} Rp).`;
+  if(all)t='Du hast alle Produkte geschafft! '+t;
+  if(qual)t+=' Das reicht für die Rangliste!';
+  buildPick();showOv(all?'Alles ausverkauft!':'Keine Herzen mehr!',t,'Nochmal',true,qual);
+  roundProg(!D.n&&!best0?'':D.n>best0?`Neuer Rekord: ${D.n} richtige Antworten!`:`Noch ${best0-D.n} richtige ${best0-D.n===1?'Antwort':'Antworten'} bis zu deinem Rekord (${best0})`,D.n>best0);
+}
+function dUpdate(dt){
+  for(const c of conf){c.vy+=700*dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.vx*=.99;c.r+=c.vr*dt;c.age+=dt}
+  conf=conf.filter(c=>c.age<2.4&&c.y<H+20);
+  D.t+=dt;D.cheer=Math.max(0,D.cheer-dt*1.6);D.sad=Math.max(0,D.sad-dt);
+  if(D.phase==='play'){
+    D.tl=Math.max(0,D.tl-dt);const bar=$('dTime');bar.style.width=(100*D.tl/D.tm)+'%';bar.className=D.tl<3?'warn':'';
+    if(D.tl<3&&D.tl>0&&Math.ceil(D.tl)!==D.beep){D.beep=Math.ceil(D.tl);snd(880,.05,'square',.02)}
+    if(D.tl<=0){D.pick='';D.ok=false;D.phase='rev';D.rv=0;D.wait=0;D.tick=0}
+  }else if(D.phase==='rev'){
+    if(D.rv<1){
+      D.rv=Math.min(1,D.rv+dt/.75);$('dB').querySelector('.dp').textContent=fr(D.B.p*(1-Math.pow(1-D.rv,3)));
+      D.tick-=dt;if(D.tick<=0){D.tick=.07;snd(1300+D.rv*700,.02,'square',.012)}
+      if(D.rv>=1)dResult();
+    }else{D.wait+=dt;if(D.wait>(D.ok?1.1:2.2))dNext()}
+  }
+}
+function dDraw(){
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#fff6e8');g.addColorStop(1,'#ffdcae');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  // Preisschilder im Hintergrund
+  ctx.fillStyle='rgba(255,140,26,.09)';
+  for(let y=-10,j=0;y<H+40;y+=74,j++)for(let x=(j%2)*48-24;x<W+40;x+=96){ctx.save();ctx.translate(x,y);ctx.rotate(-.25);rr(ctx,-24,-12,48,24,6);ctx.fill();ctx.restore()}
+  for(const c of conf){ctx.save();ctx.globalAlpha=Math.max(0,1-c.age/2.4);ctx.translate(c.x,c.y);ctx.rotate(c.r);ctx.fillStyle=c.c;ctx.fillRect(-4,-2.5,8,5);ctx.restore()}
+  ctx.globalAlpha=1;
+  // Figur freut sich oder ärgert sich
+  const cc=$('dChar');if(cc.offsetParent===null)return;
+  const k=Math.round(84*Math.min(3,window.devicePixelRatio||1));if(cc.width!==k){cc.width=cc.height=k}
+  const c=cc.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,k,k);
+  const hop=Math.sin(D.cheer*Math.PI)*.22,wob=D.sad>0?Math.sin(D.t*28)*.05*Math.min(1,D.sad):0;
+  c.translate(k*(.5+wob),k*(.6-hop*.4));c.scale(k*.3,k*.3);drawChar(c,S.char,D.sad>0);
+}
+// Packung zeichnen (Masse ca. -0.4 bis 0.4), Form f, Farbe col
+function drawPack(c,f,col){
+  const dk=shade(col,.68),lt=shade(col,1.22),wh='rgba(255,255,255,.92)';
+  c.lineJoin='round';c.lineCap='round';
+  const lab=(x,y,w,h,r=.05)=>{c.fillStyle=wh;rr(c,x,y,w,h,r);c.fill()};
+  const shine=(x,y,w,h)=>{c.fillStyle='rgba(255,255,255,.25)';rr(c,x,y,w,h,w/2);c.fill()};
+  const bottle=(bc,lc)=>{c.beginPath();c.moveTo(-.07,-.34);c.lineTo(.07,-.34);c.lineTo(.07,-.24);c.quadraticCurveTo(.2,-.18,.2,-.05);c.lineTo(.2,.37);c.quadraticCurveTo(.2,.42,.15,.42);c.lineTo(-.15,.42);c.quadraticCurveTo(-.2,.42,-.2,.37);c.lineTo(-.2,-.05);c.quadraticCurveTo(-.2,-.18,-.07,-.24);c.closePath();
+    c.fillStyle=bc;c.fill();c.fillStyle=lc;c.fillRect(-.2,.02,.4,.22);c.fillStyle=wh;rr(c,-.13,.07,.26,.12,.03);c.fill();c.fillStyle=shade(lc,.7);rr(c,-.085,-.43,.17,.1,.025);c.fill();shine(-.15,-.1,.04,.45)};
+  c.fillStyle='rgba(0,0,0,.12)';ell(c,0,.43,.32,.05);c.fill();
+  switch(f){
+  case 'milch':case 'kaese':case 'eier':case 'joghurt':c.save();c.translate(0,.02);c.scale(1.35,1.35);drawItemVec(c,f);c.restore();break;
+  case 'tafel':
+    c.save();c.rotate(-.14);c.fillStyle=col;rr(c,-.38,-.2,.76,.4,.04);c.fill();
+    c.fillStyle='#dfe3ea';poly(c,[[.12,-.2],[.38,-.2],[.38,.2],[.2,.2]]);c.fill();
+    c.fillStyle='#5a3a1e';rr(c,.2,-.17,.16,.34,.02);c.fill();c.strokeStyle='#3b2412';c.lineWidth=.015;c.beginPath();c.moveTo(.2,0);c.lineTo(.36,0);c.moveTo(.28,-.17);c.lineTo(.28,.17);c.stroke();
+    lab(-.31,-.1,.36,.2);c.fillStyle=col;circle(c,-.13,0,.05);c.restore();break;
+  case 'kapseln':
+    c.fillStyle=shade(col,.55);poly(c,[[.3,-.12],[.38,-.2],[.38,.34],[.3,.42]]);c.fill();
+    c.fillStyle=lt;poly(c,[[-.36,-.12],[-.28,-.2],[.38,-.2],[.3,-.12]]);c.fill();
+    c.fillStyle=col;c.fillRect(-.36,-.12,.66,.54);
+    for(let i=0;i<3;i++){const x=-.2+i*.18;c.fillStyle='#c9ccd3';circle(c,x,.06,.075);c.fillStyle=[lt,'#d4a017','#8f50d9'][i];circle(c,x,.06,.055)}
+    lab(-.28,.2,.5,.12,.03);break;
+  case 'beutel':case 'sack':{
+    const base=f==='sack'?'#f4efe6':col;
+    c.fillStyle=base;c.beginPath();c.moveTo(-.28,-.34);for(let i=1;i<=8;i++)c.lineTo(-.28+i*.07,-.34-(i%2?.025:0));
+    c.quadraticCurveTo(.35,0,.28,.38);for(let i=7;i>=0;i--)c.lineTo(-.28+i*.07,.38+(i%2?.025:0));c.quadraticCurveTo(-.35,0,-.28,-.34);c.fill();
+    c.fillStyle=f==='sack'?col:dk;c.fillRect(-.28,-.34,.56,.05);c.fillRect(-.28,.33,.56,.05);
+    if(f==='sack'){c.fillStyle=col;c.fillRect(-.3,-.08,.6,.22)}
+    lab(-.18,-.12,.36,.3,.15);c.fillStyle=col;circle(c,0,.03,.08);shine(-.23,-.26,.05,.5);break}
+  case 'glas':
+    c.fillStyle=dk;rr(c,-.22,-.43,.44,.12,.03);c.fill();
+    c.fillStyle='rgba(205,220,232,.95)';rr(c,-.27,-.32,.54,.74,.1);c.fill();
+    c.fillStyle=shade(col,.55);rr(c,-.24,-.27,.48,.66,.08);c.fill();
+    c.fillStyle=col;c.fillRect(-.27,-.13,.54,.34);lab(-.18,-.08,.36,.24);c.fillStyle=col;circle(c,0,.04,.06);shine(-.22,-.26,.05,.58);break;
+  case 'dose':
+    c.fillStyle=col;c.fillRect(-.25,-.32,.5,.68);c.fillStyle=dk;ell(c,0,.36,.25,.06);c.fill();
+    c.fillStyle='#d5d9e3';ell(c,0,-.32,.25,.065);c.fill();c.strokeStyle='#a8afbd';c.lineWidth=.015;c.stroke();
+    lab(-.18,-.12,.36,.26);c.fillStyle=col;circle(c,0,.01,.06);shine(-.21,-.26,.05,.56);break;
+  case 'can':
+    for(const [x,s2] of [[-.14,.85],[.14,1]]){c.save();c.translate(x,0);c.scale(s2,s2);c.fillStyle=col;c.fillRect(-.12,-.34,.24,.72);c.fillStyle='#c9ccd3';ell(c,0,-.34,.12,.035);c.fill();c.fillRect(-.12,.33,.24,.05);
+      c.fillStyle=lt;c.fillRect(-.12,-.1,.24,.1);c.fillStyle='#ffd23f';circle(c,0,.12,.05);shine(-.1,-.28,.03,.55);c.restore()}break;
+  case 'flasche':bottle('rgba(200,225,240,.95)',col);break;
+  case 'sixpack':
+    for(const x of [-.2,0,.2]){c.save();c.translate(x,.04);c.scale(.62,.82);bottle('rgba(200,225,240,.95)',col);c.restore()}
+    c.fillStyle='rgba(255,255,255,.28)';rr(c,-.34,-.08,.68,.42,.05);c.fill();c.fillStyle=dk;c.fillRect(-.34,.1,.68,.06);break;
+  case 'becher':
+    c.fillStyle=col;poly(c,[[-.3,-.2],[.3,-.2],[.24,.4],[-.24,.4]]);c.fill();
+    c.fillStyle=lt;rr(c,-.34,-.3,.68,.12,.04);c.fill();lab(-.18,-.06,.36,.26);c.fillStyle=col;circle(c,0,.07,.06);shine(-.23,-.14,.04,.45);break;
+  case 'tube':
+    c.save();c.rotate(-.55);c.fillStyle=wh;poly(c,[[-.13,-.36],[.13,-.36],[.16,.24],[-.16,.24]]);c.fill();
+    c.fillStyle=col;c.fillRect(-.14,-.2,.29,.3);c.fillStyle=dk;c.fillRect(-.14,-.4,.28,.05);rr(c,-.08,.24,.16,.14,.03);c.fill();c.restore();break;
+  case 'kanister':
+    c.strokeStyle=col;c.lineWidth=.07;c.beginPath();c.moveTo(.04,-.26);c.quadraticCurveTo(.04,-.42,.18,-.42);c.quadraticCurveTo(.28,-.42,.28,-.26);c.stroke();
+    c.fillStyle=col;rr(c,-.28,-.27,.56,.68,.08);c.fill();c.fillStyle=dk;rr(c,-.22,-.39,.16,.13,.03);c.fill();
+    lab(-.2,-.08,.4,.3);c.fillStyle=col;circle(c,0,.07,.07);shine(-.23,-.2,.05,.5);break;
+  case 'rolle':
+    c.fillStyle=col;rr(c,-.32,-.3,.64,.68,.1);c.fill();
+    for(const [x,y] of [[-.15,-.13],[.15,-.13],[-.15,.2],[.15,.2]]){c.fillStyle='#fff';circle(c,x,y,.13);c.fillStyle='#d5d9e3';circle(c,x,y,.045)}
+    c.fillStyle='rgba(255,255,255,.2)';c.fillRect(-.32,-.3,.64,.08);break;
+  case 'tetra':
+    c.fillStyle=dk;poly(c,[[.16,-.26],[.26,-.32],[.26,.36],[.16,.42]]);c.fill();
+    c.fillStyle=col;c.fillRect(-.22,-.26,.38,.68);c.fillStyle=lt;poly(c,[[-.22,-.26],[-.03,-.42],[.16,-.26]]);c.fill();c.fillStyle=dk;c.fillRect(-.06,-.46,.06,.08);
+    lab(-.16,-.06,.26,.3);c.fillStyle=col;circle(c,-.03,.09,.06);break;
+  case 'pizza':
+    c.fillStyle=dk;poly(c,[[-.38,-.12],[-.3,-.2],[.42,-.2],[.34,-.12]]);c.fill();
+    c.fillStyle=col;rr(c,-.38,-.12,.72,.44,.03);c.fill();
+    c.fillStyle='#f4c06a';circle(c,-.02,.1,.17);c.fillStyle='#e63946';circle(c,-.02,.1,.14);c.fillStyle='#fff3c4';for(const [x,y] of [[-.08,.05],[.05,.04],[-.04,.17],[.06,.15]])circle(c,x,y,.035);
+    c.fillStyle='#2e9b4a';circle(c,-.1,.12,.02);circle(c,.08,.1,.02);break;
+  case 'spray':
+    c.fillStyle='#c9ccd3';rr(c,-.12,-.42,.24,.14,.05);c.fill();c.fillStyle=col;rr(c,-.15,-.28,.3,.7,.06);c.fill();
+    c.fillStyle=lt;c.fillRect(-.15,-.02,.3,.08);shine(-.12,-.22,.04,.56);break;
+  default: // schachtel
+    c.fillStyle=shade(col,.55);poly(c,[[.26,-.34],[.34,-.42],[.34,.34],[.26,.42]]);c.fill();
+    c.fillStyle=lt;poly(c,[[-.3,-.34],[-.22,-.42],[.34,-.42],[.26,-.34]]);c.fill();
+    c.fillStyle=col;c.fillRect(-.3,-.34,.56,.76);
+    lab(-.22,-.1,.4,.26);c.fillStyle=col;circle(c,-.02,.03,.07);c.fillStyle=dk;c.fillRect(-.3,.3,.56,.06);
+  }
+}
+function packIcon(cvs,p){
+  const k=Math.min(3,window.devicePixelRatio||1),s=Math.round(108*k);if(cvs.width!==s){cvs.width=cvs.height=s}
+  const c=cvs.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,s,s);c.translate(s/2,s*.5);c.scale(s*1.05,s*1.05);
+  try{drawPack(c,p.f,p.c||'#ff8c1a')}catch(e){}
+}
+function previewDuell(c,w,h){
+  const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#fff6e8');g.addColorStop(1,'#ffdcae');c.fillStyle=g;c.fillRect(0,0,w,h);
+  const card=(x,f,col,price,q)=>{c.fillStyle='rgba(0,0,0,.08)';rr(c,x,h*.12+3,w*.36,h*.78,10);c.fill();c.fillStyle='#fff';rr(c,x,h*.12,w*.36,h*.78,10);c.fill();
+    c.save();c.translate(x+w*.18,h*.4);c.scale(h*.42,h*.42);drawPack(c,f,col);c.restore();
+    c.fillStyle='#f3f4f8';rr(c,x+w*.04,h*.68,w*.28,h*.15,6);c.fill();rText(c,price,x+w*.18,h*.765,h*.12,q?'#ff8c1a':'#14213d')};
+  card(w*.07,'glas','#4a2f1a','Fr. 15.95',false);card(w*.57,'beutel','#d4a017','?',true);
+  c.fillStyle='#ff8c1a';circle(c,w*.5,h*.5,h*.11);rText(c,'VS',w*.5,h*.51,h*.1,'#fff');
 }
 // "Was ist neu"-Fenster: erscheint einmal pro Version automatisch
 const NEWS_V='2.5';
@@ -2130,16 +2414,17 @@ function showNews(){$('news').hidden=false;setTimeout(()=>{try{$('newsOk').focus
 function closeNews(){$('news').hidden=true;try{localStorage.setItem('beddlrush-news',NEWS_V)}catch(_){}}
 function setModeUI(){
   const band=MODE==='band';
-  $('scoreL').textContent=band?'Band ':'';$('scoreU').textContent=band?'':' m';$('frzStat').hidden=!band;
+  $('scoreL').textContent=band?'Band ':MODE==='duell'?'Richtig ':'';$('scoreU').textContent=MODE==='wagen'?' m':'';$('frzStat').hidden=!band;
   $('help').textContent=MODES[MODE].help;
 }
 function showModes(){
-  if(MODE==='band'&&S&&S.phase==='play')return;if(MODE==='wagen'&&R&&R.phase==='play')return;
-  $('ov').hidden=true;$('modes').hidden=false;drawModePreviews();
+  if(MODE==='band'&&S&&S.phase==='play')return;if(MODE==='wagen'&&R&&R.phase==='play')return;if(MODE==='duell'&&D&&(D.phase==='play'||D.phase==='rev'))return;
+  $('ov').hidden=true;$('duel').hidden=true;$('modes').hidden=false;drawModePreviews();
 }
 function pickMode(m){
-  unlock();MODE=m;setModeUI();$('modes').hidden=true;lastEntry=-1;
-  if(m==='wagen'){R=rFresh();R.nextZ=22;rGen();rHud()}else{S=fresh(S.char);hud()}
+  if(m==='duell'&&!PRODS.length)return;
+  unlock();MODE=m;setModeUI();$('modes').hidden=true;$('duel').hidden=true;lastEntry=-1;
+  if(m==='wagen'){R=rFresh();R.nextZ=22;rGen();rHud()}else if(m==='duell'){D=dFresh();dHud()}else{S=fresh(S.char);hud()}
   showOv(MODES[m].n,MODES[m].intro,"Los geht's",true,false);
 }
 
@@ -2210,7 +2495,7 @@ function rowEl(i,e,me){
 }
 function msg(ol,t){const li=document.createElement('li');li.className='empty';li.style.display='block';li.textContent=t;ol.append(li)}
 function renderTop(){
-  const ol=$('top'),note=$('gNote'),g=curG(),loc=MODE==='wagen'?topW:top;ol.textContent='';note.hidden=true;
+  const ol=$('top'),note=$('gNote'),g=curG(),loc=MODE==='wagen'?topW:MODE==='duell'?topD:top;ol.textContent='';note.hidden=true;
   $('tabs').hidden=!g.on;
   if(view==='all'&&g.on){
     if(g.state==='loading'&&!g.rows)msg(ol,'Rangliste lädt …');
@@ -2231,7 +2516,7 @@ const CFG=window.BEDDL_CONFIG||{};
 const G={on:false,me:null,write:true,rows:null,state:'off',mine:0,saved:'',save:null,refresh:null};let view='dev';
 // gemeinsame Rangliste für Wägelirase (eigene Tabelle scores_wagen, nur auf der eigenen Website)
 const GW={on:false,me:null,write:true,rows:null,state:'off',mine:0,saved:'',save:null,refresh:null};
-const curG=()=>MODE==='wagen'?GW:G;
+const curG=()=>MODE==='wagen'?GW:MODE==='duell'?GD:G;
 const cleanRow=(id,x)=>({id:String(id),n:String(x.n||'Anonym').slice(0,12),s:Math.max(0,Math.floor(+x.s||0)),b:Math.floor(+x.b||0),c:CHARS[x.c]?x.c:'nuss'});
 function setRows(list,g=G){g.rows=list.filter(e=>e.s>0).sort((a,b)=>b.s-a.s);const m=g.rows.find(e=>e.id===g.me);if(m)g.mine=Math.max(g.mine,m.s);renderTop()}
 function setView(v){view=v;$('tAll').setAttribute('aria-pressed',v==='all');$('tDev').setAttribute('aria-pressed',v==='dev');renderTop()}
@@ -2310,6 +2595,10 @@ try{$('name').value=localStorage.getItem('beddlrush-name')||localStorage.getItem
 $('nameF').addEventListener('submit',e=>{
   e.preventDefault();const n=$('name').value.trim()||'Anonym';
   try{localStorage.setItem('beddlrush-name',n)}catch(_){}
+  if(MODE==='duell'){
+    const entry={n,s:D.pts,b:D.n,c:S.char,d:Date.now()};topD.push(entry);topD.sort((a,b)=>b.s-a.s||a.d-b.d);topD=topD.slice(0,10);
+    lastEntry=topD.indexOf(entry);saveTopD();$('nameF').hidden=true;renderTop();return;
+  }
   if(MODE==='wagen'){
     const entry={n,s:R.pts,b:Math.floor(R.dist),c:S.char,d:Date.now()};topW.push(entry);topW.sort((a,b)=>b.s-a.s||a.d-b.d);topW=topW.slice(0,10);
     lastEntry=topW.indexOf(entry);saveTopW();$('nameF').hidden=true;
@@ -2334,6 +2623,7 @@ $('nameF').addEventListener('submit',e=>{
 });
 $('go').addEventListener('click',()=>{
   unlock();
+  if(MODE==='duell'){if(D&&D.phase==='pause'){dResume()}else{lastEntry=-1;dStart()}return}
   if(MODE==='wagen'){if(R&&R.phase==='pause'){R.phase='play';$('ov').hidden=true}else{lastEntry=-1;rStart()}return}
   if(S.phase==='pause'){S.phase='play';$('ov').hidden=true}else{lastEntry=-1;start()}
 });
@@ -2348,8 +2638,9 @@ $('chYes').addEventListener('click',()=>{unlock();chanceEnd(true)});
 $('chNo').addEventListener('click',()=>{unlock();chanceEnd(false)});
 $('newsOk').addEventListener('click',()=>{unlock();closeNews()});
 document.querySelectorAll('#mgrid .mode[data-m]').forEach(b=>b.addEventListener('click',()=>pickMode(b.dataset.m)));
+$('dA').addEventListener('click',()=>dAnswer('A'));$('dB').addEventListener('click',()=>dAnswer('B'));
 let swp=null;
-stage.addEventListener('pointerdown',e=>{if(e.target.closest('#ov,#modes,#news,#shop,#chance'))return;e.preventDefault();unlock();
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('#ov,#modes,#news,#shop,#chance'))return;if(MODE==='duell'){unlock();return}e.preventDefault();unlock();
   if(MODE==='wagen'){swp={x:e.clientX,y:e.clientY,done:false};return}
   jump()});
 stage.addEventListener('pointermove',e=>{if(!swp||swp.done||MODE!=='wagen')return;const dx=e.clientX-swp.x,dy=e.clientY-swp.y;
@@ -2361,6 +2652,7 @@ addEventListener('keydown',e=>{
   if(!$('news').hidden){if(e.key==='Escape'){e.preventDefault();closeNews()}return}
   if(!$('shop').hidden){if(e.key==='Escape'){e.preventDefault();closeShop()}return}
   if(!$('chance').hidden){if(e.key==='Escape'||e.key==='n'){e.preventDefault();chanceEnd(false)}else if(e.key==='Enter'||e.key===' '){e.preventDefault();chanceEnd(true)}return}
+  if(MODE==='duell'){const k={ArrowLeft:'A',a:'A','1':'A',ArrowRight:'B',d:'B','2':'B'}[e.key];if(k&&D&&D.phase==='play'){e.preventDefault();dAnswer(k)}if(e.key==='Escape'||e.key==='p')pause();return}
   if(MODE==='wagen'){const k={ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r',ArrowUp:'u',w:'u',' ':'u',ArrowDown:'d',s:'d'}[e.key];if(k&&R&&R.phase==='play'){e.preventDefault();rSwipe(k)}if(e.key==='Escape'||e.key==='p')pause();return}
   if(e.key===' '||e.key==='ArrowUp'||e.key==='w'){e.preventDefault();if(S.phase==='play')jump()}
   if(e.key==='Escape'||e.key==='p')pause();
@@ -2386,7 +2678,7 @@ function qWatch(raw){
   if(fps<40&&QL>0){QL--;qUp=-99}else if(fps>57&&QL<2&&++qUp>=4){QL++;qUp=-99}else return;
   try{localStorage.setItem('beddlrush-q',QL)}catch(e){}resize();
 }
-function loop(t){qWatch((t-last)/1000);const dt=Math.min(.05,(t-last)/1000||0);last=t;if(MODE==='wagen'&&R){rUpdate(dt);rDraw()}else{update(dt);draw()}requestAnimationFrame(loop)}
+function loop(t){qWatch((t-last)/1000);const dt=Math.min(.05,(t-last)/1000||0);last=t;if(MODE==='wagen'&&R){rUpdate(dt);rDraw()}else if(MODE==='duell'&&D){dUpdate(dt);dDraw()}else{update(dt);draw()}requestAnimationFrame(loop)}
 function boot(data){
   S=fresh('nuss');
   if(data&&data.S&&data.S.p&&data.S.belts&&data.S.belts.length){
