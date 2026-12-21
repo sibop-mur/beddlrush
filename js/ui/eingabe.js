@@ -10,8 +10,7 @@ import { clearLastEntry, addTop } from '../rangliste/geraet.js';
 import { saveOnline } from '../rangliste/gemeinsam.js';
 import { renderTop, setView } from '../rangliste/anzeige.js';
 import { endChance } from '../waegelirase/spiel.js';
-import { secretOpen, secretTile, openLock, closeLock, tryLock } from '../geheim/schloss.js';
-import { answer } from '../geheim/spiel.js';
+import { answer } from '../priisduell/spiel.js';
 import { showNews, closeNews } from './neuigkeiten.js';
 import { showModes, pickMode } from './auswahl.js';
 import { openShop, closeShop, renderShop } from './shopfenster.js';
@@ -62,8 +61,7 @@ function bindMenu() {
   onTap('newsOk', closeNews);
   document.querySelectorAll('#mgrid .mode[data-m]').forEach(b =>
     b.addEventListener('click', () => {
-      if (b.dataset.m === 'duell' && !secretOpen) openLock();
-      else pickMode(b.dataset.m);
+      pickMode(b.dataset.m);
     }),
   );
 }
@@ -81,22 +79,7 @@ function bindShop() {
   });
 }
 
-function bindSecret() {
-  $('lockF').addEventListener('submit', e => {
-    e.preventDefault();
-    tryLock();
-  });
-  onClick('lockNo', closeLock);
-  onClick('lock', e => {
-    if (e.target.id === 'lock') closeLock();
-  });
-  $('lock').addEventListener('keydown', e => {
-    if (e.key === 'Escape') {
-      e.preventDefault();
-      closeLock();
-    }
-  });
-  secretTile();
+function bindDuel() {
   onClick('dA', () => answer('A'));
   onClick('dB', () => answer('B'));
 }
@@ -105,7 +88,7 @@ function bindSecret() {
 function bindTouch() {
   let swipeStart = null; // angefangene Wischbewegung
   stage.addEventListener('pointerdown', e => {
-    if (e.target.closest('#ov,#modes,#news,#shop,#chance,#lock')) return;
+    if (e.target.closest('#ov,#modes,#news,#shop,#chance')) return;
     unlockAudio();
     const g = games[mode];
     if (!g.tap) return;
@@ -162,7 +145,7 @@ export function bindInput() {
   bindShop();
   onTap('chYes', () => endChance(true));
   onTap('chNo', () => endChance(false));
-  bindSecret();
+  bindDuel();
   bindTouch();
   bindKeys();
   document.addEventListener('visibilitychange', () => {

@@ -6,7 +6,8 @@ import { drawItem } from '../zeichnen/artikel.js';
 import { drawChar } from '../zeichnen/figuren.js';
 import { newRunState } from '../waegelirase/regeln.js';
 import { renderRun } from '../waegelirase/bild.js';
-import { previewSecret } from '../geheim/schloss.js';
+import { products } from '../priisduell/auswahl.js';
+import { drawPack } from '../priisduell/packungen.js';
 
 function previewBand(c, w, h) {
   const u = h / 3.2;
@@ -113,6 +114,33 @@ function previewWagen(c, w, h) {
   renderRun(c, w, h, st, h * 0.95, h * 0.27, 1.3, 1.9);
 }
 
+function previewDuel(c, w, h) {
+  const g = c.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, '#fff6e8');
+  g.addColorStop(1, '#ffdcae');
+  c.fillStyle = g;
+  c.fillRect(0, 0, w, h);
+  const card = (x, name, hidden) => {
+    const p = products.find(q => q.n === name) || products[0];
+    c.fillStyle = '#ffffff';
+    roundRect(c, x - w * 0.2, h * 0.1, w * 0.4, h * 0.8, 8);
+    c.fill();
+    c.save();
+    c.translate(x, h * 0.4);
+    c.scale(h * 0.52, h * 0.52);
+    drawPack(c, p.f, p.c, p);
+    c.restore();
+    drawTextOn(c, hidden ? '?' : p.p.toFixed(2), x, h * 0.78, h * 0.15, hidden ? '#ff8c1a' : '#14213d');
+  };
+  card(w * 0.26, 'Nutella', false);
+  card(w * 0.74, 'Coca-Cola', true);
+  c.fillStyle = '#ff8c1a';
+  c.beginPath();
+  c.arc(w / 2, h * 0.5, h * 0.12, 0, 7);
+  c.fill();
+  drawTextOn(c, 'VS', w / 2, h * 0.5 + 1, h * 0.12, '#ffffff');
+}
+
 function previewSoon(c, w, h) {
   c.fillStyle = '#e7eaf0';
   c.fillRect(0, 0, w, h);
@@ -125,7 +153,7 @@ function previewSoon(c, w, h) {
   drawTextOn(c, '?', w / 2, h / 2 + 2, h * 0.5, '#a7afbd');
 }
 
-const PREVIEWS = { band: previewBand, wagen: previewWagen, duell: previewSecret };
+const PREVIEWS = { band: previewBand, wagen: previewWagen, duell: previewDuel };
 
 export function drawModePreviews() {
   document.querySelectorAll('#mgrid .mode').forEach(b => {

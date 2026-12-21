@@ -9,9 +9,11 @@ export const CHARS = {
   baum: { n: 'Baumnüssli', req: '500 Punkte im Bandgumper', test: s => s.bestPts >= 500 },
   zitr: { n: 'Zitröneli', req: 'Band 50 erreichen', test: s => s.bestBand >= 50 },
   rueb: { n: 'Rüebli', req: '150 Rappen sammeln', test: s => s.coins >= 150 },
-  // diese zwei gibt es nur in ihrem eigenen Spiel
+  // diese gibt es nur in ihrem eigenen Spiel
   chri: { n: 'Chriesi', req: 'Combo 12 im Bandgumper', test: s => s.bestCombo >= 12 },
   brok: { n: 'Brokkoli', req: '100 Rappen in einer Wägelirase-Runde', test: s => s.bestRunCoins >= 100 },
+  avo: { n: 'Avocädeli', req: '15 richtige Antworten im Priis-Duell', test: s => s.bestDuel >= 15 },
+  zett: { n: 'Kassezetteli', req: 'Serie 10 im Priis-Duell', test: s => s.bestDuelSerie >= 10 },
 };
 
 export const profile = {
@@ -29,6 +31,7 @@ export const profile = {
   bestWDist: 0,
   daily: null,
   bestDuel: 0,
+  bestDuelSerie: 0,
 };
 
 Object.assign(profile, loadJSON('beddlrush-stats', {}));

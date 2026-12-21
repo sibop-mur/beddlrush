@@ -281,6 +281,69 @@ const CHARACTERS = {
     c.stroke();
     drawFace(c, 0, 0, 1, dead);
   },
+
+  avo({ c, dead }) {
+    // aufgeschnittene Avocado: Schale, Fruchtfleisch und Kern als Bauch
+    const pear = (k, col) => {
+      c.fillStyle = col;
+      c.beginPath();
+      c.moveTo(0, -1.08 * k);
+      c.bezierCurveTo(0.5 * k, -1.08 * k, 0.5 * k, -0.45 * k, 0.7 * k, 0);
+      c.bezierCurveTo(1.05 * k, 0.68 * k, 0.55 * k, 1.08 * k, 0, 1.08 * k);
+      c.bezierCurveTo(-0.55 * k, 1.08 * k, -1.05 * k, 0.68 * k, -0.7 * k, 0);
+      c.bezierCurveTo(-0.5 * k, -0.45 * k, -0.5 * k, -1.08 * k, 0, -1.08 * k);
+      c.closePath();
+      c.fill();
+    };
+    pear(1, '#2f4a1e');
+    pear(0.92, '#7fb03a');
+    pear(0.82, '#dbe88f');
+    c.fillStyle = '#5e3414';
+    circle(c, 0, 0.5, 0.37);
+    c.fillStyle = '#8a5226';
+    circle(c, 0, 0.48, 0.32);
+    c.fillStyle = 'rgba(255,255,255,.4)';
+    ellipse(c, -0.12, 0.35, 0.1, 0.06, -0.6);
+    c.fill();
+    drawFace(c, 0, -0.32, 0.88, dead);
+  },
+
+  zett({ c, dead }) {
+    // Kassenzettel mit gezackten Rändern, Zeilen und Total
+    const paper = (dx, dy, col) => {
+      const pts = [];
+      for (let k = 0; k <= 8; k++) pts.push([-0.68 + k * 0.17 + dx, -1.02 + (k % 2 ? 0.12 : 0) + dy]);
+      for (let k = 8; k >= 0; k--) pts.push([-0.68 + k * 0.17 + dx, 1.02 - (k % 2 ? 0.12 : 0) + dy]);
+      poly(c, pts);
+      c.fillStyle = col;
+      c.fill();
+    };
+    paper(0.06, 0.04, '#b9c0cc');
+    paper(0, 0, '#fffdf6');
+    c.strokeStyle = '#6d7686';
+    c.lineWidth = 0.06;
+    c.stroke();
+    c.fillStyle = '#ff8c1a';
+    c.fillRect(-0.62, -0.84, 1.24, 0.2);
+    c.strokeStyle = '#8d95a5';
+    c.beginPath();
+    for (const y of [0.2, 0.38]) {
+      c.moveTo(-0.45, y);
+      c.lineTo(0.08, y);
+      c.moveTo(0.28, y);
+      c.lineTo(0.45, y);
+    }
+    c.stroke();
+    c.strokeStyle = '#14213d';
+    c.lineWidth = 0.12;
+    c.beginPath();
+    c.moveTo(-0.45, 0.64);
+    c.lineTo(-0.08, 0.64);
+    c.moveTo(0.12, 0.64);
+    c.lineTo(0.45, 0.64);
+    c.stroke();
+    drawFace(c, 0, -0.32, 0.95, dead);
+  },
 };
 
 export function drawChar(c, type, dead, hat = profile.hat) {
@@ -298,6 +361,8 @@ const HAT_POS = {
   rueb: [0, -0.86, 0.9],
   chri: [-0.28, -0.62, 0.85],
   brok: [0, -1.3, 0.88],
+  avo: [0, -0.93, 0.85],
+  zett: [0, -0.95, 0.95],
 };
 
 // Eine Zeichnung je Hut

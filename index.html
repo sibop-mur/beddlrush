@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#14213d">
 <title>BeddlRush</title>
-<meta name="claude:search" content="BeddlRush ist eine Sammlung endloser Supermarkt-Spiele fürs iPhone mit Spielauswahl. Bandgumper: als Erdnüssli, Mandarinli oder freischaltbare Figur per Tippen über Kassenbänder springen, nur auf freien Stellen landen, Rappen und Power-ups sammeln, Combos und Freezes. Wägelirase: im Einkaufswagen durch Ladengänge rasen, mit Wischen ausweichen, springen und ducken, Regalen, Wägeli, Kartons, Milchpfützen und Aktions-Schildern ausweichen. Musik, Ladenwelten und gemeinsame Ranglisten.">
+<meta name="claude:search" content="BeddlRush ist eine Sammlung endloser Supermarkt-Spiele fürs iPhone mit Spielauswahl. Bandgumper: als Erdnüssli, Mandarinli oder freischaltbare Figur per Tippen über Kassenbänder springen, nur auf freien Stellen landen, Rappen und Power-ups sammeln, Combos und Freezes. Wägelirase: im Einkaufswagen durch Ladengänge rasen, mit Wischen ausweichen, springen und ducken, Regalen, Wägeli, Kartons, Milchpfützen und Aktions-Schildern ausweichen. Priis-Duell: raten, welches von zwei Supermarkt-Produkten teurer ist. Musik, Ladenwelten und gemeinsame Ranglisten.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -55,12 +55,11 @@
 <link rel="modulepreload" href="js/waegelirase/umgebung.js">
 <link rel="modulepreload" href="js/waegelirase/wagen.js">
 <link rel="modulepreload" href="js/waegelirase/welten.js">
-<link rel="modulepreload" href="js/geheim/auswahl.js">
-<link rel="modulepreload" href="js/geheim/bildchen.js">
-<link rel="modulepreload" href="js/geheim/etiketten.js">
-<link rel="modulepreload" href="js/geheim/packungen.js">
-<link rel="modulepreload" href="js/geheim/schloss.js">
-<link rel="modulepreload" href="js/geheim/spiel.js">
+<link rel="modulepreload" href="js/priisduell/auswahl.js">
+<link rel="modulepreload" href="js/priisduell/bildchen.js">
+<link rel="modulepreload" href="js/priisduell/etiketten.js">
+<link rel="modulepreload" href="js/priisduell/packungen.js">
+<link rel="modulepreload" href="js/priisduell/spiel.js">
 <link rel="modulepreload" href="js/ui/auswahl.js">
 <link rel="modulepreload" href="js/ui/eingabe.js">
 <link rel="modulepreload" href="js/ui/fenster.js">
@@ -100,32 +99,34 @@
         <div id="mgrid" role="group" aria-label="Spiel wählen">
           <button class="mode" data-m="band" type="button"><canvas aria-hidden="true"></canvas><b>Bandgumper</b><small>Hüpf über die Kassenbänder</small></button>
           <button class="mode" data-m="wagen" type="button"><canvas aria-hidden="true"></canvas><b>Wägelirase</b><small>Rase im Wägeli durch die Gänge</small></button>
-          <button class="mode secret" data-m="duell" type="button" aria-label="Geheimes Spiel"><canvas aria-hidden="true"></canvas><b>??? <span class="beta sec">Secret</span></b><small id="secS">Nur mit Passwort</small></button>
+          <button class="mode" data-m="duell" type="button"><canvas aria-hidden="true"></canvas><b>Priis-Duell</b><small>Was ist teurer?</small></button>
           <button class="mode" type="button" disabled><canvas aria-hidden="true"></canvas><b>Bald</b><small>Neues Spiel kommt</small></button>
         </div>
-        <button id="newsLink" type="button">Was ist neu? · Version 2.2</button>
+        <button id="newsLink" type="button">Was ist neu? · Version 3.0</button>
       </div>
     </div>
     <div id="news" role="dialog" aria-modal="true" aria-labelledby="newsT" hidden>
       <div class="card">
-        <h2 id="newsT">Was ist neu <span class="ver">2.5</span></h2>
-        <h3>Neuer Themenbereich: Drogerie & Apotheke</h3>
+        <h2 id="newsT">Was ist neu <span class="ver">3.0</span></h2>
+        <h3>Neues Spiel: Priis-Duell</h3>
         <ul>
+          <li>Zwei Produkte, ein Preis: Tipp auf das <b>teurere</b>!</li>
+          <li>Über 150 Produkte, 5 Stufen: Je weiter du kommst, desto näher liegen die Preise</li>
+          <li>3 Herzen, Zeitbonus und Serien: ab 5 richtigen zählt es doppelt, ab 10 dreifach</li>
+        </ul>
+        <h3>Zwei neue Figuren</h3>
+        <ul>
+          <li><b>Avocädeli</b>: schaff 15 richtige Antworten in einer Priis-Duell-Runde</li>
+          <li><b>Kassezetteli</b>: schaff im Priis-Duell 10 richtige Antworten in Folge</li>
+        </ul>
+        <h3>Version 2.5</h3>
+        <ul>
+          <li>Neuer Themenbereich <b>Drogerie & Apotheke</b></li>
           <li>Rosa <b>Parfumwolken</b>: fährst du hindurch, musst du niesen. Hatschi!</li>
           <li><b>Pflaster</b>: jagt dich der Detektiv, gibt er sofort auf, sonst schützt es dich beim nächsten Stolpern</li>
           <li><b>Treue-Stempel</b>: sammle 5 und kassiere +15 Rp</li>
           <li>Parfum-Tester, ausgelaufenes Shampoo und ruhige Spa-Musik</li>
-        </ul>
-        <h3>Bayram-Basar</h3>
-        <ul>
-          <li>Rote <b>Orientteppiche</b> im Gang</li>
-        </ul>
-        <h3>Psst…</h3>
-        <ul>
-          <li>Im Menü versteckt sich ein <b>geheimes Spiel</b>. Kennst du das Passwort?</li>
-        </ul>
-        <h3>Münzen</h3>
-        <ul>
+          <li>Rote <b>Orientteppiche</b> im Bayram-Basar</li>
           <li>Jeder Themenbereich hat eigene Münzen: eisig, leuchtend, mit Blatt, Prozent, Stern, Tulpe oder Herz</li>
         </ul>
         <h3>Version 2.4</h3>
@@ -186,16 +187,6 @@
         <div class="sx"><canvas id="sShC" width="88" height="88" aria-hidden="true"></canvas><div><b>Start-Schild</b> · 30 Rp<br><span id="sShN"></span></div><button id="sShB" type="button">Kaufen</button></div>
         <p class="small" style="margin-top:10px">Rappen sammelst du in beiden Spielen. Zum Kaufen zweimal tippen. Im Wägelirase kannst du nach einem Unfall einmal pro Runde für 50 Rp weiterfahren.</p>
         <button id="shopOk" type="button">Fertig</button>
-      </div>
-    </div>
-    <div id="lock" role="dialog" aria-modal="true" aria-labelledby="lockT" hidden>
-      <div class="card">
-        <canvas id="lockC" width="168" height="168" aria-hidden="true"></canvas>
-        <h2 id="lockT">Psst… geheim!</h2>
-        <p>Hier kommt nur rein, wer das Passwort kennt.</p>
-        <form id="lockF" autocomplete="off"><input id="lockIn" type="text" maxlength="24" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Passwort" aria-label="Passwort"><button type="submit">Rein</button></form>
-        <p id="lockMsg" aria-live="polite"></p>
-        <button id="lockNo" class="mini" type="button">Abbrechen</button>
       </div>
     </div>
     <div id="chance" role="dialog" aria-modal="true" aria-labelledby="chT" hidden>

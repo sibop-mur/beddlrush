@@ -667,101 +667,6 @@ ol li canvas {
   cursor: default;
   color: #7a8191;
 }
-.beta.sec {
-  background: #14213d;
-}
-.mode.secret {
-  background: #f1ecfb;
-  border-color: #d9cdf3;
-}
-#lock {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(20, 33, 61, 0.9);
-  padding: 14px;
-  overflow: auto;
-}
-#lock[hidden] {
-  display: none;
-}
-#lock .card {
-  max-width: 340px;
-}
-#lock canvas {
-  width: 84px;
-  height: 84px;
-  display: block;
-  margin: 0 auto 4px;
-}
-#lockF {
-  display: flex;
-  gap: 8px;
-  margin: 6px 0 0;
-}
-#lockIn {
-  flex: 1;
-  min-width: 0;
-  font:
-    700 18px 'Baloo 2',
-    sans-serif;
-  padding: 8px 12px;
-  border: 2px solid #cfd4e0;
-  border-radius: 12px;
-  min-height: 46px;
-  text-align: center;
-  letter-spacing: 0.12em;
-  -webkit-text-security: disc;
-}
-#lockF button {
-  min-height: 46px;
-  padding: 0 18px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--org);
-  color: #fff;
-  font:
-    800 17px 'Baloo 2',
-    sans-serif;
-  cursor: pointer;
-  box-shadow: 0 3px 0 #c45f00;
-}
-#lockMsg {
-  min-height: 22px;
-  margin: 10px 0 0;
-  font:
-    700 15px 'Baloo 2',
-    sans-serif;
-  color: #e63946;
-}
-#lockMsg.ok {
-  color: #1f9d55;
-}
-#lockNo {
-  display: block;
-  margin: 8px auto 0;
-}
-.shake {
-  animation: shake 0.4s;
-}
-@keyframes shake {
-  20%,
-  60% {
-    transform: translateX(-9px);
-  }
-  40%,
-  80% {
-    transform: translateX(9px);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .shake {
-    animation: none;
-  }
-}
 #duel {
   position: absolute;
   inset: 0;
@@ -1069,17 +974,4 @@ ol li canvas {
   #dBan {
     animation: none;
   }
-}
-.beta {
-  display: inline-block;
-  vertical-align: middle;
-  margin-left: 4px;
-  padding: 1px 7px 0;
-  border-radius: 999px;
-  background: var(--org);
-  color: #fff;
-  font:
-    800 11px/1.5 'Baloo 2',
-    sans-serif;
-  letter-spacing: 0.02em;
 }

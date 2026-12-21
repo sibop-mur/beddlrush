@@ -1,4 +1,4 @@
-// Geheimes Spiel: kleine Bildchen auf den Packungen
+// Priis-Duell: kleine Bildchen auf den Packungen
 import { shade } from '../kern/farben.js';
 import { circle, ellipse, poly, roundRect } from '../zeichnen/formen.js';
 import { paintItem } from '../zeichnen/artikel.js';

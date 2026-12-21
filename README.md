@@ -4,7 +4,7 @@ Endlose Supermarkt-Spiele fürs iPhone. Spiel als Erdnüssli, Mandarinli oder ei
 
 - **Bandgumper:** Spring per Tippen über die Kassenbänder und lande nur auf freien Stellen.
 - **Wägelirase:** Sitz im Einkaufswagen und rase durch die Gänge. Wisch zum Ausweichen, Springen und Ducken.
-- **???:** ein geheimes drittes Spiel, nur mit Passwort.
+- **Priis-Duell:** Zwei Produkte, ein Preis. Tipp auf das teurere.
 
 **Spielen:** https://sibop-mur.github.io/beddlrush/
 
@@ -16,8 +16,9 @@ Aufs iPhone als App: Link in Safari öffnen → Teilen → Zum Home-Bildschirm.
 - Bandgumper: Kassenbänder in Gegenrichtung, leere Bodenfelder, Spezial-Bänder (Stop & Go, Turbo, Wechsel), Warentrenner, Combos mit Flamme, Freezes (max. 3), Ladenwelten alle 25 Bänder
 - Wägelirase: Themenbereiche Kühlecke, Night Shopping, Gemüse-Markt, Aktionstag, Bayram-Basar, Drogerie & Apotheke und im Dezember Weihnachtsmarkt, jeder mit eigener Musik, eigenen Hindernissen und eigenen Münzen
 - Wägelirase: Ladendetektiv, Rampen, Rekord-Linie, Rappen-Regen, Zweite Chance und Power-ups (Magnet, Schutzschild, x2, Sprungfedern, Rakete, Mystery-Box)
+- Priis-Duell: 154 Produkte mit Richtpreisen, 5 Stufen, Serien und 3 Herzen (Richtpreise, keine offiziellen Preise eines Ladens)
 - Tagesaufgaben und Rappen-Shop mit Wägeli-Farben, Hüten und Start-Schild
-- Freischaltbare Figuren: Baumnüssli, Zitröneli, Rüebli, Chriesi, Brokkoli
+- Freischaltbare Figuren: Baumnüssli, Zitröneli, Rüebli, Chriesi, Brokkoli, Avocädeli, Kassezetteli
 - Musik, Soundeffekte, Konfetti bei neuem Rekord
 - Rangliste pro Gerät und Spiel, optional gemeinsam für alle über Supabase (anonyme Spielerkonten)
 - Installierbar als App (PWA) mit Offline-Modus, Grafik passt sich automatisch ans Gerät an
@@ -32,7 +33,7 @@ Aufs iPhone als App: Link in Safari öffnen → Teilen → Zum Home-Bildschirm.
 | `config.js` | Supabase-Zugang für die gemeinsame Rangliste (optional) |
 | `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png` | App-Name und App-Icon |
 | `sw.js` | Offline-Modus |
-| `produkte.js` | Produktliste mit Richtpreisen für das geheime Spiel |
+| `produkte.js` | Produktliste mit Richtpreisen fürs Priis-Duell |
 | `supabase.sql` | Datenbank-Tabelle für die Rangliste (Bandgumper) |
 | `supabase-konten.sql` | Anonyme Spielerkonten: ein Eintrag pro Spieler, nur selbst verbesserbar (legt auch die Wägelirase-Rangliste an) |
 | `ANLEITUNG.md` | Kurzanleitung |
@@ -50,7 +51,7 @@ Ohne Build-Schritt: Der Browser lädt die Dateien direkt als JavaScript-Module, 
 | `zeichnen/` | Figuren, Artikel, Rappen, Power-ups und Grundformen |
 | `bandgumper/` | Bandgumper: Bänder, Ladenwelten, Ablauf, Bild |
 | `waegelirase/` | Wägelirase: Regeln, Themenbereiche, Strecke, Ablauf, Bild |
-| `geheim/` | das geheime Spiel |
+| `priisduell/` | Priis-Duell: Produktwahl, Ablauf, Packungen |
 | `ui/` | Fenster, Menüs und Eingabe |
 
 Neue Dateien in `js/` auch in `index.html` (Vorausladen) und in `sw.js` (Offline-Modus) eintragen.

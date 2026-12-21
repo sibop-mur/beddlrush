@@ -1,4 +1,4 @@
-// Geheimes Spiel: Packungen zeichnen (Masse ca. -0.4 bis 0.4)
+// Priis-Duell: Packungen zeichnen (Masse ca. -0.4 bis 0.4)
 import { shade, mixColor, luminance } from '../kern/farben.js';
 import { circle, ellipse, poly, roundRect } from '../zeichnen/formen.js';
 import { paintItem } from '../zeichnen/artikel.js';
@@ -615,7 +615,7 @@ function packTools(c, col, p) {
   return { dark, light, art, tint, accent, roundFill, flatFill, picture, swoosh, amount, shine, bottle };
 }
 
-function drawPack(c, shape, col, p) {
+export function drawPack(c, shape, col, p) {
   p = p || {};
   c.lineJoin = 'round';
   c.lineCap = 'round';

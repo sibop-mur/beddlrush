@@ -23,7 +23,7 @@ const newBoard = write => ({
   refresh: null,
 });
 
-// Wägelirase hat eine eigene Tabelle (nur auf der eigenen Website), das geheime Spiel noch keine gemeinsame Rangliste
+// Wägelirase hat eine eigene Tabelle (nur auf der eigenen Website), das Priis-Duell noch keine gemeinsame Rangliste
 export const boards = { band: newBoard(true), wagen: newBoard(true), duell: newBoard(false) };
 export const currentBoard = () => boards[mode];
 

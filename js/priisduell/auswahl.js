@@ -1,4 +1,4 @@
-// Geheimes Spiel: Produkte, Stufen und die Wahl des nächsten Paars
+// Priis-Duell: Produkte, Stufen und die Wahl des nächsten Paars
 import { randomOf } from '../kern/helfer.js';
 import { duel } from '../kern/zustand.js';
 

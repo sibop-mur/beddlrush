@@ -78,6 +78,16 @@ function bestRows(list) {
   return Object.entries(best).map(([k, row]) => cleanRow(k, row));
 }
 
+// Figuren, welche die Datenbank von Anfang an kennt. Lehnt sie eine neuere ab (Prüfregel, Code 23514),
+// wird der Score trotzdem gespeichert, einfach mit dem Erdnüssli.
+const BASE_CHARS = ['nuss', 'mand', 'baum', 'zitr', 'rueb', 'chri', 'brok'];
+
+async function rejectsChar(r, char) {
+  if (r.status !== 400 || BASE_CHARS.includes(char)) return false;
+  const error = await r.json().catch(() => null);
+  return error?.code === '23514';
+}
+
 // Verbindet eine Rangliste (board) mit ihrer Tabelle; optional: die Tabelle darf (noch) fehlen
 function connectBoard(api, board, table, optional) {
   const url = api.root + table;
@@ -128,17 +138,21 @@ function connectBoard(api, board, table, optional) {
     const body = { p_table: table, p_player: api.id, p_n: e.n, p_s: e.s, p_b: e.b, p_c: e.c };
     let r = await callSaveScore(await api.token(), body);
     if (r.status === 401) r = await callSaveScore(await api.token(true), body);
+    if (await rejectsChar(r, e.c)) r = await callSaveScore(await api.token(), { ...body, p_c: 'nuss' });
     if (r.status === 404) throw { code: 'norpc' };
     if (!r.ok) throw { code: 'http' };
   };
 
   // bisheriger Weg (nur solange in Supabase noch keine Spielerkonten eingerichtet sind)
   const saveDirectly = async e => {
-    const r = await fetch(url, {
-      method: 'POST',
-      headers: { ...api.headers, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-      body: JSON.stringify({ player: api.id, n: e.n, s: e.s, b: e.b, c: e.c }),
-    });
+    const post = c =>
+      fetch(url, {
+        method: 'POST',
+        headers: { ...api.headers, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({ player: api.id, n: e.n, s: e.s, b: e.b, c }),
+      });
+    let r = await post(e.c);
+    if (await rejectsChar(r, e.c)) r = await post('nuss');
     if (!r.ok) throw { code: 'http' };
   };
 

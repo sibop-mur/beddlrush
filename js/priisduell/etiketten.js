@@ -1,4 +1,4 @@
-// Geheimes Spiel: Etiketten auf den Packungen
+// Priis-Duell: Etiketten auf den Packungen
 import { shade, mixColor, luminance } from '../kern/farben.js';
 import { circle, ellipse, poly, roundRect } from '../zeichnen/formen.js';
 import { artOf, drawArt } from './bildchen.js';

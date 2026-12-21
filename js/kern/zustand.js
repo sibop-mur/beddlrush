@@ -3,7 +3,7 @@
 // gewähltes Spiel: band, wagen oder duell
 export let mode = 'band';
 
-// Spielstand von Bandgumper (enthält auch die gewählte Figur), Wägelirase und dem geheimen Spiel
+// Spielstand von Bandgumper (enthält auch die gewählte Figur), Wägelirase und Priis-Duell
 export let band = null;
 export let run = null;
 export let duel = null;

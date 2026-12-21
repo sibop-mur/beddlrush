@@ -1,11 +1,11 @@
-// Geheimes Spiel: Ablauf und Anzeige
+// Priis-Duell: Ablauf und Anzeige
 import { $, buzz } from '../kern/dom.js';
 import { randomOf } from '../kern/helfer.js';
 import { band, duel, setDuel } from '../kern/zustand.js';
 import { ctx, W, H, dpr } from '../kern/leinwand.js';
 import { clearConfetti, updateConfetti, drawConfetti, confetti } from '../kern/effekte.js';
 import { unlockAudio, beep, arpeggio } from '../ton/ton.js';
-import { profile, saveProfile } from '../fortschritt/profil.js';
+import { profile, saveProfile, openChars } from '../fortschritt/profil.js';
 import { taskProgress } from '../fortschritt/aufgaben.js';
 import { roundRect } from '../zeichnen/formen.js';
 import { drawChar } from '../zeichnen/figuren.js';
@@ -41,6 +41,7 @@ function newDuelState() {
     prev: '',
     recBase: 0,
     recHit: false,
+    unl0: [],
   };
 }
 
@@ -99,6 +100,7 @@ function startDuel() {
   setDuel(newDuelState());
   duel.phase = 'play';
   duel.recBase = profile.bestDuel || 0;
+  duel.unl0 = openChars();
   const mid = products.filter(p => p.p >= 2 && p.p <= 12);
   duel.A = randomOf(mid.length ? mid : products);
   duel.used.add(duel.A);
@@ -141,6 +143,7 @@ function showResult() {
     const st0 = levelAt(duel.n);
     duel.n++;
     duel.serie++;
+    profile.bestDuelSerie = Math.max(profile.bestDuelSerie || 0, duel.serie);
     const mul = streakFactor();
     const gain = (10 + Math.round((5 * duel.tl) / duel.tm)) * mul;
     duel.pts += gain;
@@ -229,6 +232,7 @@ function duelOver(all) {
   endRound({
     title: all ? 'Alles ausverkauft!' : 'Keine Herzen mehr!',
     pts: duel.pts,
+    before: duel.unl0,
     record,
     text:
       (all ? 'Du hast alle Produkte geschafft! ' : '') +
