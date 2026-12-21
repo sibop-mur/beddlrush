@@ -1179,11 +1179,16 @@ function rShopper(c,o,x,z){
   const f=rProj(x,0,z);if(!f)return;const s=f[2],sw=Math.sin((o.wk||0)*9);
   c.save();c.translate(f[0],f[1]);c.scale(s,s);c.lineCap='round';c.lineJoin='round';
   c.fillStyle='rgba(0,0,0,.18)';ell(c,0,0,.3,.07);c.fill();
-  c.strokeStyle='#2b2f36';c.lineWidth=.14;for(const k of [-1,1]){c.beginPath();c.moveTo(k*.09,-.86);c.lineTo(k*.09+k*sw*.04,-.05);c.stroke()}
-  c.fillStyle=o.col||'#3a86ff';rr(c,-.24,-1.48,.48,.7,.12);c.fill();
-  c.strokeStyle=o.col||'#3a86ff';c.lineWidth=.11;for(const k of [-1,1]){c.beginPath();c.moveTo(k*.2,-1.38);c.lineTo(k*.23,-1.12);c.stroke()}
-  c.fillStyle='#f1c27d';circle(c,0,-1.66,.19);ell(c,-.19,-1.65,.04,.06);c.fill();ell(c,.19,-1.65,.04,.06);c.fill();
-  c.fillStyle=o.hair||'#3b2412';ell(c,0,-1.71,.195,.16);c.fill();
+  // Beine in Jeans, mit Schuhen
+  for(const k of [-1,1]){const q=k*sw*.05;c.strokeStyle='#34405a';c.lineWidth=.17;c.beginPath();c.moveTo(k*.1,-.82);c.lineTo(k*.1+q,-.12);c.stroke();c.fillStyle='#1d1d1d';ell(c,k*.1+q,-.06,.1,.055);c.fill()}
+  // Oberkörper
+  c.fillStyle=o.col||'#3a86ff';rr(c,-.25,-1.46,.5,.72,.12);c.fill();
+  c.fillStyle='rgba(0,0,0,.12)';c.fillRect(-.25,-.86,.5,.06);
+  // kurze Arme mit Händen
+  for(const k of [-1,1]){c.strokeStyle=o.col||'#3a86ff';c.lineWidth=.12;c.beginPath();c.moveTo(k*.23,-1.37);c.lineTo(k*.28,-1.18);c.stroke();c.fillStyle='#f1c27d';circle(c,k*.285,-1.12,.055)}
+  // Kopf von hinten
+  c.fillStyle='#f1c27d';circle(c,0,-1.63,.19);ell(c,-.19,-1.62,.04,.06);c.fill();ell(c,.19,-1.62,.04,.06);c.fill();
+  c.fillStyle=o.hair||'#3b2412';ell(c,0,-1.68,.195,.16);c.fill();
   if(o.warn>0&&Math.sin(o.warn*25)>-.3){const dir=o.tl<o.l?-1:1;c.fillStyle='#ff8c1a';poly(c,[[dir*.34,-2.12],[-dir*.1,-2.34],[-dir*.1,-1.9]]);c.fill()}
   c.restore();
 }
