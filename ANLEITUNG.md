@@ -27,7 +27,6 @@ In `config.js` gehört **nur** der öffentliche Schlüssel. Ein **Secret key** b
 | `config.js` | Zugang zur gemeinsamen Rangliste (optional) |
 | `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png` | App-Name und Icon |
 | `sw.js` | Offline-Modus |
+| `produkte.js` | Produktliste mit Richtpreisen für das geheime Spiel |
 | `supabase.sql` | Datenbank-Tabelle für die Rangliste (Bandgumper) |
-| `supabase-wagen.sql` | Datenbank-Tabelle für die Rangliste (Wägelirase) |
 | `supabase-konten.sql` | Anonyme Spielerkonten: ein Eintrag pro Spieler, nur selbst verbesserbar (legt auch die Wägelirase-Rangliste an) |
-| `supabase-update-2.1.sql` | Update für bestehende Ranglisten: erlaubt die neuen Figuren Chriesi und Brokkoli |
