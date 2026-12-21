@@ -159,7 +159,8 @@ ol li canvas{width:22px;height:22px}
         <ul>
           <li><b>Rekord-Linie</b>: ein gelbes Banner zeigt, wo dein bester Lauf endete</li>
           <li><b>Mystery-Box</b>: selten auf der Strecke, mit Rappen, einem Start-Schild oder einem Hut, den es nur dort gibt</li>
-          <li><b>Rappen-Regen</b>: sammle 25 Rappen am Stück und es regnet Rappen</li>
+          <li><b>Rappen-Regen</b>: sammle 35 Rappen am Stück und es regnet Rappen (höchstens alle 1000 m)</li>
+          <li>Neuer Themenbereich <b>Bayram-Basar</b>: Laternen, Baklava-Türme, Lokum-Schachteln, eigene Musik und Bayram-Harçlık-Umschläge (+5 Rp)</li>
         </ul>
         <h3>Nach jeder Runde</h3>
         <ul>
@@ -465,7 +466,9 @@ const MUS={
   nacht:{lead:[69,0,0,72,0,0,76,0,74,0,72,0,71,0,0,0,69,0,0,72,0,0,77,0,76,0,74,0,72,0,0,0],bass:[45,45,41,41,43,43,40,40],wave:'triangle',vol:.03,tempo:.82,hat:0,soft:1},
   markt:{lead:[77,0,81,0,84,0,81,0,82,0,79,0,76,0,72,0,77,0,81,0,84,0,86,0,84,0,81,0,77,0,0,0],bass:[41,41,46,46,48,48,41,41],wave:'square',tempo:1,hat:0,oompah:1,harm:1},
   aktion:{lead:[72,74,76,72,79,0,79,0,76,77,79,76,84,0,84,0,81,79,77,76,74,0,72,0,74,76,74,72,71,0,72,0],bass:[48,48,53,53,55,55,48,48],wave:'square',tempo:1.14,hat:1,clap:1},
-  xmas:{lead:[79,0,79,0,81,0,79,0,76,0,74,0,76,0,0,0,79,0,79,0,83,0,81,0,79,0,76,0,79,0,0,0],bass:[43,43,48,48,50,50,43,43],wave:'square',tempo:1,hat:0,bells:1}};
+  xmas:{lead:[79,0,79,0,81,0,79,0,76,0,74,0,76,0,0,0,79,0,79,0,83,0,81,0,79,0,76,0,79,0,0,0],bass:[43,43,48,48,50,50,43,43],wave:'square',tempo:1,hat:0,bells:1},
+  // Bayram: Hicaz-Tonleiter (D Es Fis G A B C) mit Darbuka-Rhythmus
+  bayram:{lead:[69,0,70,69,66,0,67,69,70,0,72,70,69,0,0,0,69,0,70,69,66,0,63,0,66,67,66,63,62,0,0,0],bass:[50,50,50,50,48,48,50,50],wave:'square',vol:.018,tempo:1.04,hat:0,darb:1}};
 let mCur=MUS.gang,mNoise=null;
 function noiseHit(t,freq,d,v,type='highpass'){
   if(!mNoise){mNoise=AC.createBuffer(1,Math.floor(AC.sampleRate*.2),AC.sampleRate);const x=mNoise.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1}
@@ -488,6 +491,7 @@ setInterval(()=>{
       if(m.glass&&mStep%8===6)tone(mtof(96+[0,4,7][(mStep>>3)%3]),mNext,.6,'sine',.012);
       if(m.clap&&mStep%8===4)noiseHit(mNext,1400,.09,.05,'bandpass');
       if(m.bells)noiseHit(mNext,7000,.06,mStep%2?.012:.022);
+      if(m.darb){const b=mStep%8;if(b===0||b===5)tone(95,mNext,.16,'sine',.09);else if(b===2||b===3||b===6)noiseHit(mNext,2600,.05,b===3?.02:.035,'bandpass')}
       if(m.soft&&mStep%16===8)tone(mtof(57),mNext,step*6,'sine',.02);
       mStep++;mNext+=step;
     }
@@ -1101,12 +1105,12 @@ const saveTopW=()=>{try{localStorage.setItem(RUN_TOP_KEY,JSON.stringify(topW))}c
 let R=null;
 const RP={n:-RD,f:300,hor:200,camY:3,w:390,h:700,camX:0};
 const RDEATH={regal:'Ins Regal gekracht!',wagen:'In die Wägeli gekracht!',karton:'Über Kartons gestolpert!',banner:'Kopf einziehen!',erwischt:'Vom Detektiv erwischt!',
-  pizza:'Pizza-Turm umgefahren!',truhe:'Glacé-Truhe erwischt!',kisten:'In die Kisten gekracht!',melone:'Von der Melone erwischt!',palette:'Palettenberg gerammt!',kunde:'Kunde angefahren!',baum:'Christbaum gerammt!',geschenk:'Über Geschenke gestolpert!'};
+  pizza:'Pizza-Turm umgefahren!',truhe:'Glacé-Truhe erwischt!',kisten:'In die Kisten gekracht!',melone:'Von der Melone erwischt!',palette:'Palettenberg gerammt!',kunde:'Kunde angefahren!',baum:'Christbaum gerammt!',geschenk:'Über Geschenke gestolpert!',baklava:'In die Baklava gekracht!',lokum:'Über Lokum gestolpert!',schwein:'Haram! Ins Schwein gefahren!'};
 const TALL=['regal','regal','wagen'],LOW=['karton','pfuetze','banner'];
-const OLEN={regal:.8,wagen:3.4,karton:.9,pfuetze:2.2,banner:.25,pizza:.8,truhe:1.5,kisten:.9,melone:.8,palette:1,kunde:1.2,baum:.8,geschenk:.9};
+const OLEN={regal:.8,wagen:3.4,karton:.9,pfuetze:2.2,banner:.25,pizza:.8,truhe:1.5,kisten:.9,melone:.8,palette:1,kunde:1.2,baum:.8,geschenk:.9,baklava:.85,lokum:.9,schwein:.9};
 // Höhe, ab der man über ein Hindernis hinweg ist (alles andere: hoch, ausweichen oder Sprungfedern)
-const OHIT={karton:.7,truhe:.75,geschenk:.7,melone:.7};
-const TALLS=new Set(['regal','wagen','pizza','kisten','palette','baum','kunde']);
+const OHIT={karton:.7,truhe:.75,geschenk:.7,melone:.7,lokum:.7,schwein:.75};
+const TALLS=new Set(['regal','wagen','pizza','kisten','palette','baum','kunde','baklava']);
 const obX=o=>o.x!=null?o.x:(o.l-1)*RL;
 // WTOP: Dachhöhe der Wägeli-Schlangen, RAMP: Rampenlänge, FLY: Flughöhe der Rakete, CHASE_T: so lange jagt der Detektiv
 const WTOP=1.13,RAMP=2.4,FLY=2.2,CHASE_T=6.5;
@@ -1141,7 +1145,10 @@ const STG={
   aktion:{n:'Aktionstag',welcome:'Aktionstag!',bg:'#f2e4e4',back:'#e8d3d5',ceil:'#ecdcdc',lamp:'#fffdf2',floor:['#f6ecd9','#ecd9b8'],wall:'#d9c9cd',upper:'#f1e4e6',stripe:'#e63946',edge:'#ffd23f',pcol:PCOL,banner:'-50%',bcol:['#ffd23f','#f0a500'],btxt:'#c81d2b',tags:true,
     tall:['palette','kunde','kunde','wagen'],low:['karton','banner','banner'],aisles:['Aktion','Tiefpreis','Multipack','Sale']},
   xmas:{n:'Weihnachtsmarkt',welcome:'Frohe Weihnachten!',bg:'#e4e9f0',back:'#d3dbe6',ceil:'#d9e0ea',lamp:'#fff3d6',floor:['#f3efe8','#e3ddd2'],wall:'#cfd7e1',upper:'#e8edf3',stripe:'#c81d2b',edge:'#f4f7fb',
-    pcol:['#c81d2b','#2e9b4a','#ffd23f','#ffffff','#e63946','#1d6b33','#d4a017','#f4f1ea','#8e0e1d','#3f9b45'],banner:'X-MAS',bcol:['#2e9b4a','#1d6b33'],lights:true,tall:['baum','baum','wagen'],low:['geschenk','geschenk','banner'],aisles:['Guetzli','Lebkuchen','Deko','Grittibänz']}};
+    pcol:['#c81d2b','#2e9b4a','#ffd23f','#ffffff','#e63946','#1d6b33','#d4a017','#f4f1ea','#8e0e1d','#3f9b45'],banner:'X-MAS',bcol:['#2e9b4a','#1d6b33'],lights:true,tall:['baum','baum','wagen'],low:['geschenk','geschenk','banner'],aisles:['Guetzli','Lebkuchen','Deko','Grittibänz']},
+  bayram:{n:'Bayram-Basar',welcome:'İyi Bayramlar!',bg:'#f1e6d6',back:'#e6d6bf',ceil:'#eadcc8',lamp:'#fff1d0',floor:['#f4ead8','#e4d3b6'],wall:'#c9b79c',upper:'#efe3d0',stripe:'#14918c',edge:'#d4a017',
+    pcol:['#d4a017','#c8102e','#14918c','#7cb518','#f4a6c8','#f4f1ea','#a0521b','#e9c46a','#8e0e1d','#2a9d8f'],banner:'BAYRAM',bcol:['#c8102e','#8e0e1d'],btxt:'#ffd23f',lights:['#ffd23f','#ffb703','#fff1b8','#ff8c1a'],lstrip:'#d4a017',fener:true,
+    tall:['baklava','baklava','wagen'],low:['lokum','schwein','schwein','banner'],aisles:['Baklava','Lokum','Çay & Kahve','Süssigkeiten']}};
 for(const k in STG)STG[k].pcold=STG[k].pcol.map(c=>shade(c,.72));
 // Welt an der Stelle zw (Meter seit Start). Die Reihenfolge wird pro Runde ausgelost, nie zweimal dieselbe hintereinander.
 // Abschnitt an der Stelle zw (Meter seit Start): {s: Anfang, e: Ende, k: Welt, i: Nummer}. Die Abschnitte werden pro Runde bei Bedarf ausgelost.
@@ -1150,7 +1157,7 @@ function stSeg(st,zw){
   while(g[g.length-1].e<=zw){
     const l=g[g.length-1];
     if(l.k==='gang'||(!l.chain&&Math.random()<TH_CHAIN)){
-      if(!st.deck||!st.deck.length)st.deck=['kuehl','nacht','markt','aktion'].concat(XMAS?['xmas']:[]).sort(()=>Math.random()-.5);
+      if(!st.deck||!st.deck.length)st.deck=['kuehl','nacht','markt','aktion','bayram'].concat(XMAS?['xmas']:[]).sort(()=>Math.random()-.5);
       let j=st.deck.findIndex(x=>x!==st.lastTh);if(j<0)j=0;const k=st.deck.splice(j,1)[0];st.lastTh=k;
       g.push({s:l.e,e:l.e+TH_LEN,k,i:g.length,chain:l.k!=='gang'});
     }else g.push({s:l.e,e:l.e+GANG_LEN,k:'gang',i:g.length});
@@ -1195,9 +1202,12 @@ function rShelfSeg(c,side,si,za,zb,d,S,t){
     // Aktionstag: rote Preisschilder
     if(S.tags&&near)for(let q=Math.ceil((za+d)/.9)*.9-d;q<zb-.2;q+=.9)if(hsh(Math.round((q+d)*10),j)%3===0)rQuad(c,[P(Xb,y-.04,q),P(Xb,y+.16,q),P(Xb,y+.16,q+.22),P(Xb,y-.04,q+.22)],'#e63946');
     // Weihnachten: Lichterketten
-    if(S.lights&&za<40)for(let q=Math.ceil((za+d)/.55)*.55-d;q<zb;q+=.55){const f=P(Xb,y+.03,q);if(!f)continue;const n=Math.round((q+d)/.55)+j;c.fillStyle=['#ff4d4d','#ffd23f','#4dd2ff','#7dff7a'][n%4];const a0=c.globalAlpha;c.globalAlpha=a0*(.55+.45*Math.sin(t*4+n));circle(c,f[0],f[1],Math.max(1.2,f[2]*.035));c.globalAlpha=a0}
+    if(S.lights&&za<40)for(let q=Math.ceil((za+d)/.55)*.55-d;q<zb;q+=.55){const f=P(Xb,y+.03,q);if(!f)continue;const n=Math.round((q+d)/.55)+j;const lc=Array.isArray(S.lights)?S.lights:['#ff4d4d','#ffd23f','#4dd2ff','#7dff7a'];c.fillStyle=lc[n%lc.length];const a0=c.globalAlpha;c.globalAlpha=a0*(.55+.45*Math.sin(t*4+n));circle(c,f[0],f[1],Math.max(1.2,f[2]*.035));c.globalAlpha=a0}
   }
-  if(S.lights)rQuad(c,[P(X,SHELF_H-.02,za),P(X,SHELF_H+.14,za),P(X,SHELF_H+.14,zb),P(X,SHELF_H-.02,zb)],'#ffffff');
+  if(S.lights)rQuad(c,[P(X,SHELF_H-.02,za),P(X,SHELF_H+.14,za),P(X,SHELF_H+.14,zb),P(X,SHELF_H-.02,zb)],S.lstrip||'#ffffff');
+  // Bayram: farbige Laternen hängen über den Regalen
+  if(S.fener&&za<44&&(si+(side>0?1:0))%3===0){const z=si*SEG-d+SEG/2,x=side*(AISLE-.85),top=P(x,CEIL,z),f=P(x,3.95,z);
+    if(top&&f&&z>RP.n+.5){c.strokeStyle='#8a6d2f';c.lineWidth=Math.max(1,f[2]*.012);c.beginPath();c.moveTo(top[0],top[1]);c.lineTo(f[0],f[1]);c.stroke();c.save();c.translate(f[0],f[1]);const k=f[2]*.42;c.scale(k,k);drawFener(c,['#c8102e','#14918c','#d4a017','#8f50d9'][(si>>1)%4],t+si);c.restore()}}
   // Kühlecke: Glastüren mit Rahmen und Frost
   if(S.glass){
     const Xg=side*(AISLE-.47);
@@ -1358,6 +1368,34 @@ function rObs(c,o,zr){
       for(const [x,y,col] of [[-.3,-.55,'#e63946'],[.28,-.62,'#ffd23f'],[-.05,-.85,'#3a86ff'],[.2,-1.1,'#e63946'],[-.2,-1.18,'#ffd23f'],[.05,-1.5,'#e63946']]){c.fillStyle=col;circle(c,x,y,.065)}
       c.fillStyle='#ffd23f';c.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr2=k%2?.07:.17;c.lineTo(Math.cos(a)*rr2,-2.04+Math.sin(a)*rr2)}c.closePath();c.fill();
       c.restore()}
+  }else if(o.t==='baklava'){
+    // Turm aus Baklava-Blechen auf einem Ständer
+    rShadow(c,cx-hw,cx+hw,z0,z1);
+    rBox(c,cx-.08,cx+.08,0,1.9,zr+o.len/2-.08,zr+o.len/2+.08,'#9a7b3c','#b8963f','#7d6230');
+    for(let k=0;k<4;k++){const y=.15+k*.48,w=hw*(1-k*.09),r=rBox(c,cx-w,cx+w,y,y+.16,z0+.02+k*.03,z1-.02-k*.03,'#c27c3a','#e3a857','#9c5f2a');
+      if(r&&r.h>3){c.fillStyle='#e9b44c';c.fillRect(r.x+r.w*.05,r.y+r.h*.25,r.w*.9,r.h*.5);c.fillStyle='#7cb518';for(let q=0;q<5;q++)circle(c,r.x+r.w*(.15+q*.175),r.y+r.h*.3,Math.max(.8,r.h*.12))}
+      const tp=P(cx,y+.16,zr+o.len/2);if(tp&&k===3){c.fillStyle='#ffd23f';circle(c,tp[0],tp[1]-tp[2]*.1,tp[2]*.07)}}
+  }else if(o.t==='schwein'){
+    // Schwein von der Seite, mit HARAM-Aufkleber
+    const f=P(cx,0,zr+o.len/2);
+    if(f){const s2=f[2]*1.3;c.save();c.translate(f[0],f[1]);c.scale(s2*(o.dir||1),s2);
+      c.fillStyle='rgba(0,0,0,.16)';ell(c,0,0,.46,.08);c.fill();
+      c.fillStyle='#e58fa3';for(const x of [-.25,-.12,.14,.27])c.fillRect(x-.04,-.2,.08,.2);
+      c.fillStyle='#f4a6b8';ell(c,-.02,-.4,.38,.24);c.fill();
+      c.strokeStyle='#e58fa3';c.lineWidth=.035;c.beginPath();c.moveTo(-.38,-.45);c.quadraticCurveTo(-.52,-.58,-.45,-.66);c.quadraticCurveTo(-.36,-.62,-.44,-.54);c.stroke();
+      circle(c,.36,-.5,.17);c.fillStyle='#e58fa3';poly(c,[[.27,-.63],[.33,-.78],[.4,-.64]]);c.fill();
+      ell(c,.5,-.47,.07,.08);c.fill();c.fillStyle='#b05a70';circle(c,.49,-.5,.017);circle(c,.51,-.44,.017);
+      c.fillStyle='#14213d';circle(c,.38,-.56,.025);
+      c.save();c.rotate(-.1);c.fillStyle='#c8102e';rr(c,-.33,-.53,.5,.2,.05);c.fill();c.strokeStyle='#fff';c.lineWidth=.02;c.stroke();
+      c.scale(o.dir||1,1);c.font='900 .14px "Baloo 2",system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.fillText('HARAM',-.08*(o.dir||1),-.42);c.restore();
+      c.restore()}
+  }else if(o.t==='lokum'){
+    // Stapel Lokum-Schachteln mit Puderzucker
+    rShadow(c,cx-hw,cx+hw,z0,z1);
+    const r=rBox(c,cx-hw,cx+hw,0,.38,z0,z1,'#c8102e','#e04a5a','#8e0e1d');
+    if(r&&r.h>4){c.fillStyle='#ffd23f';c.fillRect(r.x,r.y+r.h*.42,r.w,r.h*.16);rText(c,'LOKUM',r.x+r.w/2,r.y+r.h*.5,Math.min(r.h*.42,r.w*.17),'#8e0e1d')}
+    const r2=rBox(c,cx-hw*.8,cx+hw*.75,.38,.62,Math.max(z0,zr+.12),z1-.12,'#14918c','#2fb3ad','#0d6e6a');if(r2&&r2.h>3){c.fillStyle='#ffd23f';c.fillRect(r2.x+r2.w*.46,r2.y,r2.w*.08,r2.h)}
+    for(const [dx,dz,col] of [[-.18,.3,'#f4a6c8'],[.1,.25,'#a7c957'],[.2,.55,'#f4a6c8'],[-.05,.6,'#fff1b8']]){const q=P(cx+dx,.7,zr+dz);if(q){const s2=q[2]*.07;c.fillStyle=col;rr(c,q[0]-s2,q[1]-s2,s2*2,s2*1.7,s2*.3);c.fill();c.fillStyle='rgba(255,255,255,.7)';c.fillRect(q[0]-s2,q[1]-s2,s2*2,s2*.4)}}
   }else if(o.t==='geschenk'){
     rShadow(c,cx-hw,cx+hw,z0,z1);
     const gift=(x0,x1,y0,y1,za,zb,col,rib)=>{if(zb<=za)return;const r=rBox(c,x0,x1,y0,y1,za,zb,col,shade(col,1.15),shade(col,.78));if(r){c.fillStyle=rib;c.fillRect(r.x+r.w*.44,r.y,r.w*.12,r.h);c.fillRect(r.x,r.y+r.h*.42,r.w,r.h*.16)}
@@ -1384,6 +1422,22 @@ function rObs(c,o,zr){
   }
   c.globalAlpha=1;
 }
+// Bayram-Laterne (Fener): Kappe, buntes Glas, warmes Licht
+function drawFener(c,col,t){
+  if(QL>0){c.fillStyle=`rgba(255,200,90,${.16+.06*Math.sin(t*3)})`;circle(c,0,.42,.55)}
+  c.fillStyle='#b8860b';poly(c,[[-.16,0],[.16,0],[.26,.14],[-.26,.14]]);c.fill();circle(c,0,-.04,.05);
+  c.fillStyle=col;poly(c,[[-.26,.14],[.26,.14],[.32,.42],[.22,.72],[-.22,.72],[-.32,.42]]);c.fill();
+  c.fillStyle='rgba(255,236,170,.75)';poly(c,[[-.1,.2],[.1,.2],[.13,.42],[.08,.64],[-.08,.64],[-.13,.42]]);c.fill();
+  c.strokeStyle='#b8860b';c.lineWidth=.035;c.beginPath();c.moveTo(-.32,.42);c.lineTo(.32,.42);c.moveTo(0,.14);c.lineTo(0,.72);c.stroke();
+  c.fillStyle='#b8860b';poly(c,[[-.22,.72],[.22,.72],[.12,.82],[-.12,.82]]);c.fill();c.fillRect(-.02,.82,.04,.12);circle(c,0,.97,.035);
+}
+// Bayram-Harçlık: Umschlag mit Geld, +5 Rp
+function drawZarf(c){
+  c.fillStyle='#fff7e6';rr(c,-.2,-.13,.4,.27,.03);c.fill();c.strokeStyle='#c8102e';c.lineWidth=.025;c.stroke();
+  c.fillStyle='#c8102e';poly(c,[[-.2,-.13],[.2,-.13],[0,.03]]);c.fill();
+  c.fillStyle='#ffd23f';circle(c,0,.03,.05);c.fillStyle='#b8860b';circle(c,0,.03,.022);
+  c.fillStyle='#2e9b4a';c.fillRect(.06,-.2,.11,.08);c.fillStyle='rgba(255,255,255,.6)';c.fillRect(.08,-.18,.07,.012);
+}
 function drawBaenz(c){
   c.fillStyle='#a0521b';circle(c,0,-.13,.085);ell(c,0,.03,.09,.12);c.fill();
   c.lineCap='round';c.strokeStyle='#a0521b';c.lineWidth=.06;c.beginPath();c.moveTo(-.07,-.02);c.lineTo(-.16,-.08);c.moveTo(.07,-.02);c.lineTo(.16,-.08);c.moveTo(-.04,.12);c.lineTo(-.07,.2);c.moveTo(.04,.12);c.lineTo(.07,.2);c.stroke();
@@ -1393,7 +1447,7 @@ function drawBaenz(c){
 function rCoin(c,k,zr,t){
   const p=rProj((k.l-1)*RL,k.y,zr);if(!p)return;
   const a=Math.min(clamp((RFAR-zr)/12,0,1),clamp((zr+1.5)/1,0,1));if(a<=0)return;
-  c.save();c.globalAlpha=a;c.translate(p[0],p[1]);const s=p[2]*1.35;c.scale(s,s);if(k.b){c.scale(1.3,1.3);drawBaenz(c)}else drawPickup(c,'coin',t*4+k.z);c.restore();
+  c.save();c.globalAlpha=a;c.translate(p[0],p[1]);const s=p[2]*1.35;c.scale(s,s);if(k.b){c.scale(1.3,1.3);if(k.b==='h')drawZarf(c);else drawBaenz(c)}else drawPickup(c,'coin',t*4+k.z);c.restore();
 }
 function rPk(c,k,zr,t){
   const p=rProj((k.l-1)*RL,(k.y||.7)+.08*Math.sin(t*3),zr);if(!p)return;
@@ -1614,6 +1668,7 @@ function rMk(z,l,t,S){
   else if(t==='melone'){o.x=(Math.random()<.5?-1:1)*RL;o.vx=(o.x>0?-1:1)*(2+Math.random()*.8);o.rot=0}
   else if(t==='kunde'){o.x=(l-1)*RL;o.col=rnd(['#3a86ff','#e63946','#2a9d8f','#ff8c1a','#8f50d9','#06d6a0']);o.hair=rnd(['#3b2412','#d4a017','#1d1d1d','#8e3b1f','#9aa3b2']);o.wk=0}
   else if(t==='kisten')o.fc=rnd(['#e63946','#ff8c1a','#ffd23f','#7cb518']);
+  else if(t==='schwein')o.dir=Math.random()<.5?-1:1;
   else if(t==='geschenk'){o.col=rnd(['#c81d2b','#2e9b4a','#3a86ff','#8f50d9']);o.col2=rnd(['#ffd23f','#e63946','#2e9b4a','#f4f1ea'])}
   R.obs.push(o);return o;
 }
@@ -1641,8 +1696,8 @@ function rRow(z,lv){
   else{const t=rnd(LW);add(L3[0],t);add(L3[1],Math.random()<.6?t:rnd(LW));add(L3[2],rnd(LW))}
   // Melonen rollen ohnehin über alle Spuren: höchstens eine pro Reihe
   {let m=0;for(const o of R.obs)if(o.z===z&&o.t==='melone'&&m++>0){o.t='pfuetze';o.len=OLEN.pfuetze;delete o.x}}
-  if(free.length&&Math.random()<.6){const l=rnd(free),b=S===STG.xmas&&Math.random()<.5;for(let k=0;k<6;k++)R.cns.push({z:z-4+k*1.4,l,y:.6,b:b&&k===3})}
-  else if(Math.random()<.45){const o=R.obs.find(o=>o.z===z&&o.x==null&&(o.t==='karton'||o.t==='pfuetze'||o.t==='truhe'||o.t==='geschenk'));if(o)for(let k=0;k<5;k++){const u=k/4;R.cns.push({z:z-2.6+u*(o.len+4.4),l:o.l,y:.6+1.05*Math.sin(Math.PI*u)})}}
+  if(free.length&&Math.random()<.6){const l=rnd(free),b=(S===STG.xmas||S===STG.bayram)&&Math.random()<.5,bk=S===STG.bayram?'h':1;for(let k=0;k<6;k++)R.cns.push({z:z-4+k*1.4,l,y:.6,b:b&&k===3?bk:0})}
+  else if(Math.random()<.45){const o=R.obs.find(o=>o.z===z&&o.x==null&&(o.t==='karton'||o.t==='pfuetze'||o.t==='truhe'||o.t==='geschenk'||o.t==='lokum'||o.t==='schwein'));if(o)for(let k=0;k<5;k++){const u=k/4;R.cns.push({z:z-2.6+u*(o.len+4.4),l:o.l,y:.6+1.05*Math.sin(Math.PI*u)})}}
   if(free.length&&R.dist>120&&Math.random()<RPU_P)R.pks.push({z:z+maxLen+3,l:rnd(free),t:rPick(),y:.7});
   else if(free.length&&z>200&&z-R.lastBox>350&&Math.random()<.045){R.lastBox=z;R.pks.push({z:z+maxLen+3,l:rnd(free),t:'box',y:.75})}
   return maxLen;
@@ -1763,7 +1818,7 @@ function openBox(){
   saveST();showBanner('Mystery-Box: '+msg);confetti();R.fx.push({txt:'Mystery-Box!',col:'#8f50d9',age:0});
 }
 // Rappen-Regen: Belohnung für eine lange Rappen-Serie
-const RAIN_AT=25,RAIN_T=5;
+const RAIN_AT=35,RAIN_T=5,RAIN_GAP=1000;
 function rRain(){R.rain=RAIN_T;R.rainT=0;R.cStr=0;R.lastRain=R.dist;R.magnet=Math.max(R.magnet,RAIN_T+.5);showBanner('Rappen-Regen!');confetti();arp([1047,1319,1568,2093],60,.05)}
 function rDetMove(dt){
   if(R.lane===0)R.detSide=1;else if(R.lane===2)R.detSide=-1;
@@ -1844,8 +1899,8 @@ function rUpdate(dt){
     if(k.got)continue;const zr=k.z-R.dist;if(zr<-.8||zr>7)continue;
     const near=zr<.55&&zr>-.55&&Math.abs(R.x-(k.l-1)*RL)<RL*.55&&Math.abs(R.y+.6-k.y)<.75;
     if(near||(R.magnet>0&&zr<6)){k.got=true;const n=k.b?5:1;R.coins+=n;ST.coins+=n;R.ptsF+=5*n*mul;taskUp('wc',n);
-      if(!k.rain&&R.rain<=0){if(R.t-R.cLast>2.2)R.cStr=0;R.cStr++;R.cLast=R.t;if(R.cStr===10||R.cStr===20)R.fx.push({txt:`Serie ${R.cStr}!`,col:'#c48a00',age:0});if(R.cStr>=RAIN_AT&&R.dist-R.lastRain>250)rRain()}
-      if(k.b){R.fx.push({txt:'Grittibänz +5 Rp',col:'#a0521b',age:0});arp([784,988,1175,1568],60,.05)}else{snd(1320,.05,'square',.03);setTimeout(()=>snd(1760,.08,'square',.03),45)}}
+      if(!k.rain&&R.rain<=0){if(R.t-R.cLast>2)R.cStr=0;R.cStr++;R.cLast=R.t;if(R.cStr===20||R.cStr===30)R.fx.push({txt:`Serie ${R.cStr}!`,col:'#c48a00',age:0});if(R.cStr>=RAIN_AT&&R.dist-R.lastRain>RAIN_GAP)rRain()}
+      if(k.b){R.fx.push(k.b==='h'?{txt:'Bayram-Harçlık +5 Rp',col:'#c8102e',age:0}:{txt:'Grittibänz +5 Rp',col:'#a0521b',age:0});arp([784,988,1175,1568],60,.05)}else{snd(1320,.05,'square',.03);setTimeout(()=>snd(1760,.08,'square',.03),45)}}
   }
   for(const k of R.pks){
     if(k.got)continue;const zr=k.z-R.dist;
@@ -1921,7 +1976,7 @@ const MODES={
   band:{n:'Bandgumper',d:'Hüpf über die Kassenbänder',intro:'Hüpf vom Boden über die Kassenbänder und lande nur auf freien Stellen. Fahr nicht übers Bandende hinaus!',
     help:'Tippen, Leertaste oder Pfeil hoch = springen. Rappen geben +5 Punkte. Power-ups: Lupe zeigt freie Stellen, Sanduhr bremst alle Bänder, Magnet zieht Rappen an, Schutzschild rettet dich einmal. Auf dem Warentrenner (BM) kannst du sicher landen. Ab 4 schnellen Sprüngen in Folge gibt\'s eine Combo. Jede Combo bringt einen Freeze, danach alle 4 weiteren sauberen Sprünge wieder einen (max. 3). Die gelbe Linie zeigt dein Rekord-Band.'},
   wagen:{n:'Wägelirase',d:'Rase im Wägeli durch die Gänge',intro:'Dein Wägeli rast durch die Gänge. Wisch nach links oder rechts zum Ausweichen, nach oben zum Springen und nach unten zum Ducken.',
-    help:'Wischen oder Pfeiltasten: ← → Spur wechseln, ↑ springen (oder tippen), ↓ ducken. Über Kartons springen, unter Aktions-Schildern ducken, Regalen und Wägeli ausweichen. Über die gelben Rampen fährst du aufs Dach der Wägeli-Schlangen. Streifst du seitlich ein Hindernis oder rutschst in einer Milchpfütze aus, stolperst du und der Ladendetektiv jagt dich. Stolperst du nochmals, bevor er aufgibt, bist du erwischt. Jeder Meter gibt 1 Punkt, Rappen +5. Power-ups: Magnet zieht Rappen an, Schutzschild rettet dich einmal (hält 10 Sekunden), x2 verdoppelt die Punkte, Sprungfedern springen sogar über Regale, die Rakete fliegt über alles. Nach 350 m kommt der erste Themenbereich, danach wechseln sich Themenbereiche und Hauptgang ab: In der Kühlecke ist es rutschig, beim Night Shopping siehst du nur, was dein Scheinwerfer zeigt, auf dem Markt rollen Melonen und am Aktionstag wechseln Kunden die Spur. Im Shop gibt es Wägeli-Farben, Hüte und den Start-Schild; nach einem Unfall kannst du einmal pro Runde für 50 Rp weiterfahren. Die violette Mystery-Box enthält Rappen, einen Start-Schild oder einen seltenen Hut. Sammelst du 25 Rappen am Stück, gibt es einen Rappen-Regen. Das gelbe Banner zeigt deinen Rekord.'}};
+    help:'Wischen oder Pfeiltasten: ← → Spur wechseln, ↑ springen (oder tippen), ↓ ducken. Über Kartons springen, unter Aktions-Schildern ducken, Regalen und Wägeli ausweichen. Über die gelben Rampen fährst du aufs Dach der Wägeli-Schlangen. Streifst du seitlich ein Hindernis oder rutschst in einer Milchpfütze aus, stolperst du und der Ladendetektiv jagt dich. Stolperst du nochmals, bevor er aufgibt, bist du erwischt. Jeder Meter gibt 1 Punkt, Rappen +5. Power-ups: Magnet zieht Rappen an, Schutzschild rettet dich einmal (hält 10 Sekunden), x2 verdoppelt die Punkte, Sprungfedern springen sogar über Regale, die Rakete fliegt über alles. Nach 350 m kommt der erste Themenbereich, danach wechseln sich Themenbereiche und Hauptgang ab: In der Kühlecke ist es rutschig, beim Night Shopping siehst du nur, was dein Scheinwerfer zeigt, auf dem Markt rollen Melonen, am Aktionstag wechseln Kunden die Spur und im Bayram-Basar gibt es Harçlık-Umschläge (+5 Rp). Im Shop gibt es Wägeli-Farben, Hüte und den Start-Schild; nach einem Unfall kannst du einmal pro Runde für 50 Rp weiterfahren. Die violette Mystery-Box enthält Rappen, einen Start-Schild oder einen seltenen Hut. Sammelst du 35 Rappen am Stück, gibt es einen Rappen-Regen. Das gelbe Banner zeigt deinen Rekord.'}};
 function previewBand(c,w,h){
   const u=h/3.2,tile=u*.9;
   for(let y=0;y<h;y+=tile)for(let x=0;x<w;x+=tile){c.fillStyle=mod(Math.round(x/tile)+Math.round(y/tile),2)?'#e9e4da':'#f4f0e8';c.fillRect(x,y,tile+1,tile+1)}
