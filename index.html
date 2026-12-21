@@ -121,6 +121,9 @@ ol li canvas{width:22px;height:22px}
           <li>Night Shopping: nur dein Scheinwerfer zeigt den Weg</li>
           <li>Markt: rollende Melonen und Gemüsekisten, Aktionstag: Kunden wechseln plötzlich die Spur</li>
           <li>Im Dezember: <b>Weihnachtsmarkt</b> mit Grittibänz (+5 Rappen)</li>
+          <li>Die Kamera fährt nach dem Start nah ans Wägeli</li>
+          <li>Je weiter du kommst, desto schneller und dichter wird es</li>
+          <li>Der Schutzschild hält jetzt 5 Sekunden</li>
         </ul>
         <h3>Version 2.1</h3>
         <ul>
@@ -893,9 +896,9 @@ const obX=o=>o.x!=null?o.x:(o.l-1)*RL;
 // WTOP: Dachhöhe der Wägeli-Schlangen, RAMP: Rampenlänge, FLY: Flughöhe der Rakete, CHASE_T: so lange jagt der Detektiv
 const WTOP=1.13,RAMP=2.4,FLY=2.2,CHASE_T=6.5;
 // Power-ups: Dauer (s), Gewicht beim Auslosen, Farbe, Meldung. RPU_P = Chance pro Hindernis-Reihe ab 120 m
-const RPU={magnet:{d:8,w:26,col:'#d62828',n:'Magnet!'},schild:{d:1,w:20,col:'#1f9d55',n:'Schutzschild!'},x2:{d:10,w:20,col:'#e8a000',n:'Doppelte Punkte!'},feder:{d:10,w:20,col:'#2f9fe0',n:'Sprungfedern!'},rakete:{d:6,w:14,col:'#ff6b1a',n:'Rakete!'}};
+const RPU={magnet:{d:8,w:26,col:'#d62828',n:'Magnet!'},schild:{d:5,w:20,col:'#1f9d55',n:'Schutzschild!'},x2:{d:10,w:20,col:'#e8a000',n:'Doppelte Punkte!'},feder:{d:10,w:20,col:'#2f9fe0',n:'Sprungfedern!'},rakete:{d:6,w:14,col:'#ff6b1a',n:'Rakete!'}};
 const RPU_P=.1;
-function rFresh(){return{phase:'menu',t:0,dist:0,v:9,lane:1,x:0,y:0,vy:0,gnd:0,duck:0,dk:0,coins:0,pts:0,ptsF:0,obs:[],cns:[],pks:[],nextZ:28,shield:false,magnet:0,x2:0,feder:0,rakete:0,grace:0,camUp:0,
+function rFresh(){return{phase:'menu',t:0,dist:0,v:9,lane:1,x:0,y:0,vy:0,gnd:0,duck:0,dk:0,coins:0,pts:0,ptsF:0,obs:[],cns:[],pks:[],nextZ:28,shield:0,magnet:0,x2:0,feder:0,rakete:0,grace:0,camUp:0,
   chase:0,intro:0,stT:0,stum:0,wob:0,det:-6,detX:1,detSide:1,halt:0,lastPu:'',deadT:0,dead:'',camX:0,cam:0,fx:[],mile:500,unl0:[],
   stg:['gang'],deck:[],stI:0,vx:0,dark:0,cold:0,snow:0,br:[],brT:0}}
 // dz: so viele Meter fährt die Kamera näher ans Wägeli heran (0 = weite Ansicht)
@@ -1301,7 +1304,7 @@ function rCart(c,st){
     }
   }
   // Schutzschild und Magnet
-  if(st.shield&&!dead){const q=p(0,.75,0),r=q[2]*.78;c.fillStyle='rgba(46,204,113,.1)';circle(c,q[0],q[1],r);c.strokeStyle=`rgba(31,157,85,${.6+.25*Math.sin(st.t*4)})`;c.lineWidth=3;c.beginPath();for(let k=0;k<=6;k++){const a=k*Math.PI/3+st.t*.6;c[k?'lineTo':'moveTo'](q[0]+Math.cos(a)*r,q[1]+Math.sin(a)*r)}c.stroke()}
+  if(st.shield>0&&!dead&&(st.shield>1.2||Math.sin(st.t*22)>0)){const q=p(0,.75,0),r=q[2]*.78;c.fillStyle='rgba(46,204,113,.1)';circle(c,q[0],q[1],r);c.strokeStyle=`rgba(31,157,85,${.6+.25*Math.sin(st.t*4)})`;c.lineWidth=3;c.beginPath();for(let k=0;k<=6;k++){const a=k*Math.PI/3+st.t*.6;c[k?'lineTo':'moveTo'](q[0]+Math.cos(a)*r,q[1]+Math.sin(a)*r)}c.stroke()}
   if(st.magnet>0&&!dead){const q=p(0,.75,0);c.strokeStyle='rgba(214,40,40,.3)';c.lineWidth=2;for(let k=0;k<2;k++){const f=mod(st.t*2+k*.5,1);c.globalAlpha=1-f;c.beginPath();c.arc(q[0],q[1],q[2]*(.6+f*.9),0,7);c.stroke()}c.globalAlpha=1}
 }
 // Ladendetektiv: rennt neben dem Wägeli her, wenn du gestolpert bist
@@ -1399,7 +1402,7 @@ function rRow(z,lv){
   const L3=[0,1,2].sort(()=>Math.random()-.5),r=Math.random(),free=[];let maxLen=1;
   const S=STG[stOf(R,z)],TL=S.tall||TALL,LW=S.low||LOW,noRoll=()=>{const t=rnd(LW);return t==='melone'?'pfuetze':t};
   const add=(l,t)=>{const o=rMk(z,l,t,S);maxLen=Math.max(maxLen,o.len)};
-  if(z<70||r<.32-.14*lv){add(L3[0],rnd(Math.random()<.5?TL:LW));free.push(L3[1],L3[2])}
+  if(z<70||r<.32-.2*lv){add(L3[0],rnd(Math.random()<.5?TL:LW));free.push(L3[1],L3[2])}
   else if(r<.62){add(L3[0],rnd(TL));add(L3[1],rnd(TL));free.push(L3[2])}
   else if(r<.86){add(L3[0],rnd(TL));add(L3[1],rnd(TL));add(L3[2],noRoll())}
   else{const t=rnd(LW);add(L3[0],t);add(L3[1],Math.random()<.6?t:rnd(LW));add(L3[2],rnd(LW))}
@@ -1412,8 +1415,9 @@ function rRow(z,lv){
 }
 function rGen(){
   while(R.nextZ<R.dist+RFAR){
-    const lv=Math.min(1,R.dist/2200),used=rRow(R.nextZ,lv);
-    R.nextZ+=used+Math.max(9,R.v*(.95+Math.random()*.55)*(1-.12*lv));
+    // je weiter, desto dichter: Abstand zur nächsten Reihe sinkt von ca. 1,2 s auf 0,9 s, nie unter 0,62 s
+    const lv=Math.min(1,R.dist/2500),used=rRow(R.nextZ,lv);
+    R.nextZ+=used+Math.max(9,R.v*.62,R.v*(.95+Math.random()*.55)*(1-.25*lv));
   }
 }
 function rStart(){
@@ -1463,7 +1467,7 @@ function rStumble(t){
   snd(300,.12,'square',.05,140);setTimeout(()=>snd(180,.12,'square',.04,110),90);
   try{navigator.vibrate&&navigator.vibrate(50)}catch(_){}
   if(R.chase>0){
-    if(R.shield){R.shield=false;R.chase=0;R.fx.push({txt:'Schild!',col:'#1f9d55',age:0});snd(520,.2,'triangle',.07,1040);return false}
+    if(R.shield>0){R.shield=0;R.chase=0;R.fx.push({txt:'Schild!',col:'#1f9d55',age:0});snd(520,.2,'triangle',.07,1040);return false}
     rDie('erwischt');return true;
   }
   R.chase=CHASE_T;R.halt=1.3;R.intro=0;pfiff();R.fx.push({txt:t,col:'#e63946',age:0});
@@ -1496,7 +1500,7 @@ function rAirCoins(d){
 function rPower(t){
   const u=RPU[t];R.fx.push({txt:u.n,col:u.col,age:0});
   if(t==='magnet'){R.magnet=u.d;arp([440,660,880],60)}
-  else if(t==='schild'){R.shield=true;arp([523,784,1047],70)}
+  else if(t==='schild'){R.shield=u.d;arp([523,784,1047],70)}
   else if(t==='x2'){R.x2=u.d;arp([660,880,1320],60)}
   else if(t==='feder'){R.feder=u.d;arp([392,587,784,1175],55)}
   else{R.rakete=u.d;R.chase=0;R.vy=0;R.duck=0;rAirCoins(u.d);snd(160,.8,'sawtooth',.05,880);arp([523,659,784,1047],80)}
@@ -1523,8 +1527,9 @@ function rUpdate(dt){
   if(R.phase!=='play')return;
   rDetMove(dt);
   const dec=k=>R[k]=Math.max(0,R[k]-dt);
-  ['stum','wob','stT','intro','chase','magnet','x2','feder','grace'].forEach(dec);
-  R.v=(9+9*Math.min(1,R.dist/2600))*(1-.35*R.stum/.5);
+  ['stum','wob','stT','intro','chase','magnet','x2','feder','grace','shield'].forEach(dec);
+  // Tempo: 9 m/s am Start, ca. 13 bei 700 m, 16 bei 1500 m, gegen 20 hin
+  R.v=(9+11*(1-Math.exp(-R.dist/1500)))*(1-.35*R.stum/.5);
   const step=R.v*dt,mul=R.x2>0?2:1;R.dist+=step;R.ptsF+=step*mul;R.pts=Math.floor(R.ptsF);
   // Welt: Begrüssung beim Wechsel, Licht, Kälte, Schnee
   const here=stOf(R,R.dist),si=Math.floor(R.dist/STG_LEN);
@@ -1568,7 +1573,7 @@ function rUpdate(dt){
     else if(o.t==='wagen')hit=R.y<WTOP-.3;
     else hit=R.y<(OHIT[o.t]||1.95);
     if(!hit)continue;
-    if(R.shield){R.shield=false;o.gone=true;bump(.25);R.fx.push({txt:'Schild!',col:'#1f9d55',age:0});snd(520,.2,'triangle',.07,1040);continue}
+    if(R.shield>0){R.shield=0;o.gone=true;bump(.25);R.fx.push({txt:'Schild!',col:'#1f9d55',age:0});snd(520,.2,'triangle',.07,1040);continue}
     rDie(o.t);return;
   }
   // Rappen und Power-ups
@@ -1630,7 +1635,7 @@ function rDraw(){
   // aktive Power-ups mit Restzeit
   let hx=10,hy=10;
   for(const t of ['rakete','feder','x2','magnet','schild']){
-    const v=t==='schild'?(R.shield?1:0):R[t];if(v<=0)continue;
+    const v=R[t==='schild'?'shield':t];if(!(v>0))continue;
     if(hx+74>W-6){hx=10;hy+=36}
     ctx.fillStyle='rgba(255,255,255,.88)';rr(ctx,hx,hy,70,30,15);ctx.fill();
     ctx.save();ctx.translate(hx+16,hy+15);ctx.scale(44,44);drawPickup(ctx,t,0);ctx.restore();
@@ -1652,7 +1657,7 @@ const MODES={
   band:{n:'Bandgumper',d:'Hüpf über die Kassenbänder',intro:'Hüpf vom Boden über die Kassenbänder und lande nur auf freien Stellen. Fahr nicht übers Bandende hinaus!',
     help:'Tippen, Leertaste oder Pfeil hoch = springen. Rappen geben +5 Punkte. Power-ups: Lupe zeigt freie Stellen, Sanduhr bremst alle Bänder, Magnet zieht Rappen an, Schutzschild rettet dich einmal. Auf dem Warentrenner (BM) kannst du sicher landen. Ab 4 schnellen Sprüngen in Folge gibt\'s eine Combo. Jede Combo bringt einen Freeze, danach alle 4 weiteren sauberen Sprünge wieder einen (max. 3).'},
   wagen:{n:'Wägelirase',d:'Rase im Wägeli durch die Gänge',intro:'Dein Wägeli rast durch die Gänge. Wisch nach links oder rechts zum Ausweichen, nach oben zum Springen und nach unten zum Ducken.',
-    help:'Wischen oder Pfeiltasten: ← → Spur wechseln, ↑ springen (oder tippen), ↓ ducken. Über Kartons springen, unter Aktions-Schildern ducken, Regalen und Wägeli ausweichen. Über die gelben Rampen fährst du aufs Dach der Wägeli-Schlangen. Streifst du seitlich ein Hindernis oder rutschst in einer Milchpfütze aus, stolperst du und der Ladendetektiv jagt dich. Stolperst du nochmals, bevor er aufgibt, bist du erwischt. Jeder Meter gibt 1 Punkt, Rappen +5. Power-ups: Magnet zieht Rappen an, Schutzschild rettet dich einmal, x2 verdoppelt die Punkte, Sprungfedern springen sogar über Regale, die Rakete fliegt über alles. Alle 350 m wechselt die Welt: In der Kühlecke ist es rutschig, beim Night Shopping siehst du nur, was dein Scheinwerfer zeigt, auf dem Markt rollen Melonen und am Aktionstag wechseln Kunden die Spur.'}};
+    help:'Wischen oder Pfeiltasten: ← → Spur wechseln, ↑ springen (oder tippen), ↓ ducken. Über Kartons springen, unter Aktions-Schildern ducken, Regalen und Wägeli ausweichen. Über die gelben Rampen fährst du aufs Dach der Wägeli-Schlangen. Streifst du seitlich ein Hindernis oder rutschst in einer Milchpfütze aus, stolperst du und der Ladendetektiv jagt dich. Stolperst du nochmals, bevor er aufgibt, bist du erwischt. Jeder Meter gibt 1 Punkt, Rappen +5. Power-ups: Magnet zieht Rappen an, Schutzschild rettet dich einmal (hält 5 Sekunden), x2 verdoppelt die Punkte, Sprungfedern springen sogar über Regale, die Rakete fliegt über alles. Alle 350 m wechselt die Welt: In der Kühlecke ist es rutschig, beim Night Shopping siehst du nur, was dein Scheinwerfer zeigt, auf dem Markt rollen Melonen und am Aktionstag wechseln Kunden die Spur.'}};
 function previewBand(c,w,h){
   const u=h/3.2,tile=u*.9;
   for(let y=0;y<h;y+=tile)for(let x=0;x<w;x+=tile){c.fillStyle=mod(Math.round(x/tile)+Math.round(y/tile),2)?'#e9e4da':'#f4f0e8';c.fillRect(x,y,tile+1,tile+1)}
