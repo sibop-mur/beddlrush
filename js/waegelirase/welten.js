@@ -244,7 +244,7 @@ export const STAGES = {
       '#ff8fab',
       '#f4f1ea',
     ],
-    banner: 'BEAUTY -30%',
+    banner: 'BEAUTY\n-30%',
     bcol: ['#e0559a', '#b8336a'],
     btxt: '#ffffff',
     kreuz: true,

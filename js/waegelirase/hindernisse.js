@@ -2,7 +2,7 @@
 import { clamp } from '../kern/helfer.js';
 import { shade } from '../kern/farben.js';
 import { run } from '../kern/zustand.js';
-import { circle, ellipse, poly, roundRect, linearGradient, drawTextOn } from '../zeichnen/formen.js';
+import { circle, ellipse, poly, roundRect, linearGradient, drawSignText } from '../zeichnen/formen.js';
 import { drawItem } from '../zeichnen/artikel.js';
 import { LANE_W, VIEW_FAR, CEILING_H, obstacleX, ROOF_H } from './regeln.js';
 import { camera, project, quad, floorQuad } from './kamera.js';
@@ -241,7 +241,7 @@ const OBSTACLES = {
         shade(col, 0.78),
       );
       if (r && k % 3 === 0 && r.h > 5) {
-        drawTextOn(c, 'PIZZA', r.x + r.w / 2, r.y + r.h * 0.56, Math.min(r.h * 0.75, r.w * 0.2), '#fff');
+        drawSignText(c, 'PIZZA', r.x + r.w / 2, r.y + r.h * 0.5, r.h * 0.58, r.w * 0.7, '#fff');
       }
     }
     const t = project(cx - hw, 1.89, z0);
@@ -273,7 +273,7 @@ const OBSTACLES = {
     if (r) {
       c.fillStyle = '#2f9fe0';
       c.fillRect(r.x, r.y + r.h * 0.16, r.w, r.h * 0.14);
-      drawTextOn(c, 'GLACÉ', r.x + r.w / 2, r.y + r.h * 0.6, Math.min(r.h * 0.34, r.w * 0.2), '#1f6fb8');
+      drawSignText(c, 'GLACÉ', r.x + r.w / 2, r.y + r.h * 0.6, r.h * 0.24, r.w * 0.76, '#1f6fb8');
       c.fillStyle = '#9aa3b2';
       c.fillRect(r.x, r.y + r.h * 0.9, r.w, r.h * 0.1);
     }
@@ -378,7 +378,7 @@ const OBSTACLES = {
       c.fillStyle = '#e63946';
       roundRect(c, A[0], A[1], B[0] - A[0], h, h * 0.15);
       c.fill();
-      drawTextOn(c, '%', (A[0] + B[0]) / 2, A[1] + h * 0.52, h * 0.75, '#ffd23f');
+      drawSignText(c, '%', (A[0] + B[0]) / 2, A[1] + h * 0.5, h * 0.52, (B[0] - A[0]) * 0.8, '#ffd23f');
     }
   },
 
@@ -576,11 +576,7 @@ const OBSTACLES = {
       c.lineWidth = 0.02;
       c.stroke();
       c.scale(o.dir || 1, 1);
-      c.font = '900 .14px "Baloo 2",system-ui,sans-serif';
-      c.textAlign = 'center';
-      c.textBaseline = 'middle';
-      c.fillStyle = '#fff';
-      c.fillText('HARAM', -0.08 * (o.dir || 1), -0.42);
+      drawSignText(c, 'HARAM', -0.08 * (o.dir || 1), -0.43, 0.095, 0.42, '#fff');
       c.restore();
       c.restore();
     }
@@ -592,8 +588,8 @@ const OBSTACLES = {
     const r = drawBox(c, cx - hw, cx + hw, 0, 0.38, z0, z1, '#c8102e', '#e04a5a', '#8e0e1d');
     if (r && r.h > 4) {
       c.fillStyle = '#ffd23f';
-      c.fillRect(r.x, r.y + r.h * 0.42, r.w, r.h * 0.16);
-      drawTextOn(c, 'LOKUM', r.x + r.w / 2, r.y + r.h * 0.5, Math.min(r.h * 0.42, r.w * 0.17), '#8e0e1d');
+      c.fillRect(r.x, r.y + r.h * 0.3, r.w, r.h * 0.4);
+      drawSignText(c, 'LOKUM', r.x + r.w / 2, r.y + r.h * 0.5, r.h * 0.24, r.w * 0.76, '#8e0e1d');
     }
     const r2 = drawBox(
       c,
@@ -759,7 +755,7 @@ const OBSTACLES = {
     if (r && r.h > 4) {
       c.fillStyle = '#e0559a';
       c.fillRect(r.x, r.y + r.h * 0.1, r.w, r.h * 0.12);
-      drawTextOn(c, 'TESTER', r.x + r.w / 2, r.y + r.h * 0.6, Math.min(r.h * 0.3, r.w * 0.17), '#b8336a');
+      drawSignText(c, 'TESTER', r.x + r.w / 2, r.y + r.h * 0.6, r.h * 0.22, r.w * 0.76, '#b8336a');
     }
     const gl = [
       ['rgba(244,166,200,.92)', 'rgba(255,214,229,.95)', 'rgba(214,120,166,.92)'],
@@ -799,7 +795,7 @@ const OBSTACLES = {
     if (r && r.h > 4) {
       c.fillStyle = '#8fd3c1';
       c.fillRect(r.x, r.y + r.h * 0.78, r.w, r.h * 0.14);
-      drawTextOn(c, 'WATTE', r.x + r.w / 2, r.y + r.h * 0.42, Math.min(r.h * 0.42, r.w * 0.17), '#2fb38a');
+      drawSignText(c, 'WATTE', r.x + r.w / 2, r.y + r.h * 0.42, r.h * 0.32, r.w * 0.76, '#2fb38a');
     }
     const r2 = drawBox(
       c,
@@ -814,7 +810,7 @@ const OBSTACLES = {
       '#e0559a',
     );
     if (r2 && r2.h > 4) {
-      drawTextOn(c, 'PFLASTER', r2.x + r2.w / 2, r2.y + r2.h * 0.55, Math.min(r2.h * 0.45, r2.w * 0.12), '#ffffff');
+      drawSignText(c, 'PFLASTER', r2.x + r2.w / 2, r2.y + r2.h * 0.5, r2.h * 0.36, r2.w * 0.8, '#ffffff');
     }
   },
 
@@ -847,7 +843,13 @@ const OBSTACLES = {
       ]);
       roundRect(c, A[0] + h * 0.08, A[1] + h * 0.08, w - h * 0.16, h - h * 0.16, h * 0.1);
       c.fill();
-      drawTextOn(c, o.txt || 'AKTION', A[0] + w / 2, A[1] + h * 0.54, Math.min(h * 0.44, w * 0.19), o.btc || '#fff');
+      // eine oder zwei Zeilen
+      const lines = (o.txt || 'AKTION').split('\n');
+      const capH = lines.length > 1 ? 0.25 : 0.4;
+      lines.forEach((line, i) => {
+        const y = A[1] + h * (0.5 + (i - (lines.length - 1) / 2) * 0.35);
+        drawSignText(c, line, A[0] + w / 2, y, h * capH, w - h * 0.4, o.btc || '#fff');
+      });
     }
   },
 };

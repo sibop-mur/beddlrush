@@ -1,6 +1,6 @@
 // Wägelirase: Ladendetektiv zeichnen
 import { clamp } from '../kern/helfer.js';
-import { circle, ellipse, poly, roundRect, drawTextOn } from '../zeichnen/formen.js';
+import { circle, ellipse, poly, roundRect, drawSignText } from '../zeichnen/formen.js';
 import { camera, project } from './kamera.js';
 
 // Sprechblase über dem Kopf
@@ -22,7 +22,7 @@ function drawHalt(c, st) {
     c.lineTo(q[0], q[1] + h * 0.35);
     c.lineTo(q[0] + w * 0.12, q[1] - 1);
     c.fill();
-    drawTextOn(c, 'Halt!', q[0], q[1] - h * 0.48, h * 0.62, '#e63946');
+    drawSignText(c, 'Halt!', q[0], q[1] - h * 0.5, h * 0.42, w * 0.8, '#e63946');
     c.restore();
   }
 }

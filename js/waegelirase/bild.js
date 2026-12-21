@@ -3,7 +3,7 @@ import { mod, clamp } from '../kern/helfer.js';
 import { run } from '../kern/zustand.js';
 import { ctx, U, W, H, dpr, quality } from '../kern/leinwand.js';
 import { shakeCanvas, drawBanner, drawConfetti } from '../kern/effekte.js';
-import { circle, roundRect, drawText, drawTextOn } from '../zeichnen/formen.js';
+import { circle, roundRect, drawText, drawSignText } from '../zeichnen/formen.js';
 import { drawPickup } from '../zeichnen/muenzen.js';
 import { LANE_W, VIEW_FAR, AISLE_HALF, POWERUPS } from './regeln.js';
 import { STAGES, segmentAt, stageAt } from './welten.js';
@@ -170,7 +170,7 @@ function drawExitSigns() {
     roundRect(ctx, p[0] - w2 / 2, p[1] - h2 / 2, w2, h2, h2 * 0.15);
     ctx.fill();
     ctx.shadowBlur = 0;
-    drawTextOn(ctx, 'EXIT', p[0], p[1] + 1, h2 * 0.68, '#fff');
+    drawSignText(ctx, 'EXIT', p[0], p[1], h2 * 0.46, w2 * 0.84, '#fff');
     ctx.globalAlpha = 1;
   }
 }

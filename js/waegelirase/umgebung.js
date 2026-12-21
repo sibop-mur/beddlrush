@@ -2,7 +2,7 @@
 import { mod, clamp, hash } from '../kern/helfer.js';
 import { toRgb } from '../kern/farben.js';
 import { quality } from '../kern/leinwand.js';
-import { circle, ellipse, roundRect, drawTextOn } from '../zeichnen/formen.js';
+import { circle, ellipse, roundRect, drawSignText } from '../zeichnen/formen.js';
 import { VIEW_FAR, AISLE_HALF, SHELF_H, CEILING_H, SHELF_LEN } from './regeln.js';
 import { STAGES, segmentAt, stageAt } from './welten.js';
 import { camera, project, quad, wallQuad, floorQuad } from './kamera.js';
@@ -355,7 +355,7 @@ export function drawGate(c, s, zr) {
   c.fill();
   c.fillStyle = 'rgba(255,255,255,.9)';
   c.fillRect(A[0] + h * 0.15, A[1] + h * 0.8, w - h * 0.3, h * 0.07);
-  drawTextOn(c, S.n, A[0] + w / 2, A[1] + h * 0.45, Math.min(h * 0.5, (w * 1.6) / Math.max(8, S.n.length)), '#fff');
+  drawSignText(c, S.n, A[0] + w / 2, A[1] + h * 0.42, h * 0.36, w * 0.88, '#fff');
   c.globalAlpha = 1;
 }
 
@@ -397,7 +397,7 @@ export function drawRecordLine(c, d, zr) {
     c.fillStyle = '#ffd23f';
     roundRect(c, A[0], A[1], w2, h, h * 0.25);
     c.fill();
-    drawTextOn(c, `★ REKORD ${d} m`, A[0] + w2 / 2, A[1] + h * 0.52, Math.min(h * 0.55, w2 / 7), '#14213d');
+    drawSignText(c, `★ REKORD ${d} m`, A[0] + w2 / 2, A[1] + h * 0.5, h * 0.42, w2 * 0.88, '#14213d');
   }
   c.globalAlpha = 1;
 }
@@ -428,6 +428,6 @@ export function drawAisleSign(c, name, zr) {
   c.fill();
   c.fillStyle = '#ff8c1a';
   c.fillRect(A[0] + h * 0.12, A[1] + h * 0.78, w - h * 0.24, h * 0.08);
-  drawTextOn(c, name, A[0] + w / 2, A[1] + h * 0.44, Math.min(h * 0.46, (w * 1.6) / Math.max(6, name.length)), '#fff');
+  drawSignText(c, name, A[0] + w / 2, A[1] + h * 0.41, h * 0.36, w * 0.88, '#fff');
   c.globalAlpha = 1;
 }

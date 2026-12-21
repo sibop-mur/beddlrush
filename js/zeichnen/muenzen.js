@@ -1,5 +1,5 @@
 // Rappen und Power-ups (Einheit: 1 = Bandhöhe)
-import { circle, ellipse, poly, roundRect } from './formen.js';
+import { circle, ellipse, poly, roundRect, drawSignText } from './formen.js';
 
 // Rappen je Welt: Farben und kleines Zeichen in der Mitte
 const COIN_STYLES = {
@@ -37,11 +37,7 @@ function coinEmblem(c, em) {
     c.lineTo(0.045, -0.04);
     c.stroke();
   } else if (em === 'pct') {
-    c.font = '900 .15px "Baloo 2",system-ui,sans-serif';
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    c.fillStyle = '#c81d2b';
-    c.fillText('%', 0, 0.01);
+    drawSignText(c, '%', 0, 0, 0.1, 0.16, '#c81d2b');
   } else if (em === 'star') {
     c.fillStyle = '#c81d2b';
     c.beginPath();
@@ -286,12 +282,8 @@ function drawMysteryBox(c, spin) {
   c.fill();
   ellipse(c, 0.08, -0.28, 0.08, 0.05, -0.4);
   c.fill();
-  c.font = '900 .22px "Baloo 2",system-ui,sans-serif';
-  c.textAlign = 'center';
-  c.textBaseline = 'middle';
-  c.fillStyle = '#fff';
-  c.fillText('?', -0.12, 0.06);
-  c.fillText('?', 0.12, 0.06);
+  drawSignText(c, '?', -0.12, 0.05, 0.14, 0.14, '#fff');
+  drawSignText(c, '?', 0.12, 0.05, 0.14, 0.14, '#fff');
   c.restore();
 }
 

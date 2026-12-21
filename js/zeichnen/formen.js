@@ -64,6 +64,30 @@ export function drawTextOn(c, s, x, y, size, col, stroke) {
   c.fillText(s, x, y);
 }
 
+// Beschriftung von Schildern: Die Schrift wird immer gleich gross gesetzt und dann stufenlos verkleinert.
+// So wächst sie beim Näherkommen ruhig mit, bleibt im Schild und sitzt in jedem Browser genau in der Mitte.
+// (x, y) = Mitte, capH = Höhe der Grossbuchstaben, maxW = grösste erlaubte Breite
+const signSizes = new Map();
+document.fonts?.addEventListener?.('loadingdone', () => signSizes.clear());
+
+export function drawSignText(c, s, x, y, capH, maxW, col) {
+  c.save();
+  c.font = '800 100px "Baloo 2",system-ui,sans-serif';
+  c.textAlign = 'center';
+  c.textBaseline = 'alphabetic';
+  let m = signSizes.get(s);
+  if (!m) {
+    m = { w: c.measureText(s).width, cap: c.measureText('H').actualBoundingBoxAscent || 62 };
+    signSizes.set(s, m);
+  }
+  const k = Math.min(capH / m.cap, maxW / m.w);
+  c.translate(x, y + (k * m.cap) / 2);
+  c.scale(k, k);
+  c.fillStyle = col;
+  c.fillText(s, 0, 0);
+  c.restore();
+}
+
 // grünes Sechseck um Figur oder Wägeli, solange der Schutzschild hält
 export function shieldRing(c, x, y, r, t, alpha) {
   c.fillStyle = `rgba(46,204,113,${alpha})`;
