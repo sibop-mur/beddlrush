@@ -16,6 +16,7 @@ import { showNews, closeNews } from './neuigkeiten.js';
 import { showModes, pickMode } from './auswahl.js';
 import { openShop, closeShop, renderShop } from './shopfenster.js';
 import { INFO_WINDOWS, openInfo, closeInfo } from './infofenster.js';
+import { bindDuelWindow, closeDuel } from './duellfenster.js';
 import { shareScore, copyShareText, closeShareWindow } from './teilen.js';
 
 export function pause() {
@@ -143,7 +144,7 @@ function bindDrag() {
 }
 
 // Fenster und Knöpfe über dem Spielfeld
-const OVER_STAGE = '#ov,#modes,#news,#shop,#shareW,#chance,.info,#chHand';
+const OVER_STAGE = '#ov,#modes,#news,#shop,#shareW,#chance,.info,#chHand,#chSay';
 
 // Tippen und Wischen auf dem Spielfeld
 function bindTouch() {
@@ -184,6 +185,7 @@ function bindKeys() {
     shop: { Escape: closeShop },
     shareW: { Escape: closeShareWindow },
     ...Object.fromEntries(INFO_WINDOWS.map(id => [id, { Escape: () => closeInfo(id) }])),
+    duW: { Escape: closeDuel },
     chance: { Escape: giveUp, n: giveUp, Enter: drive, ' ': drive },
   };
   addEventListener('keydown', e => {
@@ -212,6 +214,7 @@ export function bindInput() {
   onTap('chNo', () => endChance(false));
   bindDuel();
   bindChamp();
+  bindDuelWindow();
   bindTouch();
   bindDrag();
   bindKeys();

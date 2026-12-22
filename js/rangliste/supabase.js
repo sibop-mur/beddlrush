@@ -1,21 +1,10 @@
 // Anbindung an Supabase (eigene Website, Zugang in config.js)
 import { load, store, loadJSON, storeJSON } from '../kern/speicher.js';
+import { supabaseAccess } from '../kern/zugang.js';
 import { boards, cleanRow, setRows } from './gemeinsam.js';
 import { renderTop, setView } from './anzeige.js';
 
-const config = window.BEDDL_CONFIG || {};
 const AUTH_KEY = 'beddlrush-auth';
-
-// Geheime Schlüssel gehören nie in den Browser: "sb_secret_…" oder alte JWT mit der Rolle service_role
-function isSecretKey(key) {
-  if (/^sb_secret_|service_role/.test(key)) return true;
-  try {
-    const payload = atob((key.split('.')[1] || '').replace(/-/g, '+').replace(/_/g, '/'));
-    return /"role"\s*:\s*"service_role"/.test(payload);
-  } catch (e) {
-    return false;
-  }
-}
 
 // zufällige Kennung dieses Geräts
 function playerId() {
@@ -173,13 +162,10 @@ function connectBoard(api, board, table, optional) {
 }
 
 export function connectSupabase() {
-  if (!config.supabaseUrl || !config.supabaseKey) return;
-  const key = String(config.supabaseKey).trim();
-  if (isSecretKey(key)) return;
-  const origin = String(config.supabaseUrl)
-    .trim()
-    .replace(/\/+$/, '')
-    .replace(/\/rest\/v1$/, '');
+  const access = supabaseAccess();
+  // Testseite: nur Duelle, keine Einträge in die richtige Rangliste
+  if (!access || window.BEDDL_CONFIG.ohneRangliste) return;
+  const { origin, key } = access;
   const headers = { apikey: key };
   // alte "anon"-Schlüssel (JWT, beginnen mit eyJ) brauchen zusätzlich den Authorization-Header, neue "sb_publishable_"-Schlüssel nicht
   if (/^eyJ/.test(key)) headers.Authorization = 'Bearer ' + key;

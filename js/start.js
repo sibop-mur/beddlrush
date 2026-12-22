@@ -14,6 +14,7 @@ import { champGame } from './chassechampf/spiel.js';
 import { NEWS_VERSION, showNews } from './ui/neuigkeiten.js';
 import { drawModePreviews } from './ui/vorschau.js';
 import { setModeUI, showModes } from './ui/auswahl.js';
+import { openInvite } from './ui/duellfenster.js';
 import { buildPick, setChar } from './ui/figurenwahl.js';
 import { pause, bindInput } from './ui/eingabe.js';
 
@@ -59,7 +60,7 @@ function boot(data) {
   connectBoards();
   if (band.phase === 'menu') {
     showModes();
-    if (load('beddlrush-news') !== NEWS_VERSION) showNews();
+    if (!openInvite() && load('beddlrush-news') !== NEWS_VERSION) showNews();
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => {
         if (!$('modes').hidden) drawModePreviews();

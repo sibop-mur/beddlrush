@@ -413,6 +413,12 @@ export function drawChamp(champ) {
   if (champ.event?.id === 'strom') drawDarkness(champ, v);
   drawSplats(champ, v);
   drawTalk(champ, v);
+  if (champ.hold) {
+    // eigener Wurf ist fast da: Fängt das Gegenüber?
+    const f = champ.f[1];
+    const size = v.s * (1.1 + 0.15 * Math.sin(champ.t * 14));
+    drawTextOn(ctx, '?', v.ox + f.x * v.s, v.gy - (f.y + 1.7) * v.s, size, '#ffd23f', '#14213d');
+  }
   for (const p of champ.texts) {
     ctx.globalAlpha = clamp((1.3 - p.age) * 3, 0, 1);
     const half = p.txt.length * p.size * 0.28;

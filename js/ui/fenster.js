@@ -1,6 +1,7 @@
 // Start-, Pause- und Schlussfenster
 import { $, focusSoon } from '../kern/dom.js';
 import { confetti } from '../kern/effekte.js';
+import { games, mode } from '../kern/zustand.js';
 import { newChars } from '../fortschritt/profil.js';
 import { shopGoal } from '../fortschritt/shop.js';
 import { dailyTasks, renderTasks } from '../fortschritt/aufgaben.js';
@@ -66,6 +67,8 @@ export function showOverlay(t, p, btn, pick, name) {
   $('nameF').hidden = !name;
   // nur am Rundenende, siehe endRound
   $('share').hidden = true;
+  $('duB').hidden = btn === 'Weiter' || !games[mode].canDuel?.();
+  $('duStop').hidden = true;
   showEndRank(-1);
   $('goRow').before($('pick'), $('pickN'));
   $('back').hidden = btn === 'Weiter';

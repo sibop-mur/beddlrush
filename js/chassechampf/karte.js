@@ -76,6 +76,33 @@ export function showFightCard(champ, rematch) {
   $('chCard').hidden = false;
 }
 
+// Duell gegen Freunde: beide Figuren, wer beginnt und was die andere besonders kann
+export function showDuelCard(champ) {
+  const el = $('chLad');
+  el.textContent = '';
+  const { n } = champ.f[1].rival;
+  champ.f.forEach((f, i) => {
+    const li = document.createElement('li');
+    li.className = champ.starter === i ? 'now' : 'duo';
+    const [cv, c] = newCanvas();
+    c.translate(SIZE / 2, SIZE * 0.6);
+    c.scale(SIZE * 0.27, SIZE * 0.27);
+    drawChar(c, f.char, false, f.hat);
+    const small = document.createElement('small');
+    small.textContent = i ? n : 'Du';
+    li.append(cv, small);
+    el.append(li);
+  });
+  const { score, fight } = champ.net;
+  const trait = TRAITS[champ.f[1].char];
+  fill(
+    fight ? `Kampf ${fight + 1} · ${score[0]} : ${score[1]}` : 'Wer zuerst zwei Kämpfe gewinnt',
+    champ.starter ? `${n} beginnt` : 'Du beginnst',
+    `${n} hat ${trait.n}: ${trait.info}`,
+  );
+  $('chCard').hidden = false;
+}
+
 export function showEventCard(ev) {
   $('chLad').textContent = '';
   const li = document.createElement('li');
