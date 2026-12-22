@@ -211,6 +211,9 @@ canvas#c {
   gap: 7px;
   margin: 4px 0 6px;
 }
+#menu + #pick {
+  margin-top: 16px;
+}
 #pickN {
   min-height: 24px;
   margin: 0 0 10px !important;
@@ -328,9 +331,49 @@ canvas#c {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+#goRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
 #share {
-  display: block;
-  margin: 14px auto 0;
+  margin: 0;
+  min-height: 48px;
+  border-radius: 14px;
+}
+#endR {
+  margin: 0 0 14px;
+  padding: 6px 8px 2px;
+  border: 2px solid #ffe0bd;
+  border-radius: 16px;
+  background: #fffaf3;
+  cursor: pointer;
+}
+#endHint {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 800;
+  color: #b85600;
+}
+#endTop li {
+  padding: 1px 6px;
+}
+#endNote {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: #5b6475;
+}
+#endAll {
+  min-height: 30px;
+  border: 0;
+  background: none;
+  color: var(--navy);
+  font:
+    700 14px 'Baloo 2',
+    sans-serif;
+  text-decoration: underline;
+  cursor: pointer;
 }
 .note {
   font-size: 13px;
@@ -494,6 +537,9 @@ ol li canvas {
 #shareW[hidden],
 .info[hidden],
 #pickN[hidden],
+#endR[hidden],
+#endNote:empty,
+#endHint:empty,
 #chance[hidden] {
   display: none;
 }

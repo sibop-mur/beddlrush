@@ -5,7 +5,7 @@ import { newChars } from '../fortschritt/profil.js';
 import { shopGoal } from '../fortschritt/shop.js';
 import { dailyTasks, renderTasks } from '../fortschritt/aufgaben.js';
 import { qualifies, currentBoard } from '../rangliste/gemeinsam.js';
-import { renderTop } from '../rangliste/anzeige.js';
+import { renderTop, showEndRank } from '../rangliste/anzeige.js';
 import { buildPick } from './figurenwahl.js';
 import { shopLabel } from './shopfenster.js';
 import { prepareShare } from './teilen.js';
@@ -44,6 +44,9 @@ export function endRound({ title, text, pts, detail, before = [], goal, record }
   }
   buildPick();
   showOverlay(title, text, 'Nochmal', true, qual);
+  // am Rundenende steht die Rangliste vor den Figuren
+  $('menu').after($('pick'), $('pickN'));
+  showEndRank(pts);
   renderRoundGoals(goal, record);
   prepareShare({ pts, detail, record });
 }
@@ -61,7 +64,10 @@ export function showOverlay(t, p, btn, pick, name) {
   $('go').textContent = btn;
   $('pick').hidden = $('pickN').hidden = !pick;
   $('nameF').hidden = !name;
-  $('share').hidden = true; // nur am Rundenende, siehe endRound
+  // nur am Rundenende, siehe endRound
+  $('share').hidden = true;
+  showEndRank(-1);
+  $('goRow').before($('pick'), $('pickN'));
   $('back').hidden = btn === 'Weiter';
   $('ov').hidden = false;
   const g = currentBoard();
