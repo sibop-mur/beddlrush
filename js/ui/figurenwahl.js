@@ -1,17 +1,18 @@
 // Figur wählen
 import { $ } from '../kern/dom.js';
-import { band } from '../kern/zustand.js';
+import { band, games, mode } from '../kern/zustand.js';
 import { CHARS, isUnlocked } from '../fortschritt/profil.js';
 import { drawCharIcon } from '../zeichnen/figuren.js';
 
-// Zeile unter den Figuren: Name, bei gesperrten auch, wie man sie bekommt
+// Zeile unter den Figuren: Name, bei gesperrten auch, wie man sie bekommt, sonst was sie in diesem Spiel besonders kann
 function showCharName(k) {
   const el = $('pickN');
   const b = document.createElement('b');
   b.textContent = CHARS[k].n;
   el.textContent = '';
   el.append(b);
-  if (!isUnlocked(k)) el.append(': ' + CHARS[k].req);
+  const note = isUnlocked(k) ? games[mode]?.charNote?.(k) : CHARS[k].req;
+  if (note) el.append(': ' + note);
 }
 
 export function buildPick() {

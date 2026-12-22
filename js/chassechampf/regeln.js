@@ -1,4 +1,6 @@
-// Chassechampf: Produkte, Spezialattacken und Gegner
+// Chassechampf: Produkte, Figuren, Spezialattacken und Gegner
+import { randomOf } from '../kern/helfer.js';
+import { withEvent } from './durchsagen.js';
 
 // Welt: 10 breit, Boden bei y = 0, y zeigt nach oben. Zeit in Sekunden.
 export const WORLD_W = 10;
@@ -8,12 +10,15 @@ export const FULL_HP = 100;
 export const TURN_TIME = 10;
 export const BURN_DAMAGE = 10;
 export const HAND_SIZE = 3;
+export const LIVES = 2; // Herzen zu Beginn, jeder dritte Sieg gibt eins dazu
+export const MAX_LIVES = 3;
 
 // dmg = Schaden beim Volltreffer, splash = Umkreis, in dem es noch halb so stark wirkt, wumm = Kraft gegen Kartons und Kisten,
 // speed = Wurftempo, r = Grösse, w = wie oft das Produkt in der Hand auftaucht.
 // Freiwillig: grav (Schwerkraft), bounce (Anzahl Aufpraller), split (teilt sich ganz oben in so viele Teile), spread (Streuung dabei),
 // burst (mehrere Würfe hintereinander), pierce (fliegt durch Kisten), blind (Runden ohne Zielhilfe), burn (Runden mit Nachbrennen),
-// wrap (Gegner setzt aus), wall (baut eine Mauer), heal (heilt, statt zu fliegen), win (Zeit zum Fangen, anteilig)
+// wrap (Gegner setzt aus), wall (baut eine Mauer), heal (heilt, statt zu fliegen), win (Zeit zum Fangen, anteilig),
+// wind (seitlicher Schub)
 export const ITEMS = {
   apfel: {
     n: 'Apfel',
@@ -185,6 +190,48 @@ export const SPECIALS = {
 
 export const kindOf = (id, char) => (id === 'spezial' ? SPECIALS[char] || SPECIALS.nuss : ITEMS[id]);
 
+// Eigenschaft je Figur. Sie gilt auch, wenn der Gegner diese Figur ist.
+export const TRAITS = {
+  nuss: { n: 'Harte Schale', info: 'Der erste Treffer im Kampf macht nur halben Schaden' },
+  mand: { n: 'Flinke Hände', info: 'Hat mehr Zeit zum Fangen' },
+  baum: { n: 'Dicker Schädel', info: 'Jeder Treffer macht etwas weniger Schaden' },
+  zitr: { n: 'Sauer', info: 'Retouren machen viel mehr Schaden' },
+  rueb: { n: 'Gute Augen', info: 'Zielt weiter voraus, Spritzer machen nichts aus' },
+  chri: { n: 'Zwillinge', info: 'Jeder dritte Wurf fliegt gleich zweimal' },
+  brok: { n: 'Gesund', info: 'Erholt sich jede Runde um 3 Energie' },
+  avo: { n: 'Zäher Kern', info: 'Steht einmal pro Kampf mit 10 Energie wieder auf' },
+  zett: { n: 'Treuepunkte', info: 'Lädt die Spezialattacke viel schneller' },
+};
+export const SHELL = 0.5;
+export const SKULL = 0.85;
+export const SOUR = 1.4;
+export const TWIN = 3;
+export const REGROW = 3;
+export const CORE_HP = 10;
+export const loadGain = (char, n) => Math.round(char === 'zett' ? n * 1.5 : n);
+
+// Ablaufdatum: so viele eigene Würfe hält ein Produkt in der Hand. Am letzten Tag trägt es den 50%-Kleber und
+// macht am meisten Schaden, danach platzt es. WC-Papier läuft nie ab.
+export const SHELF_LIFE = [3, 4, 5];
+export const SALE = 1.5;
+export const SPOILED = 10;
+export const MAX_HIT = 60; // mehr verliert man selbst nie auf einmal, auch nicht bei Happy Hour mit 50%-Kleber
+
+// Haltbarkeit für ein neues Produkt; nie dieselbe wie bei einem anderen in der Hand, sonst liefe beides am gleichen Tag ab
+export function freshDays(id, days, choices = SHELF_LIFE) {
+  if (id === 'wc') return Infinity;
+  const taken = Object.values(days);
+  return randomOf(choices.filter(n => !taken.includes(n)));
+}
+
+const saleKind = kind => ({ ...kind, sale: true, dmg: Math.round(kind.dmg * SALE), base: Math.round(kind.dmg * SALE) });
+
+// so wirkt das Produkt in dieser Hand jetzt gerade: mit Ablaufdatum und laufender Durchsage
+export function kindIn(f, id, event) {
+  const kind = kindOf(id, f.char);
+  return withEvent(f.days[id] === 1 ? saleKind(kind) : kind, event);
+}
+
 // Spezialattacke laden: pro Wurf und pro Treffer, voll bei 100
 export const LOAD_THROW = 22;
 export const LOAD_HIT = 14;
@@ -197,15 +244,18 @@ export const GRAB_LOCK = 0.25; // zu früh getippt: so lange sind die Hände zu
 export const RALLY_SHRINK = 0.86;
 export const RETOUR_POINTS = 10;
 
-// Aus dem gefangenen Produkt wird eine Retoure: gleiche Bahn, aber schneller (n = wievielte in diesem Ballwechsel)
-export function retourKind(kind, n) {
+// wie viel Zeit zum Fangen bleibt, anteilig (rally = bisherige Retouren in diesem Ballwechsel)
+export const grabWindow = (char, kind, rally) => (kind.win ?? 1) * (char === 'mand' ? 1.35 : 1) * RALLY_SHRINK ** rally;
+
+// Aus dem gefangenen Produkt wird eine Retoure: schneller und stärker (n = wievielte in diesem Ballwechsel)
+export function retourKind(kind, n, char) {
   const heat = Math.min(2, 1.1 + 0.15 * n);
   return {
     ...kind,
-    dmg: Math.round((kind.base ?? kind.dmg) * (1 + 0.25 * n)),
+    dmg: Math.round((kind.base ?? kind.dmg) * (1 + 0.25 * n) * (char === 'zitr' ? SOUR : 1)),
     base: kind.base ?? kind.dmg,
     speed: heat,
-    grav: heat * heat,
+    grav: heat * heat * (kind.light ?? 1),
     bounce: 0,
     split: 0,
     burst: 0,
@@ -234,25 +284,37 @@ export const xxlKind = kind => ({
 
 // Gegner: hp = Energie, aim = Streuung beim Zielen (Winkel in Grad, Kraft anteilig), smart = wie oft er das beste Produkt wählt,
 // grab = wie oft er fängt [gut, perfekt], rally = wie oft er eine Retoure zurückgibt, slow = Zeitlupe, wenn sein Wurf ankommt.
+// hop = wie oft er nach einer Runde den Platz wechselt.
 // Freiwillig: belt/roll = Kassenband läuft/Gegner rollt herum: [Weite, Tempo], note = Hinweis zu Beginn
 const RIVALS = [
-  { n: 'Lehrling', hat: 'cap', hp: 90, aim: [8, 0.11], smart: 0.2, grab: [0.05, 0.05], rally: 0.3, slow: 0.42 },
+  {
+    n: 'Lehrling',
+    hat: 'cap',
+    hp: 75,
+    aim: [8, 0.11],
+    smart: 0.2,
+    grab: [0.05, 0.05],
+    rally: 0.3,
+    slow: 0.42,
+    hop: 0.6,
+  },
   {
     n: 'Filialleiter',
     hat: 'koch',
-    hp: 110,
+    hp: 90,
     aim: [5, 0.07],
     smart: 0.6,
     grab: [0.1, 0.1],
     rally: 0.5,
     slow: 0.55,
+    hop: 0.9,
     belt: [0.42, 1.3],
-    note: 'Achtung, das Kassenband läuft!',
+    note: 'Das Kassenband läuft!',
   },
   {
     n: 'Chef',
     hat: 'krone',
-    hp: 120,
+    hp: 100,
     aim: [3.2, 0.045],
     smart: 0.9,
     grab: [0.14, 0.16],
@@ -260,23 +322,25 @@ const RIVALS = [
     slow: 0.68,
     belt: [0.42, 1.7],
     roll: [0.45, 1.3],
-    note: 'Achtung, der Chef rollt herum!',
+    note: 'Der Chef rollt herum!',
   },
 ];
+
+export const RIVAL_COUNT = RIVALS.length;
 
 // ab dem vierten Kampf kommen Konzernchefs, jeder ist etwas besser und hat mehr Energie
 export function rivalAt(wins) {
   if (wins < RIVALS.length) return RIVALS[wins];
   const k = wins - RIVALS.length + 1;
-  const f = Math.max(0.35, 0.88 ** k);
+  const f = Math.max(0.3, 0.8 ** k);
   return {
     ...RIVALS[2],
     n: `Konzernchef ${k}`,
-    hp: 120 + 10 * k,
+    hp: 100 + 15 * k,
     aim: [3.2 * f, 0.045 * f],
     smart: 1,
-    grab: [0.15, Math.min(0.35, 0.17 + 0.03 * k)],
-    rally: Math.min(0.85, 0.6 + 0.05 * k),
+    grab: [0.15, Math.min(0.42, 0.17 + 0.06 * k)],
+    rally: Math.min(0.88, 0.62 + 0.08 * k),
     slow: Math.min(0.95, 0.68 + 0.06 * k),
     roll: [0.45, 1.3 + 0.15 * k],
     note: '',

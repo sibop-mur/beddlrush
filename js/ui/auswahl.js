@@ -6,6 +6,7 @@ import { clearLastEntry } from '../rangliste/geraet.js';
 import { drawModePreviews } from './vorschau.js';
 import { showOverlay } from './fenster.js';
 import { renderHelp } from './infofenster.js';
+import { buildPick } from './figurenwahl.js';
 
 export function setModeUI() {
   const g = games[mode];
@@ -33,5 +34,6 @@ export function pickMode(m) {
   $('duel').hidden = $('champ').hidden = true;
   clearLastEntry();
   g.reset();
+  buildPick();
   showOverlay(g.name, g.intro, "Los geht's", true, false);
 }

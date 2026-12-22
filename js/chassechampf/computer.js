@@ -1,10 +1,10 @@
 // Chassechampf: So denkt der Computergegner
 import { randomOf } from '../kern/helfer.js';
-import { kindOf } from './regeln.js';
+import { SPOILED, kindOf, kindIn, grabWindow } from './regeln.js';
 import { predict, slingAt } from './physik.js';
 
 const DEG = Math.PI / 180;
-export const THINK_TIME = 1.5;
+export const THINK_TIME = 1.2;
 // ungefähr normalverteilt, meistens zwischen -1 und 1
 const wobble = () => (Math.random() + Math.random() + Math.random() - 1.5) * 1.15;
 
@@ -40,7 +40,8 @@ const wallNear = (me, blocks) => blocks.some(b => b.kind === 'wc' && Math.abs(b.
 // gibt { id, angle, power } zurück; misses = Würfe ohne Treffer, danach zielt er besser
 export function planThrow(champ, by) {
   const me = champ.f[by];
-  const { aim, smart } = me.rival;
+  const { smart } = me.rival;
+  const aim = me.rival.aim.map(a => (me.char === 'rueb' ? a * 0.8 : a) * (champ.event?.id === 'strom' ? 1.6 : 1));
   const special = kindOf('spezial', me.char);
   if (me.load >= 100 && special.heal && me.hp <= me.max - special.heal) {
     return { id: 'spezial', angle: 1.2, power: 0.6 };
@@ -51,9 +52,12 @@ export function planThrow(champ, by) {
   const ids = me.hand.filter(id => id !== 'wc');
   if (me.load >= 100 && !special.heal) ids.push('spezial');
   const plans = ids.map(id => {
-    const kind = kindOf(id, me.char);
+    const kind = kindIn(me, id, champ.event);
     const t = bestThrow(champ, kind, by, slingAt(me, by), by ? THINK_TIME : 0);
-    return { id, ...t, worth: t.dmg * (kind.split || kind.burst || 1) + (kind.burn ? 10 : 0) + (kind.blind || 0) * 8 };
+    // läuft heute ab: lieber werfen, als es platzen zu lassen
+    const last = me.days[id] === 1 ? SPOILED : 0;
+    const extra = (kind.burn ? 10 : 0) + (kind.blind || 0) * 8 + last;
+    return { id, ...t, worth: t.dmg * (kind.split || kind.burst || 1) + extra };
   });
   const best = plans.reduce((x, y) => (y.worth > x.worth ? y : x));
   const plan = Math.random() < smart ? best : randomOf(plans);
@@ -63,7 +67,7 @@ export function planThrow(champ, by) {
 // Fängt der Computer? Gibt 'perfekt', 'gut' oder '' zurück. rally = bisherige Retouren in diesem Ballwechsel
 export function decideGrab(f, shot, rally) {
   if (f.blind || f.wrap) return '';
-  const win = shot.kind.win ?? 1;
+  const win = grabWindow(f.char, shot.kind, 0);
   const [good, perfect] = f.rival.grab;
   const p = (rally ? f.rival.rally * 0.9 ** (rally - 1) : perfect) * win;
   const r = Math.random();

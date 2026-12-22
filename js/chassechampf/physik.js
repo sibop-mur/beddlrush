@@ -57,6 +57,7 @@ function touchBox(s, b, shift = 0) {
 // einen Zeitschritt weiterfliegen; gibt den Aufprall zurück oder null (belt = Verschiebung der Kisten auf dem Band)
 export function advance(s, foe, blocks, belt = 0) {
   s.vy -= GRAVITY * (s.kind.grav ?? 1) * STEP;
+  s.vx += (s.kind.wind || 0) * STEP;
   s.x += s.vx * STEP;
   s.y += s.vy * STEP;
   s.age += STEP;
@@ -139,6 +140,18 @@ export function settle(blocks, dt) {
     }
   }
   return moving;
+}
+
+// freier Platz, an den eine Figur hüpfen kann: nicht zu nah am alten, nicht in einer Mauer. Findet sich keiner, bleibt sie stehen.
+export function freeSpot(f, by, blocks) {
+  const [lo, hi] = !by ? [1, 2] : f.rival.roll ? [8.3, 8.6] : [7.9, 9];
+  const margin = f.r + 0.45 + (f.rival?.roll?.[0] || 0);
+  for (let k = 0; k < 12; k++) {
+    const x = lo + Math.random() * (hi - lo);
+    if (Math.abs(x - f.home) < (hi - lo) * 0.35) continue;
+    if (!blocks.some(b => !b.belt && Math.abs(b.x - x) < margin)) return x;
+  }
+  return f.home;
 }
 
 // Mauer aus WC-Papier dort, wo die Rolle gelandet ist

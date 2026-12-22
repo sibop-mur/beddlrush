@@ -4,9 +4,10 @@ import { hash, clamp } from '../kern/helfer.js';
 import { shakeCanvas, drawConfetti, drawBanner } from '../kern/effekte.js';
 import { circle, ellipse, roundRect, drawTextOn, drawSignText } from '../zeichnen/formen.js';
 import { drawChar } from '../zeichnen/figuren.js';
-import { kindOf, COUPONS, COUPON_R, GRAB_PERFECT, GRAB_GOOD, RALLY_SHRINK } from './regeln.js';
+import { kindOf, kindIn, grabWindow, COUPONS, COUPON_R, GRAB_PERFECT, GRAB_GOOD } from './regeln.js';
 import { STEP, slingAt, beltAt, rollAt, newShot, advance } from './physik.js';
 import { drawWare } from './ware.js';
+import { drawDarkness, drawWind, drawWetFloor, drawFeathers } from './stimmung.js';
 import { viewOf, drawStage, drawCounter, drawBlock, drawCart, drawTrolley } from './buehne.js';
 
 // welches Bild gehört zum Geschoss?
@@ -16,8 +17,9 @@ const CHAR_SIZE = 0.78;
 
 function drawSling(c, champ, by) {
   const f = champ.f[by];
-  if (f.dx || champ.phase === 'ko' || champ.phase === 'over') return;
+  if (champ.phase === 'ko' || champ.phase === 'over') return;
   const p = slingAt(f, by);
+  p.x += f.dx;
   const dir = by ? -1 : 1;
   c.fillStyle = 'rgba(20,33,61,.18)';
   ellipse(c, p.x, 0.04, 0.3, 0.08);
@@ -63,8 +65,12 @@ function drawFighter(c, champ, by) {
   const ko = champ.phase === 'ko' && f.hp <= 0;
   const t = champ.t;
   let x = f.x + f.dx;
-  let y = f.y + Math.abs(Math.sin(f.dx * 2.4)) * 0.35;
-  let turn = 0;
+  // hereinkommen in kleinen Hüpfern, den Platz wechseln mit einem Sprung
+  let y = f.y + (f.leap ? Math.sin((Math.PI * Math.abs(f.dx)) / f.leap) * 0.8 : Math.abs(Math.sin(f.dx * 2.4)) * 0.35);
+  const dir = by ? -1 : 1;
+  const aiming = champ.turn === by && (champ.phase === 'aim' || champ.phase === 'denkt') && champ.pull;
+  // beim Spannen zurücklehnen, beim Werfen nach vorn schnellen
+  let turn = dir * (aiming ? -0.26 * champ.pull.power : Math.sin((f.swing / 0.3) * Math.PI) * 0.35);
   const k = champ.ko;
   const cartX = ko ? cartAt(f, k) : 0;
   if (ko) {
@@ -84,7 +90,10 @@ function drawFighter(c, champ, by) {
   c.save();
   c.translate(x, -y);
   c.rotate(turn);
-  const squash = 1 + Math.sin(t * 3 + by * 2) * 0.018;
+  // atmen, vor einem Aufprall ducken, wenig Energie = schneller Atem
+  const weak = !ko && f.hp <= f.max * 0.3;
+  const duck = !by && champ.phase === 'flug' && champ.near < 0.42 ? 0.07 : 0;
+  const squash = 1 + duck + Math.sin(t * (weak ? 9 : 3) + by * 2) * (weak ? 0.035 : 0.018);
   c.scale(CHAR_SIZE / squash, CHAR_SIZE * squash);
   drawChar(c, f.char, f.hurt > 0 || f.hp <= 0, f.hat);
   if (f.wrap) {
@@ -136,6 +145,7 @@ function drawFighter(c, champ, by) {
   }
   c.restore();
   if (ko) drawCart(c, cartX, true, k * 9);
+  else if (weak) drawSweat(c, x, -y, t);
   if (f.guarantee) {
     c.fillStyle = 'rgba(58,134,255,.2)';
     circle(c, x, -y, 1.12);
@@ -144,6 +154,19 @@ function drawFighter(c, champ, by) {
     c.stroke();
   }
   if (f.bag > 0) drawBag(c, x + (by ? -0.55 : 0.55), -y - 0.95, f.bag);
+}
+
+// Schweisstropfen bei wenig Energie
+function drawSweat(c, x, y, t) {
+  c.fillStyle = '#6fc3ff';
+  for (let k = 0; k < 3; k++) {
+    const p = (t * 1.3 + k / 3) % 1;
+    const side = k % 2 ? 1 : -1;
+    c.globalAlpha = 1 - p;
+    ellipse(c, x + side * (0.55 + p * 0.45), y - 0.75 - Math.sin(p * Math.PI) * 0.3, 0.07, 0.11);
+    c.fill();
+  }
+  c.globalAlpha = 1;
 }
 
 // Einkaufstasche, mit der gefangen wird
@@ -169,8 +192,7 @@ function drawBag(c, x, y, t) {
 function drawGrabRing(c, champ) {
   const f = champ.f[0];
   if (champ.phase !== 'flug' || champ.near > 0.42 || f.blind || f.wrap) return;
-  const win =
-    RALLY_SHRINK ** champ.rally * Math.min(1, ...champ.shots.filter(s => s.by === 1).map(s => s.kind.win ?? 1));
+  const win = Math.min(...champ.shots.filter(s => s.by === 1).map(s => grabWindow(f.char, s.kind, champ.rally)));
   const R = t => 0.95 + t * 4.5;
   const zone = (from, to, col) => {
     c.strokeStyle = col;
@@ -205,15 +227,16 @@ function drawAim(c, champ) {
   c.fillStyle = 'rgba(20,33,61,.28)';
   for (const [x, y] of champ.last) circle(c, x, -y, 0.055);
   if (!p || f.blind) return;
-  const kind = kindOf(champ.sel, f.char);
+  const kind = kindIn(f, champ.sel, champ.event);
   const s = newShot(kind, 0, slingAt(f, 0), p.angle, p.power);
   const col = p.power > 0.85 ? '#e63946' : p.power > 0.5 ? '#ff8c1a' : '#2fb36d';
   const foe = { ...champ.f[1] };
-  for (let k = 1; k <= 78; k++) {
+  const far = champ.event?.id === 'strom' ? 36 : f.char === 'rueb' ? 117 : 78;
+  for (let k = 1; k <= far; k++) {
     foe.x = rollAt(champ, k * STEP);
     if (advance(s, foe, champ.blocks, beltAt(champ, k * STEP))) break;
     if (k % 9) continue;
-    const r = 0.13 - k * 0.0009;
+    const r = 0.13 - (k * 0.07) / far;
     c.fillStyle = '#fff';
     circle(c, s.x, -s.y, r + 0.045);
     c.fillStyle = col;
@@ -274,6 +297,53 @@ function drawHeat(c, s) {
   c.globalAlpha = 1;
 }
 
+// 50%-Kleber auf Produkten, die heute ablaufen
+function drawSticker(c, x, y, r) {
+  c.fillStyle = '#fff';
+  circle(c, x, y, r * 1.15);
+  c.fillStyle = '#ff6a00';
+  circle(c, x, y, r);
+  c.save();
+  c.translate(x, y);
+  c.scale(0.01, 0.01);
+  drawSignText(c, '50%', 0, 0, r * 62, r * 160, '#ffffff');
+  c.restore();
+}
+
+// Sprechblasen, gut lesbar in Pixeln und immer ganz im Bild
+function drawTalk(champ, v) {
+  champ.f.forEach((f, by) => {
+    if (!f.talk || f.talk.age < 0) return;
+    const { txt, age } = f.talk;
+    const size = clamp(v.s * 0.42, 14, 20);
+    ctx.font = `800 ${size}px "Baloo 2",system-ui,sans-serif`;
+    const half = ctx.measureText(txt).width / 2 + size * 0.6;
+    const hx = v.ox + (f.x + f.dx) * v.s;
+    const x = clamp(hx + (by ? -0.5 : 0.5) * v.s, half + 4, W - half - 4);
+    const y = v.gy - (f.y + 1.95) * v.s;
+    const pop = Math.min(1, age * 8);
+    ctx.save();
+    ctx.translate(hx, y + size * 1.5);
+    ctx.scale(pop, pop);
+    ctx.translate(-hx, -y - size * 1.5);
+    ctx.globalAlpha = clamp((1.3 - age) * 5, 0, 1);
+    ctx.fillStyle = '#14213d';
+    roundRect(ctx, x - half - 2, y - size * 0.85 - 2, half * 2 + 4, size * 1.7 + 4, size * 0.8);
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    roundRect(ctx, x - half, y - size * 0.85, half * 2, size * 1.7, size * 0.7);
+    ctx.fill();
+    const tip = clamp(hx, x - half + size, x + half - size);
+    ctx.beginPath();
+    ctx.moveTo(tip - size * 0.35, y + size * 0.8);
+    ctx.lineTo(tip + size * 0.35, y + size * 0.8);
+    ctx.lineTo(hx, y + size * 1.45);
+    ctx.fill();
+    drawTextOn(ctx, txt, x, y + size * 0.08, size, '#14213d');
+    ctx.restore();
+  });
+}
+
 // Gutscheine als schwebende Zackenschilder (in Pixeln, damit die Schrift scharf ist)
 function drawCoupons(champ, v) {
   for (const o of champ.coupons) {
@@ -305,6 +375,9 @@ export function drawWorld(c, champ, v) {
   c.translate(v.ox, v.gy);
   c.scale(v.s, v.s);
   const belt = beltAt(champ);
+  const event = champ.event?.id;
+  if (event === 'nass') drawWetFloor(c, champ);
+  if (event === 'leicht') drawFeathers(c, champ);
   drawCounter(c, belt);
   for (const b of champ.blocks) drawBlock(c, b, b.belt ? belt : 0);
   if (champ.phase === 'aim') drawAim(c, champ);
@@ -324,7 +397,9 @@ export function drawWorld(c, champ, v) {
       s.r * (long ? 1.2 : 1.1),
       long ? Math.atan2(-s.vy, s.vx) : s.age * 7 * Math.sign(s.vx),
     );
+    if (s.kind.sale) drawSticker(c, s.x + s.r * 0.6, -s.y - s.r * 0.6, 0.27);
   }
+  if (event === 'wind') drawWind(c, champ);
   drawFx(c, champ);
   c.restore();
 }
@@ -335,7 +410,9 @@ export function drawChamp(champ) {
   drawStage(ctx, W, H, v, dpr);
   drawCoupons(champ, v);
   drawWorld(ctx, champ, v);
+  if (champ.event?.id === 'strom') drawDarkness(champ, v);
   drawSplats(champ, v);
+  drawTalk(champ, v);
   for (const p of champ.texts) {
     ctx.globalAlpha = clamp((1.3 - p.age) * 3, 0, 1);
     const half = p.txt.length * p.size * 0.28;

@@ -14,12 +14,26 @@ import {
   TURN_TIME,
   BURN_DAMAGE,
   HAND_SIZE,
+  LIVES,
+  MAX_LIVES,
+  RIVAL_COUNT,
+  TRAITS,
+  SHELL,
+  SKULL,
+  TWIN,
+  REGROW,
+  CORE_HP,
+  SPOILED,
+  MAX_HIT,
+  loadGain,
+  freshDays,
+  kindIn,
+  grabWindow,
   LOAD_THROW,
   LOAD_HIT,
   GRAB_PERFECT,
   GRAB_GOOD,
   GRAB_LOCK,
-  RALLY_SHRINK,
   RETOUR_POINTS,
   COUPONS,
   COUPON_R,
@@ -45,16 +59,30 @@ import {
   smash,
   settle,
   wallAt,
+  freeSpot,
   timeToGrab,
 } from './physik.js';
+import { EVENTS, chipOf, nextEvent } from './durchsagen.js';
+import { showFightCard, showEventCard, hideCard } from './karte.js';
 import { THINK_TIME, planThrow, decideGrab, aimRetour } from './computer.js';
 import { viewOf } from './buehne.js';
 import { drawChamp, wareOf } from './bild.js';
 import { drawWare } from './ware.js';
 
-const LIVE = ['start', 'aim', 'denkt', 'flug', 'ruhe', 'ko'];
+const LIVE = ['start', 'durchsage', 'aim', 'denkt', 'flug', 'ruhe', 'ko'];
 const MIN_POWER = 0.12;
 const KO_TIME = 2.4;
+const CARD_TIME = 2.6;
+const EVENT_TIME = 2.1;
+const REMATCH_HP = 0.6;
+
+// kurze Sprüche, wer = was gerade passiert ist
+const LINES = {
+  autsch: ['Aua!', 'Autsch!', 'Hee!', 'Oha!', 'Spinnsch?'],
+  treffer: ['Dä sitzt!', 'Zack!', 'Bitte sehr!', 'Ha!', 'Macht 5 Franken!'],
+  daneben: ['Knapp!', 'Hoppla!', 'Daneben!', 'Mist!'],
+  gefangen: ['Merci!', 'Danke!', 'Hab ich!'],
+};
 
 // zufälliges Produkt, das noch nicht in der Hand ist
 function drawItemFor(hand, not) {
@@ -69,7 +97,12 @@ function drawItemFor(hand, not) {
 
 function newFighter(by, char, hp, hat, rival = null) {
   const hand = [];
-  while (hand.length < HAND_SIZE) hand.push(drawItemFor(hand));
+  const days = {}; // Ablaufdatum: Produkt -> so viele eigene Würfe hält es noch
+  while (hand.length < HAND_SIZE) {
+    const id = drawItemFor(hand);
+    hand.push(id);
+    days[id] = freshDays(id, days, [2, 3, 4]);
+  }
   return {
     char,
     hat,
@@ -80,8 +113,10 @@ function newFighter(by, char, hp, hat, rival = null) {
     home: by ? 8.7 : 1.2,
     y: rival?.roll ? 1.1 : 0.86, // auf dem Rolli steht man höher
     r: 0.76,
-    dx: 0,
+    dx: 0, // Abstand zum Platz, solange die Figur dorthin hüpft
+    leap: 0, // Weite dieses Hüpfers
     hand,
+    days,
     load: 0,
     burn: 0,
     blind: 0,
@@ -91,6 +126,11 @@ function newFighter(by, char, hp, hat, rival = null) {
     bag: 0, // Einkaufstasche zum Fangen gerade ausgestreckt
     lock: 0,
     misses: 0,
+    thrown: 0,
+    shell: char === 'nuss', // harte Schale noch ganz
+    core: char === 'avo', // zäher Kern noch nicht gebraucht
+    swing: 0, // wirft gerade
+    talk: null, // Sprechblase: { txt, age }
     hurt: 0,
     hop: 0,
   };
@@ -118,13 +158,19 @@ function newBlocks() {
   return blocks;
 }
 
-function newRival(wins) {
+// Figuren der ersten Gegner auslosen, alle verschieden; danach kommt jedes Mal irgendeine
+function newCast() {
+  const free = Object.keys(CHARS).filter(k => k !== band.char);
+  return Array.from({ length: RIVAL_COUNT + 1 }, () => free.splice(Math.floor(Math.random() * free.length), 1)[0]);
+}
+
+function newRival(wins, cast) {
   const r = rivalAt(wins);
-  const char = randomOf(Object.keys(CHARS).filter(k => k !== band.char));
-  return newFighter(1, char, r.hp, r.hat, r);
+  return newFighter(1, cast[Math.min(wins, RIVAL_COUNT)], r.hp, r.hat, r);
 }
 
 export function newChampState() {
+  const cast = newCast();
   return {
     phase: 'menu',
     prev: '',
@@ -135,7 +181,9 @@ export function newChampState() {
     wins: 0,
     pts: 0,
     coins: 0,
-    f: [newFighter(0, band.char, FULL_HP, profile.hat), newRival(0)],
+    lives: LIVES,
+    cast, // Figuren der Gegner auf der Leiter
+    f: [newFighter(0, band.char, FULL_HP, profile.hat), newRival(0, cast)],
     blocks: newBlocks(),
     shots: [],
     queue: [], // weitere Würfe derselben Attacke: { at: Zeit, shot }
@@ -156,6 +204,9 @@ export function newChampState() {
     beltT: 0,
     rollT: 0,
     coupons: [],
+    event: null, // laufende Durchsage: { id, dir }
+    events: [], // Durchsagen, die noch nicht dran waren
+    quiet: 0, // Runden seit der letzten Durchsage
     last: [], // Spur des letzten eigenen Wurfs
     fx: [],
     texts: [],
@@ -174,19 +225,28 @@ function champHud() {
   champ.f.forEach((f, i) => {
     const el = $(i ? 'chR' : 'chL');
     el.querySelector('b').textContent = f.rival ? f.rival.n : 'Du';
+    if (!i) {
+      const hearts = el.querySelector('em');
+      hearts.textContent = '♥'.repeat(champ.lives);
+      hearts.setAttribute('aria-label', `${champ.lives} Leben`);
+    }
     el.querySelector('span').textContent = Math.max(0, f.hp);
     const bar = el.querySelector('i');
     bar.style.width = (100 * Math.max(0, f.hp)) / f.max + '%';
     bar.className = f.hp <= f.max * 0.3 ? 'low' : '';
     el.classList.toggle('on', champ.turn === i && champ.phase !== 'start');
   });
+  $('chEv').textContent = champ.phase === 'durchsage' ? '' : chipOf(champ.event);
   renderHand();
 }
+
+// Schild am Produkt: wie lange es noch hält
+const dayLabel = d => (d === Infinity ? 'ewig' : d > 1 ? `${d} Tage` : d === 1 ? 'Heute!' : 'Pfui!');
 
 function renderHand() {
   const f = champ.f[0];
   const mine = champ.phase === 'aim';
-  const key = [f.hand, f.char, champ.sel, f.load, mine, champ.phase, champ.learn].join();
+  const key = [f.hand, Object.values(f.days), f.char, champ.sel, f.load, mine, champ.phase, champ.learn].join();
   if (key === handKey) return;
   handKey = key;
   $('chHand').classList.toggle('off', !mine);
@@ -196,7 +256,15 @@ function renderHand() {
     const full = id !== 'spezial' || f.load >= 100;
     b.disabled = !mine || !full;
     b.setAttribute('aria-pressed', mine && champ.sel === id);
-    b.setAttribute('aria-label', full ? `${kind.n}: ${kind.info}` : `${kind.n}, lädt noch: ${f.load} Prozent`);
+    const days = f.days[id];
+    const until = days ? `, hält noch: ${dayLabel(days)}` : '';
+    b.setAttribute('aria-label', full ? `${kind.n}${until}: ${kind.info}` : `${kind.n}, lädt noch: ${f.load} Prozent`);
+    if (id !== 'spezial') {
+      const tag = b.querySelector('em');
+      tag.textContent = dayLabel(days);
+      tag.className = days === 1 ? 'last' : days < 1 ? 'bad' : '';
+      b.classList.toggle('sale', days === 1);
+    }
     b.querySelector('span').textContent = kind.n;
     const art = wareOf(id, f.char);
     if (b.dataset.art !== art) {
@@ -211,8 +279,8 @@ function renderHand() {
   });
   const el = $('chInfo');
   if (mine && champ.learn) el.textContent = 'Irgendwo zurückziehen, zielen, loslassen!';
+  else if (mine && f.days[champ.sel] === 1) el.textContent = 'Läuft heute ab: jetzt mit viel mehr Schaden!';
   else if (mine) el.textContent = kindOf(champ.sel, f.char).info;
-  else if (champ.phase === 'start') el.textContent = champ.f[1].rival.note || '';
   else if (champ.phase === 'denkt') el.textContent = `${champ.f[1].rival.n} zielt …`;
   else if (champ.phase === 'flug' && champ.turn === 1) el.textContent = 'Tipp im richtigen Moment zum Fangen!';
   else el.textContent = '';
@@ -228,6 +296,15 @@ function renderTimer() {
 
 function say(txt, f, col, big) {
   champ.texts.push({ txt, x: f.x, y: 2.3 + champ.texts.length * 0.35, col, size: big ? 30 : 22, age: 0 });
+}
+
+// Sprechblase, nicht jedes Mal und erst, wenn die Schadenszahl weg ist
+function talk(f, what, chance = 0.5) {
+  if (Math.random() < chance) f.talk = { txt: randomOf(LINES[what]), age: -0.65 };
+}
+
+function loadUp(f, n) {
+  f.load = Math.min(100, f.load + loadGain(f.char, n));
 }
 
 function sparks(x, y, col, n, speed, box) {
@@ -315,7 +392,7 @@ function grab() {
   const times = coming.map(s => timeToGrab(champ, s));
   const t = Math.min(...times);
   const s = coming[times.indexOf(t)];
-  const win = (s.kind.win ?? 1) * RALLY_SHRINK ** champ.rally;
+  const win = grabWindow(f.char, s.kind, champ.rally);
   if (t <= GRAB_PERFECT * win) caught(s, true);
   else if (t <= GRAB_GOOD * win) caught(s, false);
   else {
@@ -332,10 +409,11 @@ function caught(s, perfect) {
   champ.shots = champ.shots.filter(o => o !== s);
   f.bag = 0.3;
   f.hop = 0.25;
-  f.load = Math.min(100, f.load + LOAD_HIT);
+  loadUp(f, LOAD_HIT);
   if (!perfect) {
     say('Gefangen!', f, '#ffffff');
     thud(1200, 0.12, 0.09);
+    talk(f, 'gefangen');
     // nur knapp erwischt: Chili brennt trotzdem, Joghurt und Zitrone spritzen
     if (s.kind.burn) f.burn = 1;
     if (s.kind.blind) blindness(f, 1, s.kind.col);
@@ -349,7 +427,7 @@ function caught(s, perfect) {
     champ.retours++;
     champ.pts += RETOUR_POINTS * n;
   }
-  const kind = retourKind(s.kind, n);
+  const kind = retourKind(s.kind, n, f.char);
   const from = { x: f.x + (by ? -0.3 : 0.3), y: f.y + 1.1 };
   const { angle, power } = aimRetour(champ, kind, by, from);
   champ.shots.push({ ...newShot(kind, by, from, angle, power), r: s.r, art: s.art, split: true, retour: n });
@@ -374,24 +452,35 @@ function rivalGrab(s) {
 }
 
 function blindness(f, n, col) {
+  if (f.char === 'rueb') {
+    say(TRAITS.rueb.n + '!', f, '#ffffff');
+    return;
+  }
   f.blind = Math.max(f.blind, n);
   f.blindCol = col;
 }
 
 // ---------- Kampf ----------
 
-function startFight() {
+function startFight(rematch) {
   champ.phase = 'start';
-  champ.wait = 1.7;
+  champ.wait = CARD_TIME;
   champ.turn = 0;
   champ.pull = champ.drag = champ.plan = null;
   champ.last = [];
   champ.f[1].dx = 4.5;
+  champ.event = null;
+  champ.quiet = champ.wins ? 1 : 0; // im ersten Kampf kommt die erste Durchsage etwas später
   champ.beltT = champ.rollT = 0;
   champ.coupons = [];
-  showBanner(champ.f[1].rival.n + '!');
+  showFightCard(champ, rematch);
   arpeggio([392, 523, 659], 110, 0.05);
   champHud();
+}
+
+// Karte antippen überspringt sie
+function skipCard() {
+  if (champ.wait > 0.05) champ.wait = 0.05;
 }
 
 function startChamp() {
@@ -405,8 +494,81 @@ function startChamp() {
   startFight();
 }
 
-function beginTurn() {
+// Durchsage: ab jetzt gilt für diese Runde eine andere Regel
+function announce(ev) {
+  champ.event = ev;
+  champ.quiet = 0;
+  champ.phase = 'durchsage';
+  champ.wait = EVENT_TIME;
   champ.pull = champ.drag = null;
+  showEventCard(ev);
+  arpeggio([659, 523, 784], 240, 0.08);
+  if (ev.id === 'umtausch') {
+    const [a, b] = champ.f;
+    [a.hand, b.hand] = [b.hand, a.hand];
+    [a.days, b.days] = [b.days, a.days];
+  }
+  if (ev.id === 'lieferung') {
+    const walls = champ.blocks.filter(b => !b.belt);
+    champ.blocks = [...walls, ...newBlocks().map(b => ({ ...b, y: b.y + 6 }))];
+  }
+  champHud();
+}
+
+// Abgelaufene Produkte platzen in der Hand. Das tut weh, wirft aber niemanden um.
+function spoil(f) {
+  for (const id of f.hand.filter(k => f.days[k] < 1)) {
+    const lost = Math.min(SPOILED, Math.max(0, f.hp - 1));
+    f.hp -= lost;
+    f.hurt = 0.6;
+    say(`${ITEMS[id].n} abgelaufen! -${lost}`, f, '#c8f07a', true);
+    sparks(f.x, 1.3, '#8fae3a', 24, 3.5);
+    thud(320, 0.2);
+    beep(160, 0.3, 'sawtooth', 0.05, 70);
+    if (f === champ.f[0]) buzz(60);
+    replaceItem(f, id);
+  }
+}
+
+// neues Produkt anstelle des alten in die Hand nehmen
+function replaceItem(f, id) {
+  const fresh = drawItemFor(f.hand, id);
+  f.hand[f.hand.indexOf(id)] = fresh;
+  delete f.days[id];
+  f.days[fresh] = freshDays(fresh, f.days);
+}
+
+function moveTo(f, x) {
+  f.dx = f.x - x;
+  f.leap = Math.abs(f.dx);
+  f.x = f.home = x;
+}
+
+// neue Runde: alte Durchsage ist vorbei, der Gegner wechselt vielleicht den Platz
+function newRound() {
+  champ.event = null;
+  champ.quiet++;
+  const foe = champ.f[1];
+  if (Math.random() < (foe.rival.hop || 0)) moveTo(foe, freeSpot(foe, 1, champ.blocks));
+}
+
+function beginTurn() {
+  hideCard();
+  champ.pull = champ.drag = null;
+  if (champ.turn === 0 && !champ.event) {
+    const ev = nextEvent(champ.events, champ.quiet);
+    if (ev) {
+      announce(ev);
+      return;
+    }
+  }
+  const f = champ.f[champ.turn];
+  spoil(f);
+  if (f.char === 'brok' && f.hp < f.max) {
+    const plus = Math.min(REGROW, f.max - f.hp);
+    f.hp += plus;
+    say('+' + plus, f, '#8dea6c');
+  }
   if (champ.turn === 0) {
     champ.phase = 'aim';
     champ.tl = TURN_TIME;
@@ -427,6 +589,7 @@ function nextTurn() {
   prev.wrap = false;
   prev.blind = Math.max(0, prev.blind - 1);
   champ.turn = 1 - champ.turn;
+  if (champ.turn === 0) newRound();
   const f = champ.f[champ.turn];
   if (f.burn) {
     f.burn--;
@@ -456,6 +619,13 @@ function hurt(by, dmg, direct) {
     beep(700, 0.2, 'sine', 0.08, 1100);
     return;
   }
+  if (f.shell) {
+    f.shell = false;
+    dmg = Math.round(dmg * SHELL);
+    say(TRAITS.nuss.n + '!', f, '#ffffff');
+  }
+  if (f.char === 'baum') dmg = Math.round(dmg * SKULL);
+  if (by === 1) dmg = Math.min(dmg, MAX_HIT);
   const real = Math.min(dmg, Math.max(0, f.hp));
   f.hp -= dmg;
   f.hurt = 0.6;
@@ -468,17 +638,29 @@ function hurt(by, dmg, direct) {
     }
   } else buzz(60);
   say('-' + dmg, f, direct ? '#ffd23f' : '#ffffff', direct);
+  if (f.hp <= 0 && f.core) {
+    f.core = false;
+    f.hp = CORE_HP;
+    say(TRAITS.avo.n + '!', f, '#8dea6c', true);
+  }
+}
+
+// ein Tag vergeht für alles in der Hand ausser dem, was gerade fliegt
+function ageHand(f, not) {
+  for (const id of f.hand.filter(k => k !== not)) f.days[id]--;
 }
 
 function throwItem(by, id, angle, power) {
   const f = champ.f[by];
-  const kind = kindOf(id, f.char);
+  const kind = kindIn(f, id, champ.event);
+  f.swing = 0.3;
   if (id === 'spezial') {
     f.load = 0;
     showBanner(kind.n + '!');
   } else {
-    f.load = Math.min(100, f.load + LOAD_THROW);
-    f.hand[f.hand.indexOf(id)] = drawItemFor(f.hand, id);
+    loadUp(f, LOAD_THROW);
+    ageHand(f, id);
+    replaceItem(f, id);
   }
   champ.hits = [0, 0];
   champ.rally = 0;
@@ -500,7 +682,11 @@ function throwItem(by, id, angle, power) {
   } else {
     const make = () => ({ ...newShot(kind, by, slingAt(f, by), angle, power), art: wareOf(id, f.char) });
     champ.shots = [make()];
-    champ.queue = Array.from({ length: (kind.burst || 1) - 1 }, (_, k) => ({ at: (k + 1) * 0.22, shot: make() }));
+    // Zwillinge: jeder dritte Wurf fliegt zweimal
+    const twin = f.char === 'chri' && !kind.wall && ++f.thrown % TWIN === 0 ? 2 : 1;
+    if (twin > 1) say(TRAITS.chri.n + '!', f, '#ffffff');
+    const n = (kind.burst || 1) * twin;
+    champ.queue = Array.from({ length: n - 1 }, (_, k) => ({ at: (k + 1) * 0.22, shot: make() }));
     champ.phase = 'flug';
     champ.wall = !!kind.wall;
     beep(240, 0.22, 'sine', 0.12, 760);
@@ -566,7 +752,8 @@ function impact(s, hit) {
   if (dmg > 0) {
     const direct = hit.what === 'gegner';
     hurt(s.by, dmg, direct);
-    champ.f[s.by].load = Math.min(100, champ.f[s.by].load + LOAD_HIT);
+    loadUp(champ.f[s.by], LOAD_HIT);
+    if (direct) talk(...(Math.random() < 0.5 ? [foe, 'autsch'] : [champ.f[s.by], 'treffer']));
     if (kind.burn) foe.burn = kind.burn;
     if (kind.wrap) foe.wrap = true;
     if (kind.blind) blindness(foe, kind.blind, kind.col);
@@ -609,6 +796,7 @@ function startKo() {
   champ.ko = 0;
   champ.pull = null;
   const won = champ.f[1].hp <= 0;
+  champ.event = null;
   const winner = champ.f[won ? 0 : 1];
   winner.hop = KO_TIME;
   winner.burn = winner.blind = 0;
@@ -621,11 +809,16 @@ function startKo() {
     champ.coins += 5;
     profile.coins += 5;
     say(`Sieg! +${gain}`, champ.f[0], '#ffd23f', true);
-    showBanner('Ab ins Wägeli!');
+    if (champ.wins % RIVAL_COUNT === 0 && champ.lives < MAX_LIVES) {
+      champ.lives++;
+      say('+1 Herz', champ.f[0], '#ff8d98', true);
+    }
+    showBanner(champ.wins === RIVAL_COUNT ? 'Der Laden gehört dir!' : 'Ab ins Wägeli!');
     confetti();
     arpeggio([523, 659, 784, 1047, 1319], 90, 0.06);
   } else {
-    showBanner('Du bist raus!');
+    champ.lives--;
+    showBanner(champ.lives ? 'Noch eine Chance!' : 'Du bist raus!');
     arpeggio([392, 330, 262, 196], 140, 0.06);
     buzz(120);
   }
@@ -634,16 +827,23 @@ function startKo() {
 }
 
 function afterKo() {
-  if (champ.f[0].hp <= 0) {
+  const lost = champ.f[0].hp <= 0;
+  if (lost && !champ.lives) {
     champOver();
     return;
   }
-  // nächster Gegner, wieder mit voller Energie und neuen Kisten. Die Ladung der Spezialattacke bleibt.
-  const { load } = champ.f[0];
-  champ.f = [newFighter(0, champ.f[0].char, FULL_HP, profile.hat), newRival(champ.wins)];
-  champ.f[0].load = load;
+  // nächster Gegner oder Revanche, wieder mit voller Energie und neuen Kisten. Die Ladung der Spezialattacke bleibt.
+  // In der Revanche ist der Gegner noch angeschlagen.
+  const [me, foe] = champ.f;
+  if (!lost && champ.wins > RIVAL_COUNT) {
+    champ.cast[RIVAL_COUNT] = randomOf(Object.keys(CHARS).filter(k => k !== me.char));
+  }
+  const left = Math.max(foe.hp, Math.round(foe.max * REMATCH_HP));
+  champ.f = [newFighter(0, me.char, FULL_HP, profile.hat), newRival(champ.wins, champ.cast)];
+  champ.f[0].load = me.load;
+  if (lost) champ.f[1].hp = left;
   champ.blocks = newBlocks();
-  startFight();
+  startFight(lost);
 }
 
 function champOver() {
@@ -675,6 +875,7 @@ function timeUp() {
     return;
   }
   say('Zeit um!', champ.f[0], '#ffb35c');
+  ageHand(champ.f[0]);
   beep(220, 0.3, 'sawtooth', 0.05, 110);
   champ.pull = champ.drag = null;
   champ.phase = 'ruhe';
@@ -698,6 +899,7 @@ function updateFlight(dt) {
   if (champ.shots.length || champ.queue.length || falling) return;
   const f = champ.f[champ.turn];
   if (!champ.wall) f.misses = champ.hits[champ.turn] ? 0 : f.misses + 1;
+  if (!champ.wall && !champ.hits[0] && !champ.hits[1] && !champ.rally) talk(f, 'daneben', 0.4);
   champ.phase = 'ruhe';
   champ.wait = champ.hits[0] + champ.hits[1] ? 0.9 : 0.5;
   champ.slow = 1;
@@ -706,9 +908,14 @@ function updateFlight(dt) {
 
 const PHASES = {
   start(dt) {
-    champ.f[1].dx = Math.max(0, champ.f[1].dx - dt * 4.2);
     champ.wait -= dt;
     if (champ.wait <= 0) beginTurn();
+  },
+  durchsage(dt) {
+    moveWorld(dt, true);
+    const falling = settle(champ.blocks, dt);
+    champ.wait -= dt;
+    if (champ.wait <= 0 && !falling) beginTurn();
   },
   aim(dt) {
     moveWorld(dt, true);
@@ -725,7 +932,7 @@ const PHASES = {
     moveWorld(dt, false);
     champ.wait -= dt;
     // Schleuder sichtbar spannen und etwas nachzielen
-    const k = Math.min(1, Math.max(0, (1.2 - champ.wait) / 0.7));
+    const k = Math.min(1, Math.max(0, (1 - champ.wait) / 0.6));
     const { id, angle, power } = champ.plan;
     champ.pull = k > 0 ? { angle: angle + (1 - k) * 0.5, power: power * k } : null;
     if (champ.wait <= 0) throwItem(1, id, angle, power);
@@ -753,6 +960,10 @@ function updateChamp(dt) {
     f.hurt = Math.max(0, f.hurt - dt);
     f.hop = Math.max(0, f.hop - dt);
     f.bag = Math.max(0, f.bag - dt);
+    f.swing = Math.max(0, f.swing - dt);
+    f.dx = Math.sign(f.dx) * Math.max(0, Math.abs(f.dx) - dt * (f.leap ? 2.6 : 4.2));
+    if (!f.dx) f.leap = 0;
+    if (f.talk && (f.talk.age += dt) > 1.3) f.talk = null;
   }
   for (const p of champ.fx) {
     p.age += dt;
@@ -785,6 +996,7 @@ export function chooseItem(i) {
 const drag = {
   down(x, y) {
     if (champ.phase === 'aim') champ.drag = { x, y };
+    else if (champ.phase === 'start' || champ.phase === 'durchsage') skipCard();
     else grab();
   },
   move(x, y) {
@@ -806,6 +1018,11 @@ const drag = {
 };
 
 function champKey(e) {
+  if ((champ.phase === 'start' || champ.phase === 'durchsage') && (e.key === ' ' || e.key === 'Enter')) {
+    e.preventDefault();
+    if (!e.repeat) skipCard();
+    return;
+  }
   if (champ.phase === 'flug' && (e.key === ' ' || e.key === 'Enter')) {
     e.preventDefault();
     if (!e.repeat) grab();
@@ -844,8 +1061,18 @@ function resumeChamp() {
 
 export const champGame = {
   name: 'Chassechampf',
-  intro: 'Wirf Einkäufe über die Kasse. Kommt etwas geflogen: fangen und zurück damit!',
+  intro:
+    'Kämpf dich vom Lehrling bis zum Chef hoch! Wirf Einkäufe über die Kasse. Kommt etwas geflogen: fangen und zurück damit!',
+  charNote: k => `${TRAITS[k].n}. ${TRAITS[k].info}`,
   help: [
+    [
+      'Ziel',
+      [
+        'Schlag nacheinander Lehrling, Filialleiter und Chef, danach warten die Konzernchefs',
+        'Du hast 2 Herzen. Verlierst du einen Kampf, gibt es eine Revanche gegen denselben, noch angeschlagenen Gegner',
+        'Jeder dritte Sieg gibt ein Herz dazu, höchstens drei',
+      ],
+    ],
     [
       'So geht es',
       [
@@ -867,6 +1094,25 @@ export const champGame = {
         'Auch der Gegner kann fangen. Jede weitere Retoure macht es schwieriger',
       ],
     ],
+    [
+      'Ablaufdatum',
+      [
+        'Mit jedem eigenen Wurf altern die anderen Produkte in deiner Hand um einen Tag',
+        'Am letzten Tag kleben 50% drauf: Dann macht es anderthalbmal so viel Schaden',
+        `Wartest du noch länger, platzt es und du verlierst ${SPOILED} Energie`,
+        'WC-Papier hält ewig, und die Spezialattacke lässt nichts altern',
+      ],
+    ],
+    [
+      'Durchsagen',
+      [
+        'Ab und zu ändert der Lautsprecher die Regeln, für beide',
+        ...Object.values(EVENTS).map(
+          k => `${k.n.replace('!', '')}: ${k.info}${k === EVENTS.wind ? ' links oder rechts' : ''}`,
+        ),
+      ],
+    ],
+    ['Figuren', Object.keys(CHARS).map(k => `${CHARS[k].n}: ${TRAITS[k].n}. ${TRAITS[k].info}`)],
     ['Gutscheine', ['Wirf genau hindurch, um sie einzulösen', ...Object.values(COUPONS).map(k => `${k.n}: ${k.info}`)]],
     ['Produkte', Object.values(ITEMS).map(k => `${k.n}: ${k.info}`)],
     [
@@ -879,7 +1125,7 @@ export const champGame = {
     [
       'Gegner',
       [
-        'Zuerst der Lehrling, dann der Filialleiter und der Chef',
+        'Der Gegner wechselt immer wieder den Platz, also ziel jedes Mal neu',
         'Ab dem Filialleiter läuft das Kassenband, der Chef rollt herum',
         'Danach kommen Konzernchefs, die immer besser zielen und fangen',
       ],
