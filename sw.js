@@ -41,6 +41,7 @@ const FILES = [
   'js/bandgumper/spiel.js',
   'js/bandgumper/welten.js',
   'js/waegelirase/bild.js',
+  'js/waegelirase/boden.js',
   'js/waegelirase/detektiv.js',
   'js/waegelirase/hindernisse.js',
   'js/waegelirase/kamera.js',

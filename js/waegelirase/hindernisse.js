@@ -854,6 +854,21 @@ const OBSTACLES = {
   },
 };
 
+// Hindernisse mit Schatten am Boden: so heben sie sich auch vom Holz ab
+const WITH_SHADOW = new Set([
+  'regal',
+  'wagen',
+  'karton',
+  'pizza',
+  'truhe',
+  'kisten',
+  'palette',
+  'geschenk',
+  'baklava',
+  'lokum',
+  'parfum',
+]);
+
 export function drawObstacle(c, o, zr) {
   const cx = obstacleX(o);
   const hw = LANE_W * 0.45;
@@ -861,6 +876,15 @@ export function drawObstacle(c, o, zr) {
   const z1 = zr + o.len;
   if (z1 <= camera.n + 0.35) return;
   c.globalAlpha = clamp((VIEW_FAR - zr) / 12, 0, 1);
+  if (WITH_SHADOW.has(o.t)) {
+    for (const [side, front] of [
+      [0.16, 0.42],
+      [0.07, 0.22],
+    ]) {
+      const near = Math.max(zr - front, camera.n + 0.35);
+      floorQuad(c, cx - hw - side, cx + hw + side, 0, near, z1, 'rgba(35,22,10,.2)');
+    }
+  }
   OBSTACLES[o.t]?.({ c, o, zr, cx, hw, z0, z1 });
   c.globalAlpha = 1;
 }

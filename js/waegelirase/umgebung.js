@@ -1,63 +1,12 @@
-// Wägelirase: Decke, Lampen, Boden und Schilder
-import { mod, clamp, hash } from '../kern/helfer.js';
+// Wägelirase: Decke, Lampen und Schilder
+import { clamp } from '../kern/helfer.js';
 import { toRgb } from '../kern/farben.js';
-import { quality } from '../kern/leinwand.js';
 import { roundRect, drawSignText } from '../zeichnen/formen.js';
 import { VIEW_FAR, AISLE_HALF, CEILING_H, SHELF_LEN } from './regeln.js';
 import { STAGES, segmentAt, stageAt } from './welten.js';
-import { camera, project, quad, wallQuad, floorQuad } from './kamera.js';
+import { camera, project, quad, floorQuad } from './kamera.js';
+import { drawFloor } from './boden.js';
 import { drawShelf } from './regale.js';
-
-// Bodenplatten: Länge in Metern, Anzahl nebeneinander
-const TILE_LEN = 0.8;
-const TILES = 6;
-
-// Lampen im Boden: halbe Breite, Verlängerung, Deckkraft; mehrere übereinander ergeben einen weichen Rand
-const LAMP_GLOW = [
-  [0.9, 1, 0.1],
-  [0.7, 0.6, 0.11],
-  [0.5, 0.2, 0.13],
-];
-
-// Glänzender Boden: Fugen, Spiegelung von Lampen und Regalen, Schimmer Richtung Gangende
-function drawFloorShine(c, st, spans, zN) {
-  const d = st.dist;
-  // Fugen
-  for (let z = Math.ceil((d + zN) / TILE_LEN) * TILE_LEN - d; z < 14; z += TILE_LEN) {
-    floorQuad(c, -AISLE_HALF, AISLE_HALF, 0, z - 0.012, z + 0.012, 'rgba(60,45,30,.16)');
-  }
-  for (let k = 1; k < TILES; k++) {
-    const x = -AISLE_HALF + (k * 2 * AISLE_HALF) / TILES;
-    floorQuad(c, x - 0.008, x + 0.008, 0, zN, 30, 'rgba(60,45,30,.14)');
-  }
-  // Spiegelbild der untersten Regalreihe und Schatten am Regalfuss
-  for (let si = Math.floor((d + 14) / SHELF_LEN); si >= Math.floor((d + zN) / SHELF_LEN); si--) {
-    const za = Math.max(si * SHELF_LEN - d, zN);
-    const zb = (si + 1) * SHELF_LEN - d;
-    const S = STAGES[stageAt(st, si * SHELF_LEN + SHELF_LEN / 2)];
-    for (const side of [-1, 1]) {
-      const col = S.pcol[hash(si * 13 + (side > 0 ? 101 : 0), 0) % S.pcol.length];
-      c.globalAlpha = 0.08;
-      wallQuad(c, side * (AISLE_HALF - 0.44), -0.62, -0.13, za, zb, col);
-      c.globalAlpha = 1;
-      const x = side * (AISLE_HALF - 0.5);
-      floorQuad(c, x, x - side * 0.16, 0, za, zb, 'rgba(30,25,40,.18)');
-    }
-  }
-  // Lampen spiegeln sich: gleiche Stelle, nur unter dem Boden
-  for (let z = Math.ceil((d + zN) / 4) * 4 - d; z < 34; z += 4) {
-    for (const [w, l, a] of quality > 0 ? LAMP_GLOW : LAMP_GLOW.slice(1, 2)) {
-      floorQuad(c, -w, w, -CEILING_H, Math.max(zN, z - l), z + 0.9 + l, `rgba(255,255,255,${a})`);
-    }
-  }
-  const y = camera.hor;
-  const h = camera.h * 0.3;
-  const g = c.createLinearGradient(0, y, 0, y + h);
-  g.addColorStop(0, 'rgba(255,255,255,.4)');
-  g.addColorStop(1, 'rgba(255,255,255,0)');
-  c.fillStyle = g;
-  for (const [a, b] of spans) floorQuad(c, -AISLE_HALF, AISLE_HALF, 0, a, b, g);
-}
 
 export function drawSurroundings(c, st) {
   const d = st.dist;
@@ -78,7 +27,6 @@ export function drawSurroundings(c, st) {
   }
   for (const [a, b, S] of spans) {
     floorQuad(c, -AISLE_HALF, AISLE_HALF, CEILING_H, a, b, S.ceil);
-    floorQuad(c, -AISLE_HALF, AISLE_HALF, 0, a, b, S.floor[0]);
   }
   for (let z = Math.ceil((d + zN) / 4) * 4 - d; z < zF; z += 4) {
     const a = Math.max(z, zN);
@@ -92,24 +40,7 @@ export function drawSurroundings(c, st) {
   const b = project(AISLE_HALF, 0, zF);
   c.fillStyle = Sf.back;
   c.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]);
-  // Boden mit Platten
-  const TZ = TILE_LEN;
-  const cols = TILES;
-  const cw = (2 * AISLE_HALF) / cols;
-  for (let z = Math.floor((d + zN) / TZ) * TZ - d; z < zF; z += TZ) {
-    const zi = Math.round((z + d) / TZ);
-    const za = Math.max(z, zN);
-    const zb = Math.min(z + TZ, zF);
-    if (zb <= za) continue;
-    const fc = at(za).floor[1];
-    for (let k = 0; k < cols; k++) {
-      if (mod(zi + k, 2)) continue;
-      const x0 = -AISLE_HALF + k * cw;
-      const x1 = x0 + cw;
-      floorQuad(c, x0, x1, 0, za, zb, fc);
-    }
-  }
-  drawFloorShine(c, st, spans, zN);
+  drawFloor(c, st, spans, zN);
   // Regale links und rechts, von fern nach nah
   const s0 = Math.floor((d + zF) / SHELF_LEN);
   const s1 = Math.floor((d + zN) / SHELF_LEN);
