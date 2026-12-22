@@ -3,7 +3,7 @@ import { profile } from '../fortschritt/profil.js';
 import { clamp } from '../kern/helfer.js';
 import { circle, ellipse, poly, roundRect } from './formen.js';
 import { drawHat } from './huete.js';
-import { BODY, SKINS, WEAR, FACES, GEMS } from './outfit.js';
+import { BODY, SKINS, WEAR, FACES, BEARDS, GEMS } from './outfit.js';
 
 let faceless = false; // Gesicht weglassen und sich nur merken, wo es hingehört
 let facePos = [0, 0, 1];
@@ -432,8 +432,9 @@ function dress(type, dead, look, r) {
   paste(c, bodyCv);
   drawFace(c, x, y, s, dead, skin?.line);
   wear?.over?.(c, b);
+  BEARDS[look.face]?.(c, x, y, s, b.y + b.h - 0.05, dead);
   GEMS[look.gem]?.(c, { ...b, face: [x, y, s], dead });
-  FACES[look.face]?.(c, x, y, s);
+  FACES[look.face]?.(c, x, y, s, b);
   if (look.hat) drawHat(c, type, look.hat);
   return cv;
 }

@@ -17,7 +17,7 @@ Aufs iPhone als App: Link in Safari öffnen → Teilen → Zum Home-Bildschirm.
 - Wägelirase: Themenbereiche Kühlecke, Night Shopping, Gemüse-Markt, Aktionstag, Bayram-Basar, Drogerie & Apotheke und im Dezember Weihnachtsmarkt, jeder mit eigener Musik, eigenen Hindernissen und eigenen Münzen
 - Wägelirase: Ladendetektiv, Rampen, Rekord-Linie, Rappen-Regen, Zweite Chance und Power-ups (Magnet, Schutzschild, x2, Sprungfedern, Rakete, Mystery-Box)
 - Priis-Duell: 154 Produkte mit Richtpreisen, 5 Stufen, Serien und 3 Herzen (Richtpreise, keine offiziellen Preise eines Ladens)
-- Rappen-Shop mit Anprobe: Hüte, Kleider, Brillen, Schmuck, Häute, Wägeli-Farben und Start-Schild
+- Rappen-Shop mit Anprobe: Hüte, Kleider, Brillen, Bärte, Schmuck, Häute, Wägeli-Farben und Start-Schild
 - Freischaltbare Figuren: Baumnüssli, Zitröneli, Rüebli, Chriesi, Brokkoli, Avocädeli, Kassezetteli
 - Score nach der Runde als Bild teilen
 - Musik, Soundeffekte, Konfetti bei neuem Rekord

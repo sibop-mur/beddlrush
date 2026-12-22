@@ -29,10 +29,18 @@ export const SHOP = {
   face: [
     { k: '', n: 'Natürlich', p: 0 },
     { k: 'clown', n: 'Clownnase', p: 120 },
+    { k: 'kaugummi', n: 'Kaugummi', p: 150 },
+    { k: 'nuggi', n: 'Nuggi', p: 180 },
     { k: 'schnauz', n: 'Schnauz', p: 250 },
+    { k: 'gurke', n: 'Gurkenmaske', p: 300 },
     { k: 'herz', n: 'Herzlibrille', p: 400 },
+    { k: 'klappe', n: 'Augenklappe', p: 500 },
+    { k: 'cervelat', n: 'Cervelat im Mund', p: 650 },
     { k: 'pixel', n: 'Pixelbrille', p: 700 },
+    { k: 'bart', n: 'Langer Bart', p: 900 },
     { k: 'sonne', n: 'Sonnenbrille', p: 1000 },
+    { k: 'chlaus', n: 'Samichlaus-Bart', p: 1200 },
+    { k: 'taucher', n: 'Taucherbrille', p: 1500 },
     { k: 'monokel', n: 'Monokel', p: 1800 },
   ],
   gem: [
