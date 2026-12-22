@@ -327,9 +327,36 @@ const DUEL_KEYS = { ArrowLeft: 'A', a: 'A', 1: 'A', ArrowRight: 'B', d: 'B', 2: 
 
 export const duelGame = {
   name: 'Priis-Duell',
-  intro:
-    'Zwei Produkte, nur ein Preis ist bekannt. Tipp auf das teurere! Je weiter du kommst, desto näher liegen die Preise beieinander.',
-  help: 'Tippe auf das teurere Produkt (oder Pfeil links/rechts). Du hast 3 Herzen; jeder Fehler und jede abgelaufene Zeit kostet eins. Eine richtige Antwort gibt 10 Punkte plus bis zu 5 Punkte Zeitbonus. Ab 5 richtigen in Folge zählt es doppelt, ab 10 dreifach. Jede richtige Antwort bringt 1 Rp, jede 10er-Serie 5 Rp extra. Stufe 1: mindestens doppelt so teuer. Stufe 2: 50 bis 100 % Unterschied. Stufe 3: gleiche Abteilung, 25 bis 50 %. Stufe 4: gleiche Sorte, 12 bis 25 %. Stufe 5: 5 bis 12 %. Die Zeit sinkt von 10 auf 6 Sekunden. Die Preise sind Richtpreise und keine offiziellen Preise eines Ladens.',
+  intro: 'Zwei Produkte: Tipp auf das teurere!',
+  help: [
+    [
+      'So geht es',
+      [
+        'Tipp auf das teurere Produkt (oder Pfeil links/rechts)',
+        'Du hast 3 Herzen: jeder Fehler und jede abgelaufene Zeit kostet eins',
+      ],
+    ],
+    [
+      'Punkte',
+      [
+        'Richtige Antwort: 10 Punkte plus bis zu 5 Zeitbonus',
+        'Ab 5 richtigen in Folge doppelt, ab 10 dreifach',
+        '1 Rp pro richtige Antwort, jede 10er-Serie 5 Rp extra',
+      ],
+    ],
+    [
+      'Stufen',
+      [
+        'Stufe 1: mindestens doppelt so teuer',
+        'Stufe 2: 50 bis 100 % Unterschied',
+        'Stufe 3: gleiche Abteilung, 25 bis 50 %',
+        'Stufe 4: gleiche Sorte, 12 bis 25 %',
+        'Stufe 5: 5 bis 12 %',
+        'Die Zeit sinkt von 10 auf 6 Sekunden',
+      ],
+    ],
+    ['Preise', ['Richtpreise, keine offiziellen Preise eines Ladens']],
+  ],
   before: 'Richtig ',
   after: '',
   available: () => products.length > 0,

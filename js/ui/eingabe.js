@@ -14,6 +14,7 @@ import { answer } from '../priisduell/spiel.js';
 import { showNews, closeNews } from './neuigkeiten.js';
 import { showModes, pickMode } from './auswahl.js';
 import { openShop, closeShop, renderShop } from './shopfenster.js';
+import { INFO_WINDOWS, openInfo, closeInfo } from './infofenster.js';
 import { shareScore, copyShareText, closeShareWindow } from './teilen.js';
 
 export function pause() {
@@ -43,6 +44,7 @@ function bindRanking() {
     $('nameF').hidden = true;
     saveOnline({ n, s: res.s, b: res.onlineB ?? res.b, c: band.char, d: Date.now() });
     renderTop();
+    openInfo('rankW');
   });
 }
 
@@ -80,6 +82,16 @@ function bindShop() {
   });
 }
 
+function bindInfo() {
+  onClick('rankB', () => openInfo('rankW'));
+  onClick('taskB', () => openInfo('taskW'));
+  onClick('helpB', () => openInfo('helpW'));
+  for (const id of INFO_WINDOWS) {
+    const ok = $(id).querySelector('.ok');
+    ok.addEventListener('click', () => closeInfo(id));
+  }
+}
+
 function bindShare() {
   onClick('share', shareScore);
   onClick('shCopy', copyShareText);
@@ -95,7 +107,7 @@ function bindDuel() {
 function bindTouch() {
   let swipeStart = null; // angefangene Wischbewegung
   stage.addEventListener('pointerdown', e => {
-    if (e.target.closest('#ov,#modes,#news,#shop,#shareW,#chance')) return;
+    if (e.target.closest('#ov,#modes,#news,#shop,#shareW,#chance,.info')) return;
     unlockAudio();
     const g = games[mode];
     if (!g.tap) return;
@@ -129,6 +141,7 @@ function bindKeys() {
     news: { Escape: closeNews },
     shop: { Escape: closeShop },
     shareW: { Escape: closeShareWindow },
+    ...Object.fromEntries(INFO_WINDOWS.map(id => [id, { Escape: () => closeInfo(id) }])),
     chance: { Escape: giveUp, n: giveUp, Enter: drive, ' ': drive },
   };
   addEventListener('keydown', e => {
@@ -151,6 +164,7 @@ export function bindInput() {
   bindRanking();
   bindMenu();
   bindShop();
+  bindInfo();
   bindShare();
   onTap('chYes', () => endChance(true));
   onTap('chNo', () => endChance(false));

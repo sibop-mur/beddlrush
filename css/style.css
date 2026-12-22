@@ -205,10 +205,16 @@ canvas#c {
   margin: 0 0 10px;
 }
 #pick {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  margin: 4px 0 12px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  margin: 4px 0 6px;
+}
+#pickN {
+  min-height: 24px;
+  margin: 0 0 10px !important;
+  font-size: 15px;
 }
 #pick[hidden],
 #nameF[hidden],
@@ -217,39 +223,27 @@ canvas#c {
   display: none;
 }
 .pc {
+  width: 58px;
+  height: 58px;
+  padding: 0;
   border: 3px solid #e3e6ee;
-  border-radius: 16px;
+  border-radius: 15px;
   background: #f6f7fb;
-  padding: 6px 4px 4px;
-  font:
-    800 14px/1.15 'Baloo 2',
-    sans-serif;
-  color: var(--navy);
   cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
+  display: grid;
+  place-items: center;
 }
 .pc canvas {
-  width: 52px;
-  height: 52px;
+  width: 46px;
+  height: 46px;
   display: block;
-}
-.pc small {
-  font:
-    600 11px/1.15 'Baloo 2',
-    sans-serif;
-  color: #6b7280;
 }
 .pc[aria-pressed='true'] {
   border-color: var(--org);
   background: #fff2e3;
 }
-.pc:disabled {
-  cursor: default;
+.pc.locked {
   background: #f1f2f6;
-  color: #7a8191;
 }
 .tabs {
   display: flex;
@@ -278,6 +272,23 @@ canvas#c {
 .mini {
   margin-top: 10px;
   min-height: 40px;
+}
+#menu {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 16px;
+}
+#menu .mini {
+  margin: 0;
+  padding: 0 4px;
+  min-height: 44px;
+  border-radius: 14px;
+  font-size: 14px;
+}
+#share {
+  display: block;
+  margin: 14px auto 0;
 }
 .note {
   font-size: 13px;
@@ -399,6 +410,7 @@ ol li canvas {
 }
 #shop,
 #shareW,
+.info,
 #chance {
   position: absolute;
   inset: 0;
@@ -438,6 +450,8 @@ ol li canvas {
 #share[hidden],
 #shop[hidden],
 #shareW[hidden],
+.info[hidden],
+#pickN[hidden],
 #chance[hidden] {
   display: none;
 }
@@ -593,10 +607,17 @@ ol li canvas {
   color: #1f9d55;
 }
 #tkC {
-  font:
-    700 13px 'Baloo 2',
-    sans-serif;
-  color: #6b7280;
+  font-size: 15px;
+  color: #5b6475;
+}
+#help {
+  text-align: left;
+}
+#news summary {
+  margin-top: 14px;
+  min-height: 32px;
+  font-weight: 700;
+  cursor: pointer;
 }
 #prog {
   display: flex;
@@ -657,23 +678,27 @@ ol li canvas {
     800 15px/1.5 'Baloo 2',
     sans-serif;
 }
-#news h3 {
+#news h3,
+#help h3 {
   margin: 12px 0 4px;
   font-size: 16px;
   color: var(--org);
 }
-#news ul {
+#news ul,
+#help ul {
   margin: 0;
   padding-left: 20px;
   font-size: 15px;
   line-height: 1.35;
 }
-#news li {
+#news li,
+#help li {
   margin: 3px 0;
 }
 #newsOk,
 #shopOk,
 #shOk,
+.info .ok,
 #chYes {
   display: block;
   margin: 16px auto 0;

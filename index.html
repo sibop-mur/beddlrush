@@ -65,6 +65,7 @@
 <link rel="modulepreload" href="js/ui/eingabe.js">
 <link rel="modulepreload" href="js/ui/fenster.js">
 <link rel="modulepreload" href="js/ui/figurenwahl.js">
+<link rel="modulepreload" href="js/ui/infofenster.js">
 <link rel="modulepreload" href="js/ui/neuigkeiten.js">
 <link rel="modulepreload" href="js/ui/shopfenster.js">
 <link rel="modulepreload" href="js/ui/teilen.js">
@@ -114,6 +115,7 @@
         <ul>
           <li>Schick deinen Score nach der Runde als <b>Bild</b> an deine Freunde</li>
           <li>Wägelirase: Regale mit richtigen <b>Produkten</b> und Preisschildern, glänzender Boden</li>
+          <li><b>Aufgeräumtes Menü</b>: Rangliste, Aufgaben und Anleitung haben eigene Fenster</li>
           <li>Die Schrift funktioniert jetzt auch offline</li>
         </ul>
         <h3>Version 3.1</h3>
@@ -123,6 +125,8 @@
           <li>Schilder sind besser lesbar</li>
           <li>Bayram-Basar: Teppiche entfernt</li>
         </ul>
+        <details>
+          <summary>Ältere Versionen</summary>
         <h3>Version 3.0</h3>
         <ul>
           <li>Neues Spiel <b>Priis-Duell</b>: Zwei Produkte, ein Preis: Tipp auf das <b>teurere</b>!</li>
@@ -183,6 +187,7 @@
           <li>Spielauswahl mit dem neuen Spiel Wägelirase (Beta) und eigener Rangliste</li>
           <li>Bandgumper: neue Produkte, Warentrenner „BM“, Freeze nach 4 Sprüngen</li>
         </ul>
+        </details>
         <button id="newsOk" type="button">Alles klar</button>
       </div>
     </div>
@@ -218,6 +223,30 @@
         <button id="chNo" class="mini" type="button">Nein danke</button>
       </div>
     </div>
+    <div id="rankW" class="info" role="dialog" aria-modal="true" aria-labelledby="rankT" hidden>
+      <div class="card">
+        <h2 id="rankT">Rangliste</h2>
+        <div class="tabs" id="tabs" role="group" aria-label="Rangliste wählen" hidden><button id="tAll" aria-pressed="true">Alle</button><button id="tDev" aria-pressed="false">Dieses Gerät</button></div>
+        <ol id="top"></ol>
+        <p id="gNote" class="note" hidden></p>
+        <button class="ok" type="button">Fertig</button>
+      </div>
+    </div>
+    <div id="taskW" class="info" role="dialog" aria-modal="true" aria-labelledby="taskT" hidden>
+      <div class="card">
+        <h2 id="taskT">Tagesaufgaben</h2>
+        <p id="tkC"></p>
+        <div id="tasks"></div>
+        <button class="ok" type="button">Fertig</button>
+      </div>
+    </div>
+    <div id="helpW" class="info" role="dialog" aria-modal="true" aria-labelledby="helpT" hidden>
+      <div class="card">
+        <h2 id="helpT">Anleitung</h2>
+        <div id="help"></div>
+        <button class="ok" type="button">Alles klar</button>
+      </div>
+    </div>
     <div id="ov">
       <div class="card">
         <h2 id="ovT">BeddlRush</h2>
@@ -225,16 +254,17 @@
         <div id="prog" hidden></div>
         <form id="nameF" hidden><input id="name" maxlength="12" placeholder="Dein Name" autocomplete="nickname" aria-label="Dein Name"><button>Eintragen</button></form>
         <div id="pick" role="group" aria-label="Figur wählen"></div>
-        <button id="go">Los geht's</button><br>
+        <p id="pickN" aria-live="polite"></p>
+        <button id="go">Los geht's</button>
         <button id="share" class="mini" type="button" hidden>Score teilen</button>
-        <button id="music" class="mini" aria-pressed="true">Musik: an</button> <button id="shopB" class="mini" type="button">Shop</button> <button id="back" class="mini" type="button">Spiel wechseln</button>
-        <h3>Tagesaufgaben <span id="tkC"></span></h3>
-        <div id="tasks"></div>
-        <h3>Rangliste</h3>
-        <div class="tabs" id="tabs" role="group" aria-label="Rangliste wählen" hidden><button id="tAll" aria-pressed="true">Alle</button><button id="tDev" aria-pressed="false">Dieses Gerät</button></div>
-        <ol id="top"></ol>
-        <p id="gNote" class="note" hidden></p>
-        <p class="small" id="help"></p>
+        <div id="menu">
+          <button id="rankB" class="mini" type="button">Rangliste</button>
+          <button id="taskB" class="mini" type="button">Aufgaben</button>
+          <button id="helpB" class="mini" type="button">Anleitung</button>
+          <button id="shopB" class="mini" type="button">Shop</button>
+          <button id="music" class="mini" aria-pressed="true">Musik: an</button>
+          <button id="back" class="mini" type="button">Alle Spiele</button>
+        </div>
       </div>
     </div>
   </div>

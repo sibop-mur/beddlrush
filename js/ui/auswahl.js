@@ -5,13 +5,14 @@ import { unlockAudio } from '../ton/ton.js';
 import { clearLastEntry } from '../rangliste/geraet.js';
 import { drawModePreviews } from './vorschau.js';
 import { showOverlay } from './fenster.js';
+import { renderHelp } from './infofenster.js';
 
 export function setModeUI() {
   const g = games[mode];
   $('scoreL').textContent = g.before;
   $('scoreU').textContent = g.after;
   $('frzStat').hidden = !g.showsFreeze;
-  $('help').textContent = g.help;
+  renderHelp(g.name, g.help);
 }
 
 export function showModes() {

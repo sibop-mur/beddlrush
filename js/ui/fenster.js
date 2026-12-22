@@ -16,7 +16,7 @@ function renderRoundGoals(rec, win) {
   const g = shopGoal();
   const L = rec ? [[rec, win]] : [];
   if (g) L.push([g, g.startsWith('Im Shop')]);
-  L.push([n === 3 ? 'Alle Tagesaufgaben erledigt!' : `Tagesaufgaben: ${n}/3 erledigt`, n === 3]);
+  if (n === 3) L.push(['Alle Tagesaufgaben erledigt!', true]);
   renderGoals(L);
 }
 
@@ -59,7 +59,7 @@ export function showOverlay(t, p, btn, pick, name) {
   $('ovT').textContent = t;
   $('ovP').textContent = p;
   $('go').textContent = btn;
-  $('pick').hidden = !pick;
+  $('pick').hidden = $('pickN').hidden = !pick;
   $('nameF').hidden = !name;
   $('share').hidden = true; // nur am Rundenende, siehe endRound
   $('back').hidden = btn === 'Weiter';

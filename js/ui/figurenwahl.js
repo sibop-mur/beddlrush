@@ -4,6 +4,16 @@ import { band } from '../kern/zustand.js';
 import { CHARS, isUnlocked } from '../fortschritt/profil.js';
 import { drawCharIcon } from '../zeichnen/figuren.js';
 
+// Zeile unter den Figuren: Name, bei gesperrten auch, wie man sie bekommt
+function showCharName(k) {
+  const el = $('pickN');
+  const b = document.createElement('b');
+  b.textContent = CHARS[k].n;
+  el.textContent = '';
+  el.append(b);
+  if (!isUnlocked(k)) el.append(': ' + CHARS[k].req);
+}
+
 export function buildPick() {
   const el = $('pick');
   el.textContent = '';
@@ -12,30 +22,26 @@ export function buildPick() {
     const ok = isUnlocked(k);
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'pc';
+    b.className = ok ? 'pc' : 'pc locked';
     b.dataset.c = k;
-    b.disabled = !ok;
+    b.setAttribute('aria-label', ok ? ch.n : `${ch.n}, gesperrt: ${ch.req}`);
     b.setAttribute('aria-pressed', !!band && band.char === k);
     const c = document.createElement('canvas');
     c.width = c.height = 104;
     drawCharIcon(c, k, !ok);
-    const n = document.createElement('span');
-    n.textContent = ch.n;
-    b.append(c, n);
-    if (!ok) {
-      const s = document.createElement('small');
-      s.textContent = ch.req;
-      b.append(s);
-    }
+    b.append(c);
     b.addEventListener('click', () => {
       if (isUnlocked(k)) setChar(k);
+      else showCharName(k);
     });
     el.append(b);
   }
+  if (band) showCharName(band.char);
 }
 
 export function setChar(t) {
   if (!isUnlocked(t)) t = 'nuss';
   band.char = t;
   document.querySelectorAll('#pick .pc').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === t));
+  showCharName(t);
 }

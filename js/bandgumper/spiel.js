@@ -329,8 +329,28 @@ function updateBand(dt) {
 
 export const bandGame = {
   name: 'Bandgumper',
-  intro: 'Hüpf vom Boden über die Kassenbänder und lande nur auf freien Stellen. Fahr nicht übers Bandende hinaus!',
-  help: "Tippen, Leertaste oder Pfeil hoch = springen. Rappen geben +5 Punkte. Power-ups: Lupe zeigt freie Stellen, Sanduhr bremst alle Bänder, Magnet zieht Rappen an, Schutzschild rettet dich einmal. Auf dem Warentrenner (BM) kannst du sicher landen. Ab 4 schnellen Sprüngen in Folge gibt's eine Combo. Jede Combo bringt einen Freeze, danach alle 4 weiteren sauberen Sprünge wieder einen (max. 3). Die gelbe Linie zeigt dein Rekord-Band.",
+  intro: 'Hüpf von Band zu Band auf freie Stellen.',
+  help: [
+    [
+      'Steuerung',
+      [
+        'Tippen, Leertaste oder Pfeil hoch: springen',
+        'Lande nur auf freien Stellen und fahr nicht übers Bandende hinaus',
+      ],
+    ],
+    ['Punkte', ['Rappen: +5 Punkte', 'Ab 4 schnellen Sprüngen in Folge: Combo', 'Gelbe Linie: dein Rekord-Band']],
+    ['Freeze', ['Jede Combo bringt einen Freeze', 'Danach gibt es alle 4 sauberen Sprünge wieder einen, höchstens 3']],
+    [
+      'Hilfen',
+      [
+        'Lupe: zeigt freie Stellen',
+        'Sanduhr: bremst alle Bänder',
+        'Magnet: zieht Rappen an',
+        'Schutzschild: rettet dich einmal',
+        'Warentrenner (BM): sicher landen',
+      ],
+    ],
+  ],
   before: 'Band ',
   after: '',
   showsFreeze: true,

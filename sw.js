@@ -62,6 +62,7 @@ const FILES = [
   'js/ui/eingabe.js',
   'js/ui/fenster.js',
   'js/ui/figurenwahl.js',
+  'js/ui/infofenster.js',
   'js/ui/neuigkeiten.js',
   'js/ui/shopfenster.js',
   'js/ui/teilen.js',
