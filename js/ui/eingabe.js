@@ -14,6 +14,7 @@ import { answer } from '../priisduell/spiel.js';
 import { showNews, closeNews } from './neuigkeiten.js';
 import { showModes, pickMode } from './auswahl.js';
 import { openShop, closeShop, renderShop } from './shopfenster.js';
+import { shareScore, copyShareText, closeShareWindow } from './teilen.js';
 
 export function pause() {
   games[mode].pause();
@@ -79,6 +80,12 @@ function bindShop() {
   });
 }
 
+function bindShare() {
+  onClick('share', shareScore);
+  onClick('shCopy', copyShareText);
+  onClick('shOk', closeShareWindow);
+}
+
 function bindDuel() {
   onClick('dA', () => answer('A'));
   onClick('dB', () => answer('B'));
@@ -88,7 +95,7 @@ function bindDuel() {
 function bindTouch() {
   let swipeStart = null; // angefangene Wischbewegung
   stage.addEventListener('pointerdown', e => {
-    if (e.target.closest('#ov,#modes,#news,#shop,#chance')) return;
+    if (e.target.closest('#ov,#modes,#news,#shop,#shareW,#chance')) return;
     unlockAudio();
     const g = games[mode];
     if (!g.tap) return;
@@ -121,6 +128,7 @@ function bindKeys() {
   const windowKeys = {
     news: { Escape: closeNews },
     shop: { Escape: closeShop },
+    shareW: { Escape: closeShareWindow },
     chance: { Escape: giveUp, n: giveUp, Enter: drive, ' ': drive },
   };
   addEventListener('keydown', e => {
@@ -143,6 +151,7 @@ export function bindInput() {
   bindRanking();
   bindMenu();
   bindShop();
+  bindShare();
   onTap('chYes', () => endChance(true));
   onTap('chNo', () => endChance(false));
   bindDuel();

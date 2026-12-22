@@ -232,6 +232,7 @@ function duelOver(all) {
   endRound({
     title: all ? 'Alles ausverkauft!' : 'Keine Herzen mehr!',
     pts: duel.pts,
+    detail: `${duel.n} richtige ${duel.n === 1 ? 'Antwort' : 'Antworten'}`,
     before: duel.unl0,
     record,
     text:

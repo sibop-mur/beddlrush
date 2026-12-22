@@ -8,6 +8,7 @@ import { qualifies, currentBoard } from '../rangliste/gemeinsam.js';
 import { renderTop } from '../rangliste/anzeige.js';
 import { buildPick } from './figurenwahl.js';
 import { shopLabel } from './shopfenster.js';
+import { prepareShare } from './teilen.js';
 
 function renderRoundGoals(rec, win) {
   const D = dailyTasks();
@@ -31,8 +32,8 @@ function renderGoals(lines) {
   el.hidden = !lines.length;
 }
 
-// Rundenende in jedem Spiel: neue Figuren, Rangliste und das nächste Ziel anzeigen
-export function endRound({ title, text, pts, before = [], goal, record }) {
+// Rundenende in jedem Spiel: neue Figuren, Rangliste und das nächste Ziel anzeigen (detail: kurzer Text fürs Teilen)
+export function endRound({ title, text, pts, detail, before = [], goal, record }) {
   const neu = newChars(before);
   const qual = qualifies(pts);
   currentBoard().saved = '';
@@ -44,6 +45,7 @@ export function endRound({ title, text, pts, before = [], goal, record }) {
   buildPick();
   showOverlay(title, text, 'Nochmal', true, qual);
   renderRoundGoals(goal, record);
+  prepareShare({ pts, detail, record });
 }
 
 export function showPause(text) {
@@ -59,6 +61,7 @@ export function showOverlay(t, p, btn, pick, name) {
   $('go').textContent = btn;
   $('pick').hidden = !pick;
   $('nameF').hidden = !name;
+  $('share').hidden = true; // nur am Rundenende, siehe endRound
   $('back').hidden = btn === 'Weiter';
   $('ov').hidden = false;
   const g = currentBoard();

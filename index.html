@@ -13,8 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
 <!-- alle Spieldateien gleichzeitig laden statt eine nach der anderen; neue Dateien hier und in sw.js eintragen -->
 <link rel="modulepreload" href="js/start.js">
@@ -66,6 +65,7 @@
 <link rel="modulepreload" href="js/ui/figurenwahl.js">
 <link rel="modulepreload" href="js/ui/neuigkeiten.js">
 <link rel="modulepreload" href="js/ui/shopfenster.js">
+<link rel="modulepreload" href="js/ui/teilen.js">
 <link rel="modulepreload" href="js/ui/vorschau.js">
 </head>
 <body>
@@ -102,13 +102,18 @@
           <button class="mode" data-m="duell" type="button"><canvas aria-hidden="true"></canvas><b>Priis-Duell</b><small>Was ist teurer?</small></button>
           <button class="mode" type="button" disabled><canvas aria-hidden="true"></canvas><b>Bald</b><small>Neues Spiel kommt</small></button>
         </div>
-        <button id="newsLink" type="button">Was ist neu? · Version 3.1</button>
+        <button id="newsLink" type="button">Was ist neu? · Version 3.2</button>
       </div>
     </div>
     <div id="news" role="dialog" aria-modal="true" aria-labelledby="newsT" hidden>
       <div class="card">
-        <h2 id="newsT">Was ist neu <span class="ver">3.1</span></h2>
-        <h3>Verbesserungen im Wägelirase</h3>
+        <h2 id="newsT">Was ist neu <span class="ver">3.2</span></h2>
+        <h3>Score teilen</h3>
+        <ul>
+          <li>Schick deinen Score nach der Runde als <b>Bild</b> an deine Freunde</li>
+          <li>Die Schrift funktioniert jetzt auch offline</li>
+        </ul>
+        <h3>Version 3.1</h3>
         <ul>
           <li>Drogerie: Unter <b>Parfumwolken</b> kannst du dich jetzt durchducken</li>
           <li>Gemüse-Markt: Die Regale flackern nicht mehr</li>
@@ -188,8 +193,17 @@
         <div class="sgrid" id="sHat"></div>
         <h3>Extras</h3>
         <div class="sx"><canvas id="sShC" width="88" height="88" aria-hidden="true"></canvas><div><b>Start-Schild</b> · 30 Rp<br><span id="sShN"></span></div><button id="sShB" type="button">Kaufen</button></div>
-        <p class="small" style="margin-top:10px">Rappen sammelst du in beiden Spielen. Zum Kaufen zweimal tippen. Im Wägelirase kannst du nach einem Unfall einmal pro Runde für 50 Rp weiterfahren.</p>
+        <p class="small" style="margin-top:10px">Rappen sammelst du in allen Spielen. Zum Kaufen zweimal tippen. Im Wägelirase kannst du nach einem Unfall einmal pro Runde für 50 Rp weiterfahren.</p>
         <button id="shopOk" type="button">Fertig</button>
+      </div>
+    </div>
+    <div id="shareW" role="dialog" aria-modal="true" aria-labelledby="shT" hidden>
+      <div class="card">
+        <h2 id="shT">Score teilen</h2>
+        <img id="shImg" alt="Bild mit deinem Score">
+        <textarea id="shText" rows="3" readonly aria-label="Text zum Teilen"></textarea>
+        <a id="shSave" class="mini" download="beddlrush.png">Bild speichern</a> <button id="shCopy" class="mini" type="button">Text kopieren</button><br>
+        <button id="shOk" type="button">Fertig</button>
       </div>
     </div>
     <div id="chance" role="dialog" aria-modal="true" aria-labelledby="chT" hidden>
@@ -209,6 +223,7 @@
         <form id="nameF" hidden><input id="name" maxlength="12" placeholder="Dein Name" autocomplete="nickname" aria-label="Dein Name"><button>Eintragen</button></form>
         <div id="pick" role="group" aria-label="Figur wählen"></div>
         <button id="go">Los geht's</button><br>
+        <button id="share" class="mini" type="button" hidden>Score teilen</button>
         <button id="music" class="mini" aria-pressed="true">Musik: an</button> <button id="shopB" class="mini" type="button">Shop</button> <button id="back" class="mini" type="button">Spiel wechseln</button>
         <h3>Tagesaufgaben <span id="tkC"></span></h3>
         <div id="tasks"></div>

@@ -1,10 +1,12 @@
 // BeddlRush Offline-Modus: Spieldateien zwischenspeichern, Rangliste immer live laden.
 // Neue Datei im Spiel? Unten und in index.html eintragen. Bei jeder Änderung die Versionsnummer erhöhen.
-const CACHE = 'beddlrush-v17';
+const CACHE = 'beddlrush-v18';
 const FILES = [
   './',
   'index.html',
   'css/style.css',
+  'fonts/baloo2-latin.woff2',
+  'fonts/baloo2-latin-ext.woff2',
   'config.js',
   'produkte.js',
   'manifest.webmanifest',
@@ -60,6 +62,7 @@ const FILES = [
   'js/ui/figurenwahl.js',
   'js/ui/neuigkeiten.js',
   'js/ui/shopfenster.js',
+  'js/ui/teilen.js',
   'js/ui/vorschau.js',
 ];
 
@@ -100,6 +103,6 @@ async function networkFirst(request) {
 
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
-  if (e.request.method !== 'GET' || url.origin !== location.origin) return; // Rangliste & Schriften direkt aus dem Netz
+  if (e.request.method !== 'GET' || url.origin !== location.origin) return; // Rangliste direkt aus dem Netz
   e.respondWith(networkFirst(e.request));
 });

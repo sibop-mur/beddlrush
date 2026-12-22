@@ -19,6 +19,7 @@ Aufs iPhone als App: Link in Safari öffnen → Teilen → Zum Home-Bildschirm.
 - Priis-Duell: 154 Produkte mit Richtpreisen, 5 Stufen, Serien und 3 Herzen (Richtpreise, keine offiziellen Preise eines Ladens)
 - Tagesaufgaben und Rappen-Shop mit Wägeli-Farben, Hüten und Start-Schild
 - Freischaltbare Figuren: Baumnüssli, Zitröneli, Rüebli, Chriesi, Brokkoli, Avocädeli, Kassezetteli
+- Score nach der Runde als Bild teilen
 - Musik, Soundeffekte, Konfetti bei neuem Rekord
 - Rangliste pro Gerät und Spiel, optional gemeinsam für alle über Supabase (anonyme Spielerkonten)
 - Installierbar als App (PWA) mit Offline-Modus, Grafik passt sich automatisch ans Gerät an
@@ -37,6 +38,7 @@ Aufs iPhone als App: Link in Safari öffnen → Teilen → Zum Home-Bildschirm.
 | `supabase.sql` | Datenbank-Tabelle für die Rangliste (Bandgumper) |
 | `supabase-konten.sql` | Anonyme Spielerkonten: ein Eintrag pro Spieler, nur selbst verbesserbar (legt auch die Wägelirase-Rangliste an) |
 | `supabase-duell.sql` | Gemeinsame Rangliste fürs Priis-Duell und Freigabe aller Figuren (nach den beiden anderen ausführen) |
+| `fonts/` | Schrift Baloo 2 mit Lizenz (SIL Open Font License) |
 | `ANLEITUNG.md` | Kurzanleitung |
 
 ### Aufbau von `js/`

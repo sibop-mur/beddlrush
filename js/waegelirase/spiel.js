@@ -226,6 +226,7 @@ function runOver() {
   endRound({
     title: DEATH_TEXTS[run.dead] || 'Autsch!',
     pts: run.pts,
+    detail: `${m} Meter`,
     before: run.unl0,
     record,
     text: `Du hast ${run.pts} Punkte geholt (${m} m, ${run.coins} Rp).`,

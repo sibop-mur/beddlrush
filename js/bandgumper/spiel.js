@@ -230,6 +230,7 @@ export function bandOver() {
   endRound({
     title: band.dead === 'hit' ? 'Autsch!' : 'Vom Band gefallen!',
     pts: band.pts,
+    detail: `${band.score} ${band.score === 1 ? 'Band' : 'Bänder'}`,
     before: band.unl0,
     record,
     text: `Du hast ${band.pts} Punkte geholt (${band.score} ${band.score === 1 ? 'Band' : 'Bänder'}, ${band.coins} Rp).`,
