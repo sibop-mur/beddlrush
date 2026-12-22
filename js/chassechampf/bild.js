@@ -2,12 +2,12 @@
 import { ctx, W, H, dpr } from '../kern/leinwand.js';
 import { hash, clamp } from '../kern/helfer.js';
 import { shakeCanvas, drawConfetti, drawBanner } from '../kern/effekte.js';
-import { circle, ellipse, roundRect, drawTextOn } from '../zeichnen/formen.js';
+import { circle, ellipse, roundRect, drawTextOn, drawSignText } from '../zeichnen/formen.js';
 import { drawChar } from '../zeichnen/figuren.js';
-import { kindOf } from './regeln.js';
-import { slingAt, newShot, advance } from './physik.js';
+import { kindOf, COUPONS, COUPON_R, GRAB_PERFECT, GRAB_GOOD, RALLY_SHRINK } from './regeln.js';
+import { STEP, slingAt, beltAt, rollAt, newShot, advance } from './physik.js';
 import { drawWare } from './ware.js';
-import { viewOf, drawStage, drawCounter, drawBlock, drawCart } from './buehne.js';
+import { viewOf, drawStage, drawCounter, drawBlock, drawCart, drawTrolley } from './buehne.js';
 
 // welches Bild gehört zum Geschoss?
 export const wareOf = (id, char) => (id === 'spezial' ? char : id);
@@ -79,6 +79,7 @@ function drawFighter(c, champ, by) {
     c.fillStyle = 'rgba(20,33,61,.2)';
     ellipse(c, x, 0.05, 0.62, 0.13);
     c.fill();
+    if (f.rival?.roll) drawTrolley(c, x, champ.rollT);
   } else drawCart(c, cartX, false, 0);
   c.save();
   c.translate(x, -y);
@@ -135,6 +136,57 @@ function drawFighter(c, champ, by) {
   }
   c.restore();
   if (ko) drawCart(c, cartX, true, k * 9);
+  if (f.guarantee) {
+    c.fillStyle = 'rgba(58,134,255,.2)';
+    circle(c, x, -y, 1.12);
+    c.strokeStyle = `rgba(31,111,209,${0.7 + 0.25 * Math.sin(t * 4)})`;
+    c.lineWidth = 0.08;
+    c.stroke();
+  }
+  if (f.bag > 0) drawBag(c, x + (by ? -0.55 : 0.55), -y - 0.95, f.bag);
+}
+
+// Einkaufstasche, mit der gefangen wird
+function drawBag(c, x, y, t) {
+  c.save();
+  c.translate(x, y);
+  c.scale(1 + t * 0.6, 1 + t * 0.6);
+  c.fillStyle = '#8a5a2b';
+  roundRect(c, -0.42, -0.4, 0.84, 0.9, 0.06);
+  c.fill();
+  c.fillStyle = '#d9ab6f';
+  roundRect(c, -0.37, -0.36, 0.74, 0.81, 0.05);
+  c.fill();
+  c.fillStyle = '#5e3a17';
+  ellipse(c, 0, -0.34, 0.37, 0.1);
+  c.fill();
+  c.fillStyle = '#ff8c1a';
+  c.fillRect(-0.37, 0, 0.74, 0.16);
+  c.restore();
+}
+
+// Ring, der sich zusammenzieht: ist er in der orangen Zone, ist der perfekte Moment zum Tippen
+function drawGrabRing(c, champ) {
+  const f = champ.f[0];
+  if (champ.phase !== 'flug' || champ.near > 0.42 || f.blind || f.wrap) return;
+  const win =
+    RALLY_SHRINK ** champ.rally * Math.min(1, ...champ.shots.filter(s => s.by === 1).map(s => s.kind.win ?? 1));
+  const R = t => 0.95 + t * 4.5;
+  const zone = (from, to, col) => {
+    c.strokeStyle = col;
+    c.lineWidth = R(to) - R(from);
+    c.beginPath();
+    c.arc(f.x, -f.y, (R(from) + R(to)) / 2, 0, 7);
+    c.stroke();
+  };
+  zone(GRAB_PERFECT * win, GRAB_GOOD * win, 'rgba(255,255,255,.55)');
+  zone(0, GRAB_PERFECT * win, 'rgba(255,140,26,.75)');
+  const col = f.lock > 0 ? '#8a93a5' : champ.near <= GRAB_PERFECT * win ? '#e8500a' : '#14213d';
+  c.strokeStyle = col;
+  c.lineWidth = 0.09;
+  c.beginPath();
+  c.arc(f.x, -f.y, R(champ.near), 0, 7);
+  c.stroke();
 }
 
 // Einkaufswagen: rollt von aussen heran, wartet und fährt mit der Figur wieder davon
@@ -156,8 +208,10 @@ function drawAim(c, champ) {
   const kind = kindOf(champ.sel, f.char);
   const s = newShot(kind, 0, slingAt(f, 0), p.angle, p.power);
   const col = p.power > 0.85 ? '#e63946' : p.power > 0.5 ? '#ff8c1a' : '#2fb36d';
+  const foe = { ...champ.f[1] };
   for (let k = 1; k <= 78; k++) {
-    if (advance(s, champ.f[1], champ.blocks)) break;
+    foe.x = rollAt(champ, k * STEP);
+    if (advance(s, foe, champ.blocks, beltAt(champ, k * STEP))) break;
     if (k % 9) continue;
     const r = 0.13 - k * 0.0009;
     c.fillStyle = '#fff';
@@ -210,18 +264,57 @@ function drawSplats(champ, v) {
   ctx.globalAlpha = 1;
 }
 
+// Retouren ziehen einen Feuerschweif nach
+function drawHeat(c, s) {
+  for (let k = 5; k > 0; k--) {
+    c.globalAlpha = 0.5 - k * 0.07;
+    c.fillStyle = k > 2 ? '#ff5a00' : '#ffd23f';
+    circle(c, s.x - s.vx * k * 0.018, -(s.y - s.vy * k * 0.018), s.r * (1.35 - k * 0.14));
+  }
+  c.globalAlpha = 1;
+}
+
+// Gutscheine als schwebende Zackenschilder (in Pixeln, damit die Schrift scharf ist)
+function drawCoupons(champ, v) {
+  for (const o of champ.coupons) {
+    const { n, col } = COUPONS[o.id];
+    const r = COUPON_R * 1.35 * v.s * Math.min(1, o.age * 4);
+    ctx.save();
+    ctx.translate(v.ox + o.x * v.s, v.gy - o.y * v.s);
+    ctx.rotate(Math.sin(o.t * 1.6) * 0.12);
+    ctx.beginPath();
+    for (let k = 0; k < 28; k++) {
+      const a = (k * Math.PI) / 14;
+      const d = k % 2 ? r * 0.88 : r;
+      ctx[k ? 'lineTo' : 'moveTo'](Math.cos(a) * d, Math.sin(a) * d);
+    }
+    ctx.closePath();
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = '#ffffff';
+    ctx.stroke();
+    ctx.fillStyle = col;
+    ctx.fill();
+    drawSignText(ctx, n, 0, 0, r * 0.52, r * 1.45, '#ffffff');
+    ctx.restore();
+  }
+}
+
 export function drawWorld(c, champ, v) {
   c.save();
   c.translate(v.ox, v.gy);
   c.scale(v.s, v.s);
-  drawCounter(c);
-  for (const b of champ.blocks) drawBlock(c, b);
+  const belt = beltAt(champ);
+  drawCounter(c, belt);
+  for (const b of champ.blocks) drawBlock(c, b, b.belt ? belt : 0);
   if (champ.phase === 'aim') drawAim(c, champ);
   for (const by of [0, 1]) {
     drawFighter(c, champ, by);
     drawSling(c, champ, by);
   }
+  drawGrabRing(c, champ);
   for (const s of champ.shots) {
+    if (s.retour) drawHeat(c, s);
     const long = s.art === 'rueb';
     drawWare(
       c,
@@ -240,6 +333,7 @@ export function drawChamp(champ) {
   shakeCanvas();
   const v = viewOf(W, H);
   drawStage(ctx, W, H, v, dpr);
+  drawCoupons(champ, v);
   drawWorld(ctx, champ, v);
   drawSplats(champ, v);
   for (const p of champ.texts) {

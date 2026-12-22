@@ -13,7 +13,7 @@ export const HAND_SIZE = 3;
 // speed = Wurftempo, r = Grösse, w = wie oft das Produkt in der Hand auftaucht.
 // Freiwillig: grav (Schwerkraft), bounce (Anzahl Aufpraller), split (teilt sich ganz oben in so viele Teile), spread (Streuung dabei),
 // burst (mehrere Würfe hintereinander), pierce (fliegt durch Kisten), blind (Runden ohne Zielhilfe), burn (Runden mit Nachbrennen),
-// wrap (Gegner setzt aus), wall (baut eine Mauer), heal (heilt, statt zu fliegen)
+// wrap (Gegner setzt aus), wall (baut eine Mauer), heal (heilt, statt zu fliegen), win (Zeit zum Fangen, anteilig)
 export const ITEMS = {
   apfel: {
     n: 'Apfel',
@@ -29,7 +29,8 @@ export const ITEMS = {
   },
   melone: {
     n: 'Melone',
-    info: 'Schwer, fliegt weniger weit, macht viel Schaden',
+    info: 'Schwer, viel Schaden, schwierig zu fangen',
+    win: 0.7,
     dmg: 30,
     splash: 1.8,
     wumm: 40,
@@ -40,7 +41,7 @@ export const ITEMS = {
   },
   joghurt: {
     n: 'Joghurt',
-    info: 'Spritzt weit und nimmt die Sicht zum Zielen',
+    info: 'Spritzt weit und nimmt die Sicht zum Zielen und Fangen',
     dmg: 12,
     splash: 1.8,
     wumm: 9,
@@ -52,7 +53,7 @@ export const ITEMS = {
   },
   chili: {
     n: 'Chili',
-    info: 'Brennt in der nächsten Runde nach',
+    info: 'Brennt nach, auch wenn man sie nur knapp fängt',
     dmg: 12,
     splash: 1.2,
     wumm: 10,
@@ -188,19 +189,98 @@ export const kindOf = (id, char) => (id === 'spezial' ? SPECIALS[char] || SPECIA
 export const LOAD_THROW = 22;
 export const LOAD_HIT = 14;
 
-// Gegner: hp = Energie, aim = Streuung beim Zielen (Winkel in Grad, Kraft anteilig), smart = wie oft er das beste Produkt wählt
+// Fangen: Tippt man höchstens so viele Sekunden vor dem Aufprall, ist es perfekt (Retoure) oder gut (kein Schaden).
+// Jede Retoure im selben Ballwechsel fliegt schneller, macht mehr Schaden und lässt weniger Zeit.
+export const GRAB_PERFECT = 0.085;
+export const GRAB_GOOD = 0.2;
+export const GRAB_LOCK = 0.25; // zu früh getippt: so lange sind die Hände zu
+export const RALLY_SHRINK = 0.86;
+export const RETOUR_POINTS = 10;
+
+// Aus dem gefangenen Produkt wird eine Retoure: gleiche Bahn, aber schneller (n = wievielte in diesem Ballwechsel)
+export function retourKind(kind, n) {
+  const heat = Math.min(2, 1.1 + 0.15 * n);
+  return {
+    ...kind,
+    dmg: Math.round((kind.base ?? kind.dmg) * (1 + 0.25 * n)),
+    base: kind.base ?? kind.dmg,
+    speed: heat,
+    grav: heat * heat,
+    bounce: 0,
+    split: 0,
+    burst: 0,
+    wall: 0,
+    pierce: false,
+  };
+}
+
+// Gutscheine schweben über der Kasse. Wer hindurchwirft, löst sie ein.
+export const COUPONS = {
+  zwei: { n: '2 für 1', info: 'Aus einem Wurf werden zwei', col: '#e63946' },
+  xxl: { n: 'XXL', info: 'Das Produkt wird riesig und macht anderthalbmal so viel Schaden', col: '#8f4fe0' },
+  gratis: { n: '+15', info: 'Gibt dir 15 Energie zurück', col: '#1f9d55' },
+  garantie: { n: 'Garantie', info: 'Der nächste Treffer schadet dir nicht', col: '#1f6fd1' },
+};
+export const COUPON_R = 0.45;
+export const COUPON_HEAL = 15;
+
+export const xxlKind = kind => ({
+  ...kind,
+  dmg: Math.round(kind.dmg * 1.5),
+  base: Math.round((kind.base ?? kind.dmg) * 1.5),
+  splash: kind.splash * 1.3,
+  wumm: kind.wumm * 1.6,
+});
+
+// Gegner: hp = Energie, aim = Streuung beim Zielen (Winkel in Grad, Kraft anteilig), smart = wie oft er das beste Produkt wählt,
+// grab = wie oft er fängt [gut, perfekt], rally = wie oft er eine Retoure zurückgibt, slow = Zeitlupe, wenn sein Wurf ankommt.
+// Freiwillig: belt/roll = Kassenband läuft/Gegner rollt herum: [Weite, Tempo], note = Hinweis zu Beginn
 const RIVALS = [
-  { n: 'Lehrling', hat: 'cap', hp: 70, aim: [10.5, 0.14], smart: 0.2 },
-  { n: 'Filialleiter', hat: 'koch', hp: 100, aim: [5.5, 0.075], smart: 0.6 },
-  { n: 'Chef', hat: 'krone', hp: 110, aim: [3.4, 0.045], smart: 0.9 },
+  { n: 'Lehrling', hat: 'cap', hp: 90, aim: [8, 0.11], smart: 0.2, grab: [0.05, 0.05], rally: 0.3, slow: 0.42 },
+  {
+    n: 'Filialleiter',
+    hat: 'koch',
+    hp: 110,
+    aim: [5, 0.07],
+    smart: 0.6,
+    grab: [0.1, 0.1],
+    rally: 0.5,
+    slow: 0.55,
+    belt: [0.42, 1.3],
+    note: 'Achtung, das Kassenband läuft!',
+  },
+  {
+    n: 'Chef',
+    hat: 'krone',
+    hp: 120,
+    aim: [3.2, 0.045],
+    smart: 0.9,
+    grab: [0.14, 0.16],
+    rally: 0.6,
+    slow: 0.68,
+    belt: [0.42, 1.7],
+    roll: [0.45, 1.3],
+    note: 'Achtung, der Chef rollt herum!',
+  },
 ];
 
-// ab dem vierten Kampf kommen Konzernchefs, jeder zielt etwas besser und hat mehr Energie
+// ab dem vierten Kampf kommen Konzernchefs, jeder ist etwas besser und hat mehr Energie
 export function rivalAt(wins) {
   if (wins < RIVALS.length) return RIVALS[wins];
   const k = wins - RIVALS.length + 1;
   const f = Math.max(0.35, 0.88 ** k);
-  return { n: `Konzernchef ${k}`, hat: 'krone', hp: 110 + 10 * k, aim: [3.4 * f, 0.045 * f], smart: 1 };
+  return {
+    ...RIVALS[2],
+    n: `Konzernchef ${k}`,
+    hp: 120 + 10 * k,
+    aim: [3.2 * f, 0.045 * f],
+    smart: 1,
+    grab: [0.15, Math.min(0.35, 0.17 + 0.03 * k)],
+    rally: Math.min(0.85, 0.6 + 0.05 * k),
+    slow: Math.min(0.95, 0.68 + 0.06 * k),
+    roll: [0.45, 1.3 + 0.15 * k],
+    note: '',
+  };
 }
 
 // Punkte für einen Sieg: Stufe und übrige Energie zählen

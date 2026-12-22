@@ -4,7 +4,7 @@ import { clamp } from '../kern/helfer.js';
 import { GRAVITY, MAX_SPEED, WORLD_W } from './regeln.js';
 
 export const STEP = 1 / 120;
-export const COUNTER = { x: 5, w: 2.8, h: 1.2 }; // Kasse in der Mitte: x = Mitte, steht auf dem Boden
+export const COUNTER = { x: 5, w: 3.1, h: 1.2 }; // Kasse in der Mitte: x = Mitte, steht auf dem Boden
 export const BOX = 0.8;
 
 // Startpunkt des Wurfs: oben an der Steinschleuder
@@ -27,10 +27,24 @@ export function newShot(kind, by, from, angle, power) {
   };
 }
 
+// Kassenband: so weit sind die Kisten darauf gerade verschoben (t = Sekunden in die Zukunft)
+export function beltAt(champ, t = 0) {
+  const b = champ.f[1].rival.belt;
+  return b ? b[0] * Math.sin((champ.beltT + t) * b[1]) : 0;
+}
+
+// Gegner auf dem Rolli: Position in t Sekunden
+export function rollAt(champ, t = 0) {
+  const f = champ.f[1];
+  const m = f.rival.roll;
+  return m ? f.home + m[0] * Math.sin((champ.rollT + t) * m[1]) : f.home;
+}
+
 // berührt der Kreis das Rechteck (x = Mitte, y = Unterkante)? Gibt die Richtung des Aufpralls zurück
-function touchBox(s, b) {
-  if (Math.abs(s.x - b.x) > b.w / 2 + s.r) return null;
-  const px = clamp(s.x, b.x - b.w / 2, b.x + b.w / 2);
+function touchBox(s, b, shift = 0) {
+  const bx = b.x + shift;
+  if (Math.abs(s.x - bx) > b.w / 2 + s.r) return null;
+  const px = clamp(s.x, bx - b.w / 2, bx + b.w / 2);
   const py = clamp(s.y, b.y, b.y + b.h);
   const dx = s.x - px;
   const dy = s.y - py;
@@ -40,8 +54,8 @@ function touchBox(s, b) {
   return { nx: 0, ny: 1, deep: s.r };
 }
 
-// einen Zeitschritt weiterfliegen; gibt den Aufprall zurück oder null
-export function advance(s, foe, blocks) {
+// einen Zeitschritt weiterfliegen; gibt den Aufprall zurück oder null (belt = Verschiebung der Kisten auf dem Band)
+export function advance(s, foe, blocks, belt = 0) {
   s.vy -= GRAVITY * (s.kind.grav ?? 1) * STEP;
   s.x += s.vx * STEP;
   s.y += s.vy * STEP;
@@ -49,7 +63,7 @@ export function advance(s, foe, blocks) {
   if (s.x < -1.5 || s.x > WORLD_W + 1.5) return { what: 'weg' };
   if (Math.hypot(s.x - foe.x, s.y - foe.y) < s.r + foe.r) return { what: 'gegner' };
   for (const b of blocks) {
-    const t = touchBox(s, b);
+    const t = touchBox(s, b, b.belt ? belt : 0);
     if (t) return { what: 'block', block: b, ...t };
   }
   const t = touchBox(s, { x: COUNTER.x, y: 0, w: COUNTER.w, h: COUNTER.h });
@@ -85,12 +99,13 @@ export function damageAt(kind, hit, x, y, foe) {
 }
 
 // Kisten in der Nähe treffen; gibt die zerstörten zurück
-export function smash(blocks, kind, hit, x, y) {
+export function smash(blocks, kind, hit, x, y, belt = 0) {
   const gone = [];
   for (const b of blocks) {
     let f = b === hit.block ? 1 : 0;
     if (!f) {
-      const dx = x - clamp(x, b.x - b.w / 2, b.x + b.w / 2);
+      const bx = b.x + (b.belt ? belt : 0);
+      const dx = x - clamp(x, bx - b.w / 2, bx + b.w / 2);
       const dy = y - clamp(y, b.y, b.y + b.h);
       f = Math.max(0, 1 - Math.hypot(dx, dy) / kind.splash) * 0.8;
     }
@@ -134,15 +149,22 @@ export function wallAt(x, y, n, avoid) {
   }
   // nicht in der Kasse stehen
   const side = x < COUNTER.x ? -1 : 1;
-  if (y < COUNTER.h - 0.3) x = side * Math.max(side * (x - COUNTER.x), COUNTER.w / 2 + 0.36) + COUNTER.x;
-  return Array.from({ length: n }, (_, k) => ({ kind: 'wc', x, y: y + k * 0.62, w: 0.7, h: 0.6, hp: 12, vy: 0 }));
+  if (y < COUNTER.h - 0.3) x = side * Math.max(side * (x - COUNTER.x), COUNTER.w / 2 + 0.33) + COUNTER.x;
+  return Array.from({ length: n }, (_, k) => ({ kind: 'wc', x, y: y + k * 0.62, w: 0.66, h: 0.6, hp: 12, vy: 0 }));
 }
 
-// ganzen Flug vorausrechnen, ohne etwas zu verändern (für den Computergegner)
-export function predict(kind, by, from, angle, power, foe, blocks) {
-  const s = newShot(kind, by, from, angle, power);
-  for (let k = 0; k < 480; k++) {
-    const hit = advance(s, foe, blocks);
+// Flug vorausrechnen, ohne etwas zu verändern. delay = Sekunden bis zum Abwurf, max = so weit vorausschauen.
+// Gibt zurück, wo, wann und wie stark es einschlägt.
+export function trace(champ, shot, delay = 0, max = 4) {
+  const s = { ...shot };
+  const { kind } = s;
+  const foe = { ...champ.f[1 - s.by] };
+  let { blocks } = champ;
+  const steps = Math.round(max / STEP);
+  for (let k = 1; k <= steps; k++) {
+    const t = delay + k * STEP;
+    if (s.by === 0) foe.x = rollAt(champ, k * STEP);
+    const hit = advance(s, foe, blocks, beltAt(champ, t));
     if (!hit) continue;
     if (kind.pierce && hit.what === 'block') {
       blocks = blocks.filter(b => b !== hit.block);
@@ -153,7 +175,18 @@ export function predict(kind, by, from, angle, power, foe, blocks) {
       bounceOff(s, hit);
       continue;
     }
-    return { x: s.x, y: s.y, what: hit.what, dmg: damageAt(kind, hit, s.x, s.y, foe) };
+    const gap = Math.max(0, Math.hypot(s.x - foe.x, s.y - foe.y) - foe.r - s.r);
+    return { x: s.x, y: s.y, what: hit.what, time: k * STEP, gap, dmg: damageAt(kind, hit, s.x, s.y, foe) };
   }
-  return { x: s.x, y: s.y, what: 'weg', dmg: 0 };
+  return { x: s.x, y: s.y, what: 'weg', time: Infinity, gap: Infinity, dmg: 0 };
+}
+
+export const predict = (champ, kind, by, from, angle, power, delay) =>
+  trace(champ, newShot(kind, by, from, angle, power), delay);
+
+// Sekunden, bis das Geschoss beim Gegenüber ankommt und gefangen werden kann (Infinity = verfehlt oder noch weit weg)
+export function timeToGrab(champ, s) {
+  if (s.kind.split && !s.split) return Infinity;
+  const e = trace(champ, s, 0, 0.6);
+  return e.dmg > 0 && e.gap < 0.7 ? e.time : Infinity;
 }

@@ -16,7 +16,17 @@ import {
   HAND_SIZE,
   LOAD_THROW,
   LOAD_HIT,
+  GRAB_PERFECT,
+  GRAB_GOOD,
+  GRAB_LOCK,
+  RALLY_SHRINK,
+  RETOUR_POINTS,
+  COUPONS,
+  COUPON_R,
+  COUPON_HEAL,
   kindOf,
+  retourKind,
+  xxlKind,
   rivalAt,
   winPoints,
 } from './regeln.js';
@@ -25,6 +35,8 @@ import {
   BOX,
   COUNTER,
   slingAt,
+  beltAt,
+  rollAt,
   newShot,
   advance,
   bounceOff,
@@ -33,8 +45,9 @@ import {
   smash,
   settle,
   wallAt,
+  timeToGrab,
 } from './physik.js';
-import { planThrow } from './computer.js';
+import { THINK_TIME, planThrow, decideGrab, aimRetour } from './computer.js';
 import { viewOf } from './buehne.js';
 import { drawChamp, wareOf } from './bild.js';
 import { drawWare } from './ware.js';
@@ -63,8 +76,9 @@ function newFighter(by, char, hp, hat, rival = null) {
     rival,
     hp,
     max: hp,
-    x: by ? 8.8 : 1.2,
-    y: 0.86,
+    x: by ? 8.7 : 1.2,
+    home: by ? 8.7 : 1.2,
+    y: rival?.roll ? 1.1 : 0.86, // auf dem Rolli steht man höher
     r: 0.76,
     dx: 0,
     hand,
@@ -73,6 +87,9 @@ function newFighter(by, char, hp, hat, rival = null) {
     blind: 0,
     blindCol: '#fff',
     wrap: false,
+    guarantee: false, // Gutschein: nächster Treffer schadet nicht
+    bag: 0, // Einkaufstasche zum Fangen gerade ausgestreckt
+    lock: 0,
     misses: 0,
     hurt: 0,
     hop: 0,
@@ -95,7 +112,7 @@ function newBlocks() {
       const kind = Math.random() < 0.35 ? 'kiste' : 'karton';
       const hp = kind === 'kiste' ? 28 : 14;
       const x = COUNTER.x + (col - 1) * (BOX + 0.04);
-      blocks.push({ kind, x, y: COUNTER.h + k * BOX, w: BOX, h: BOX, hp, hp0: hp, vy: 0 });
+      blocks.push({ kind, x, y: COUNTER.h + k * BOX, w: BOX, h: BOX, hp, hp0: hp, vy: 0, belt: true });
     }
   });
   return blocks;
@@ -130,7 +147,15 @@ export function newChampState() {
     pull: null, // gespannte Schleuder: { angle, power }
     drag: null,
     plan: null,
-    hits: 0,
+    hits: [0, 0], // Schaden in diesem Wurf, je Werfer
+    rally: 0, // Retouren im laufenden Ballwechsel
+    retours: 0, // eigene Retouren in dieser Runde
+    bestRally: 0,
+    slow: 1, // Zeitlupe, kurz bevor man fangen muss
+    near: Infinity, // Sekunden, bis etwas beim Spieler ankommt
+    beltT: 0,
+    rollT: 0,
+    coupons: [],
     last: [], // Spur des letzten eigenen Wurfs
     fx: [],
     texts: [],
@@ -187,7 +212,9 @@ function renderHand() {
   const el = $('chInfo');
   if (mine && champ.learn) el.textContent = 'Irgendwo zurückziehen, zielen, loslassen!';
   else if (mine) el.textContent = kindOf(champ.sel, f.char).info;
+  else if (champ.phase === 'start') el.textContent = champ.f[1].rival.note || '';
   else if (champ.phase === 'denkt') el.textContent = `${champ.f[1].rival.n} zielt …`;
+  else if (champ.phase === 'flug' && champ.turn === 1) el.textContent = 'Tipp im richtigen Moment zum Fangen!';
   else el.textContent = '';
 }
 
@@ -228,6 +255,129 @@ function thud(freq, v = 0.16, d = 0.16) {
   } catch (e) {}
 }
 
+// ---------- Gutscheine ----------
+
+// zu Beginn jedes eigenen Zugs: höchstens zwei schweben über der Kasse
+function addCoupon() {
+  if (champ.coupons.length > 1 || Math.random() < (champ.coupons.length ? 0.7 : 0.25)) return;
+  const free = Object.keys(COUPONS).filter(id => !champ.coupons.some(c => c.id === id));
+  const x = 3.7 + Math.random() * 2.6;
+  champ.coupons.push({
+    id: randomOf(free),
+    home: x,
+    x,
+    y: 0,
+    base: 4 + Math.random() * 1.9,
+    t: Math.random() * 6,
+    age: 0,
+  });
+}
+
+function moveCoupons(dt) {
+  for (const c of champ.coupons) {
+    c.age += dt;
+    c.t += dt;
+    c.x = c.home + Math.sin(c.t * 0.7) * 0.7;
+    c.y = c.base + Math.sin(c.t * 1.6) * 0.35;
+  }
+}
+
+// Geschoss fliegt durch einen Gutschein: einlösen. Gibt die Geschosse zurück, die weiterfliegen.
+function redeem(s) {
+  const c = champ.coupons.find(o => Math.hypot(o.x - s.x, o.y - s.y) < COUPON_R + s.r);
+  if (!c) return [s];
+  champ.coupons = champ.coupons.filter(o => o !== c);
+  const f = champ.f[s.by];
+  const { n, col } = COUPONS[c.id];
+  champ.texts.push({ txt: n + '!', x: c.x, y: c.y + 0.5, col: '#ffffff', size: 26, age: 0 });
+  sparks(c.x, c.y, col, 22, 4.5, true);
+  arpeggio([880, 1175, 1568], 55, 0.05);
+  if (c.id === 'zwei') return [s, { ...s, vx: s.vx * 0.86, vy: s.vy + 1 }];
+  if (c.id === 'xxl') return [{ ...s, kind: xxlKind(s.kind), r: s.r * 1.6 }];
+  if (c.id === 'gratis') {
+    const plus = Math.min(COUPON_HEAL, f.max - f.hp);
+    f.hp += plus;
+    say('+' + plus, f, '#8dea6c', true);
+  } else f.guarantee = true;
+  champHud();
+  return [s];
+}
+
+// ---------- Fangen und Retouren ----------
+
+// tippen, während etwas angeflogen kommt
+function grab() {
+  const f = champ.f[0];
+  if (champ.phase !== 'flug' || f.lock > 0 || f.wrap) return;
+  const coming = champ.shots.filter(s => s.by === 1);
+  if (!coming.length) return;
+  f.bag = 0.3;
+  const times = coming.map(s => timeToGrab(champ, s));
+  const t = Math.min(...times);
+  const s = coming[times.indexOf(t)];
+  const win = (s.kind.win ?? 1) * RALLY_SHRINK ** champ.rally;
+  if (t <= GRAB_PERFECT * win) caught(s, true);
+  else if (t <= GRAB_GOOD * win) caught(s, false);
+  else {
+    f.lock = GRAB_LOCK;
+    say('Zu früh!', f, '#ffb35c');
+    beep(200, 0.12, 'square', 0.03, 140);
+  }
+}
+
+// s wurde vom Gegenüber gefangen: perfekt fliegt es zurück, sonst ist es einfach weg
+function caught(s, perfect) {
+  const by = 1 - s.by;
+  const f = champ.f[by];
+  champ.shots = champ.shots.filter(o => o !== s);
+  f.bag = 0.3;
+  f.hop = 0.25;
+  f.load = Math.min(100, f.load + LOAD_HIT);
+  if (!perfect) {
+    say('Gefangen!', f, '#ffffff');
+    thud(1200, 0.12, 0.09);
+    // nur knapp erwischt: Chili brennt trotzdem, Joghurt und Zitrone spritzen
+    if (s.kind.burn) f.burn = 1;
+    if (s.kind.blind) blindness(f, 1, s.kind.col);
+    champHud();
+    return;
+  }
+  champ.rally++;
+  const n = champ.rally;
+  champ.bestRally = Math.max(champ.bestRally, n);
+  if (by === 0) {
+    champ.retours++;
+    champ.pts += RETOUR_POINTS * n;
+  }
+  const kind = retourKind(s.kind, n);
+  const from = { x: f.x + (by ? -0.3 : 0.3), y: f.y + 1.1 };
+  const { angle, power } = aimRetour(champ, kind, by, from);
+  champ.shots.push({ ...newShot(kind, by, from, angle, power), r: s.r, art: s.art, split: true, retour: n });
+  say(n > 1 ? `Retour ×${n}!` : 'Retour!', f, '#ffd23f', true);
+  sparks(from.x, from.y, '#ffd23f', 16, 4);
+  champ.fx.push({ x: f.x, y: f.y, vx: 0, vy: 0, r: 0, ring: 1.7, col: '#ffd23f', age: 0, life: 0.3 });
+  const up = 1.12 ** Math.min(8, n);
+  arpeggio([520 * up, 780 * up], 50, 0.07);
+  thud(1600, 0.16, 0.08);
+  shakeBy(0.12);
+  champHud();
+}
+
+// Computer fängt vielleicht, kurz bevor es bei ihm ankommt
+function rivalGrab(s) {
+  if (s.by !== 0 || s.judged) return false;
+  if (timeToGrab(champ, s) > 0.05) return false;
+  s.judged = true;
+  const how = decideGrab(champ.f[1], s, champ.rally);
+  if (how) caught(s, how === 'perfekt');
+  return !!how;
+}
+
+function blindness(f, n, col) {
+  f.blind = Math.max(f.blind, n);
+  f.blindCol = col;
+}
+
 // ---------- Kampf ----------
 
 function startFight() {
@@ -237,6 +387,8 @@ function startFight() {
   champ.pull = champ.drag = champ.plan = null;
   champ.last = [];
   champ.f[1].dx = 4.5;
+  champ.beltT = champ.rollT = 0;
+  champ.coupons = [];
   showBanner(champ.f[1].rival.n + '!');
   arpeggio([392, 523, 659], 110, 0.05);
   champHud();
@@ -260,9 +412,10 @@ function beginTurn() {
     champ.tl = TURN_TIME;
     champ.beep = 0;
     if (!champ.f[0].hand.includes(champ.sel)) champ.sel = champ.f[0].hand[0];
+    addCoupon();
   } else {
     champ.phase = 'denkt';
-    champ.wait = 1.5;
+    champ.wait = THINK_TIME;
     champ.plan = planThrow(champ, 1);
     champ.sel = champ.plan.id;
   }
@@ -297,10 +450,16 @@ function nextTurn() {
 // Schaden am Gegner von "by"
 function hurt(by, dmg, direct) {
   const f = champ.f[1 - by];
+  if (f.guarantee) {
+    f.guarantee = false;
+    say('Garantie!', f, '#9fd0ff', true);
+    beep(700, 0.2, 'sine', 0.08, 1100);
+    return;
+  }
   const real = Math.min(dmg, Math.max(0, f.hp));
   f.hp -= dmg;
   f.hurt = 0.6;
-  champ.hits += dmg;
+  champ.hits[by] += dmg;
   if (by === 0) {
     champ.pts += real;
     if (direct) {
@@ -321,7 +480,9 @@ function throwItem(by, id, angle, power) {
     f.load = Math.min(100, f.load + LOAD_THROW);
     f.hand[f.hand.indexOf(id)] = drawItemFor(f.hand, id);
   }
-  champ.hits = 0;
+  champ.hits = [0, 0];
+  champ.rally = 0;
+  champ.near = Infinity;
   champ.pull = champ.drag = null;
   if (by === 0) {
     champ.learn = false;
@@ -364,7 +525,14 @@ function dropBlocks(gone) {
   if (!gone.length) return;
   champ.blocks = champ.blocks.filter(b => !gone.includes(b));
   for (const b of gone) {
-    sparks(b.x, b.y + b.h / 2, { karton: '#c98f55', kiste: '#8d5c2c', wc: '#ffffff' }[b.kind], 9, 4.5, true);
+    sparks(
+      b.x + (b.belt ? beltAt(champ) : 0),
+      b.y + b.h / 2,
+      { karton: '#c98f55', kiste: '#8d5c2c', wc: '#ffffff' }[b.kind],
+      9,
+      4.5,
+      true,
+    );
   }
   thud(420, 0.2, 0.18);
 }
@@ -381,13 +549,13 @@ function impact(s, hit) {
   }
   if (hit.what !== 'gegner' && s.bounced < (kind.bounce || 0)) {
     bounceOff(s, hit);
-    if (hit.block) dropBlocks(smash(champ.blocks, { wumm: kind.wumm, splash: 0.01 }, hit, s.x, s.y));
+    if (hit.block) dropBlocks(smash(champ.blocks, { wumm: kind.wumm, splash: 0.01 }, hit, s.x, s.y, beltAt(champ)));
     beep(330, 0.09, 'sine', 0.1, 200);
     return false;
   }
   const foe = champ.f[1 - s.by];
   const dmg = damageAt(kind, hit, s.x, s.y, foe);
-  dropBlocks(smash(champ.blocks, kind, hit, s.x, s.y));
+  dropBlocks(smash(champ.blocks, kind, hit, s.x, s.y, beltAt(champ)));
   if (kind.wall && hit.what !== 'gegner') {
     champ.blocks.push(...wallAt(s.x, Math.max(0, s.y - s.r), kind.wall, champ.f).map(b => ({ ...b, hp0: b.hp })));
     thud(900, 0.1);
@@ -401,10 +569,7 @@ function impact(s, hit) {
     champ.f[s.by].load = Math.min(100, champ.f[s.by].load + LOAD_HIT);
     if (kind.burn) foe.burn = kind.burn;
     if (kind.wrap) foe.wrap = true;
-    if (kind.blind) {
-      foe.blind = kind.blind;
-      foe.blindCol = kind.col;
-    }
+    if (kind.blind) blindness(foe, kind.blind, kind.col);
     shakeBy(direct ? 0.2 + kind.dmg / 90 : 0.12);
     beep(direct ? 180 : 230, 0.18, 'sawtooth', 0.06, 80);
     champHud();
@@ -419,15 +584,24 @@ function flyStep() {
     beep(300, 0.16, 'sine', 0.09, 800);
   }
   champ.queue = champ.queue.filter(q => q.at > 0);
-  const next = [];
-  champ.shots.forEach((s, i) => {
-    const hit = advance(s, champ.f[1 - s.by], champ.blocks);
+  moveWorld(STEP, champ.turn === 0);
+  const list = champ.shots;
+  champ.shots = [];
+  list.forEach((s, i) => {
+    const hit = advance(s, champ.f[1 - s.by], champ.blocks, beltAt(champ));
     if (hit && impact(s, hit)) return;
-    if (s.by === 0 && i === 0 && Math.round(s.age / STEP) % 7 === 0) champ.last.push([s.x, s.y]);
-    if (s.kind.split && !s.split && s.vy <= 0) next.push(...splitShot(s));
-    else next.push(s);
+    if (s.by === 0 && !s.retour && i === 0 && Math.round(s.age / STEP) % 7 === 0) champ.last.push([s.x, s.y]);
+    if (s.kind.split && !s.split && s.vy <= 0) champ.shots.push(...splitShot(s));
+    else champ.shots.push(...redeem(s));
   });
-  champ.shots = next;
+  for (const s of [...champ.shots]) rivalGrab(s);
+}
+
+// Kassenband und Rolli bewegen; der Gegner steht still, solange er selbst zielt
+function moveWorld(dt, roll) {
+  champ.beltT += dt;
+  if (roll) champ.rollT += dt;
+  champ.f[1].x = rollAt(champ);
 }
 
 function startKo() {
@@ -439,6 +613,7 @@ function startKo() {
   winner.hop = KO_TIME;
   winner.burn = winner.blind = 0;
   winner.wrap = false;
+  champ.coupons = [];
   if (won) {
     const gain = winPoints(champ.wins + 1, champ.f[0].hp);
     champ.wins++;
@@ -508,6 +683,12 @@ function timeUp() {
 }
 
 function updateFlight(dt) {
+  // Zeitlupe, bevor etwas beim Spieler ankommt
+  champ.near = Math.min(Infinity, ...champ.shots.filter(s => s.by === 1).map(s => timeToGrab(champ, s)));
+  const goal = champ.near < 0.42 ? champ.f[1].rival.slow : 1;
+  champ.slow += (goal - champ.slow) * Math.min(1, dt * 14);
+  dt *= champ.slow;
+  champ.f[0].lock = Math.max(0, champ.f[0].lock - dt);
   champ.acc += dt;
   while (champ.acc >= STEP) {
     champ.acc -= STEP;
@@ -516,9 +697,11 @@ function updateFlight(dt) {
   const falling = settle(champ.blocks, dt);
   if (champ.shots.length || champ.queue.length || falling) return;
   const f = champ.f[champ.turn];
-  if (!champ.wall) f.misses = champ.hits ? 0 : f.misses + 1;
+  if (!champ.wall) f.misses = champ.hits[champ.turn] ? 0 : f.misses + 1;
   champ.phase = 'ruhe';
-  champ.wait = champ.hits ? 0.9 : 0.5;
+  champ.wait = champ.hits[0] + champ.hits[1] ? 0.9 : 0.5;
+  champ.slow = 1;
+  champ.near = Infinity;
 }
 
 const PHASES = {
@@ -528,6 +711,7 @@ const PHASES = {
     if (champ.wait <= 0) beginTurn();
   },
   aim(dt) {
+    moveWorld(dt, true);
     if (champ.learn) return;
     champ.tl -= dt;
     const n = Math.ceil(champ.tl);
@@ -538,6 +722,7 @@ const PHASES = {
     if (champ.tl <= 0) timeUp();
   },
   denkt(dt) {
+    moveWorld(dt, false);
     champ.wait -= dt;
     // Schleuder sichtbar spannen und etwas nachzielen
     const k = Math.min(1, Math.max(0, (1.2 - champ.wait) / 0.7));
@@ -547,6 +732,7 @@ const PHASES = {
   },
   flug: updateFlight,
   ruhe(dt) {
+    moveWorld(dt, false);
     settle(champ.blocks, dt);
     champ.wait -= dt;
     if (champ.wait > 0) return;
@@ -566,6 +752,7 @@ function updateChamp(dt) {
   for (const f of champ.f) {
     f.hurt = Math.max(0, f.hurt - dt);
     f.hop = Math.max(0, f.hop - dt);
+    f.bag = Math.max(0, f.bag - dt);
   }
   for (const p of champ.fx) {
     p.age += dt;
@@ -576,6 +763,7 @@ function updateChamp(dt) {
   champ.fx = champ.fx.filter(p => p.age < p.life);
   for (const p of champ.texts) p.age += dt;
   champ.texts = champ.texts.filter(p => p.age < 1.3);
+  moveCoupons(dt * champ.slow);
   PHASES[champ.phase]?.(dt);
   renderTimer();
 }
@@ -597,6 +785,7 @@ export function chooseItem(i) {
 const drag = {
   down(x, y) {
     if (champ.phase === 'aim') champ.drag = { x, y };
+    else grab();
   },
   move(x, y) {
     if (champ.phase !== 'aim' || !champ.drag) return;
@@ -617,6 +806,11 @@ const drag = {
 };
 
 function champKey(e) {
+  if (champ.phase === 'flug' && (e.key === ' ' || e.key === 'Enter')) {
+    e.preventDefault();
+    if (!e.repeat) grab();
+    return;
+  }
   if (champ.phase !== 'aim') return;
   if ('1234'.includes(e.key)) {
     chooseItem(e.key - 1);
@@ -650,7 +844,7 @@ function resumeChamp() {
 
 export const champGame = {
   name: 'Chassechampf',
-  intro: 'Wirf deine Einkäufe über die Kasse und räum die Gegner ab!',
+  intro: 'Wirf Einkäufe über die Kasse. Kommt etwas geflogen: fangen und zurück damit!',
   help: [
     [
       'So geht es',
@@ -658,10 +852,22 @@ export const champGame = {
         'Wähl unten ein Produkt',
         'Zieh irgendwo auf dem Feld mit dem Finger zurück wie bei einer Steinschleuder, ziele und lass los',
         'Zurück zum Startpunkt ziehen bricht den Wurf ab',
+        'Wirft der Gegner, tippst du im richtigen Moment, um zu fangen',
         'Du hast 10 Sekunden pro Wurf, beim allerersten so lange du willst',
-        'Am Computer: Pfeiltasten zielen, Leertaste wirft, 1 bis 4 wählt',
+        'Am Computer: Pfeiltasten zielen, Leertaste wirft und fängt, 1 bis 4 wählt',
       ],
     ],
+    [
+      'Fangen und Retouren',
+      [
+        'Ein Ring zieht sich um deine Figur zusammen: Tipp, wenn er orange ist',
+        'Perfekt: Das Produkt fliegt sofort zurück, schneller und mit mehr Schaden',
+        'Fast perfekt: Du fängst es und nimmst keinen Schaden',
+        'Zu früh: Du kannst einen Moment lang nicht mehr fangen',
+        'Auch der Gegner kann fangen. Jede weitere Retoure macht es schwieriger',
+      ],
+    ],
+    ['Gutscheine', ['Wirf genau hindurch, um sie einzulösen', ...Object.values(COUPONS).map(k => `${k.n}: ${k.info}`)]],
     ['Produkte', Object.values(ITEMS).map(k => `${k.n}: ${k.info}`)],
     [
       'Spezialattacke',
@@ -674,13 +880,15 @@ export const champGame = {
       'Gegner',
       [
         'Zuerst der Lehrling, dann der Filialleiter und der Chef',
-        'Danach kommen Konzernchefs, die immer besser zielen',
+        'Ab dem Filialleiter läuft das Kassenband, der Chef rollt herum',
+        'Danach kommen Konzernchefs, die immer besser zielen und fangen',
       ],
     ],
     [
       'Punkte',
       [
         'Jeder Schaden gibt gleich viele Punkte',
+        'Eine Retoure gibt 10 Punkte, die zweite im selben Ballwechsel 20, die dritte 30 …',
         'Ein Sieg gibt 50 Punkte mal die Nummer des Kampfs plus deine übrige Energie',
         '1 Rp pro Volltreffer, 5 Rp pro Sieg',
       ],

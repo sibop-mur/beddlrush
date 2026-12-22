@@ -132,7 +132,7 @@ document.fonts?.addEventListener?.('loadingdone', () => (stageKey = ''));
 
 // Ab hier in Welt-Einheiten: x nach rechts, y nach unten, Boden bei 0
 
-export function drawCounter(c) {
+export function drawCounter(c, belt = 0) {
   const { x, w, h } = COUNTER;
   c.fillStyle = 'rgba(20,33,61,.18)';
   ellipse(c, x, 0.06, w * 0.56, 0.16);
@@ -150,6 +150,32 @@ export function drawCounter(c) {
   c.fillStyle = '#2a2d34';
   roundRect(c, x - w / 2 + 0.06, -h, w - 0.12, 0.16, 0.08);
   c.fill();
+  // Rippen zeigen, dass das Band läuft
+  c.strokeStyle = 'rgba(255,255,255,.3)';
+  c.lineWidth = 0.035;
+  c.beginPath();
+  for (let k = -3; k <= 3; k++) {
+    const rx = x + k * 0.42 + (((belt % 0.42) + 0.42) % 0.42);
+    if (Math.abs(rx - x) > w / 2 - 0.12) continue;
+    c.moveTo(rx, -h + 0.02);
+    c.lineTo(rx, -h + 0.14);
+  }
+  c.stroke();
+}
+
+// Rolli, auf dem der Chef herumfährt
+export function drawTrolley(c, x, t) {
+  c.fillStyle = '#3b4451';
+  roundRect(c, x - 0.75, -0.36, 1.5, 0.15, 0.06);
+  c.fill();
+  c.fillStyle = '#ff8c1a';
+  c.fillRect(x - 0.68, -0.33, 1.36, 0.05);
+  for (const dx of [-0.5, 0.5]) {
+    c.fillStyle = '#2a2d34';
+    circle(c, x + dx, -0.12, 0.13);
+    c.fillStyle = '#c3cad6';
+    circle(c, x + dx + Math.cos(t * 6) * 0.05, -0.12 + Math.sin(t * 6) * 0.05, 0.045);
+  }
 }
 
 // Eine Zeichnung je Art; w/h = Grösse, Ursprung unten in der Mitte
@@ -201,9 +227,9 @@ const BLOCKS = {
   },
 };
 
-export function drawBlock(c, b) {
+export function drawBlock(c, b, shift = 0) {
   c.save();
-  c.translate(b.x, -b.y);
+  c.translate(b.x + shift, -b.y);
   BLOCKS[b.kind](c, b.w, b.h);
   // angeschlagen: Risse
   if (b.hp < b.hp0 * 0.6) {
