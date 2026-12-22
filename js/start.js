@@ -10,6 +10,7 @@ import { continueBelts, newBandState } from './bandgumper/baender.js';
 import { bandOver, bandGame, bandHud } from './bandgumper/spiel.js';
 import { runGame } from './waegelirase/spiel.js';
 import { duelGame } from './priisduell/spiel.js';
+import { champGame } from './chassechampf/spiel.js';
 import { NEWS_VERSION, showNews } from './ui/neuigkeiten.js';
 import { drawModePreviews } from './ui/vorschau.js';
 import { setModeUI, showModes } from './ui/auswahl.js';
@@ -67,7 +68,7 @@ function boot(data) {
   }
 }
 
-Object.assign(games, { band: bandGame, wagen: runGame, duell: duelGame });
+Object.assign(games, { band: bandGame, wagen: runGame, duell: duelGame, kampf: champGame });
 bindInput();
 watchSize();
 setInterval(musicTick, 40);

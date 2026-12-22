@@ -11,6 +11,7 @@ import { saveOnline } from '../rangliste/gemeinsam.js';
 import { renderTop, setView } from '../rangliste/anzeige.js';
 import { endChance } from '../waegelirase/spiel.js';
 import { answer } from '../priisduell/spiel.js';
+import { chooseItem } from '../chassechampf/spiel.js';
 import { showNews, closeNews } from './neuigkeiten.js';
 import { showModes, pickMode } from './auswahl.js';
 import { openShop, closeShop, renderShop } from './shopfenster.js';
@@ -103,11 +104,52 @@ function bindDuel() {
   onClick('dB', () => answer('B'));
 }
 
+function bindChamp() {
+  [...$('chHand').children].forEach((b, i) =>
+    b.addEventListener('click', () => {
+      chooseItem(i);
+      b.blur(); // sonst drückt die Leertaste den Knopf, statt zu werfen
+    }),
+  );
+}
+
+// Ziehen auf dem Spielfeld (Spiele mit drag): nur der erste Finger zählt
+function bindDrag() {
+  let finger = null;
+  const at = e => {
+    const r = stage.getBoundingClientRect();
+    return [e.clientX - r.left, e.clientY - r.top];
+  };
+  stage.addEventListener('pointerdown', e => {
+    const { drag } = games[mode];
+    if (!drag || finger !== null || e.target.closest(OVER_STAGE)) return;
+    e.preventDefault();
+    finger = e.pointerId;
+    try {
+      stage.setPointerCapture(finger); // weiterziehen, auch wenn der Finger das Feld verlässt
+    } catch (err) {}
+    drag.down(...at(e));
+  });
+  stage.addEventListener('pointermove', e => {
+    if (e.pointerId === finger) games[mode].drag?.move(...at(e));
+  });
+  const end = what => e => {
+    if (e.pointerId !== finger) return;
+    finger = null;
+    games[mode].drag?.[what]();
+  };
+  stage.addEventListener('pointerup', end('up'));
+  stage.addEventListener('pointercancel', end('cancel'));
+}
+
+// Fenster und Knöpfe über dem Spielfeld
+const OVER_STAGE = '#ov,#modes,#news,#shop,#shareW,#chance,.info,#chHand';
+
 // Tippen und Wischen auf dem Spielfeld
 function bindTouch() {
   let swipeStart = null; // angefangene Wischbewegung
   stage.addEventListener('pointerdown', e => {
-    if (e.target.closest('#ov,#modes,#news,#shop,#shareW,#chance,.info')) return;
+    if (e.target.closest(OVER_STAGE)) return;
     unlockAudio();
     const g = games[mode];
     if (!g.tap) return;
@@ -169,7 +211,9 @@ export function bindInput() {
   onTap('chYes', () => endChance(true));
   onTap('chNo', () => endChance(false));
   bindDuel();
+  bindChamp();
   bindTouch();
+  bindDrag();
   bindKeys();
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) pause();

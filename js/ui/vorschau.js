@@ -8,6 +8,9 @@ import { newRunState } from '../waegelirase/regeln.js';
 import { renderRun } from '../waegelirase/bild.js';
 import { products } from '../priisduell/auswahl.js';
 import { drawPack } from '../priisduell/packungen.js';
+import { newChampState } from '../chassechampf/spiel.js';
+import { paintStage } from '../chassechampf/buehne.js';
+import { drawWorld } from '../chassechampf/bild.js';
 
 function previewBand(c, w, h) {
   const u = h / 3.2;
@@ -141,6 +144,26 @@ function previewDuel(c, w, h) {
   drawTextOn(c, 'VS', w / 2, h * 0.5 + 1, h * 0.12, '#ffffff');
 }
 
+function previewKampf(c, w, h) {
+  const st = newChampState();
+  const v = { s: w / 10, ox: 0, gy: h * 0.86 };
+  st.phase = 'flug';
+  Object.assign(st.f[1], { char: band.char === 'brok' ? 'rueb' : 'brok', hat: 'krone' });
+  const box = (kind, x, k) => ({ kind, x, y: 1.2 + k * 0.8, w: 0.8, h: 0.8, hp: 9, hp0: 9 });
+  st.blocks = [box('karton', 4.2, 0), box('kiste', 5, 0), box('karton', 5, 1), box('karton', 5.8, 0)];
+  st.shots = [{ art: 'melone', x: 6.6, y: 4.7, r: 0.62, vx: 1, vy: -1, age: 0.1 }];
+  st.last = [];
+  paintStage(c, w, h, v, false);
+  c.fillStyle = 'rgba(255,255,255,.85)';
+  for (let k = 0; k < 8; k++) {
+    const x = 2.6 + k * 0.5;
+    c.beginPath();
+    c.arc(x * v.s, v.gy - (5.1 - (x - 5.4) ** 2 * 0.36) * v.s, v.s * 0.1, 0, 7);
+    c.fill();
+  }
+  drawWorld(c, st, v);
+}
+
 function previewSoon(c, w, h) {
   c.fillStyle = '#e7eaf0';
   c.fillRect(0, 0, w, h);
@@ -153,7 +176,7 @@ function previewSoon(c, w, h) {
   drawTextOn(c, '?', w / 2, h / 2 + 2, h * 0.5, '#a7afbd');
 }
 
-const PREVIEWS = { band: previewBand, wagen: previewWagen, duell: previewDuel };
+const PREVIEWS = { band: previewBand, wagen: previewWagen, duell: previewDuel, kampf: previewKampf };
 
 export function drawModePreviews() {
   document.querySelectorAll('#mgrid .mode').forEach(b => {

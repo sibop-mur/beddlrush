@@ -1,12 +1,13 @@
 // Gemeinsamer Zustand aller Spiele. Nur über die set-Funktionen ändern.
 
-// gewähltes Spiel: band, wagen oder duell
+// gewähltes Spiel: band, wagen, duell oder kampf
 export let mode = 'band';
 
-// Spielstand von Bandgumper (enthält auch die gewählte Figur), Wägelirase und Priis-Duell
+// Spielstand von Bandgumper (enthält auch die gewählte Figur), Wägelirase, Priis-Duell und Chassechampf
 export let band = null;
 export let run = null;
 export let duel = null;
+export let champ = null;
 
 export function setMode(m) {
   mode = m;
@@ -24,7 +25,11 @@ export function setDuel(v) {
   duel = v;
 }
 
+export function setChamp(v) {
+  champ = v;
+}
+
 // Jedes Spiel trägt sich in start.js hier ein. Es braucht: name, intro, help, before/after (Text um die mittlere Zahl oben),
-// reset, start, update(dt), draw, pause, resume, playing, paused, key(e), result (s = Punkte, b = Bänder/Meter/Antworten),
-// track und musicLevel (Musik). Freiwillig: tap, swipes + swipe(l/r/u/d), toast(text), available, watchFps, showsFreeze.
+// reset, start, update(dt), draw, pause, resume, playing, paused, key(e), result (s = Punkte, b = Bänder/Meter/Antworten/Siege),
+// track und musicLevel (Musik). Freiwillig: tap, swipes + swipe(l/r/u/d), drag (down/move mit x, y, up, cancel), toast(text), available, watchFps, showsFreeze.
 export const games = {};

@@ -78,6 +78,19 @@ const TRACKS = {
     tempo: 0.92,
     hat: 1,
   },
+  // Chassechampf: treibender Kampf-Beat
+  kampf: {
+    lead: [
+      69, 0, 69, 72, 0, 69, 76, 0, 74, 0, 72, 74, 0, 72, 69, 0, 65, 0, 65, 69, 0, 65, 72, 0, 71, 0, 67, 71, 0, 74, 76,
+      0,
+    ],
+    bass: [45, 45, 45, 45, 41, 41, 43, 43],
+    wave: 'square',
+    vol: 0.017,
+    tempo: 1.08,
+    hat: 1,
+    clap: 1,
+  },
   // Bayram: Hicaz-Tonleiter (D Es Fis G A B C) mit Darbuka-Rhythmus
   bayram: {
     lead: [

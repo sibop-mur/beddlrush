@@ -32,6 +32,7 @@ export const profile = {
   daily: null,
   bestDuel: 0,
   bestDuelSerie: 0,
+  bestKampf: 0,
 };
 
 Object.assign(profile, loadJSON('beddlrush-stats', {}));

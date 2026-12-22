@@ -18,7 +18,7 @@ export function setModeUI() {
 export function showModes() {
   if (games[mode].playing()) return;
   $('ov').hidden = true;
-  $('duel').hidden = true;
+  $('duel').hidden = $('champ').hidden = true;
   $('modes').hidden = false;
   drawModePreviews();
 }
@@ -30,7 +30,7 @@ export function pickMode(m) {
   setMode(m);
   setModeUI();
   $('modes').hidden = true;
-  $('duel').hidden = true;
+  $('duel').hidden = $('champ').hidden = true;
   clearLastEntry();
   g.reset();
   showOverlay(g.name, g.intro, "Los geht's", true, false);

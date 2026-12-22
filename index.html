@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#14213d">
 <title>BeddlRush</title>
-<meta name="claude:search" content="BeddlRush ist eine Sammlung endloser Supermarkt-Spiele fürs iPhone mit Spielauswahl. Bandgumper: als Erdnüssli, Mandarinli oder freischaltbare Figur per Tippen über Kassenbänder springen, nur auf freien Stellen landen, Rappen und Power-ups sammeln, Combos und Freezes. Wägelirase: im Einkaufswagen durch Ladengänge rasen, mit Wischen ausweichen, springen und ducken, Regalen, Wägeli, Kartons, Milchpfützen und Aktions-Schildern ausweichen. Priis-Duell: raten, welches von zwei Supermarkt-Produkten teurer ist. Musik, Ladenwelten und gemeinsame Ranglisten.">
+<meta name="claude:search" content="BeddlRush ist eine Sammlung endloser Supermarkt-Spiele fürs iPhone mit Spielauswahl. Bandgumper: als Erdnüssli, Mandarinli oder freischaltbare Figur per Tippen über Kassenbänder springen, nur auf freien Stellen landen, Rappen und Power-ups sammeln, Combos und Freezes. Wägelirase: im Einkaufswagen durch Ladengänge rasen, mit Wischen ausweichen, springen und ducken, Regalen, Wägeli, Kartons, Milchpfützen und Aktions-Schildern ausweichen. Priis-Duell: raten, welches von zwei Supermarkt-Produkten teurer ist. Chassechampf: abwechselnd Produkte mit der Steinschleuder über die Kasse auf Computergegner werfen. Musik, Ladenwelten und gemeinsame Ranglisten.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -62,6 +62,13 @@
 <link rel="modulepreload" href="js/priisduell/etiketten.js">
 <link rel="modulepreload" href="js/priisduell/packungen.js">
 <link rel="modulepreload" href="js/priisduell/spiel.js">
+<link rel="modulepreload" href="js/chassechampf/bild.js">
+<link rel="modulepreload" href="js/chassechampf/buehne.js">
+<link rel="modulepreload" href="js/chassechampf/computer.js">
+<link rel="modulepreload" href="js/chassechampf/physik.js">
+<link rel="modulepreload" href="js/chassechampf/regeln.js">
+<link rel="modulepreload" href="js/chassechampf/spiel.js">
+<link rel="modulepreload" href="js/chassechampf/ware.js">
 <link rel="modulepreload" href="js/ui/auswahl.js">
 <link rel="modulepreload" href="js/ui/eingabe.js">
 <link rel="modulepreload" href="js/ui/fenster.js">
@@ -96,6 +103,22 @@
       <p class="dnote">Richtpreise Schweiz, Stand Dezember 2026. Keine offiziellen Preise eines Ladens.</p>
       <div id="dBan" hidden></div>
     </div>
+    <div id="champ" hidden>
+      <div class="chtop">
+        <div class="chf" id="chL"><div><b></b><span></span></div><u><i></i></u></div>
+        <div id="chT" aria-hidden="true"></div>
+        <div class="chf" id="chR"><div><b></b><span></span></div><u><i></i></u></div>
+      </div>
+      <div class="chbot">
+        <p id="chInfo" aria-live="polite"></p>
+        <div id="chHand" role="group" aria-label="Produkt wählen">
+          <button type="button"><canvas aria-hidden="true"></canvas><span></span></button>
+          <button type="button"><canvas aria-hidden="true"></canvas><span></span></button>
+          <button type="button"><canvas aria-hidden="true"></canvas><span></span></button>
+          <button type="button" class="sp"><canvas aria-hidden="true"></canvas><span></span></button>
+        </div>
+      </div>
+    </div>
     <div id="modes" hidden>
       <div class="card">
         <h2>Beddl<span>Rush</span></h2>
@@ -104,20 +127,29 @@
           <button class="mode" data-m="band" type="button"><canvas aria-hidden="true"></canvas><b>Bandgumper</b><small>Hüpf über die Kassenbänder</small></button>
           <button class="mode" data-m="wagen" type="button"><canvas aria-hidden="true"></canvas><b>Wägelirase</b><small>Rase im Wägeli durch die Gänge</small></button>
           <button class="mode" data-m="duell" type="button"><canvas aria-hidden="true"></canvas><b>Priis-Duell</b><small>Was ist teurer?</small></button>
-          <button class="mode" type="button" disabled><canvas aria-hidden="true"></canvas><b>Bald</b><small>Neues Spiel kommt</small></button>
+          <button class="mode" data-m="kampf" type="button"><canvas aria-hidden="true"></canvas><b>Chassechampf</b><small>Wirf den Gegner ins Wägeli</small></button>
         </div>
-        <button id="newsLink" type="button">Was ist neu? · Version 3.3</button>
+        <button id="newsLink" type="button">Was ist neu? · Version 3.4</button>
       </div>
     </div>
     <div id="news" role="dialog" aria-modal="true" aria-labelledby="newsT" hidden>
       <div class="card">
-        <h2 id="newsT">Was ist neu <span class="ver">3.3</span></h2>
-        <h3>Fordere die anderen heraus</h3>
+        <h2 id="newsT">Was ist neu <span class="ver">3.4</span></h2>
+        <h3>Neues Spiel: Chassechampf</h3>
+        <ul>
+          <li>Ziehen, zielen, loslassen: Wirf <b>Einkäufe</b> über die Kasse, bis der Gegner im Wägeli landet</li>
+          <li>Sechs Produkte mit eigener Wirkung, zum Beispiel <b>Chili</b>, <b>Joghurt</b> und die schwere <b>Melone</b></li>
+          <li>Jede Figur hat ihre eigene <b>Spezialattacke</b></li>
+          <li>Schlag den <b>Lehrling</b>, den <b>Filialleiter</b> und den <b>Chef</b>!</li>
+        </ul>
+        <h3>Version 3.3</h3>
         <ul>
           <li>Nach jeder Runde siehst du die <b>Top 5</b>, deinen Platz und wen du als Nächstes schlagen kannst</li>
           <li>Antippen zeigt die <b>Top 20</b></li>
           <li>Wägelirase: neues, fröhliches <b>„Uiii!“</b> beim Springen</li>
         </ul>
+        <details>
+          <summary>Ältere Versionen</summary>
         <h3>Version 3.2</h3>
         <ul>
           <li>Schick deinen Score nach der Runde als <b>Bild</b> an deine Freunde</li>
@@ -125,8 +157,6 @@
           <li><b>Aufgeräumtes Menü</b> mit Symbolen: Rangliste, Aufgaben und Anleitung haben eigene Fenster</li>
           <li>Die Schrift funktioniert jetzt auch offline</li>
         </ul>
-        <details>
-          <summary>Ältere Versionen</summary>
         <h3>Version 3.1</h3>
         <ul>
           <li>Drogerie: Unter <b>Parfumwolken</b> kannst du dich jetzt durchducken</li>

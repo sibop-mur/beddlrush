@@ -1,0 +1,254 @@
+// Chassechampf: ein Bild des Kampfs zeichnen
+import { ctx, W, H, dpr } from '../kern/leinwand.js';
+import { hash, clamp } from '../kern/helfer.js';
+import { shakeCanvas, drawConfetti, drawBanner } from '../kern/effekte.js';
+import { circle, ellipse, roundRect, drawTextOn } from '../zeichnen/formen.js';
+import { drawChar } from '../zeichnen/figuren.js';
+import { kindOf } from './regeln.js';
+import { slingAt, newShot, advance } from './physik.js';
+import { drawWare } from './ware.js';
+import { viewOf, drawStage, drawCounter, drawBlock, drawCart } from './buehne.js';
+
+// welches Bild gehört zum Geschoss?
+export const wareOf = (id, char) => (id === 'spezial' ? char : id);
+
+const CHAR_SIZE = 0.78;
+
+function drawSling(c, champ, by) {
+  const f = champ.f[by];
+  if (f.dx || champ.phase === 'ko' || champ.phase === 'over') return;
+  const p = slingAt(f, by);
+  const dir = by ? -1 : 1;
+  c.fillStyle = 'rgba(20,33,61,.18)';
+  ellipse(c, p.x, 0.04, 0.3, 0.08);
+  c.fill();
+  const aiming = champ.turn === by && (champ.phase === 'aim' || champ.phase === 'denkt');
+  const pull = aiming ? champ.pull : null;
+  // Produkt hängt am Gummi und wird gegen die Wurfrichtung gezogen
+  const len = pull ? pull.power * 1.15 : 0;
+  const hx = p.x - (pull ? Math.cos(pull.angle) * len * dir : 0);
+  const hy = -p.y + (pull ? Math.sin(pull.angle) * len : 0);
+  const band = side => {
+    c.strokeStyle = '#7a2430';
+    c.lineWidth = 0.09;
+    c.beginPath();
+    c.moveTo(p.x + side * 0.24, -p.y - 0.08);
+    c.lineTo(aiming ? hx : p.x, aiming ? hy : -p.y + 0.06);
+    c.stroke();
+  };
+  c.lineCap = 'round';
+  band(1);
+  if (aiming) drawWare(c, wareOf(champ.sel, f.char), hx, hy, Math.max(0.3, kindOf(champ.sel, f.char).r * 0.95));
+  c.strokeStyle = '#6e4520';
+  c.lineWidth = 0.2;
+  c.lineJoin = 'round';
+  c.beginPath();
+  c.moveTo(p.x, 0);
+  c.lineTo(p.x, -p.y + 0.55);
+  c.moveTo(p.x - 0.24, -p.y - 0.1);
+  c.lineTo(p.x - 0.22, -p.y + 0.3);
+  c.lineTo(p.x, -p.y + 0.55);
+  c.lineTo(p.x + 0.22, -p.y + 0.3);
+  c.lineTo(p.x + 0.24, -p.y - 0.1);
+  c.stroke();
+  c.strokeStyle = '#a8713a';
+  c.lineWidth = 0.09;
+  c.stroke();
+  band(-1);
+}
+
+// Figur mit allem, was gerade an ihr klebt oder brennt
+function drawFighter(c, champ, by) {
+  const f = champ.f[by];
+  const ko = champ.phase === 'ko' && f.hp <= 0;
+  const t = champ.t;
+  let x = f.x + f.dx;
+  let y = f.y + Math.abs(Math.sin(f.dx * 2.4)) * 0.35;
+  let turn = 0;
+  const k = champ.ko;
+  const cartX = ko ? cartAt(f, k) : 0;
+  if (ko) {
+    // in den Einkaufswagen plumpsen und davonrollen
+    const j = clamp((k - 0.3) / 0.6, 0, 1);
+    y = f.y + Math.sin(j * Math.PI) * 1.7 + j * 0.45;
+    turn = j * Math.PI * 2 * (by ? 1 : -1);
+    if (j >= 1) x = cartX;
+  } else if (f.hop > 0) y += Math.abs(Math.sin(f.hop * 9)) * 0.5;
+  if (f.hurt > 0) x += Math.sin(t * 60) * 0.09 * f.hurt;
+  if (!ko) {
+    c.fillStyle = 'rgba(20,33,61,.2)';
+    ellipse(c, x, 0.05, 0.62, 0.13);
+    c.fill();
+  } else drawCart(c, cartX, false, 0);
+  c.save();
+  c.translate(x, -y);
+  c.rotate(turn);
+  const squash = 1 + Math.sin(t * 3 + by * 2) * 0.018;
+  c.scale(CHAR_SIZE / squash, CHAR_SIZE * squash);
+  drawChar(c, f.char, f.hurt > 0 || f.hp <= 0, f.hat);
+  if (f.wrap) {
+    // in Kassenzettel eingewickelt
+    c.lineCap = 'butt';
+    for (const [y0, y1] of [
+      [0.05, 0.3],
+      [0.45, 0.25],
+      [0.8, 0.95],
+    ]) {
+      c.strokeStyle = '#8d95a5';
+      c.lineWidth = 0.32;
+      c.beginPath();
+      c.moveTo(-0.95, y0);
+      c.lineTo(0.95, y1);
+      c.stroke();
+      c.strokeStyle = '#fffdf6';
+      c.lineWidth = 0.26;
+      c.stroke();
+    }
+  }
+  if (f.blind) {
+    c.fillStyle = f.blindCol;
+    for (const [a, b, r] of [
+      [-0.3, -0.35, 0.34],
+      [0.25, -0.2, 0.3],
+      [0.05, -0.6, 0.24],
+      [-0.1, 0.12, 0.2],
+    ]) {
+      circle(c, a, b, r);
+    }
+  }
+  if (f.burn) {
+    for (let i = 0; i < 4; i++) {
+      const h = 0.45 + 0.18 * Math.sin(t * 13 + i * 2);
+      const fx = -0.6 + i * 0.4;
+      for (const [col, m] of [
+        ['#ff5a00', 1],
+        ['#ffd23f', 0.55],
+      ]) {
+        c.fillStyle = col;
+        c.beginPath();
+        c.moveTo(fx - 0.2 * m, 0.95);
+        c.quadraticCurveTo(fx - 0.22 * m, 0.95 - h * 0.6 * m, fx, 0.95 - h * 1.5 * m);
+        c.quadraticCurveTo(fx + 0.22 * m, 0.95 - h * 0.6 * m, fx + 0.2 * m, 0.95);
+        c.fill();
+      }
+    }
+  }
+  c.restore();
+  if (ko) drawCart(c, cartX, true, k * 9);
+}
+
+// Einkaufswagen: rollt von aussen heran, wartet und fährt mit der Figur wieder davon
+function cartAt(f, k) {
+  const out = f.x < 5 ? -1 : 1;
+  if (k < 0.55) return f.x + out * 4 * (1 - k / 0.55) ** 2;
+  if (k < 1.15) return f.x;
+  return f.x + out * 5 * (k - 1.15) ** 2;
+}
+
+// Zielhilfe: der erste Teil der Flugbahn
+function drawAim(c, champ) {
+  const f = champ.f[0];
+  const p = champ.pull;
+  // letzter Wurf als blasse Spur
+  c.fillStyle = 'rgba(20,33,61,.28)';
+  for (const [x, y] of champ.last) circle(c, x, -y, 0.055);
+  if (!p || f.blind) return;
+  const kind = kindOf(champ.sel, f.char);
+  const s = newShot(kind, 0, slingAt(f, 0), p.angle, p.power);
+  const col = p.power > 0.85 ? '#e63946' : p.power > 0.5 ? '#ff8c1a' : '#2fb36d';
+  for (let k = 1; k <= 78; k++) {
+    if (advance(s, champ.f[1], champ.blocks)) break;
+    if (k % 9) continue;
+    const r = 0.13 - k * 0.0009;
+    c.fillStyle = '#fff';
+    circle(c, s.x, -s.y, r + 0.045);
+    c.fillStyle = col;
+    circle(c, s.x, -s.y, r);
+  }
+}
+
+function drawFx(c, champ) {
+  for (const p of champ.fx) {
+    c.globalAlpha = clamp((p.life - p.age) / (p.life * 0.5), 0, 1);
+    c.fillStyle = p.col;
+    if (p.ring) {
+      c.strokeStyle = p.col;
+      c.lineWidth = 0.16 * (1 - p.age / p.life);
+      c.beginPath();
+      c.arc(p.x, -p.y, p.ring * Math.sqrt(p.age / p.life), 0, 7);
+      c.stroke();
+    } else if (p.box) {
+      c.save();
+      c.translate(p.x, -p.y);
+      c.rotate(p.age * p.box);
+      c.fillRect(-p.r, -p.r * 0.6, p.r * 2, p.r * 1.2);
+      c.restore();
+    } else circle(c, p.x, -p.y, p.r);
+  }
+  c.globalAlpha = 1;
+}
+
+// Spritzer auf der Scheibe, solange man nichts sieht
+function drawSplats(champ, v) {
+  const f = champ.f[0];
+  if (champ.phase !== 'aim' || !f.blind) return;
+  ctx.fillStyle = f.blindCol;
+  for (let k = 0; k < 9; k++) {
+    const x = v.ox + v.s * (3.2 + (hash(k, 3) % 60) / 10);
+    const y = v.gy - v.s * (0.6 + (hash(k, 8) % 70) / 10);
+    const r = v.s * (0.55 + (hash(k, 5) % 60) / 100);
+    ctx.globalAlpha = 0.93;
+    circle(ctx, x, y, r);
+    for (let j = 0; j < 6; j++) {
+      const a = (hash(k, j + 20) % 628) / 100;
+      const d = r * (1.05 + (hash(k, j + 40) % 40) / 100);
+      circle(ctx, x + Math.cos(a) * d, y + Math.sin(a) * d, r * 0.22);
+    }
+    roundRect(ctx, x - r * 0.18, y, r * 0.36, r * 1.7, r * 0.18);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+export function drawWorld(c, champ, v) {
+  c.save();
+  c.translate(v.ox, v.gy);
+  c.scale(v.s, v.s);
+  drawCounter(c);
+  for (const b of champ.blocks) drawBlock(c, b);
+  if (champ.phase === 'aim') drawAim(c, champ);
+  for (const by of [0, 1]) {
+    drawFighter(c, champ, by);
+    drawSling(c, champ, by);
+  }
+  for (const s of champ.shots) {
+    const long = s.art === 'rueb';
+    drawWare(
+      c,
+      s.art,
+      s.x,
+      -s.y,
+      s.r * (long ? 1.2 : 1.1),
+      long ? Math.atan2(-s.vy, s.vx) : s.age * 7 * Math.sign(s.vx),
+    );
+  }
+  drawFx(c, champ);
+  c.restore();
+}
+
+export function drawChamp(champ) {
+  shakeCanvas();
+  const v = viewOf(W, H);
+  drawStage(ctx, W, H, v, dpr);
+  drawWorld(ctx, champ, v);
+  drawSplats(champ, v);
+  for (const p of champ.texts) {
+    ctx.globalAlpha = clamp((1.3 - p.age) * 3, 0, 1);
+    const half = p.txt.length * p.size * 0.28;
+    const x = clamp(v.ox + p.x * v.s, half + 4, W - half - 4);
+    drawTextOn(ctx, p.txt, x, v.gy - (p.y + p.age * 0.9) * v.s, p.size, p.col, '#14213d');
+  }
+  ctx.globalAlpha = 1;
+  drawConfetti();
+  drawBanner(Math.max(98, v.gy - v.s * 9.1));
+}
