@@ -1,4 +1,4 @@
-// Chassechampf: Duell gegen Freunde per Link.
+// Chassechampf: Duell gegen Freunde per Link oder Code.
 // Beide Handys rechnen jeden Wurf mit denselben Zeitschritten nach. Wer beworfen wird, entscheidet auf dem eigenen Handy,
 // ob gefangen wird, und meldet es; das andere wartet kurz vor dem Aufprall auf diesen Bescheid.
 // Wer als Nächstes wirft, würfelt alles aus (Gutscheine, Durchsagen, neue Kisten) und schickt den ganzen Spielstand.
@@ -59,7 +59,7 @@ const now = () => Date.now();
 // Ist das Gegenüber im Warteraum gerade da?
 export const present = () => !!net?.foe && now() - net.line.heard < 10000;
 
-// role: 'h' hat eingeladen, 'g' hat den Link geöffnet
+// role: 'h' hat eingeladen, 'g' hat den Link geöffnet oder den Code eingetippt
 export function openRoom(role, code, name) {
   leaveRoom();
   net = {
@@ -595,7 +595,8 @@ export function sayPhrase(n) {
   net.line.quick({ t: 'spruch', n });
 }
 
-export const newCode = () => randomCode(20);
+export const CODE_LENGTH = 5;
+export const newCode = () => randomCode(CODE_LENGTH);
 
 // Seite wird geschlossen oder neu geladen
 addEventListener('pagehide', () => net?.line.quick({ t: 'tschuess' }));

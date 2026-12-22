@@ -1218,7 +1218,7 @@ export const champGame = {
     [
       'Duell gegen Freunde',
       [
-        'Tipp auf «Freund herausfordern» und schick den Link, zum Beispiel per WhatsApp',
+        'Tipp auf «Duell gegen Freunde» und schick den Link, zum Beispiel per WhatsApp. Oder gib den Code durch: Der andere tippt ihn am gleichen Ort ein',
         'Ihr müsst beide gleichzeitig da sein. Wer zuerst zwei Kämpfe gewinnt, gewinnt das Duell',
         'Du siehst live, wie dein Gegenüber zielt, und auch dessen Produkte samt Ablaufdatum',
         'Gefangen und zurückgeworfen wird wie gegen den Computer, nur kommen Retouren auch wieder zurück',
