@@ -4,7 +4,7 @@ import { load, store } from '../kern/speicher.js';
 import { band, mode, games } from '../kern/zustand.js';
 import { drawWare } from '../chassechampf/ware.js';
 import { wareOf } from '../chassechampf/bild.js';
-import { lineAvailable } from '../chassechampf/leitung.js';
+import { lineAvailable, onlyCodeChars } from '../chassechampf/leitung.js';
 import {
   net,
   PHRASES,
@@ -18,6 +18,7 @@ import {
   sayPhrase,
   knock,
   newCode,
+  CODE_LENGTH,
 } from '../chassechampf/duell.js';
 import { pickMode } from './auswahl.js';
 import { showOverlay } from './fenster.js';
@@ -27,17 +28,21 @@ const setHash = h => history.replaceState(null, '', h ? PAGE + h : PAGE);
 
 let opened = 0; // seit wann der Warteraum offen ist
 let shown = ''; // zuletzt gezeigter Zustand
+let typed = false; // Code eingetippt statt Link geöffnet
 let phraseT = 0;
 
 // ---------- Warteraum ----------
 
-function openLobby(role, code) {
+function openLobby(role, code, byHand = false) {
+  typed = byHand;
   $('duN').value = load('beddlrush-name') || '';
   openRoom(role, code, $('duN').value);
   // Die Seite kann im Hintergrund neu geladen werden: mit dem Link findet sie zurück ins gleiche Duell
   setHash(`#${role === 'h' ? 'einladung' : 'duell'}=${code}`);
   showLobby();
 }
+
+const bigCode = () => net.code.toUpperCase();
 
 function showLobby() {
   opened = Date.now();
@@ -46,6 +51,9 @@ function showLobby() {
   $('duL').hidden = false;
   $('duR').hidden = $('duAgain').hidden = $('duLobby').hidden = true;
   $('duCopy').textContent = 'Link kopieren';
+  $('duCode').textContent = bigCode();
+  $('duCode').setAttribute('aria-label', [...bigCode()].join(' '));
+  setCodeInput('');
   $('duX').textContent = 'Abbrechen';
   $('ov').hidden = true;
   $('duW').hidden = false;
@@ -61,10 +69,14 @@ function lobbyState() {
     if (role === 'h') {
       const text = foe
         ? `${foe.n} ist kurz weg. Lass diese Seite offen.`
-        : 'Schick den Link und lass diese Seite offen. Ihr müsst beide gleichzeitig da sein.';
+        : 'Schick den Link oder gib den Code durch. Lass diese Seite offen, bis dein Gegenüber da ist.';
       return ['Duell gegen Freunde', text, ''];
     }
     const late = Date.now() - opened > 5000;
+    if (typed) {
+      const text = late ? `Unter ${bigCode()} wartet gerade niemand. Stimmt der Code?` : `Suche ${bigCode()} …`;
+      return ['Duell gegen Freunde', text, ''];
+    }
     const text = late
       ? 'Auf der anderen Seite ist gerade niemand. Gib kurz Bescheid, das Duell zu öffnen.'
       : 'Verbinde …';
@@ -78,13 +90,16 @@ function lobbyState() {
 function renderLobby() {
   if (!net || net.state !== 'warteraum' || $('duL').hidden) return;
   const [title, text, go] = lobbyState();
-  const key = [title, text, go].join('|');
+  const alone = !net.foe && !present();
+  const join = alone && (net.role === 'h' || typed);
+  const key = [title, text, go, join].join('|');
   if (key === shown) return;
   shown = key;
   $('duT').textContent = title;
   $('duP').textContent = text;
   $('duGo').hidden = !go;
   $('duLink').hidden = net.role !== 'h' || !!net.problem || present();
+  $('duJoin').hidden = !join;
   $('duMe').hidden = !!net.problem;
   $('duMe').inert = net.ready[0];
 }
@@ -95,7 +110,8 @@ const myName = () => {
   return n;
 };
 
-const inviteText = () => `Ich fordere dich zum Chassechampf heraus! Tipp auf den Link: ${PAGE}#duell=${net.code}`;
+const inviteText = () =>
+  `Ich fordere dich zum Chassechampf heraus! Tipp auf den Link oder gib im Spiel den Code ${bigCode()} ein: ${PAGE}#duell=${net.code}`;
 
 async function shareInvite() {
   rename(myName());
@@ -121,6 +137,37 @@ async function copyInvite() {
   }
 }
 
+// ---------- Code eintippen ----------
+
+function setCodeInput(txt) {
+  $('duIn').value = txt;
+  $('duJoin').querySelector('button').disabled = txt.length < CODE_LENGTH;
+}
+
+// Kleinbuchstaben, Leerzeichen und sogar ein eingefügter Einladungstext sind in Ordnung
+function cleanInput() {
+  const raw = $('duIn').value;
+  const link = /#(?:duell|einladung)=(\w+)/.exec(raw);
+  setCodeInput(
+    onlyCodeChars(link ? link[1] : raw)
+      .slice(0, CODE_LENGTH)
+      .toUpperCase(),
+  );
+}
+
+function joinByCode() {
+  const code = $('duIn').value.toLowerCase();
+  if (code.length < CODE_LENGTH) return;
+  if (net.role === 'h' && code === net.code) {
+    setCodeInput('');
+    $('duP').textContent = 'Das ist dein eigener Code. Den muss dein Gegenüber eintippen.';
+    return;
+  }
+  myName();
+  $('duIn').blur();
+  openLobby('g', code, true);
+}
+
 export function closeDuel() {
   leaveRoom();
   setHash('');
@@ -130,7 +177,7 @@ export function closeDuel() {
 
 // Seite wurde über einen Duell-Link geöffnet
 export function openInvite() {
-  const m = /^#(duell|einladung)=([a-z0-9]{16,40})$/.exec(location.hash);
+  const m = /^#(duell|einladung)=([a-z0-9]{5})$/.exec(location.hash);
   if (!m || !lineAvailable() || games[mode].playing()) return false;
   if (net?.code === m[2]) return true;
   pickMode('kampf');
@@ -253,6 +300,11 @@ setDuelView({
 export function bindDuelWindow() {
   const onClick = (id, fn) => $(id).addEventListener('click', fn);
   onClick('duB', () => openLobby('h', newCode()));
+  $('duIn').addEventListener('input', cleanInput);
+  $('duJoin').addEventListener('submit', e => {
+    e.preventDefault();
+    joinByCode();
+  });
   onClick('duShare', shareInvite);
   onClick('duCopy', copyInvite);
   onClick('duGo', () => {

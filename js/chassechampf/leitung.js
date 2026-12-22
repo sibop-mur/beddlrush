@@ -8,8 +8,10 @@ const KEEP = 60; // so viele wichtige Nachrichten bleiben zum Nachschicken
 
 export const lineAvailable = () => !!supabaseAccess() && 'WebSocket' in window;
 
-export const randomCode = n =>
-  [...crypto.getRandomValues(new Uint8Array(n))].map(b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
+// ohne Zeichen, die man beim Abtippen verwechselt (0 und o, 1, i und l)
+const CODE_CHARS = 'abcdefghjkmnpqrstuvwxyz23456789';
+export const randomCode = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => CODE_CHARS[b % 31]).join('');
+export const onlyCodeChars = txt => [...txt.toLowerCase()].filter(z => CODE_CHARS.includes(z)).join('');
 
 // Kennung dieses Fensters: bleibt beim Neuladen gleich, damit das Gegenüber einen wiedererkennt
 function windowId() {

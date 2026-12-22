@@ -162,7 +162,7 @@
           <li><b>Ablaufdatum:</b> Am letzten Tag macht ein Produkt am meisten Schaden, danach platzt es in deiner Hand</li>
           <li><b>Durchsagen</b> ändern die Regeln: Stromausfall, Durchzug, Happy Hour und mehr</li>
           <li>Jede Figur hat eine eigene <b>Eigenschaft</b> und <b>Spezialattacke</b></li>
-          <li><b>Duell per Link:</b> Fordere einen Freund heraus und werft euch die Einkäufe live um die Ohren</li>
+          <li><b>Duell gegen Freunde:</b> Link schicken oder kurzen Code durchgeben, dann werft ihr euch die Einkäufe live um die Ohren</li>
           <li>Kämpf dich mit 2 Herzen vom <b>Lehrling</b> über den <b>Filialleiter</b> bis zum <b>Chef</b> hoch!</li>
         </ul>
         <h3>Shop und Aufgeräumtes</h3>
@@ -310,9 +310,18 @@
         <p id="duP" role="status"></p>
         <div id="duL">
           <div id="duLink">
+            <p id="duCodeL">Dein Code</p>
+            <p id="duCode" class="notranslate" translate="no"></p>
             <button id="duShare" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d="M12 14.500V3.200M7.800 7 12 2.800 16.200 7M8.500 10.500H6.200A1.700 1.700 0 0 0 4.500 12.200v7.100A1.700 1.700 0 0 0 6.200 21h11.600a1.700 1.700 0 0 0 1.700-1.700v-7.100a1.700 1.700 0 0 0-1.700-1.700h-2.300"/></svg>Link schicken</button>
             <button id="duCopy" class="mini" type="button">Link kopieren</button>
           </div>
+          <form id="duJoin" hidden>
+            <label for="duIn">Hast du einen Code bekommen?</label>
+            <div>
+              <input id="duIn" placeholder="Code" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go">
+              <button disabled>Beitreten</button>
+            </div>
+          </form>
           <div id="duMe">
             <input id="duN" maxlength="12" placeholder="Dein Name" autocomplete="nickname" aria-label="Dein Name">
             <div id="duPick"></div>
@@ -349,7 +358,7 @@
           <button id="go">Los geht's</button>
           <button id="share" type="button" aria-label="Score teilen" title="Score teilen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d="M12 14.500V3.200M7.800 7 12 2.800 16.200 7M8.500 10.500H6.200A1.700 1.700 0 0 0 4.500 12.200v7.100A1.700 1.700 0 0 0 6.200 21h11.600a1.700 1.700 0 0 0 1.700-1.700v-7.100a1.700 1.700 0 0 0-1.700-1.700h-2.300"/></svg></button>
         </div>
-        <button id="duB" class="mini" type="button" hidden>Freund herausfordern</button>
+        <button id="duB" class="mini" type="button" hidden>Duell gegen Freunde</button>
         <button id="duStop" class="mini" type="button" hidden>Duell aufgeben</button>
         <div id="menu">
           <button id="rankB" class="ib" type="button"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#ffc233" stroke="#c98a00" stroke-width="1.6" stroke-linejoin="round" d="M10 5h12v8a6 6 0 0 1-12 0z"/><path fill="none" stroke="#e0a012" stroke-width="2.4" d="M10 8H5.5c0 4.5 1.5 6.5 5 7M22 8h4.500c0 4.5-1.5 6.5-5 7"/><path fill="#e0a012" d="M14.5 18.500h3V23h-3z"/><rect x="10" y="22.5" width="12" height="4.5" rx="1.5" fill="#8a5a2b"/><path fill="#fff" d="m16 7.5 1.1 2.3 2.5.3-1.8 1.7.5 2.5-2.3-1.2-2.3 1.2.5-2.5-1.8-1.7 2.5-.3z"/></svg><span>Rangliste</span></button>

@@ -31,7 +31,7 @@ Aufs iPhone als App: Link in Safari öffnen → Teilen → Zum Home-Bildschirm.
 | `index.html` | Die Seite mit allen Fenstern und Knöpfen |
 | `css/style.css` | Aussehen der Seite |
 | `js/` | Das Spiel, aufgeteilt in kleine Dateien (Übersicht unten) |
-| `config.js` | Supabase-Zugang für die gemeinsame Rangliste und die Duelle per Link (optional). `ohneRangliste: true` lässt nur die Duelle zu, für Testseiten |
+| `config.js` | Supabase-Zugang für die gemeinsame Rangliste und die Duelle gegen Freunde (optional). `ohneRangliste: true` lässt nur die Duelle zu, für Testseiten |
 | `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png` | App-Name und App-Icon |
 | `sw.js` | Offline-Modus |
 | `produkte.js` | Produktliste mit Richtpreisen fürs Priis-Duell |
@@ -55,11 +55,11 @@ Ohne Build-Schritt: Der Browser lädt die Dateien direkt als JavaScript-Module, 
 | `bandgumper/` | Bandgumper: Bänder, Ladenwelten, Ablauf, Bild |
 | `waegelirase/` | Wägelirase: Regeln, Themenbereiche, Strecke, Ablauf, Bild |
 | `priisduell/` | Priis-Duell: Produktwahl, Ablauf, Packungen |
-| `chassechampf/` | Chassechampf: Regeln, Flugbahn, Computergegner, Durchsagen, Bild, Duell per Link (`leitung.js`, `duell.js`, `spiegel.js`) |
+| `chassechampf/` | Chassechampf: Regeln, Flugbahn, Computergegner, Durchsagen, Bild, Duell gegen Freunde (`leitung.js`, `duell.js`, `spiegel.js`) |
 | `ui/` | Fenster, Menüs und Eingabe |
 
 Neue Dateien in `js/` auch in `index.html` (Vorausladen) und in `sw.js` (Offline-Modus) eintragen.
 
-Duelle per Link laufen direkt von Handy zu Handy über Supabase Realtime (Broadcast). Dafür braucht es keine Tabelle, und es wird nichts gespeichert.
+Duelle gegen Freunde laufen direkt von Handy zu Handy über Supabase Realtime (Broadcast). Ein zufälliger Code mit fünf Zeichen bestimmt den Raum; er steckt im Einladungslink und lässt sich auch eintippen. Dafür braucht es keine Tabelle, und es wird nichts gespeichert.
 
 Einrichtung der gemeinsamen Rangliste: siehe [ANLEITUNG.md](ANLEITUNG.md).
