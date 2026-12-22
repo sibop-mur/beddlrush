@@ -4,7 +4,7 @@ import { randomOf, clamp } from '../kern/helfer.js';
 import { run, setRun } from '../kern/zustand.js';
 import { quality } from '../kern/leinwand.js';
 import { clearFx, updateFx, confetti, showBanner, shakeBy } from '../kern/effekte.js';
-import { audio, huii, beep, arpeggio, noiseHit, whistle } from '../ton/ton.js';
+import { audio, uiii, beep, arpeggio, noiseHit, whistle } from '../ton/ton.js';
 import { profile, saveProfile, openChars, wallet, spend } from '../fortschritt/profil.js';
 import { SHOP, CHANCE_PRICE } from '../fortschritt/shop.js';
 import { taskProgress } from '../fortschritt/aufgaben.js';
@@ -194,7 +194,7 @@ function swipe(d) {
       run.vy = run.feder > 0 ? 11.5 : 8.2;
       run.y += 0.001;
       run.duck = 0;
-      huii();
+      uiii();
       taskProgress('wj', 1);
     }
   } else if (d === 'd') {

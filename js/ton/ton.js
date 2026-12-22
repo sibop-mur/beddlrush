@@ -24,71 +24,76 @@ export function jumpSound() {
   setTimeout(() => beep(820, 0.08, 'triangle', 0.06, 1100), 60);
 }
 
-// kleines "Huiii!" beim Springen im Wägelirase: gehauchtes h, Vokal gleitet von u nach i, Tonhöhe steigt vor Freude
-let breathNoise = null;
+// Fröhliches "Uiii!" beim Springen im Wägelirase: Der Stimmton läuft durch vier Filter (Formanten),
+// die von der Mundform u nach i gleiten. Die Tonhöhe steigt schnell und kippt am Schluss leicht ab.
+const UIII_TIME = 0.42;
+const UIII_PITCH = [
+  520, 541, 561, 583, 609, 640, 679, 724, 775, 832, 893, 956, 1020, 1081, 1135, 1180, 1202, 1195, 1170, 1136, 1103,
+  1080,
+];
+// je Formant: Hertz bei u, Hertz bei i, Güte, Lautstärke
+const UIII_FORMANTS = [
+  [390, 360, 3.5, 1.6],
+  [980, 2850, 5.6, 0.96],
+  [2750, 3600, 6.3, 0.61],
+  [3900, 4600, 7, 0.32],
+];
 
-export function huii() {
+export function uiii() {
   if (!audio) return;
   try {
-    const t = audio.currentTime + 0.005;
-    const k = 0.95 + Math.random() * 0.1;
-    const v = 0.5;
-    const D = 0.42;
+    const t = audio.currentTime + 0.01;
+    const end = t + UIII_TIME;
+    const k = 0.96 + Math.random() * 0.08; // jeder Sprung klingt ein wenig anders
     const out = audio.createGain();
+    out.gain.setValueAtTime(0.0001, t);
+    out.gain.linearRampToValueAtTime(0.3, t + 0.054);
+    out.gain.linearRampToValueAtTime(0.255, t + UIII_TIME * 0.72);
+    out.gain.exponentialRampToValueAtTime(0.0003, end);
     out.connect(audio.destination);
-    const o = audio.createOscillator();
-    o.type = 'sawtooth';
-    o.frequency.setValueAtTime(420 * k, t);
-    o.frequency.exponentialRampToValueAtTime(560 * k, t + 0.12);
-    o.frequency.exponentialRampToValueAtTime(880 * k, t + D);
-    const vib = audio.createOscillator();
-    const vg = audio.createGain();
-    vib.frequency.value = 9;
-    vg.gain.setValueAtTime(0, t);
-    vg.gain.linearRampToValueAtTime(14 * k, t + D);
-    vib.connect(vg).connect(o.frequency);
-    const f1 = audio.createBiquadFilter();
-    const f2 = audio.createBiquadFilter();
-    f1.type = f2.type = 'bandpass';
-    f1.Q.value = 4;
-    f2.Q.value = 6;
-    f1.frequency.setValueAtTime(330, t);
-    f1.frequency.linearRampToValueAtTime(300, t + 0.16);
-    f2.frequency.setValueAtTime(820, t);
-    f2.frequency.setValueAtTime(820, t + 0.07);
-    f2.frequency.exponentialRampToValueAtTime(2300, t + 0.17);
-    const g2 = audio.createGain();
-    g2.gain.value = 0.75;
-    o.connect(f1).connect(out);
-    o.connect(f2).connect(g2).connect(out);
-    const g = out.gain;
-    g.setValueAtTime(0.0001, t);
-    g.setValueAtTime(0.0001, t + 0.035);
-    g.linearRampToValueAtTime(v, t + 0.07);
-    g.setValueAtTime(v, t + D - 0.14);
-    g.exponentialRampToValueAtTime(0.0001, t + D);
-    o.start(t);
-    vib.start(t);
-    o.stop(t + D + 0.02);
-    vib.stop(t + D + 0.02);
-    if (!breathNoise) {
-      breathNoise = audio.createBuffer(1, Math.floor(audio.sampleRate * 0.08), audio.sampleRate);
-      const d = breathNoise.getChannelData(0);
-      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+
+    const voice = audio.createOscillator();
+    voice.type = 'sawtooth';
+    voice.frequency.setValueCurveAtTime(
+      UIII_PITCH.map(f => f * k),
+      t,
+      UIII_TIME,
+    );
+    const vibrato = audio.createOscillator();
+    const depth = audio.createGain();
+    vibrato.frequency.value = 8;
+    depth.gain.setValueAtTime(0, t + UIII_TIME * 0.3);
+    depth.gain.linearRampToValueAtTime(12, t + UIII_TIME * 0.75);
+    vibrato.connect(depth).connect(voice.frequency);
+
+    const soft = audio.createBiquadFilter();
+    soft.type = 'lowpass';
+    soft.frequency.value = 3200;
+    soft.Q.value = 0.3;
+    voice.connect(soft);
+    for (const [u, i, q, level] of UIII_FORMANTS) {
+      const f = audio.createBiquadFilter();
+      const g = audio.createGain();
+      f.type = 'bandpass';
+      f.Q.value = q;
+      f.frequency.setValueAtTime(u, t);
+      f.frequency.setValueAtTime(u, t + 0.05);
+      f.frequency.exponentialRampToValueAtTime(i, t + 0.15);
+      g.gain.value = level;
+      soft.connect(f).connect(g).connect(out);
     }
-    const n = audio.createBufferSource();
-    const nf = audio.createBiquadFilter();
-    const ng = audio.createGain();
-    n.buffer = breathNoise;
-    nf.type = 'bandpass';
-    nf.frequency.value = 1500;
-    nf.Q.value = 0.9;
-    ng.gain.setValueAtTime(0.0001, t);
-    ng.gain.linearRampToValueAtTime(0.06, t + 0.02);
-    ng.gain.linearRampToValueAtTime(0.0001, t + 0.07);
-    n.connect(nf).connect(ng).connect(audio.destination);
-    n.start(t);
-    n.stop(t + 0.08);
+    // etwas Grundton, damit die Stimme nicht dünn klingt
+    const body = audio.createBiquadFilter();
+    const bodyLevel = audio.createGain();
+    body.type = 'lowpass';
+    body.frequency.value = 900;
+    bodyLevel.gain.value = 0.3;
+    soft.connect(body).connect(bodyLevel).connect(out);
+
+    for (const o of [voice, vibrato]) {
+      o.start(t);
+      o.stop(end + 0.02);
+    }
   } catch (e) {}
 }
 
