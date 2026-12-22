@@ -290,6 +290,95 @@ export const WEAR = {
 
 // ---------- Gesicht: Augen bei x ± 0.28 s, Mund darunter ----------
 
+// Lächeln im Bart, sonst verschwindet der Mund
+function beardSmile(c, x, y, s, dead) {
+  if (dead) return;
+  c.strokeStyle = '#ffd9c2';
+  c.lineWidth = 0.08 * s;
+  c.beginPath();
+  c.arc(x, y + 0.2 * s, 0.17 * s, 0.35, Math.PI - 0.35);
+  c.stroke();
+}
+
+// Bärte liegen über den Kleidern, aber unter dem Schmuck. end = so weit darf der Bart hinunter
+export const BEARDS = {
+  // lang, dicht und gepflegt
+  bart(c, x, y, s, end, dead) {
+    const tip = Math.min(y + 1.42 * s, end + 0.24); // darf etwas über die Figur hinaushängen
+    const at = k => y + (tip - y) * k;
+    const shape = (w, col) => {
+      c.fillStyle = col;
+      c.beginPath();
+      c.moveTo(x - 0.6 * s * w, y - 0.04 * s);
+      c.bezierCurveTo(x - 0.52 * s, y + 0.2 * s, x - 0.34 * s, y + 0.15 * s, x - 0.2 * s, y + 0.17 * s);
+      c.quadraticCurveTo(x, y + 0.1 * s, x + 0.2 * s, y + 0.17 * s);
+      c.bezierCurveTo(x + 0.34 * s, y + 0.15 * s, x + 0.52 * s, y + 0.2 * s, x + 0.6 * s * w, y - 0.04 * s);
+      c.bezierCurveTo(x + 0.7 * s * w, at(0.42), x + 0.44 * s * w, at(0.84), x, tip - (1 - w) * 0.6 * s);
+      c.bezierCurveTo(x - 0.44 * s * w, at(0.84), x - 0.7 * s * w, at(0.42), x - 0.6 * s * w, y - 0.04 * s);
+      c.fill();
+    };
+    shape(1, '#170f0a');
+    shape(0.91, '#34231a');
+    c.strokeStyle = 'rgba(150,112,84,.55)';
+    c.lineWidth = 0.028 * s;
+    for (const k of [-0.36, -0.22, -0.08, 0.08, 0.22, 0.36]) {
+      c.beginPath();
+      c.moveTo(x + k * 1.15 * s, at(0.4));
+      c.quadraticCurveTo(x + k * 1.1 * s, at(0.65), x + k * 0.42 * s, at(0.92 - Math.abs(k) * 0.35));
+      c.stroke();
+    }
+    beardSmile(c, x, y, s, dead);
+  },
+
+  // weisser Rauschebart mit Löckchen
+  chlaus(c, x, y, s, end, dead) {
+    const len = Math.min(1.12 * s, end - y - 0.1 * s);
+    const curls = [];
+    for (let k = -4; k <= 4; k++) {
+      const a = k / 4;
+      curls.push([
+        x + a * 0.56 * s,
+        y + 0.1 * s + len * (1 - Math.abs(a) ** 1.6) * 0.86,
+        (0.17 - Math.abs(a) * 0.03) * s,
+      ]);
+    }
+    const blob = (grow, col) => {
+      c.fillStyle = col;
+      c.beginPath();
+      c.moveTo(x - 0.6 * s, y + 0.04 * s);
+      c.quadraticCurveTo(x, y + 0.24 * s, x + 0.6 * s, y + 0.04 * s);
+      c.quadraticCurveTo(x + 0.55 * s, y + len * 0.7, x, y + len);
+      c.quadraticCurveTo(x - 0.55 * s, y + len * 0.7, x - 0.6 * s, y + 0.04 * s);
+      c.fill();
+      for (const [cx, cy, r] of curls) circle(c, cx, cy, r + grow * s);
+    };
+    blob(0.035, '#b9c4d4');
+    blob(0, '#ffffff');
+    c.strokeStyle = '#ccd6e4';
+    c.lineWidth = 0.035 * s;
+    for (const [cx, cy, r] of curls) {
+      c.beginPath();
+      c.arc(cx, cy, r * 0.5, 0.2, 3.6);
+      c.stroke();
+    }
+    // Schnauz
+    for (const d of [-1, 1]) {
+      for (const [w, col] of [
+        [1.12, '#b9c4d4'],
+        [1, '#ffffff'],
+      ]) {
+        c.fillStyle = col;
+        ellipse(c, x + d * 0.2 * s, y + 0.2 * s, 0.23 * w * s, 0.1 * w * s, d * 0.28);
+        c.fill();
+      }
+    }
+    if (dead) return;
+    c.fillStyle = '#c1454f';
+    ellipse(c, x, y + 0.36 * s, 0.1 * s, 0.06 * s);
+    c.fill();
+  },
+};
+
 export const FACES = {
   clown(c, x, y, s) {
     c.fillStyle = '#c1121f';
@@ -310,6 +399,182 @@ export const FACES = {
       c.quadraticCurveTo(x + d * 0.5 * s, y + 0.4 * s, x + d * 0.25 * s, y + 0.34 * s);
       c.quadraticCurveTo(x + d * 0.08 * s, y + 0.32 * s, x, y + 0.24 * s);
       c.fill();
+    }
+  },
+
+  klappe(c, x, y, s, b) {
+    // Band rund um den Kopf, nur auf der Figur
+    c.save();
+    c.beginPath();
+    if (b.clip) c.arc(...b.clip, 0, 7);
+    else c.rect(b.x - b.ear - 0.05, -2.5, 2 * b.ear + 0.1, 5);
+    c.clip();
+    c.globalCompositeOperation = 'source-atop';
+    lines(c, '#14161d', 0.075 * s, [
+      [x - 1.3 * s, y - 0.62 * s],
+      [x + 0.28 * s, y - 0.12 * s],
+      [x + 1.3 * s, y + 0.1 * s],
+    ]);
+    c.restore();
+    const patch = (k, col) => {
+      c.fillStyle = col;
+      c.beginPath();
+      c.moveTo(x + (0.28 - 0.25 * k) * s, y - 0.17 * k * s);
+      c.quadraticCurveTo(x + 0.28 * s, y - 0.27 * k * s, x + (0.28 + 0.25 * k) * s, y - 0.12 * k * s);
+      c.quadraticCurveTo(x + (0.28 + 0.25 * k) * s, y + 0.27 * k * s, x + 0.27 * s, y + 0.27 * k * s);
+      c.quadraticCurveTo(x + (0.28 - 0.27 * k) * s, y + 0.2 * k * s, x + (0.28 - 0.25 * k) * s, y - 0.17 * k * s);
+      c.fill();
+    };
+    patch(1, '#14161d');
+    patch(0.8, '#2b2f3a');
+    lines(c, 'rgba(255,255,255,.35)', 0.035 * s, [
+      [x + 0.16 * s, y - 0.04 * s],
+      [x + 0.25 * s, y - 0.12 * s],
+    ]);
+  },
+
+  gurke(c, x, y, s) {
+    // Creme auf Stirn, Nase und Backen, dazu zwei Gurkenscheiben
+    c.fillStyle = 'rgba(214,245,222,.85)';
+    for (const d of [-1, 1]) {
+      ellipse(c, x + d * 0.36 * s, y + 0.27 * s, 0.13 * s, 0.09 * s, d * -0.3);
+      c.fill();
+    }
+    ellipse(c, x, y - 0.29 * s, 0.24 * s, 0.08 * s);
+    c.fill();
+    for (const d of [-1, 1]) {
+      const cx = x + d * 0.28 * s;
+      c.fillStyle = '#2f7d32';
+      circle(c, cx, y, 0.235 * s);
+      c.fillStyle = '#d3efa5';
+      circle(c, cx, y, 0.195 * s);
+      c.fillStyle = '#b5dd7b';
+      circle(c, cx, y, 0.115 * s);
+      c.fillStyle = '#f6fbe2';
+      for (let k = 0; k < 6; k++) {
+        const a = (k * Math.PI) / 3 + d * 0.2;
+        ellipse(c, cx + Math.cos(a) * 0.09 * s, y + Math.sin(a) * 0.09 * s, 0.038 * s, 0.018 * s, a);
+        c.fill();
+      }
+    }
+  },
+
+  nuggi(c, x, y, s) {
+    const my = y + 0.32 * s;
+    c.strokeStyle = '#f2a900';
+    c.lineWidth = 0.055 * s;
+    ellipse(c, x, my + 0.17 * s, 0.12 * s, 0.13 * s);
+    c.stroke();
+    for (const [k, col] of [
+      [1, '#1f7fc4'],
+      [0.84, '#5cc3f5'],
+    ]) {
+      c.fillStyle = col;
+      ellipse(c, x - 0.1 * s, my, 0.2 * k * s, 0.15 * k * s);
+      c.fill();
+      ellipse(c, x + 0.1 * s, my, 0.2 * k * s, 0.15 * k * s);
+      c.fill();
+    }
+    c.fillStyle = '#ffd23f';
+    circle(c, x, my, 0.08 * s);
+    c.fillStyle = 'rgba(255,255,255,.7)';
+    ellipse(c, x - 0.16 * s, my - 0.06 * s, 0.06 * s, 0.025 * s, -0.4);
+    c.fill();
+  },
+
+  kaugummi(c, x, y, s) {
+    const cx = x + 0.03 * s;
+    const cy = y + 0.4 * s;
+    c.fillStyle = '#d6457f';
+    circle(c, cx, cy, 0.29 * s);
+    c.fillStyle = '#ff7fb2';
+    circle(c, cx, cy, 0.255 * s);
+    c.fillStyle = '#ffa9cc';
+    circle(c, cx - 0.05 * s, cy - 0.05 * s, 0.17 * s);
+    c.fillStyle = 'rgba(255,255,255,.85)';
+    ellipse(c, cx - 0.1 * s, cy - 0.12 * s, 0.06 * s, 0.035 * s, -0.6);
+    c.fill();
+  },
+
+  cervelat(c, x, y, s) {
+    // quer im Mund, die Enden vom Grillieren aufgesprungen
+    c.save();
+    c.translate(x, y + 0.37 * s);
+    c.rotate(-0.1);
+    c.scale(s, s);
+    for (const [w, col] of [
+      [0.17, '#7d2f1c'],
+      [0.1, '#c65f3b'],
+    ]) {
+      for (const d of [-1, 1]) {
+        for (const k of [-1, 1]) {
+          c.strokeStyle = col;
+          c.lineWidth = w;
+          c.beginPath();
+          c.moveTo(d * 0.34, k * 0.05);
+          c.quadraticCurveTo(d * 0.5, k * 0.07, d * 0.53, k * 0.15);
+          c.stroke();
+        }
+      }
+      c.fillStyle = col;
+      roundRect(c, -0.42, -0.08 - w / 2, 0.84, 0.16 + w, 0.13);
+      c.fill();
+    }
+    // helles Innere zwischen den Spitzen, Glanz und Grillstreifen
+    c.fillStyle = '#f3b596';
+    for (const d of [-1, 1]) {
+      ellipse(c, d * 0.45, 0, 0.045, 0.045);
+      c.fill();
+    }
+    c.fillStyle = 'rgba(255,224,196,.7)';
+    roundRect(c, -0.3, -0.095, 0.46, 0.045, 0.02);
+    c.fill();
+    lines(
+      c,
+      '#6d2716',
+      0.035,
+      ...[-0.2, 0, 0.2].map(k => [
+        [k - 0.05, 0.09],
+        [k + 0.05, -0.02],
+      ]),
+    );
+    c.restore();
+  },
+
+  taucher(c, x, y, s) {
+    // Schnorchel
+    for (const [w, col] of [
+      [0.17, '#b8500a'],
+      [0.11, '#ff8c1a'],
+    ]) {
+      c.strokeStyle = col;
+      c.lineWidth = w * s;
+      c.beginPath();
+      c.moveTo(x + 0.12 * s, y + 0.4 * s);
+      c.quadraticCurveTo(x + 0.68 * s, y + 0.5 * s, x + 0.68 * s, y + 0.05 * s);
+      c.lineTo(x + 0.68 * s, y - 0.78 * s);
+      c.stroke();
+    }
+    lines(c, '#ffffff', 0.11 * s, [
+      [x + 0.68 * s, y - 0.72 * s],
+      [x + 0.68 * s, y - 0.78 * s],
+    ]);
+    // Brille
+    c.fillStyle = '#12304f';
+    roundRect(c, x - 0.6 * s, y - 0.27 * s, 1.2 * s, 0.52 * s, 0.2 * s);
+    c.fill();
+    for (const d of [-1, 1]) {
+      c.fillStyle = '#c9f1ff';
+      roundRect(c, x + d * 0.28 * s - 0.24 * s, y - 0.2 * s, 0.48 * s, 0.38 * s, 0.14 * s);
+      c.fill();
+      c.fillStyle = '#ffffff';
+      circle(c, x + d * 0.28 * s, y, 0.15 * s);
+      c.fillStyle = '#1d1d1d';
+      circle(c, x + d * 0.28 * s + 0.03 * s, y - 0.02 * s, 0.085 * s);
+      lines(c, 'rgba(255,255,255,.9)', 0.045 * s, [
+        [x + d * 0.28 * s - 0.17 * s, y - 0.03 * s],
+        [x + d * 0.28 * s - 0.08 * s, y - 0.14 * s],
+      ]);
     }
   },
 
