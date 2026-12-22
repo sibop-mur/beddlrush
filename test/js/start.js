@@ -1,0 +1,79 @@
+// Startpunkt: Spiele anmelden, Spielstand laden, Bildschleife
+import { $ } from './kern/dom.js';
+import { load } from './kern/speicher.js';
+import { mode, band, setBand, games } from './kern/zustand.js';
+import { resize, watchSize, watchQuality } from './kern/leinwand.js';
+import { musicOn, musicTick, setMusic } from './ton/musik.js';
+import { isUnlocked } from './fortschritt/profil.js';
+import { connectBoards } from './rangliste/verbinden.js';
+import { continueBelts, newBandState } from './bandgumper/baender.js';
+import { bandOver, bandGame, bandHud } from './bandgumper/spiel.js';
+import { runGame } from './waegelirase/spiel.js';
+import { duelGame } from './priisduell/spiel.js';
+import { champGame } from './chassechampf/spiel.js';
+import { NEWS_VERSION, showNews } from './ui/neuigkeiten.js';
+import { drawModePreviews } from './ui/vorschau.js';
+import { setModeUI, showModes } from './ui/auswahl.js';
+import { openInvite } from './ui/duellfenster.js';
+import { buildPick, setChar } from './ui/figurenwahl.js';
+import { pause, bindInput } from './ui/eingabe.js';
+
+let lastFrame = 0;
+
+function loop(t) {
+  watchQuality((t - lastFrame) / 1000);
+  const dt = Math.min(0.05, (t - lastFrame) / 1000 || 0);
+  lastFrame = t;
+  const g = games[mode];
+  g.update(dt);
+  g.draw();
+  requestAnimationFrame(loop);
+}
+
+function boot(data) {
+  setBand(newBandState('nuss'));
+  if (data && data.S && data.S.p && data.S.belts && data.S.belts.length) {
+    const keep = data.S;
+    setBand(Object.assign(newBandState(keep.char), keep));
+    continueBelts();
+    if (typeof data.name === 'string') $('name').value = data.name;
+  }
+  if (!isUnlocked(band.char)) band.char = 'nuss';
+  buildPick();
+  setChar(band.char);
+  setMusic(musicOn);
+  if (band.phase === 'play' || band.phase === 'pause') {
+    band.phase = 'play';
+    pause();
+  } else if (band.phase === 'dead' || band.phase === 'over') {
+    band.phase = 'dead';
+    band.deadT = 1;
+    bandOver();
+  } else {
+    setBand(newBandState(band.char));
+    $('ov').hidden = true;
+  }
+  setModeUI();
+  bandHud();
+  resize();
+  requestAnimationFrame(loop);
+  connectBoards();
+  if (band.phase === 'menu') {
+    showModes();
+    if (!openInvite() && load('beddlrush-news') !== NEWS_VERSION) showNews();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (!$('modes').hidden) drawModePreviews();
+      });
+    }
+  }
+}
+
+Object.assign(games, { band: bandGame, wagen: runGame, duell: duelGame, kampf: champGame });
+bindInput();
+watchSize();
+setInterval(musicTick, 40);
+
+// Claude lädt die Seite nach einer Änderung neu: Spielstand mitgeben und danach weiterspielen
+window.claude?.hot?.snapshot?.(() => ({ S: band, name: $('name').value }));
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
