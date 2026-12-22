@@ -88,16 +88,56 @@ export function drawSignText(c, s, x, y, capH, maxW, col) {
   c.restore();
 }
 
-// grünes Sechseck um Figur oder Wägeli, solange der Schutzschild hält
-export function shieldRing(c, x, y, r, t, alpha) {
-  c.fillStyle = `rgba(46,204,113,${alpha})`;
-  circle(c, x, y, r);
-  c.strokeStyle = `rgba(31,157,85,${0.6 + 0.25 * Math.sin(t * 4)})`;
-  c.lineWidth = 3;
-  c.beginPath();
-  for (let k = 0; k <= 6; k++) {
-    const a = (k * Math.PI) / 3 + t * 0.6;
-    c[k ? 'lineTo' : 'moveTo'](x + Math.cos(a) * r, y + Math.sin(a) * r);
+// Schutzschild: leuchtende Energiekuppel mit Waben um Figur oder Wägeli
+const HEX = Array.from({ length: 7 }, (_, k) => [
+  Math.cos((k * Math.PI) / 3 + 0.5236),
+  Math.sin((k * Math.PI) / 3 + 0.5236),
+]);
+const CELLS = [];
+for (let q = -4; q <= 4; q++) {
+  for (let k = -4; k <= 4; k++) {
+    const x = (q + k / 2) * 0.33;
+    const y = k * 0.286;
+    const d = Math.hypot(x, y);
+    if (d > 0.4 && d < 0.93) CELLS.push([x, y, d]);
   }
+}
+
+export function shieldRing(c, x, y, r, t) {
+  c.save();
+  c.translate(x, y);
+  c.fillStyle = radialGradient(c, 0, 0, r * 0.35, r, [
+    [0, 'rgba(94,234,212,0)'],
+    [0.7, 'rgba(45,212,191,.13)'],
+    [1, 'rgba(13,180,160,.42)'],
+  ]);
+  circle(c, 0, 0, r);
+  // Waben leuchten in Wellen von der Mitte nach aussen
+  c.lineWidth = Math.max(1, r * 0.018);
+  for (const [cx, cy, d] of CELLS) {
+    const glow = 0.5 + 0.5 * Math.sin(t * 3.2 - d * 7);
+    c.strokeStyle = `rgba(225,255,248,${(0.1 + 0.4 * glow) * d})`;
+    c.beginPath();
+    for (const [hx, hy] of HEX) c.lineTo((cx + hx * 0.165) * r, (cy + hy * 0.165) * r);
+    c.stroke();
+  }
+  // Rand: weicher Schein, helle Linie und zwei kreisende Lichter
+  const ring = (col, w, from = 0, to = 7) => {
+    c.strokeStyle = col;
+    c.lineWidth = w;
+    c.beginPath();
+    c.arc(0, 0, r, from, to);
+    c.stroke();
+  };
+  c.lineCap = 'round';
+  ring('rgba(45,212,191,.28)', Math.max(5, r * 0.13));
+  ring('#2dd4bf', Math.max(2, r * 0.04));
+  for (const a of [t * 1.8, t * 1.8 + Math.PI]) ring('#ffffff', Math.max(2, r * 0.045), a, a + 0.7);
+  // Glanz oben links
+  c.strokeStyle = 'rgba(255,255,255,.6)';
+  c.lineWidth = Math.max(2, r * 0.06);
+  c.beginPath();
+  c.arc(0, 0, r * 0.83, 3.6, 4.35);
   c.stroke();
+  c.restore();
 }

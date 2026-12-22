@@ -91,7 +91,7 @@ export const CHASE_TIME = 6.5;
 // Power-ups: d = Dauer (s), w = Gewicht beim Auslosen, col = Farbe, n = Meldung
 export const POWERUPS = {
   magnet: { d: 8, w: 26, col: '#d62828', n: 'Magnet!' },
-  schild: { d: 10, w: 20, col: '#1f9d55', n: 'Schutzschild!' },
+  schild: { d: 10, w: 20, col: '#0fa08c', n: 'Schutzschild!' },
   x2: { d: 10, w: 20, col: '#e8a000', n: 'Doppelte Punkte!' },
   feder: { d: 10, w: 20, col: '#2f9fe0', n: 'Sprungfedern!' },
   rakete: { d: 6, w: 14, col: '#ff6b1a', n: 'Rakete!' },
@@ -100,6 +100,7 @@ export const POWERUPS = {
 
 // Chance auf ein Power-up pro Hindernis-Reihe ab 120 m
 export const POWERUP_CHANCE = 0.1;
+export const CLOUD_GAP = 55; // so viele Meter liegen mindestens zwischen zwei Parfumwolken
 
 export function newRunState() {
   return {
@@ -151,9 +152,9 @@ export function newRunState() {
     stI: 0,
     recD: 0,
     recHit: false,
-    thN: 0,
     tkD: 50,
     lastBox: 0,
+    lastCloud: 0,
     cStr: 0,
     cLast: -9,
     rain: 0,

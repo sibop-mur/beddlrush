@@ -1,10 +1,18 @@
-// Spielfiguren und Hüte
+// Spielfiguren
 import { profile } from '../fortschritt/profil.js';
+import { clamp } from '../kern/helfer.js';
 import { circle, ellipse, poly, roundRect } from './formen.js';
+import { drawHat } from './huete.js';
+import { BODY, SKINS, WEAR, FACES, GEMS } from './outfit.js';
 
-function drawFace(c, x, y, s, dead) {
+let faceless = false; // Gesicht weglassen und sich nur merken, wo es hingehört
+let facePos = [0, 0, 1];
+
+function drawFace(c, x, y, s, dead, line = '#3b2412') {
+  facePos = [x, y, s];
+  if (faceless) return;
   if (dead) {
-    c.strokeStyle = '#3b2412';
+    c.strokeStyle = line;
     c.lineWidth = 0.09 * s;
     c.lineCap = 'round';
     c.beginPath();
@@ -27,7 +35,7 @@ function drawFace(c, x, y, s, dead) {
   c.fillStyle = '#1d1d1d';
   circle(c, x - 0.25 * s, y - 0.02 * s, 0.09 * s);
   circle(c, x + 0.31 * s, y - 0.02 * s, 0.09 * s);
-  c.strokeStyle = '#3b2412';
+  c.strokeStyle = line;
   c.lineWidth = 0.08 * s;
   c.lineCap = 'round';
   c.beginPath();
@@ -346,156 +354,91 @@ const CHARACTERS = {
   },
 };
 
-export function drawChar(c, type, dead, hat = profile.hat) {
+// look: { hat, wear, face, gem, skin } aus dem Shop, ohne Angabe das eigene Outfit
+export function drawChar(c, type, dead, look = profile) {
   c.lineCap = 'round';
   c.lineJoin = 'round';
-  (CHARACTERS[type] || CHARACTERS.mand)({ c, dead });
-  if (hat) drawHat(c, type, hat);
+  if (!CHARACTERS[type]) type = 'mand';
+  if (look.wear || look.face || look.gem || look.skin) {
+    drawDressed(c, type, dead, look);
+    return;
+  }
+  CHARACTERS[type]({ c, dead });
+  if (look.hat) drawHat(c, type, look.hat);
 }
 
-// Hut aus dem Shop, sitzt je nach Figur an einer anderen Stelle
-const HAT_POS = {
-  nuss: [0, -1.02, 1],
-  baum: [0, -0.93, 1],
-  zitr: [0, -0.78, 1],
-  rueb: [0, -0.86, 0.9],
-  chri: [-0.28, -0.62, 0.85],
-  brok: [0, -1.3, 0.88],
-  avo: [0, -0.93, 0.85],
-  zett: [0, -0.95, 0.95],
-};
+// Angezogene Figuren bestehen aus vielen Teilen, deshalb werden sie als fertiges Bild aufbewahrt
+const BOX = { x: -1.875, y: -2.5, w: 3.75, h: 4 };
+const sprites = new Map();
 
-// Eine Zeichnung je Hut
-const HATS = {
-  cap({ c }) {
-    c.fillStyle = '#e63946';
-    c.beginPath();
-    c.ellipse(0, 0, 0.5, 0.42, 0, Math.PI, 0);
-    c.closePath();
-    c.fill();
-    c.fillStyle = '#b81d2b';
-    ellipse(c, 0.34, 0.01, 0.4, 0.09);
-    c.fill();
-    c.fillStyle = '#fff';
-    c.fillRect(-0.06, -0.41, 0.12, 0.36);
-    c.fillStyle = '#b81d2b';
-    circle(c, 0, -0.42, 0.06);
-  },
-
-  zipfel({ c }) {
-    c.fillStyle = '#c81d2b';
-    c.beginPath();
-    c.moveTo(-0.5, 0);
-    c.quadraticCurveTo(-0.25, -0.95, 0.52, -0.8);
-    c.quadraticCurveTo(0.2, -0.55, 0.5, 0);
-    c.closePath();
-    c.fill();
-    c.fillStyle = 'rgba(255,255,255,.18)';
-    c.beginPath();
-    c.moveTo(-0.35, -0.05);
-    c.quadraticCurveTo(-0.15, -0.7, 0.35, -0.72);
-    c.quadraticCurveTo(-0.05, -0.5, -0.1, -0.05);
-    c.fill();
-    c.fillStyle = '#fff';
-    roundRect(c, -0.58, -0.13, 1.16, 0.24, 0.12);
-    c.fill();
-    circle(c, 0.55, -0.8, 0.15);
-  },
-
-  party({ c }) {
-    const cols = ['#3a86ff', '#ffd23f', '#e63946'];
-    c.save();
-    c.beginPath();
-    c.moveTo(-0.4, 0.02);
-    c.lineTo(0, -0.95);
-    c.lineTo(0.4, 0.02);
-    c.closePath();
-    c.clip();
-    c.fillStyle = '#8f50d9';
-    c.fillRect(-0.5, -1, 1, 1.1);
-    for (let k = 0; k < 4; k++) {
-      c.fillStyle = cols[k % 3];
-      c.save();
-      c.translate(0, -0.2 - k * 0.22);
-      c.rotate(-0.5);
-      c.fillRect(-0.6, -0.05, 1.2, 0.08);
-      c.restore();
-    }
-    c.restore();
-    c.fillStyle = '#ffd23f';
-    circle(c, 0, -0.95, 0.11);
-    c.fillStyle = '#fff';
-    circle(c, -0.04, -0.99, 0.04);
-  },
-
-  koch({ c }) {
-    c.fillStyle = '#fff';
-    c.strokeStyle = '#d8dde6';
-    c.lineWidth = 0.04;
-    for (const [a, b, r] of [
-      [-0.24, -0.5, 0.24],
-      [0.24, -0.5, 0.24],
-      [0, -0.66, 0.28],
-    ]) {
-      circle(c, a, b, r);
-      c.beginPath();
-      c.arc(a, b, r, 0, 7);
-      c.stroke();
-    }
-    roundRect(c, -0.4, -0.48, 0.8, 0.5, 0.06);
-    c.fill();
-    c.stroke();
-    c.strokeStyle = '#e3e6ee';
-    c.beginPath();
-    for (const x of [-0.15, 0.15]) {
-      c.moveTo(x, -0.4);
-      c.lineTo(x, -0.04);
-    }
-    c.stroke();
-  },
-
-  krone({ c }) {
-    c.fillStyle = '#f2c230';
-    c.strokeStyle = '#c99a00';
-    c.lineWidth = 0.05;
-    poly(c, [
-      [-0.46, 0.08],
-      [-0.46, -0.38],
-      [-0.22, -0.14],
-      [0, -0.5],
-      [0.22, -0.14],
-      [0.46, -0.38],
-      [0.46, 0.08],
-    ]);
-    c.fill();
-    c.stroke();
-    c.fillStyle = '#e63946';
-    circle(c, 0, -0.08, 0.08);
-    c.fillStyle = '#3a86ff';
-    circle(c, -0.28, -0.04, 0.06);
-    circle(c, 0.28, -0.04, 0.06);
-    c.fillStyle = '#fff6c8';
-    for (const [a, b] of [
-      [-0.46, -0.38],
-      [0, -0.5],
-      [0.46, -0.38],
-    ]) {
-      circle(c, a, b, 0.06);
-    }
-  },
-};
-
-function drawHat(c, type, hat) {
-  const [x, y, k] = HAT_POS[type] || [0, -0.9, 1];
-  c.save();
-  c.translate(x, y);
-  c.scale(k, k);
-  c.lineJoin = 'round';
-  HATS[hat]?.({ c });
-  c.restore();
+function drawDressed(c, type, dead, look) {
+  const m = c.getTransform();
+  // Grösse in Stufen: 32, 64, 128 oder 256 Pixel je Einheit
+  const r = 32 * 2 ** clamp(Math.ceil(Math.log2(Math.hypot(m.a, m.b) / 32)), 0, 3);
+  const key = [type, dead ? 1 : 0, look.hat, look.wear, look.face, look.gem, look.skin, r].join();
+  let cv = sprites.get(key);
+  if (!cv) {
+    if (sprites.size > 40) sprites.clear();
+    cv = dress(type, !!dead, look, r);
+    sprites.set(key, cv);
+  }
+  c.imageSmoothingQuality = 'high';
+  c.drawImage(cv, BOX.x, BOX.y, BOX.w, BOX.h);
 }
 
-export function drawCharIcon(cvs, type, locked) {
+function layer(r) {
+  const cv = document.createElement('canvas');
+  cv.width = BOX.w * r;
+  cv.height = BOX.h * r;
+  const c = cv.getContext('2d');
+  c.scale(r, r);
+  c.translate(-BOX.x, -BOX.y);
+  c.lineCap = c.lineJoin = 'round';
+  return [cv, c];
+}
+
+// zuerst der Körper ohne Gesicht mit Haut und Kleidern, dann das Gesicht, dann alles, was darüber liegt
+function dress(type, dead, look, r) {
+  const [cv, c] = layer(r);
+  const [bodyCv, body] = layer(r);
+  const paste = (to, from) => to.drawImage(from, BOX.x, BOX.y, BOX.w, BOX.h);
+  faceless = true;
+  CHARACTERS[type]({ c: body, dead });
+  faceless = false;
+  const [x, y, s] = facePos;
+  const skin = SKINS[look.skin];
+  if (skin) {
+    const [plain, p] = layer(r);
+    paste(p, bodyCv);
+    skin.draw(body);
+    // nur innerhalb der Figur stehen lassen
+    body.globalCompositeOperation = 'destination-in';
+    paste(body, plain);
+  }
+  const wear = WEAR[look.wear];
+  const b = BODY[type];
+  if (wear?.on) {
+    body.globalCompositeOperation = 'source-atop';
+    body.save();
+    if (b.clip) {
+      body.beginPath();
+      body.arc(...b.clip, 0, 7);
+      body.clip();
+    }
+    wear.on(body, b);
+    body.restore();
+  }
+  wear?.back?.(c, b);
+  paste(c, bodyCv);
+  drawFace(c, x, y, s, dead, skin?.line);
+  wear?.over?.(c, b);
+  GEMS[look.gem]?.(c, { ...b, face: [x, y, s], dead });
+  FACES[look.face]?.(c, x, y, s);
+  if (look.hat) drawHat(c, type, look.hat);
+  return cv;
+}
+
+export function drawCharIcon(cvs, type, locked, look) {
   const c = cvs.getContext('2d');
   const s = cvs.width;
   c.setTransform(1, 0, 0, 1, 0, 0);
@@ -503,7 +446,7 @@ export function drawCharIcon(cvs, type, locked) {
   c.clearRect(0, 0, s, s);
   c.translate(s / 2, s / 2 + s * 0.06);
   c.scale(s * 0.33, s * 0.33);
-  drawChar(c, type, false);
+  drawChar(c, type, false, look);
   if (locked) {
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.globalCompositeOperation = 'source-atop';

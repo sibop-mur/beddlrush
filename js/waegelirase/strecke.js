@@ -13,6 +13,7 @@ import {
   FLY_H,
   POWERUPS,
   POWERUP_CHANCE,
+  CLOUD_GAP,
 } from './regeln.js';
 import { STAGES, stageAt } from './welten.js';
 
@@ -158,8 +159,9 @@ function addRow(z, lv) {
       }
     }
   }
-  // Drogerie: Parfumwolken in freien Spuren (Niesen), Pflaster als eigenes Power-up
-  if (S === STAGES.drogerie && free.length && Math.random() < 0.4) {
+  // Drogerie: ab und zu eine Parfumwolke in einer freien Spur (Niesen), Pflaster als eigenes Power-up
+  if (S === STAGES.drogerie && free.length && z - run.lastCloud > CLOUD_GAP && Math.random() < 0.3) {
+    run.lastCloud = z;
     run.clouds.push({ z, l: randomOf(free), ph: Math.random() * 6 });
   }
   if (free.length && run.dist > 120 && Math.random() < (S === STAGES.drogerie ? 0.14 : POWERUP_CHANCE)) {

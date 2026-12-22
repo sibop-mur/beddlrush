@@ -6,7 +6,6 @@ import { ctx, W, H, dpr } from '../kern/leinwand.js';
 import { clearConfetti, updateConfetti, drawConfetti, confetti } from '../kern/effekte.js';
 import { unlockAudio, beep, arpeggio } from '../ton/ton.js';
 import { profile, saveProfile, openChars } from '../fortschritt/profil.js';
-import { taskProgress } from '../fortschritt/aufgaben.js';
 import { roundRect } from '../zeichnen/formen.js';
 import { drawChar } from '../zeichnen/figuren.js';
 import { products, LEVELS, levelAt, pickRival } from './auswahl.js';
@@ -107,7 +106,6 @@ function startDuel() {
   duel.B = pickRival(duel.A);
   duel.used.add(duel.B);
   duel.tm = duel.tl = LEVELS[0].t;
-  taskProgress('rr', 1);
   clearConfetti();
   $('ov').hidden = true;
   $('duel').hidden = false;

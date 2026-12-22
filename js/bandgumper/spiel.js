@@ -6,7 +6,6 @@ import { U, H } from '../kern/leinwand.js';
 import { clearFx, updateFx, confetti, showBanner, shakeBy } from '../kern/effekte.js';
 import { jumpSound, beep, arpeggio } from '../ton/ton.js';
 import { profile, saveProfile, openChars } from '../fortschritt/profil.js';
-import { taskProgress } from '../fortschritt/aufgaben.js';
 import {
   COMBO_TIME,
   COMBO_MIN,
@@ -35,7 +34,6 @@ function startBand() {
   band.phase = 'play';
   band.recBase = profile.bestPts;
   band.recBand = profile.bestBand || 0;
-  taskProgress('rr', 1);
   band.unl0 = openChars();
   if (profile.startShield > 0) {
     profile.startShield--;
@@ -86,7 +84,6 @@ function collectCoin(cx, bi) {
   profile.coins++;
   saveProfile();
   bandHud();
-  taskProgress('bm', 1);
   bandText('+5', '#c48a00', cx, bi + 0.2);
   if (band.magnet > 0 && Math.abs(cx - band.p.x) > 0.5) band.fx.push({ kind: 'coinfly', x: cx, y: bi, age: 0 });
   beep(1320, 0.05, 'square', 0.035);
@@ -190,7 +187,6 @@ function land() {
   band.combo++;
   band.comboT = COMBO_TIME;
   if (band.combo > profile.bestCombo) profile.bestCombo = band.combo;
-  taskProgress('bc', band.combo);
   if (hit < 0 && !b.floor) earnFreeze(p);
   const bonus = band.combo >= COMBO_MIN ? Math.min(band.combo - COMBO_MIN + 1, 5) : 0;
   band.pts += 10 + bonus;
@@ -207,7 +203,6 @@ function land() {
   }
   band.score = Math.max(band.score, p.i);
   bandHud();
-  taskProgress('bb', band.score);
   while (band.belts.length > 1 && band.belts[0].i < p.i - 6) band.belts.shift();
 }
 

@@ -95,7 +95,7 @@ function drawFighter(c, champ, by) {
   const duck = !by && champ.phase === 'flug' && champ.near < 0.42 ? 0.07 : 0;
   const squash = 1 + duck + Math.sin(t * (weak ? 9 : 3) + by * 2) * (weak ? 0.035 : 0.018);
   c.scale(CHAR_SIZE / squash, CHAR_SIZE * squash);
-  drawChar(c, f.char, f.hurt > 0 || f.hp <= 0, f.hat);
+  drawChar(c, f.char, f.hurt > 0 || f.hp <= 0, f.look);
   if (f.wrap) {
     // in Kassenzettel eingewickelt
     c.lineCap = 'butt';

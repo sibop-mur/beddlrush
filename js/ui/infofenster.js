@@ -1,7 +1,7 @@
-// Fenster Rangliste, Tagesaufgaben und Anleitung: halten das Startmenü kurz
+// Fenster Rangliste und Anleitung: halten das Startmenü kurz
 import { $, focusSoon } from '../kern/dom.js';
 
-export const INFO_WINDOWS = ['rankW', 'taskW', 'helpW'];
+export const INFO_WINDOWS = ['rankW', 'helpW'];
 
 const okButton = id => $(id).querySelector('.ok');
 

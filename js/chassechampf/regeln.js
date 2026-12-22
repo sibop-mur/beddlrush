@@ -289,7 +289,7 @@ export const xxlKind = kind => ({
 const RIVALS = [
   {
     n: 'Lehrling',
-    hat: 'cap',
+    look: { hat: 'cap', wear: 'schuerze' },
     hp: 75,
     aim: [8, 0.11],
     smart: 0.2,
@@ -300,7 +300,7 @@ const RIVALS = [
   },
   {
     n: 'Filialleiter',
-    hat: 'koch',
+    look: { hat: 'zylinder', wear: 'fliege' },
     hp: 90,
     aim: [5, 0.07],
     smart: 0.6,
@@ -313,7 +313,7 @@ const RIVALS = [
   },
   {
     n: 'Chef',
-    hat: 'krone',
+    look: { hat: 'krone', wear: 'smoking' },
     hp: 100,
     aim: [3.2, 0.045],
     smart: 0.9,
@@ -336,6 +336,7 @@ export function rivalAt(wins) {
   return {
     ...RIVALS[2],
     n: `Konzernchef ${k}`,
+    look: { hat: 'krone', wear: 'pelz', gem: k % 2 ? 'goldzahn' : 'uhr' },
     hp: 100 + 15 * k,
     aim: [3.2 * f, 0.045 * f],
     smart: 1,

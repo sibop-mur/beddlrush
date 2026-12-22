@@ -7,7 +7,6 @@ import { clearFx, updateFx, confetti, showBanner, shakeBy } from '../kern/effekt
 import { audio, uiii, beep, arpeggio, noiseHit, whistle } from '../ton/ton.js';
 import { profile, saveProfile, openChars, wallet, spend } from '../fortschritt/profil.js';
 import { SHOP, CHANCE_PRICE } from '../fortschritt/shop.js';
-import { taskProgress } from '../fortschritt/aufgaben.js';
 import { localTops } from '../rangliste/geraet.js';
 import {
   LANE_W,
@@ -44,7 +43,6 @@ function startRun() {
     profile.bestWDist = Math.max(0, ...localTops.wagen.list.map(e => e.b || 0));
   }
   run.recD = profile.bestWDist || 0;
-  taskProgress('rr', 1);
   if (profile.startShield > 0) {
     profile.startShield--;
     saveProfile();
@@ -195,7 +193,6 @@ function swipe(d) {
       run.y += 0.001;
       run.duck = 0;
       uiii();
-      taskProgress('wj', 1);
     }
   } else if (d === 'd') {
     run.duck = 0.7;
@@ -245,7 +242,6 @@ function usePowerup(t) {
     openMysteryBox();
     return;
   }
-  taskProgress('wp', 1);
   if (t === 'pflaster') {
     if (run.chase > 0) {
       run.chase = 0;
@@ -410,14 +406,12 @@ function enterStage(stage, nr) {
   run.stI = nr;
   showBanner(STAGES[stage].welcome);
   arpeggio([659, 784, 988, 1319], 90, 0.05);
-  if (stage !== 'gang') taskProgress('ww', ++run.thN);
   if (stage === 'drogerie') run.stamps = 0;
 }
 
 function checkDistance() {
   if (run.dist >= run.tkD) {
     run.tkD += 50;
-    taskProgress('wd', Math.floor(run.dist));
   }
   if (!run.recHit && run.recD >= 50 && run.dist > run.recD) {
     run.recHit = true;
@@ -589,7 +583,6 @@ function earnCoins(n, points) {
   run.coins += n;
   profile.coins += n;
   run.ptsF += points * pointFactor();
-  taskProgress('wc', n);
 }
 
 // Rappen am Stück: Meldung bei 20 und 30, ab RAIN_STREAK ein Rappen-Regen

@@ -357,7 +357,7 @@ export function drawCart(c, st) {
   // Schutzschild und Magnet
   if (st.shield > 0 && !dead && (st.shield > 1.2 || Math.sin(st.t * 22) > 0)) {
     const q = p(0, 0.75, 0);
-    shieldRing(c, q[0], q[1], q[2] * 0.78, st.t, 0.1);
+    shieldRing(c, q[0], q[1], q[2] * 0.78, st.t);
   }
   if (st.magnet > 0 && !dead) drawCartMagnet(c, cart);
 }

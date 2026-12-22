@@ -17,7 +17,7 @@ function rankRow(i, e, me) {
   r.textContent = i + 1 + '.';
   const c = document.createElement('canvas');
   c.width = c.height = 44;
-  drawCharIcon(c, CHARS[e.c] ? e.c : 'nuss', false);
+  drawCharIcon(c, CHARS[e.c] ? e.c : 'nuss', false, {}); // ohne eigenes Outfit
   const n = document.createElement('span');
   n.textContent = e.n;
   const b = document.createElement('b');

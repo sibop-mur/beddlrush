@@ -86,7 +86,6 @@ function bindShop() {
 function bindInfo() {
   onClick('rankB', () => openInfo('rankW'));
   onClick('endR', () => openInfo('rankW'));
-  onClick('taskB', () => openInfo('taskW'));
   onClick('helpB', () => openInfo('helpW'));
   for (const id of INFO_WINDOWS) {
     const ok = $(id).querySelector('.ok');

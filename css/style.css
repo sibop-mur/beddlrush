@@ -338,9 +338,25 @@ canvas#c {
   gap: 10px;
 }
 #share {
-  margin: 0;
-  min-height: 48px;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 52px;
+  border: 2px solid #e3e6ee;
   border-radius: 14px;
+  background: #f6f7fb;
+  color: #1f6fd1;
+  cursor: pointer;
+}
+#share svg {
+  width: 28px;
+  height: 28px;
+}
+#duShare svg {
+  width: 24px;
+  height: 24px;
+  margin: -4px 8px -4px -4px;
+  vertical-align: middle;
 }
 #endR {
   margin: 0 0 14px;
@@ -553,6 +569,57 @@ ol li canvas {
   font-size: 17px;
   margin: 2px 0 4px;
 }
+/* Shop: Anprobe bleibt oben stehen, darunter die Abteilungen */
+#sTry {
+  position: sticky;
+  top: -14px;
+  z-index: 1;
+  margin: 0 -4px 8px;
+  border-radius: 18px;
+  background: linear-gradient(#ffe9cf, #ffd3a1);
+}
+#sTryC {
+  display: block;
+  width: 160px;
+  height: 130px;
+  margin: 0 auto;
+}
+#sTry p {
+  margin: 0;
+  padding: 0 8px 6px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+#sTabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+#sTabs button {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 18px;
+  background: #eef0f5;
+  color: var(--navy);
+  font:
+    700 15px 'Baloo 2',
+    sans-serif;
+  cursor: pointer;
+}
+#sTabs button[aria-pressed='true'] {
+  background: var(--navy);
+  color: #fff;
+}
+#shop .sx {
+  margin-top: 12px;
+}
+.si .no {
+  color: #a3482f;
+}
 .sgrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -598,10 +665,6 @@ ol li canvas {
 .si.arm small {
   color: #1f9d55;
 }
-.si:disabled {
-  cursor: default;
-  opacity: 0.55;
-}
 .sx {
   display: flex;
   align-items: center;
@@ -644,59 +707,6 @@ ol li canvas {
 }
 #chance .card {
   max-width: 340px;
-}
-#tasks {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin: 2px 0 4px;
-  text-align: left;
-}
-.tk {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  border: 2px solid #e3e6ee;
-  border-radius: 12px;
-  padding: 6px 9px;
-  background: #f6f7fb;
-  font:
-    600 14px/1.2 'Baloo 2',
-    sans-serif;
-}
-.tk.ok {
-  border-color: #bfe8cd;
-  background: #eefaf2;
-}
-.tk span {
-  flex: 1;
-}
-.tk .tb {
-  display: block;
-  height: 5px;
-  border-radius: 9px;
-  background: #e3e6ee;
-  margin-top: 4px;
-  overflow: hidden;
-}
-.tk .tb i {
-  display: block;
-  height: 100%;
-  background: var(--org);
-}
-.tk b {
-  font:
-    800 13px 'Baloo 2',
-    sans-serif;
-  color: var(--org);
-  white-space: nowrap;
-}
-.tk.ok b {
-  color: #1f9d55;
-}
-#tkC {
-  font-size: 15px;
-  color: #5b6475;
 }
 #help {
   text-align: left;

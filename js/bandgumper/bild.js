@@ -381,7 +381,7 @@ function drawActivePowerups() {
     ctx.restore();
     ctx.fillStyle = 'rgba(20,33,61,.15)';
     ctx.fillRect(hx + 34, 22, 44, 6);
-    ctx.fillStyle = { lupe: '#1d7fa8', uhr: '#7b4fd0', magnet: '#d62828', schild: '#1f9d55' }[t];
+    ctx.fillStyle = { lupe: '#1d7fa8', uhr: '#7b4fd0', magnet: '#d62828', schild: '#0fa08c' }[t];
     ctx.fillRect(hx + 34, 22, (44 * v) / max, 6);
     hx += 94;
   }
@@ -430,7 +430,7 @@ function drawPlayer() {
   ctx.fill();
   if (band.freeze > 0 && band.phase !== 'over') drawFreezeRing(px, py, sc);
   if (band.shield && band.phase === 'play') {
-    shieldRing(ctx, px, py, PLAYER_R * U * sc * 1.7, band.t, 0.12);
+    shieldRing(ctx, px, py, PLAYER_R * U * sc * 1.7, band.t);
   }
   if (band.magnet > 0 && band.phase === 'play') drawMagnetWaves(px, py);
   ctx.save();

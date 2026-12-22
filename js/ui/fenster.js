@@ -4,7 +4,6 @@ import { confetti } from '../kern/effekte.js';
 import { games, mode } from '../kern/zustand.js';
 import { newChars } from '../fortschritt/profil.js';
 import { shopGoal } from '../fortschritt/shop.js';
-import { dailyTasks, renderTasks } from '../fortschritt/aufgaben.js';
 import { qualifies, currentBoard } from '../rangliste/gemeinsam.js';
 import { renderTop, showEndRank } from '../rangliste/anzeige.js';
 import { buildPick } from './figurenwahl.js';
@@ -12,12 +11,9 @@ import { shopLabel } from './shopfenster.js';
 import { prepareShare } from './teilen.js';
 
 function renderRoundGoals(rec, win) {
-  const D = dailyTasks();
-  const n = D.tasks.filter(t => t.done).length;
   const g = shopGoal();
   const L = rec ? [[rec, win]] : [];
   if (g) L.push([g, g.startsWith('Im Shop')]);
-  if (n === 3) L.push(['Alle Tagesaufgaben erledigt!', true]);
   renderGoals(L);
 }
 
@@ -59,7 +55,6 @@ export function showPause(text) {
 export function showOverlay(t, p, btn, pick, name) {
   shopLabel();
   renderGoals([]);
-  renderTasks();
   $('ovT').textContent = t;
   $('ovP').textContent = p;
   $('go').textContent = btn;

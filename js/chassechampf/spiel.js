@@ -6,7 +6,7 @@ import { W, H } from '../kern/leinwand.js';
 import { clearFx, updateFx, showBanner, confetti, shakeBy } from '../kern/effekte.js';
 import { audio, unlockAudio, beep, arpeggio, noiseHit } from '../ton/ton.js';
 import { CHARS, profile, saveProfile, openChars } from '../fortschritt/profil.js';
-import { taskProgress } from '../fortschritt/aufgaben.js';
+import { myLook } from '../fortschritt/shop.js';
 import { endRound, showPause } from '../ui/fenster.js';
 import {
   ITEMS,
@@ -96,7 +96,7 @@ function drawItemFor(hand, not) {
   return ids[0];
 }
 
-export function newFighter(by, char, hp, hat, rival = null) {
+export function newFighter(by, char, hp, look, rival = null) {
   const hand = [];
   const days = {}; // Ablaufdatum: Produkt -> so viele eigene Würfe hält es noch
   while (hand.length < HAND_SIZE) {
@@ -106,7 +106,7 @@ export function newFighter(by, char, hp, hat, rival = null) {
   }
   return {
     char,
-    hat,
+    look, // Outfit
     rival,
     hp,
     max: hp,
@@ -167,7 +167,7 @@ function newCast() {
 
 function newRival(wins, cast) {
   const r = rivalAt(wins);
-  return newFighter(1, cast[Math.min(wins, RIVAL_COUNT)], r.hp, r.hat, r);
+  return newFighter(1, cast[Math.min(wins, RIVAL_COUNT)], r.hp, r.look, r);
 }
 
 // was am Ende eines Duells auf dem Kassenzettel steht
@@ -187,7 +187,7 @@ export function newChampState() {
     coins: 0,
     lives: LIVES,
     cast, // Figuren der Gegner auf der Leiter
-    f: [newFighter(0, band.char, FULL_HP, profile.hat), newRival(0, cast)],
+    f: [newFighter(0, band.char, FULL_HP, myLook()), newRival(0, cast)],
     blocks: newBlocks(),
     shots: [],
     queue: [], // weitere Würfe derselben Attacke: { at: Zeit, shot }
@@ -528,7 +528,6 @@ function skipCard() {
 export function openField(state) {
   setChamp(state);
   champ.unl0 = openChars();
-  taskProgress('rr', 1);
   clearFx();
   $('ov').hidden = true;
   $('champ').hidden = false;
@@ -918,7 +917,7 @@ function afterKo() {
     champ.cast[RIVAL_COUNT] = randomOf(Object.keys(CHARS).filter(k => k !== me.char));
   }
   const left = Math.max(foe.hp, Math.round(foe.max * REMATCH_HP));
-  champ.f = [newFighter(0, me.char, FULL_HP, profile.hat), newRival(champ.wins, champ.cast)];
+  champ.f = [newFighter(0, me.char, FULL_HP, myLook()), newRival(champ.wins, champ.cast)];
   champ.f[0].load = me.load;
   if (lost) champ.f[1].hp = left;
   champ.blocks = newBlocks();

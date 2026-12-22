@@ -31,7 +31,7 @@ function ladder(wins, cast) {
     const [cv, c] = newCanvas();
     c.translate(SIZE / 2, SIZE * 0.6);
     c.scale(SIZE * 0.27, SIZE * 0.27);
-    drawChar(c, cast[k], wins > k && !last, rivalAt(k).hat);
+    drawChar(c, cast[k], wins > k && !last, rivalAt(k).look);
     const small = document.createElement('small');
     small.textContent = last ? 'Konzern' : rivalAt(k).n;
     li.append(cv, small);
@@ -87,7 +87,7 @@ export function showDuelCard(champ) {
     const [cv, c] = newCanvas();
     c.translate(SIZE / 2, SIZE * 0.6);
     c.scale(SIZE * 0.27, SIZE * 0.27);
-    drawChar(c, f.char, false, f.hat);
+    drawChar(c, f.char, false, f.look);
     const small = document.createElement('small');
     small.textContent = i ? n : 'Du';
     li.append(cv, small);

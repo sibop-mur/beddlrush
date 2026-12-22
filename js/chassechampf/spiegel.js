@@ -1,7 +1,7 @@
 // Chassechampf im Duell: Spielstand verschicken. Jeder sieht sich selbst links, deshalb wird er beim Empfang gespiegelt.
 import { WORLD_W } from './regeln.js';
 
-const FIGHTER = ['char', 'hat', 'hp', 'max', 'x', 'load', 'burn', 'blind', 'blindCol', 'wrap', 'guarantee', 'shell'];
+const FIGHTER = ['char', 'hp', 'max', 'x', 'load', 'burn', 'blind', 'blindCol', 'wrap', 'guarantee', 'shell'];
 FIGHTER.push('core', 'thrown', 'hurt', 'hand');
 const SHARED = ['beltT', 'event', 'events', 'quiet', 'zug', 'sel'];
 const FOREVER = 99; // Unendlich lässt sich nicht verschicken

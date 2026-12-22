@@ -1,5 +1,5 @@
 // Rappen und Power-ups (Einheit: 1 = Bandhöhe)
-import { circle, ellipse, poly, roundRect, drawSignText } from './formen.js';
+import { circle, ellipse, poly, roundRect, linearGradient, drawSignText } from './formen.js';
 
 // Rappen je Welt: Farben und kleines Zeichen in der Mitte
 const COIN_STYLES = {
@@ -81,7 +81,7 @@ const PICKUP_COLORS = {
   lupe: '#d4efff',
   uhr: '#ece0ff',
   magnet: '#ffe1e1',
-  schild: '#d9f6e4',
+  schild: '#d5faf3',
   rakete: '#ffe3cf',
   feder: '#dcefff',
   x2: '#fff0b3',
@@ -121,24 +121,36 @@ const PICKUPS = {
   },
 
   schild({ c }) {
-    c.fillStyle = '#1f9d55';
-    c.beginPath();
-    c.moveTo(0, -0.18);
-    c.lineTo(0.15, -0.12);
-    c.lineTo(0.13, 0.05);
-    c.quadraticCurveTo(0.07, 0.15, 0, 0.19);
-    c.quadraticCurveTo(-0.07, 0.15, -0.13, 0.05);
-    c.lineTo(-0.15, -0.12);
-    c.closePath();
+    const shape = k => {
+      c.beginPath();
+      c.moveTo(0, -0.19 * k);
+      c.quadraticCurveTo(0.07 * k, -0.13 * k, 0.16 * k, -0.13 * k);
+      c.quadraticCurveTo(0.18 * k, 0.1 * k, 0, 0.2 * k);
+      c.quadraticCurveTo(-0.18 * k, 0.1 * k, -0.16 * k, -0.13 * k);
+      c.quadraticCurveTo(-0.07 * k, -0.13 * k, 0, -0.19 * k);
+      c.closePath();
+    };
+    c.lineJoin = 'round';
+    c.fillStyle = '#0b7f73';
+    shape(1.1);
     c.fill();
-    c.fillStyle = '#7ee2a8';
-    c.beginPath();
-    c.moveTo(0, -0.13);
-    c.lineTo(0.1, -0.09);
-    c.lineTo(0.09, 0.04);
-    c.quadraticCurveTo(0.05, 0.11, 0, 0.14);
-    c.closePath();
+    c.fillStyle = '#ffffff';
+    shape(0.96);
     c.fill();
+    c.fillStyle = linearGradient(c, -0.12, -0.15, 0.12, 0.15, [
+      [0, '#5eead4'],
+      [1, '#0d9488'],
+    ]);
+    shape(0.8);
+    c.fill();
+    c.strokeStyle = '#ffffff';
+    c.lineWidth = 0.042;
+    c.lineCap = 'round';
+    c.beginPath();
+    c.moveTo(-0.06, -0.005);
+    c.lineTo(-0.015, 0.045);
+    c.lineTo(0.065, -0.055);
+    c.stroke();
   },
 
   rakete({ c }) {

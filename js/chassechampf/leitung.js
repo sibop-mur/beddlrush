@@ -53,7 +53,8 @@ export function openLine(code, on) {
 
   // wichtig: kommt sicher und in der richtigen Reihenfolge an
   line.send = d => {
-    const m = { s: ++sentNr, d };
+    // Kopie: muss sie später nochmals hinaus, darf sich der Inhalt nicht verändert haben
+    const m = { s: ++sentNr, d: JSON.parse(JSON.stringify(d)) };
     kept = [...kept.slice(1 - KEEP), m];
     emit(m);
     // bald nachfragen, falls ausgerechnet die letzte Nachricht verloren ging

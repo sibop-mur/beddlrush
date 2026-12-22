@@ -2,7 +2,6 @@
 import { $ } from '../kern/dom.js';
 import { load, store } from '../kern/speicher.js';
 import { band, mode, games } from '../kern/zustand.js';
-import { profile } from '../fortschritt/profil.js';
 import { drawWare } from '../chassechampf/ware.js';
 import { wareOf } from '../chassechampf/bild.js';
 import { lineAvailable } from '../chassechampf/leitung.js';
@@ -225,7 +224,7 @@ function showEnd({ reason, won, score, stat, rally, name }) {
 }
 
 function again() {
-  setReady($('duN').value, band.char, profile.hat);
+  setReady($('duN').value, band.char);
   if (net.state === 'spiel') return;
   $('duAgain').disabled = true;
   $('duAgain').textContent = 'Warte auf Antwort …';
@@ -257,7 +256,7 @@ export function bindDuelWindow() {
   onClick('duShare', shareInvite);
   onClick('duCopy', copyInvite);
   onClick('duGo', () => {
-    setReady(myName(), band.char, profile.hat);
+    setReady(myName(), band.char);
     renderLobby();
     $('duW').scrollTop = 0;
   });

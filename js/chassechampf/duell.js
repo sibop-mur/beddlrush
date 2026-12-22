@@ -6,6 +6,7 @@ import { champ } from '../kern/zustand.js';
 import { showBanner, confetti } from '../kern/effekte.js';
 import { arpeggio } from '../ton/ton.js';
 import { CHARS, profile, saveProfile } from '../fortschritt/profil.js';
+import { myLook, cleanLook } from '../fortschritt/shop.js';
 import { FULL_HP, GRAB_GOOD, grabWindow } from './regeln.js';
 import { STEP, timeToGrab } from './physik.js';
 import { aimRetour } from './computer.js';
@@ -51,7 +52,6 @@ const cleanName = n =>
     .trim()
     .slice(0, 12) || 'Gegenüber';
 const cleanChar = c => (Object.hasOwn(CHARS, c) ? c : 'nuss');
-const cleanHat = h => (/^[a-z]{0,12}$/.test(h) ? h : '');
 const now = () => Date.now();
 
 // ---------- Warteraum ----------
@@ -67,7 +67,7 @@ export function openRoom(role, code, name) {
     code,
     name: cleanName(name),
     state: 'warteraum', // warteraum, spiel, ende
-    foe: null, // { id, n, c, h }
+    foe: null, // { id, n, c, l }: Kennung, Name, Figur, Outfit
     pairing: '', // Kennung dieser Paarung: ändert sie sich, zählen die Nachrichten von vorn
     ready: [false, false],
     score: [0, 0],
@@ -102,7 +102,7 @@ const matchState = () => ({
   lastNews: now(),
   turns: 0,
   lost: false,
-  drift: 0, // Abweichungen zwischen den beiden Handys, sollte 0 bleiben
+  drift: [], // Abweichungen zwischen den beiden Handys, sollte leer bleiben
 });
 
 export function leaveRoom() {
@@ -124,9 +124,9 @@ export function rename(name) {
 }
 
 // "Bereit" im Warteraum und "Revanche" am Schluss
-export function setReady(name, char, hat) {
+export function setReady(name, char) {
   net.name = cleanName(name);
-  net.me = { n: net.name, c: char, h: hat };
+  net.me = { n: net.name, c: char, l: myLook() };
   net.ready[0] = true;
   net.line.send({ t: 'bereit', ...net.me });
   view.lobby?.();
@@ -219,7 +219,7 @@ function greet(d, from) {
     line.heard = now();
   }
   net.problem = '';
-  net.foe = { c: 'nuss', h: '', ...(known ? net.foe : null), id: from, n: cleanName(d.n) };
+  net.foe = { c: 'nuss', l: {}, ...(known ? net.foe : null), id: from, n: cleanName(d.n) };
   view.lobby?.();
   startWhenReady();
 }
@@ -227,7 +227,7 @@ function greet(d, from) {
 const HANDLERS = {
   bereit(d) {
     net.foe ||= { id: net.line.partner };
-    Object.assign(net.foe, { n: cleanName(d.n), c: cleanChar(d.c), h: cleanHat(d.h) });
+    Object.assign(net.foe, { n: cleanName(d.n), c: cleanChar(d.c), l: cleanLook(d.l) });
     net.ready[1] = true;
     view.lobby?.();
     startWhenReady();
@@ -289,7 +289,7 @@ function openFight(starter) {
   const { me, foe, fight, role } = net;
   const rival = { n: foe.n, slow: 0.6, hop: 0.8 };
   if (fight) rival.belt = [role === 'h' ? 0.42 : -0.42, 1.5];
-  champ.f = [newFighter(0, me.c, FULL_HP, me.h), newFighter(1, foe.c, FULL_HP, foe.h, rival)];
+  champ.f = [newFighter(0, me.c, FULL_HP, me.l), newFighter(1, foe.c, FULL_HP, foe.l, rival)];
   champ.blocks = newBlocks();
   champ.starter = starter;
   champ.shots = [];
@@ -318,7 +318,9 @@ function adopt(state) {
     net.score = [state.score[1], state.score[0]];
     net.fight = state.fight;
     openFight(m.starter);
-  } else if (m.zug === champ.zug && m.f.some((f, i) => f.hp > before[i] + 4)) net.drift++;
+  } else if (m.zug === champ.zug && m.phase !== 'ko' && m.f.some((f, i) => f.hp > before[i] + 4)) {
+    net.drift.push(`Energie ${before} statt ${m.f.map(f => f.hp)}`);
+  }
   for (const k of m.shared) champ[k] = m[k];
   champ.turn = m.turn;
   champ.starter = m.starter;
@@ -373,7 +375,7 @@ function process(d) {
   if (champ.phase !== 'denkt') return false;
   const f = champ.f[1];
   if (d.t === 'wurf') {
-    if (d.id !== 'spezial' && !f.hand.includes(d.id)) net.drift++;
+    if (d.id !== 'spezial' && !f.hand.includes(d.id)) net.drift.push('Produkt ' + d.id);
     champ.beltT = d.b;
     champ.coupons.forEach((c, i) => (c.t = d.c[i] ?? c.t));
     champ.zug = d.z - 1;
@@ -469,7 +471,7 @@ const gameHooks = {
     for (const s of champ.shots.filter(o => o.by === 0)) {
       const v = net.verdicts.get(`${champ.zug}:${s.n}`);
       if (v?.how && v.k <= champ.step) {
-        if (v.k < champ.step) net.drift++;
+        if (v.k < champ.step) net.drift.push(`Fang ${champ.step - v.k} zu spät`);
         caught(s, v.how === 'perfekt');
       } else if (!v && !s.free) {
         if (giveUp) s.free = true;
@@ -489,7 +491,7 @@ const gameHooks = {
         if (!r && !giveUp) return hold();
         if (!r) champ.bagged = [];
         else {
-          if (r.k !== champ.step) net.drift++;
+          if (r.k !== champ.step) net.drift.push(`Retoure ${champ.step - r.k} verschoben`);
           launch(r.a);
         }
       }

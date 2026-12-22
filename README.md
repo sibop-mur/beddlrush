@@ -17,7 +17,7 @@ Aufs iPhone als App: Link in Safari öffnen → Teilen → Zum Home-Bildschirm.
 - Wägelirase: Themenbereiche Kühlecke, Night Shopping, Gemüse-Markt, Aktionstag, Bayram-Basar, Drogerie & Apotheke und im Dezember Weihnachtsmarkt, jeder mit eigener Musik, eigenen Hindernissen und eigenen Münzen
 - Wägelirase: Ladendetektiv, Rampen, Rekord-Linie, Rappen-Regen, Zweite Chance und Power-ups (Magnet, Schutzschild, x2, Sprungfedern, Rakete, Mystery-Box)
 - Priis-Duell: 154 Produkte mit Richtpreisen, 5 Stufen, Serien und 3 Herzen (Richtpreise, keine offiziellen Preise eines Ladens)
-- Tagesaufgaben und Rappen-Shop mit Wägeli-Farben, Hüten und Start-Schild
+- Rappen-Shop mit Anprobe: Hüte, Kleider, Brillen, Schmuck, Häute, Wägeli-Farben und Start-Schild
 - Freischaltbare Figuren: Baumnüssli, Zitröneli, Rüebli, Chriesi, Brokkoli, Avocädeli, Kassezetteli
 - Score nach der Runde als Bild teilen
 - Musik, Soundeffekte, Konfetti bei neuem Rekord
@@ -49,9 +49,9 @@ Ohne Build-Schritt: Der Browser lädt die Dateien direkt als JavaScript-Module, 
 |---|---|
 | `kern/` | Spielstand, Leinwand, Gerätespeicher, Effekte und kleine Hilfen |
 | `ton/` | Soundeffekte und Musik |
-| `fortschritt/` | Rekorde, Rappen, Figuren, Shop und Tagesaufgaben |
+| `fortschritt/` | Rekorde, Rappen, Figuren und Shop |
 | `rangliste/` | Ranglisten auf dem Gerät und gemeinsam (Supabase) |
-| `zeichnen/` | Figuren, Artikel, Rappen, Power-ups und Grundformen |
+| `zeichnen/` | Figuren, Outfits, Artikel, Rappen, Power-ups und Grundformen |
 | `bandgumper/` | Bandgumper: Bänder, Ladenwelten, Ablauf, Bild |
 | `waegelirase/` | Wägelirase: Regeln, Themenbereiche, Strecke, Ablauf, Bild |
 | `priisduell/` | Priis-Duell: Produktwahl, Ablauf, Packungen |
