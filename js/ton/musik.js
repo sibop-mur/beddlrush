@@ -166,7 +166,6 @@ export function musicTick() {
 
 export function setMusic(on) {
   musicOn = on;
-  $('music').textContent = 'Musik: ' + (on ? 'an' : 'aus');
   $('music').setAttribute('aria-pressed', on);
   store('beddlrush-music', on ? '1' : '0');
 }

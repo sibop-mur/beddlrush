@@ -11,7 +11,8 @@ import { drawChar } from '../zeichnen/figuren.js';
 import { buildPick, setChar } from './figurenwahl.js';
 
 export function shopLabel() {
-  $('shopB').textContent = 'Shop · ' + wallet() + ' Rp';
+  $('shopN').textContent = wallet();
+  $('shopB').setAttribute('aria-label', `Shop, ${wallet()} Rappen`);
 }
 
 export function openShop() {

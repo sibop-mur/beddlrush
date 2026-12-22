@@ -102,7 +102,8 @@ export function renderTasks() {
   const n = D.tasks.filter(t => t.done).length;
   $('tkC').textContent =
     n === 3 ? 'Alle erledigt, morgen gibt es neue' : `${n} von 3 erledigt, alle drei geben ${DAY_BONUS} Rp extra`;
-  $('taskB').textContent = `Aufgaben ${n}/3`;
+  $('taskN').textContent = `${n}/3`;
+  $('taskB').setAttribute('aria-label', `Tagesaufgaben, ${n} von 3 erledigt`);
   for (const t of D.tasks) {
     const d = document.createElement('div');
     d.className = 'tk' + (t.done ? ' ok' : '');
