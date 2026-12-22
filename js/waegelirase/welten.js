@@ -1,5 +1,5 @@
 // Wägelirase: Themenbereiche und ihre Reihenfolge
-import { shade } from '../kern/farben.js';
+import { shade, mixColor, luminance } from '../kern/farben.js';
 
 const AISLE_SIGNS = [
   'Getränke',
@@ -34,6 +34,7 @@ const MAIN_AISLE_LEN = 200;
 const THEME_CHAIN_CHANCE = 0.3;
 const IS_DECEMBER = new Date().getMonth() === 11;
 
+// goods: Produkte in den Regalen (siehe ware.js), '' = Kartons
 export const STAGES = {
   gang: {
     n: 'Hauptgang',
@@ -48,6 +49,7 @@ export const STAGES = {
     stripe: '#ff8c1a',
     edge: '#eef1f5',
     pcol: SHELF_COLORS,
+    goods: ['flasche', 'dose', '', 'glas', 'milch', 'beutel', ''],
     banner: 'AKTION',
     bcol: ['#f04a52', '#c81d2b'],
     aisles: AISLE_SIGNS,
@@ -76,6 +78,7 @@ export const STAGES = {
       '#023e8a',
       '#fdfdfd',
     ],
+    goods: ['', 'milch', '', 'glas', 'beutel'],
     banner: '-18 °C',
     bcol: ['#4aa8ec', '#1f6fb8'],
     glass: true,
@@ -96,6 +99,7 @@ export const STAGES = {
     stripe: '#8f50d9',
     edge: '#eef1f5',
     pcol: SHELF_COLORS,
+    goods: ['flasche', 'dose', 'dose', 'beutel', ''],
     banner: 'NACHT',
     bcol: ['#8f50d9', '#5b2a9e'],
     dark: true,
@@ -125,6 +129,7 @@ export const STAGES = {
       '#c8102e',
       '#8bc34a',
     ],
+    goods: [],
     banner: 'FRISCH',
     bcol: ['#4caf50', '#2e7d32'],
     crate: true,
@@ -146,6 +151,7 @@ export const STAGES = {
     stripe: '#e63946',
     edge: '#ffd23f',
     pcol: SHELF_COLORS,
+    goods: ['', 'flasche', 'dose', 'beutel', ''],
     banner: '-50%',
     bcol: ['#ffd23f', '#f0a500'],
     btxt: '#c81d2b',
@@ -178,6 +184,7 @@ export const STAGES = {
       '#8e0e1d',
       '#3f9b45',
     ],
+    goods: ['blech', '', 'flasche', 'blech', 'beutel'],
     banner: 'X-MAS',
     bcol: ['#2e9b4a', '#1d6b33'],
     lights: true,
@@ -209,6 +216,7 @@ export const STAGES = {
       '#8e0e1d',
       '#2a9d8f',
     ],
+    goods: ['blech', 'glas', '', 'blech', 'beutel'],
     banner: 'BAYRAM',
     bcol: ['#c8102e', '#8e0e1d'],
     btxt: '#ffd23f',
@@ -243,6 +251,7 @@ export const STAGES = {
       '#ff8fab',
       '#f4f1ea',
     ],
+    goods: ['spray', 'flacon', '', 'glas', 'flacon'],
     banner: 'BEAUTY\n-30%',
     bcol: ['#e0559a', '#b8336a'],
     btxt: '#ffffff',
@@ -253,7 +262,12 @@ export const STAGES = {
   },
 };
 
-for (const k in STAGES) STAGES[k].pcold = STAGES[k].pcol.map(c => shade(c, 0.72));
+// pcold/pcoll: dunkler für Seitenflächen, heller für Etiketten; board: Oberseite der Regalböden
+for (const k in STAGES) {
+  STAGES[k].pcold = STAGES[k].pcol.map(c => shade(c, 0.72));
+  STAGES[k].pcoll = STAGES[k].pcol.map(c => mixColor(c, '#fffaf0', luminance(c) > 0.8 ? 0.2 : 0.55));
+  STAGES[k].board = mixColor(STAGES[k].edge, shade(STAGES[k].wall, 0.9), 0.7);
+}
 
 // Welt an der Stelle zw (Meter seit Start). Die Reihenfolge wird pro Runde ausgelost, nie zweimal dieselbe hintereinander.
 // Abschnitt an der Stelle zw (Meter seit Start): {s: Anfang, e: Ende, k: Welt, i: Nummer}. Die Abschnitte werden pro Runde bei Bedarf ausgelost.

@@ -1,170 +1,62 @@
-// Wägelirase: Decke, Lampen, Boden, Regale und Schilder
+// Wägelirase: Decke, Lampen, Boden und Schilder
 import { mod, clamp, hash } from '../kern/helfer.js';
 import { toRgb } from '../kern/farben.js';
 import { quality } from '../kern/leinwand.js';
-import { circle, ellipse, roundRect, drawSignText } from '../zeichnen/formen.js';
-import { VIEW_FAR, AISLE_HALF, SHELF_H, CEILING_H, SHELF_LEN } from './regeln.js';
+import { roundRect, drawSignText } from '../zeichnen/formen.js';
+import { VIEW_FAR, AISLE_HALF, CEILING_H, SHELF_LEN } from './regeln.js';
 import { STAGES, segmentAt, stageAt } from './welten.js';
 import { camera, project, quad, wallQuad, floorQuad } from './kamera.js';
-import { drawLantern } from './sammeln.js';
+import { drawShelf } from './regale.js';
 
-// Höhe der Regalböden
-const SHELF_LEVELS = [0.13, 0.8, 1.47, 2.14, 2.81, 3.48];
+// Bodenplatten: Länge in Metern, Anzahl nebeneinander
+const TILE_LEN = 0.8;
+const TILES = 6;
 
-// Ware auf den fünf Regalböden: nah einzelne Packungen oder Kisten, in der Ferne nur ein Streifen
-function drawShelfGoods(c, { side, si, za, zb, d, S, X, Xp, near }) {
-  for (let j = 0; j < 5; j++) {
-    const y0 = SHELF_LEVELS[j] + 0.03;
-    const top = SHELF_LEVELS[j + 1] - 0.1;
-    if (near) {
-      for (let k = 0; k < 2; k++) {
-        const h = hash(si * 13 + k * 5 + (side > 0 ? 101 : 0), j);
-        const ci = h % S.pcol.length;
-        const pz0 = si * SHELF_LEN - d + 0.1 + k * 1.27;
-        const pz1 = pz0 + 1.02 + ((h >> 8) % 20) / 100;
-        const a = Math.max(pz0, za);
-        const b = Math.min(pz1, zb);
-        if (b <= a) continue;
-        const y1 = y0 + (top - y0) * (S.crate ? 0.45 + ((h >> 4) % 20) / 100 : 0.62 + ((h >> 4) % 35) / 100);
-        if (a === pz0) {
-          quad(c, [project(X, y0, a), project(X, y1, a), project(Xp, y1, a), project(Xp, y0, a)], S.pcold[ci]);
-        }
-        wallQuad(c, Xp, y0, y1, a, b, S.pcol[ci]);
-        if (S.crate) {
-          // Gemüse liegt in Holzkisten: runde Früchte obendrauf. Sie hängen fest an ihrer Kiste (pz0) und
-          // haben pro Kiste eine Farbe, sonst flackern die Regale beim Fahren.
-          c.fillStyle = S.pcol[ci];
-          for (let q = pz0 + 0.15; q < pz1 - 0.1; q += 0.28) {
-            const f = q > a && q < b && project(Xp, y1, q);
-            if (f) {
-              ellipse(c, f[0], f[1], f[2] * 0.13, f[2] * 0.1);
-              c.fill();
-            }
-          }
-        } else if (za < 13 && b - a > 0.3) {
-          const ym = y0 + (y1 - y0) * 0.38;
-          const yn = y0 + (y1 - y0) * 0.62;
-          wallQuad(c, Xp, ym, yn, a + 0.12, b - 0.12, 'rgba(255,255,255,.55)');
-        }
-      }
-    } else {
-      const h = hash(si * 13 + (side > 0 ? 101 : 0), j);
-      wallQuad(c, Xp, y0, S.crate ? y0 + (top - y0) * 0.5 : top - 0.12, za, zb, S.pcol[h % S.pcol.length]);
-    }
-    if (S.crate) {
-      wallQuad(c, Xp, y0 - 0.02, y0 + 0.24, za, zb, j % 2 ? '#b9864f' : '#c99a62');
+// Lampen im Boden: halbe Breite, Verlängerung, Deckkraft; mehrere übereinander ergeben einen weichen Rand
+const LAMP_GLOW = [
+  [0.9, 1, 0.1],
+  [0.7, 0.6, 0.11],
+  [0.5, 0.2, 0.13],
+];
+
+// Glänzender Boden: Fugen, Spiegelung von Lampen und Regalen, Schimmer Richtung Gangende
+function drawFloorShine(c, st, spans, zN) {
+  const d = st.dist;
+  // Fugen
+  for (let z = Math.ceil((d + zN) / TILE_LEN) * TILE_LEN - d; z < 14; z += TILE_LEN) {
+    floorQuad(c, -AISLE_HALF, AISLE_HALF, 0, z - 0.012, z + 0.012, 'rgba(60,45,30,.16)');
+  }
+  for (let k = 1; k < TILES; k++) {
+    const x = -AISLE_HALF + (k * 2 * AISLE_HALF) / TILES;
+    floorQuad(c, x - 0.008, x + 0.008, 0, zN, 30, 'rgba(60,45,30,.14)');
+  }
+  // Spiegelbild der untersten Regalreihe und Schatten am Regalfuss
+  for (let si = Math.floor((d + 14) / SHELF_LEN); si >= Math.floor((d + zN) / SHELF_LEN); si--) {
+    const za = Math.max(si * SHELF_LEN - d, zN);
+    const zb = (si + 1) * SHELF_LEN - d;
+    const S = STAGES[stageAt(st, si * SHELF_LEN + SHELF_LEN / 2)];
+    for (const side of [-1, 1]) {
+      const col = S.pcol[hash(si * 13 + (side > 0 ? 101 : 0), 0) % S.pcol.length];
+      c.globalAlpha = 0.08;
+      wallQuad(c, side * (AISLE_HALF - 0.44), -0.62, -0.13, za, zb, col);
+      c.globalAlpha = 1;
+      const x = side * (AISLE_HALF - 0.5);
+      floorQuad(c, x, x - side * 0.16, 0, za, zb, 'rgba(30,25,40,.18)');
     }
   }
-}
-
-// Regalkanten mit Preisschildern (Aktionstag) und Lichterketten (Weihnachten)
-function drawShelfEdges(c, { za, zb, d, S, t, X, Xb, near }) {
-  for (let j = 1; j < 6; j++) {
-    const y = SHELF_LEVELS[j];
-    wallQuad(c, Xb, y - 0.06, y + 0.02, za, zb, S.edge);
-    if (near) wallQuad(c, Xb, y - 0.06, y - 0.025, za, zb, S.stripe);
-    // Aktionstag: rote Preisschilder
-    if (S.tags && near) {
-      for (let q = Math.ceil((za + d) / 0.9) * 0.9 - d; q < zb - 0.2; q += 0.9) {
-        if (hash(Math.round((q + d) * 10), j) % 3 === 0) {
-          wallQuad(c, Xb, y - 0.04, y + 0.16, q, q + 0.22, '#e63946');
-        }
-      }
-    }
-    // Weihnachten: Lichterketten
-    if (S.lights && za < 40) {
-      for (let q = Math.ceil((za + d) / 0.55) * 0.55 - d; q < zb; q += 0.55) {
-        const f = project(Xb, y + 0.03, q);
-        if (!f) continue;
-        const n = Math.round((q + d) / 0.55) + j;
-        const lc = Array.isArray(S.lights) ? S.lights : ['#ff4d4d', '#ffd23f', '#4dd2ff', '#7dff7a'];
-        c.fillStyle = lc[n % lc.length];
-        const a0 = c.globalAlpha;
-        c.globalAlpha = a0 * (0.55 + 0.45 * Math.sin(t * 4 + n));
-        circle(c, f[0], f[1], Math.max(1.2, f[2] * 0.035));
-        c.globalAlpha = a0;
-      }
+  // Lampen spiegeln sich: gleiche Stelle, nur unter dem Boden
+  for (let z = Math.ceil((d + zN) / 4) * 4 - d; z < 34; z += 4) {
+    for (const [w, l, a] of quality > 0 ? LAMP_GLOW : LAMP_GLOW.slice(1, 2)) {
+      floorQuad(c, -w, w, -CEILING_H, Math.max(zN, z - l), z + 0.9 + l, `rgba(255,255,255,${a})`);
     }
   }
-  if (S.lights) {
-    wallQuad(c, X, SHELF_H - 0.02, SHELF_H + 0.14, za, zb, S.lstrip || '#ffffff');
-  }
-}
-
-// Drogerie: leuchtende grüne Apothekenkreuze an der Wand über den Regalen
-function drawPharmacyCross(c, { si, d, X }) {
-  const zc = si * SHELF_LEN - d + SHELF_LEN / 2;
-  if (zc > camera.n + 0.5) {
-    const q = (y0, y1, z0, z1, col) => wallQuad(c, X, y0, y1, z0, z1, col);
-    q(4.06, 4.54, zc - 0.3, zc + 0.3, 'rgba(47,179,138,.18)');
-    q(4.12, 4.48, zc - 0.07, zc + 0.07, '#2fb38a');
-    q(4.25, 4.35, zc - 0.19, zc + 0.19, '#2fb38a');
-  }
-}
-
-// Bayram: farbige Laternen hängen über den Regalen
-function drawShelfLantern(c, { side, si, d, t }) {
-  const z = si * SHELF_LEN - d + SHELF_LEN / 2;
-  const x = side * (AISLE_HALF - 0.85);
-  const top = project(x, CEILING_H, z);
-  const f = project(x, 3.95, z);
-  if (top && f && z > camera.n + 0.5) {
-    c.strokeStyle = '#8a6d2f';
-    c.lineWidth = Math.max(1, f[2] * 0.012);
-    c.beginPath();
-    c.moveTo(top[0], top[1]);
-    c.lineTo(f[0], f[1]);
-    c.stroke();
-    c.save();
-    c.translate(f[0], f[1]);
-    const k = f[2] * 0.42;
-    c.scale(k, k);
-    drawLantern(c, ['#c8102e', '#14918c', '#d4a017', '#8f50d9'][(si >> 1) % 4], t + si);
-    c.restore();
-  }
-}
-
-// Kühlecke: Glastüren mit Rahmen und Frost
-function drawGlassDoors(c, { side, si, za, zb, d, near }) {
-  const Xg = side * (AISLE_HALF - 0.47);
-  wallQuad(c, Xg, 0.13, 3.5, za, zb, 'rgba(225,242,255,.3)');
-  wallQuad(c, Xg, 0.13, 0.55, za, zb, 'rgba(255,255,255,.35)');
-  if (near) {
-    for (const fz of [si * SHELF_LEN - d, si * SHELF_LEN - d + SHELF_LEN / 2]) {
-      const a = Math.max(fz, za);
-      const b = Math.min(fz + 0.07, zb);
-      if (b > a) wallQuad(c, Xg, 0.13, 3.5, a, b, '#9fb6c8');
-    }
-  }
-}
-
-// Gemüse-Markt: feiner Sprühnebel über den Kisten
-function drawMist(c, { side, si, d, t, Xp }) {
-  const f = project(Xp - side * 0.1, 3.0, si * SHELF_LEN - d + SHELF_LEN / 2);
-  if (f) {
-    c.fillStyle = `rgba(255,255,255,${0.14 + 0.03 * Math.sin(t + si)})`;
-    ellipse(c, f[0], f[1], f[2] * 0.75, f[2] * 0.3);
-    c.fill();
-  }
-}
-
-// Ein Stück Regalwand. side: -1 links, 1 rechts; si: Nummer; za/zb: Anfang und Ende; d: gefahrene Strecke; S: Themenbereich
-function drawShelf(c, side, si, za, zb, d, S, t) {
-  const X = side * AISLE_HALF;
-  const Xb = side * (AISLE_HALF - 0.5);
-  const Xp = side * (AISLE_HALF - 0.44);
-  const near = za < 30; // nah genug für Einzelheiten
-  const shelf = { side, si, za, zb, d, S, t, X, Xb, Xp, near };
-  wallQuad(c, X, 0, SHELF_H, za, zb, S.wall);
-  wallQuad(c, X, SHELF_H, CEILING_H, za, zb, S.upper);
-  wallQuad(c, X, SHELF_H + 0.25, SHELF_H + 0.4, za, zb, S.stripe);
-  wallQuad(c, Xb, 0, 0.13, za, zb, '#7f8a9c');
-  drawShelfGoods(c, shelf);
-  drawShelfEdges(c, shelf);
-  if (S.kreuz && za < 40 && (si + (side > 0 ? 2 : 0)) % 4 === 0) drawPharmacyCross(c, shelf);
-  if (S.fener && za < 44 && (si + (side > 0 ? 1 : 0)) % 3 === 0) drawShelfLantern(c, shelf);
-  if (S.glass) drawGlassDoors(c, shelf);
-  if (S.mist && quality > 1 && near && si % 3 === 0) drawMist(c, shelf);
+  const y = camera.hor;
+  const h = camera.h * 0.3;
+  const g = c.createLinearGradient(0, y, 0, y + h);
+  g.addColorStop(0, 'rgba(255,255,255,.4)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  c.fillStyle = g;
+  for (const [a, b] of spans) floorQuad(c, -AISLE_HALF, AISLE_HALF, 0, a, b, g);
 }
 
 export function drawSurroundings(c, st) {
@@ -201,8 +93,8 @@ export function drawSurroundings(c, st) {
   c.fillStyle = Sf.back;
   c.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]);
   // Boden mit Platten
-  const TZ = 1.6;
-  const cols = 6;
+  const TZ = TILE_LEN;
+  const cols = TILES;
   const cw = (2 * AISLE_HALF) / cols;
   for (let z = Math.floor((d + zN) / TZ) * TZ - d; z < zF; z += TZ) {
     const zi = Math.round((z + d) / TZ);
@@ -217,6 +109,7 @@ export function drawSurroundings(c, st) {
       floorQuad(c, x0, x1, 0, za, zb, fc);
     }
   }
+  drawFloorShine(c, st, spans, zN);
   // Regale links und rechts, von fern nach nah
   const s0 = Math.floor((d + zF) / SHELF_LEN);
   const s1 = Math.floor((d + zN) / SHELF_LEN);
@@ -225,8 +118,8 @@ export function drawSurroundings(c, st) {
     const zb = Math.min((si + 1) * SHELF_LEN - d, zF);
     if (zb <= za) continue;
     const S = STAGES[stageAt(st, si * SHELF_LEN + SHELF_LEN / 2)];
-    drawShelf(c, -1, si, za, zb, d, S, st.t);
-    drawShelf(c, 1, si, za, zb, d, S, st.t);
+    drawShelf(c, -1, si, za, zb, st, S);
+    drawShelf(c, 1, si, za, zb, st, S);
   }
   // Tiefe: Dunst Richtung Gangende
   const [hr, hg, hb] = toRgb(Sf.bg);
