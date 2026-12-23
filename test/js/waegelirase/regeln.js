@@ -23,7 +23,7 @@ export const DEATH_TEXTS = {
   melone: 'Von der Melone erwischt!',
   palette: 'Palettenberg gerammt!',
   kunde: 'Kunde angefahren!',
-  baum: 'Christbaum gerammt!',
+  baum: 'Weihnachts\u00adbaum gerammt!',
   geschenk: 'Über Geschenke gestolpert!',
   baklava: 'In die Baklava gekracht!',
   lokum: 'Über Lokum gestolpert!',
