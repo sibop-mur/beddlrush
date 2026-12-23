@@ -221,6 +221,8 @@ canvas#c {
 }
 #pick[hidden],
 #nameF[hidden],
+#nameH[hidden],
+#nameA[hidden],
 #tabs[hidden],
 .note[hidden] {
   display: none;
@@ -427,6 +429,34 @@ canvas#c {
   border: 2px solid #cfd4e0;
   border-radius: 12px;
   min-height: 44px;
+}
+#nameH {
+  margin: -4px 0 12px;
+  font-size: 14px;
+}
+#nameH.bad {
+  color: #b3202c;
+  font-weight: 700;
+}
+#nameA {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+#nameE {
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--navy);
+  font:
+    700 15px 'Baloo 2',
+    sans-serif;
+  text-decoration: underline;
+  cursor: pointer;
 }
 #nameF button {
   min-height: 44px;

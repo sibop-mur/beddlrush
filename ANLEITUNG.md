@@ -13,7 +13,7 @@ Ohne diesen Teil funktioniert das Spiel auch, die Rangliste gilt dann pro Gerät
 
 1. Auf **supabase.com** ein Konto erstellen und ein **neues Projekt** anlegen (Free-Plan, Region Zürich oder Frankfurt).
 2. Unter **Authentication → Sign In / Providers** die Option **Allow anonymous sign-ins** einschalten. Damit bekommt jedes Gerät beim ersten Rekord unsichtbar ein anonymes Spielerkonto (ohne Name, E-Mail oder Passwort).
-   Im **SQL Editor** zuerst den Inhalt von [`supabase.sql`](supabase.sql) einfügen und **Run** klicken, danach dasselbe mit [`supabase-konten.sql`](supabase-konten.sql) und zuletzt mit [`supabase-duell.sql`](supabase-duell.sql). Das zweite Skript legt auch die Rangliste für den Wägelirase an und sorgt dafür, dass jeder Spieler genau einen Eintrag hat, den nur er selbst verbessern kann. Das dritte ergänzt die Rangliste fürs Priis-Duell; am Schluss muss dort dreimal `true` stehen.
+   Im **SQL Editor** zuerst den Inhalt von [`supabase.sql`](supabase.sql) einfügen und **Run** klicken, danach dasselbe mit [`supabase-konten.sql`](supabase-konten.sql) dann mit [`supabase-duell.sql`](supabase-duell.sql) und zuletzt mit [`supabase-namen.sql`](supabase-namen.sql). Das zweite Skript legt auch die Rangliste für den Wägelirase an und sorgt dafür, dass jeder Spieler genau einen Eintrag hat, den nur er selbst verbessern kann. Das dritte ergänzt die Rangliste fürs Priis-Duell; am Schluss muss dort dreimal `true` stehen.
 3. Unter **Project Settings → API Keys** die **Project URL** und den **Publishable key** (bzw. „anon public“) kopieren.
 4. In [`config.js`](config.js) beide Werte eintragen und speichern.
 
@@ -31,3 +31,4 @@ In `config.js` gehört **nur** der öffentliche Schlüssel. Ein **Secret key** b
 | `supabase.sql` | Datenbank-Tabelle für die Rangliste (Bandgumper) |
 | `supabase-konten.sql` | Anonyme Spielerkonten: ein Eintrag pro Spieler, nur selbst verbesserbar (legt auch die Wägelirase-Rangliste an) |
 | `supabase-duell.sql` | Gemeinsame Rangliste fürs Priis-Duell und Freigabe aller Figuren (nach den beiden anderen ausführen) |
+| `supabase-namen.sql` | Prüft Namen auch in der Datenbank und erlaubt, den eigenen Namen zu ändern (nach `supabase-duell.sql` ausführen) |

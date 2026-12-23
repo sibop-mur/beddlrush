@@ -35,5 +35,5 @@ export function pickMode(m) {
   clearLastEntry();
   g.reset();
   buildPick();
-  showOverlay(g.name, g.intro, "Los geht's", true, false);
+  showOverlay(g.name, g.intro, "Los geht's", true);
 }

@@ -72,10 +72,19 @@ function bestRows(list) {
 // wird der Score trotzdem gespeichert, einfach mit dem Erdnüssli.
 const BASE_CHARS = ['nuss', 'mand', 'baum', 'zitr', 'rueb', 'chri', 'brok'];
 
-async function rejectsChar(r, char) {
-  if (r.status !== 400 || BASE_CHARS.includes(char)) return false;
-  const error = await r.json().catch(() => null);
-  return error?.code === '23514';
+const errorCode = async r => (r.ok ? '' : (await r.json().catch(() => null))?.code || '');
+
+// Speichert mit post(figur) und wirft einen Fehler, wenn es nicht geklappt hat.
+// final: Die Datenbank lehnt diesen Eintrag grundsätzlich ab (Prüfregel oder Name), nochmals versuchen bringt nichts.
+async function postScore(post, char) {
+  let r = await post(char);
+  let code = await errorCode(r);
+  if (code === '23514' && !BASE_CHARS.includes(char)) {
+    r = await post('nuss');
+    code = await errorCode(r);
+  }
+  if (r.status === 404) throw { code: 'norpc' };
+  if (!r.ok) throw { code: 'http', final: code === '23514' || code === 'BR001' };
 }
 
 // Verbindet eine Rangliste (board) mit ihrer Tabelle; optional: die Tabelle darf (noch) fehlen
@@ -116,35 +125,23 @@ function connectBoard(api, board, table, optional) {
     }
   };
 
-  const callSaveScore = (token, body) =>
-    fetch(api.root + 'rpc/save_score', {
-      method: 'POST',
-      headers: { apikey: api.key, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
-
-  const saveWithAccount = async e => {
-    if (api.noAccount) throw { code: 'noauth' };
-    const body = { p_table: table, p_player: api.id, p_n: e.n, p_s: e.s, p_b: e.b, p_c: e.c };
-    let r = await callSaveScore(await api.token(), body);
-    if (r.status === 401) r = await callSaveScore(await api.token(true), body);
-    if (await rejectsChar(r, e.c)) r = await callSaveScore(await api.token(), { ...body, p_c: 'nuss' });
-    if (r.status === 404) throw { code: 'norpc' };
-    if (!r.ok) throw { code: 'http' };
-  };
+  const saveWithAccount = e =>
+    postScore(
+      c => api.call('save_score', { p_table: table, p_player: api.id, p_n: e.n, p_s: e.s, p_b: e.b, p_c: c }),
+      e.c,
+    );
 
   // bisheriger Weg (nur solange in Supabase noch keine Spielerkonten eingerichtet sind)
-  const saveDirectly = async e => {
-    const post = c =>
-      fetch(url, {
-        method: 'POST',
-        headers: { ...api.headers, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-        body: JSON.stringify({ player: api.id, n: e.n, s: e.s, b: e.b, c }),
-      });
-    let r = await post(e.c);
-    if (await rejectsChar(r, e.c)) r = await post('nuss');
-    if (!r.ok) throw { code: 'http' };
-  };
+  const saveDirectly = e =>
+    postScore(
+      c =>
+        fetch(url, {
+          method: 'POST',
+          headers: { ...api.headers, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+          body: JSON.stringify({ player: api.id, n: e.n, s: e.s, b: e.b, c }),
+        }),
+      e.c,
+    );
 
   board.save = async e => {
     try {
@@ -156,6 +153,15 @@ function connectBoard(api, board, table, optional) {
     }
     lastLoad = 0;
     board.refresh();
+  };
+
+  // ändert den Namen in allen Ranglisten (braucht supabase-namen.sql); false = noch nicht möglich
+  board.rename = async n => {
+    const r = await api.call('rename_player', { p_n: n });
+    if (!r.ok) return false;
+    lastLoad = 0;
+    board.refresh();
+    return true;
   };
 
   board.refresh();
@@ -174,8 +180,20 @@ export function connectSupabase() {
     headers,
     root: origin + '/rest/v1/',
     id: playerId(),
-    token: createAccount(origin, key),
     noAccount: false,
+  };
+  const token = createAccount(origin, key);
+  // Funktion der Datenbank mit dem Spielerkonto aufrufen, bei abgelaufener Anmeldung ein zweites Mal
+  api.call = async (name, body) => {
+    if (api.noAccount) throw { code: 'noauth' };
+    const post = async fresh =>
+      fetch(api.root + 'rpc/' + name, {
+        method: 'POST',
+        headers: { apikey: key, Authorization: 'Bearer ' + (await token(fresh)), 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+    const r = await post(false);
+    return r.status === 401 ? post(true) : r;
   };
   connectBoard(api, boards.band, 'scores', false);
   connectBoard(api, boards.wagen, 'scores_wagen', true);

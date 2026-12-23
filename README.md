@@ -38,6 +38,7 @@ Aufs iPhone als App: Link in Safari öffnen → Teilen → Zum Home-Bildschirm.
 | `supabase.sql` | Datenbank-Tabelle für die Rangliste (Bandgumper) |
 | `supabase-konten.sql` | Anonyme Spielerkonten: ein Eintrag pro Spieler, nur selbst verbesserbar (legt auch die Wägelirase-Rangliste an) |
 | `supabase-duell.sql` | Gemeinsame Rangliste fürs Priis-Duell und Freigabe aller Figuren (nach den beiden anderen ausführen) |
+| `supabase-namen.sql` | Prüft Namen auch in der Datenbank und erlaubt, den eigenen Namen zu ändern (nach `supabase-duell.sql` ausführen) |
 | `fonts/` | Schrift Baloo 2 mit Lizenz (SIL Open Font License) |
 | `ANLEITUNG.md` | Kurzanleitung |
 

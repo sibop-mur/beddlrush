@@ -7,6 +7,7 @@ import { showBanner, confetti } from '../kern/effekte.js';
 import { arpeggio } from '../ton/ton.js';
 import { CHARS, profile, saveProfile } from '../fortschritt/profil.js';
 import { myLook, cleanLook } from '../fortschritt/shop.js';
+import { isRude } from '../rangliste/namen.js';
 import { FULL_HP, GRAB_GOOD, grabWindow } from './regeln.js';
 import { STEP, timeToGrab } from './physik.js';
 import { aimRetour } from './computer.js';
@@ -46,11 +47,13 @@ export let net = null; // laufendes Duell, auch im Warteraum
 let view = {}; // Fenster dazu, siehe ui/duellfenster.js
 export const setDuelView = v => (view = v);
 
-const cleanName = n =>
-  String(n ?? '')
+const cleanName = n => {
+  const name = String(n ?? '')
     .replace(/\s+/g, ' ')
     .trim()
-    .slice(0, 12) || 'Gegenüber';
+    .slice(0, 12);
+  return !name || isRude(name) ? 'Gegenüber' : name;
+};
 const cleanChar = c => (Object.hasOwn(CHARS, c) ? c : 'nuss');
 const now = () => Date.now();
 

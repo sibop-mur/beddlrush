@@ -20,6 +20,7 @@ import {
   newCode,
   CODE_LENGTH,
 } from '../chassechampf/duell.js';
+import { isRude } from '../rangliste/namen.js';
 import { pickMode } from './auswahl.js';
 import { showOverlay } from './fenster.js';
 
@@ -106,6 +107,11 @@ function renderLobby() {
 
 const myName = () => {
   const n = $('duN').value.trim();
+  if (isRude(n)) {
+    $('duN').value = '';
+    $('duN').placeholder = 'Anderer Name bitte';
+    return '';
+  }
   if (n) store('beddlrush-name', n);
   return n;
 };
@@ -215,7 +221,7 @@ function showMenu(open) {
     $('ov').hidden = true;
     return;
   }
-  showOverlay('Kurz weg?', 'Das Duell läuft weiter, die Uhr auch.', 'Weiter', false, false);
+  showOverlay('Kurz weg?', 'Das Duell läuft weiter, die Uhr auch.', 'Weiter', false);
   $('duStop').hidden = false;
 }
 
@@ -271,7 +277,7 @@ function showEnd({ reason, won, score, stat, rally, name }) {
 }
 
 function again() {
-  setReady($('duN').value, band.char);
+  setReady(myName(), band.char);
   if (net.state === 'spiel') return;
   $('duAgain').disabled = true;
   $('duAgain').textContent = 'Warte auf Antwort …';

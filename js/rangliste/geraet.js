@@ -20,6 +20,14 @@ export const localTops = {
   kampf: { key: 'beddlrush-top-kampf', list: loadJSON('beddlrush-top-kampf', []) },
 };
 
+// Name des letzten Eintrags ändern
+export function renameLast(n) {
+  const t = localTops[mode];
+  if (!t.list[lastEntry]) return;
+  t.list[lastEntry].n = n;
+  storeJSON(t.key, t.list);
+}
+
 export function addTop(entry) {
   const t = localTops[mode];
   t.list.push(entry);
