@@ -31,7 +31,7 @@ Aufs iPhone als App: Link in Safari öffnen → Teilen → Zum Home-Bildschirm.
 | `index.html` | Die Seite mit allen Fenstern und Knöpfen |
 | `css/style.css` | Aussehen der Seite |
 | `js/` | Das Spiel, aufgeteilt in kleine Dateien (Übersicht unten) |
-| `config.js` | Supabase-Zugang für die gemeinsame Rangliste und die Duelle gegen Freunde (optional). `ohneRangliste: true` lässt nur die Duelle zu, für Testseiten |
+| `config.js` | Supabase-Zugang für die gemeinsame Rangliste und die Duelle gegen Freunde (optional). `ohneRangliste: true` lässt nur die Duelle zu, `introImmer: true` zeigt das Intro bei jedem Öffnen (beides für Testseiten) |
 | `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png` | App-Name und App-Icon |
 | `sw.js` | Offline-Modus |
 | `produkte.js` | Produktliste mit Richtpreisen fürs Priis-Duell |
@@ -57,7 +57,7 @@ Ohne Build-Schritt: Der Browser lädt die Dateien direkt als JavaScript-Module, 
 | `waegelirase/` | Wägelirase: Regeln, Themenbereiche, Strecke, Ablauf, Bild |
 | `priisduell/` | Priis-Duell: Produktwahl, Ablauf, Packungen |
 | `chassechampf/` | Chassechampf: Regeln, Flugbahn, Computergegner, Durchsagen, Bild, Duell gegen Freunde (`leitung.js`, `duell.js`, `spiegel.js`) |
-| `intro/` | Kurzes Intro beim Öffnen, mit einem Tipp zu überspringen |
+| `intro/` | Kurzes Intro beim ersten Öffnen am Tag, mit einem Tipp zu überspringen |
 | `ui/` | Fenster, Menüs und Eingabe |
 
 Neue Dateien in `js/` auch in `index.html` (Vorausladen) und in `sw.js` (Offline-Modus) eintragen.

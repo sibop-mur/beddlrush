@@ -1,6 +1,7 @@
-// Intro beim Öffnen des Spiels: einmal abspielen, ein Tipp oder eine Taste überspringt es
+// Intro beim ersten Öffnen am Tag, ein Tipp oder eine Taste überspringt es
 import { $, REDUCED_MOTION } from '../kern/dom.js';
 import { dpr } from '../kern/leinwand.js';
+import { load, store } from '../kern/speicher.js';
 import { DURATION, REVEAL, drawIntro } from './bild.js';
 
 const box = $('intro');
@@ -59,8 +60,16 @@ function paint() {
   drawIntro(c, r.width, r.height, dpr, time, title);
 }
 
+// Einmal pro Kalendertag. Testseiten zeigen es mit introImmer in config.js bei jedem Öffnen
+function seenToday() {
+  const today = new Date().toDateString();
+  if (load('beddlrush-intro') === today && !window.BEDDL_CONFIG?.introImmer) return true;
+  store('beddlrush-intro', today);
+  return false;
+}
+
 export function playIntro() {
-  if (REDUCED_MOTION) {
+  if (REDUCED_MOTION || seenToday()) {
     closeIntro();
     return;
   }
