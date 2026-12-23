@@ -60,6 +60,13 @@ function bindMenu() {
   });
   onTap('music', () => setMusic(!musicOn));
   onClick('pause', pause);
+  // Runde aus der Pause heraus beenden: Punkte zählen, ohne Punkte geht es gleich zur Auswahl
+  onTap('quit', () => {
+    const g = games[mode];
+    if (!g.paused()) return;
+    if (g.result().s > 0) g.quit();
+    else showModes();
+  });
   onTap('back', showModes);
   onClick('newsLink', showNews);
   onTap('newsOk', closeNews);

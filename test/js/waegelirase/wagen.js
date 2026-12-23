@@ -320,7 +320,7 @@ function drawCartMagnet(c, { st, p }) {
 }
 
 export function drawCart(c, st) {
-  const dead = st.phase === 'dead' || st.phase === 'over' || st.phase === 'chance';
+  const dead = !!st.dead;
   const dt = dead ? Math.min(1, st.deadT / 0.8) : 0;
   const X = st.x;
   const Y = st.y;
