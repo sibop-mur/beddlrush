@@ -110,19 +110,8 @@ function drawHead(c, dir) {
   c.fill();
 }
 
-// Er rennt neben dem Wägeli her, wenn du gestolpert bist
-export function drawDetective(c, st) {
-  if (st.det < camera.n + 0.6) return;
-  const f = project(st.detX, 0, st.det);
-  if (!f) return;
-  const s = f[2];
-  const stride = st.phase === 'play' ? st.t * 13 : st.phase === 'dead' ? st.deadT * 8 : 0;
-  const sw = Math.sin(stride);
-  const dir = -st.detSide;
-  c.save();
-  c.globalAlpha = clamp((st.det - camera.n - 0.6) / 1.2, 0, 1);
-  c.translate(f[0], f[1]);
-  c.scale(s, s);
+// Der ganze Detektiv in Metern, Boden bei 0; sw = Schwung der Beine (-1 bis 1), dir = Blickrichtung
+export function paintDetective(c, sw, dir) {
   c.lineCap = 'round';
   c.lineJoin = 'round';
   c.fillStyle = 'rgba(0,0,0,.2)';
@@ -147,6 +136,20 @@ export function drawDetective(c, st) {
   circle(c, dir * -0.12, -1.3, 0.045);
   drawFlashlight(c, dir);
   drawHead(c, dir);
+}
+
+// Er rennt neben dem Wägeli her, wenn du gestolpert bist
+export function drawDetective(c, st) {
+  if (st.det < camera.n + 0.6) return;
+  const f = project(st.detX, 0, st.det);
+  if (!f) return;
+  const s = f[2];
+  const stride = st.phase === 'play' ? st.t * 13 : st.phase === 'dead' ? st.deadT * 8 : 0;
+  c.save();
+  c.globalAlpha = clamp((st.det - camera.n - 0.6) / 1.2, 0, 1);
+  c.translate(f[0], f[1]);
+  c.scale(s, s);
+  paintDetective(c, Math.sin(stride), -st.detSide);
   c.restore();
   if (st.halt > 0) drawHalt(c, st);
 }

@@ -76,6 +76,8 @@ const FILES = [
   'js/chassechampf/spiel.js',
   'js/chassechampf/stimmung.js',
   'js/chassechampf/ware.js',
+  'js/intro/ablauf.js',
+  'js/intro/bild.js',
   'js/ui/auswahl.js',
   'js/ui/duellfenster.js',
   'js/ui/eingabe.js',

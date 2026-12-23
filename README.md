@@ -57,6 +57,7 @@ Ohne Build-Schritt: Der Browser lädt die Dateien direkt als JavaScript-Module, 
 | `waegelirase/` | Wägelirase: Regeln, Themenbereiche, Strecke, Ablauf, Bild |
 | `priisduell/` | Priis-Duell: Produktwahl, Ablauf, Packungen |
 | `chassechampf/` | Chassechampf: Regeln, Flugbahn, Computergegner, Durchsagen, Bild, Duell gegen Freunde (`leitung.js`, `duell.js`, `spiegel.js`) |
+| `intro/` | Kurzes Intro beim Öffnen, mit einem Tipp zu überspringen |
 | `ui/` | Fenster, Menüs und Eingabe |
 
 Neue Dateien in `js/` auch in `index.html` (Vorausladen) und in `sw.js` (Offline-Modus) eintragen.
