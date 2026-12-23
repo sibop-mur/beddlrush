@@ -88,6 +88,28 @@ main {
   flex-direction: column;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
+/* Intro beim Öffnen: liegt über allem, bis das Spiel bereit ist */
+#intro {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  max-width: 560px;
+  margin: 0 auto;
+  background: var(--navy);
+  touch-action: none;
+}
+#intro[hidden] {
+  display: none;
+}
+#intro canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#intro.weg {
+  opacity: 0;
+  transition: opacity 0.18s;
+}
 header {
   display: flex;
   align-items: center;
@@ -524,6 +546,10 @@ ol li canvas {
 }
 #modes[hidden] {
   display: none;
+}
+/* gleich fett wie das Logo im Intro, das hier landet */
+#modes h2 {
+  font-weight: 800;
 }
 #news {
   position: absolute;

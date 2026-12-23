@@ -11,6 +11,7 @@ import { bandOver, bandGame, bandHud } from './bandgumper/spiel.js';
 import { runGame } from './waegelirase/spiel.js';
 import { duelGame } from './priisduell/spiel.js';
 import { champGame } from './chassechampf/spiel.js';
+import { playIntro, closeIntro, introCovers } from './intro/ablauf.js';
 import { NEWS_VERSION, showNews } from './ui/neuigkeiten.js';
 import { drawModePreviews } from './ui/vorschau.js';
 import { setModeUI, showModes } from './ui/auswahl.js';
@@ -24,9 +25,11 @@ function loop(t) {
   watchQuality((t - lastFrame) / 1000);
   const dt = Math.min(0.05, (t - lastFrame) / 1000 || 0);
   lastFrame = t;
-  const g = games[mode];
-  g.update(dt);
-  g.draw();
+  if (!introCovers()) {
+    const g = games[mode];
+    g.update(dt);
+    g.draw();
+  }
   requestAnimationFrame(loop);
 }
 
@@ -60,13 +63,17 @@ function boot(data) {
   connectBoards();
   if (band.phase === 'menu') {
     showModes();
-    if (!openInvite() && load('beddlrush-news') !== NEWS_VERSION) showNews();
+    const invited = openInvite();
+    if (!invited && load('beddlrush-news') !== NEWS_VERSION) showNews();
+    // wer über einen Duell-Link kommt oder schon mittendrin war, will gleich weiter
+    if (invited || data?.S) closeIntro();
+    else playIntro();
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => {
         if (!$('modes').hidden) drawModePreviews();
       });
     }
-  }
+  } else closeIntro();
 }
 
 Object.assign(games, { band: bandGame, wagen: runGame, duell: duelGame, kampf: champGame });

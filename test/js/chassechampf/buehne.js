@@ -246,7 +246,7 @@ export function drawBlock(c, b, shift = 0) {
 }
 
 // Einkaufswagen von der Seite: hinterer Teil hinter der Figur, vorderer davor
-export function drawCart(c, x, front, turn) {
+export function drawCart(c, x, front, turn, grip = '#ff8c1a') {
   c.save();
   c.translate(x, 0);
   c.lineCap = 'round';
@@ -292,7 +292,7 @@ export function drawCart(c, x, front, turn) {
     c.lineTo(-0.62, -0.25);
     c.lineTo(0.72, -0.25);
     c.stroke();
-    c.strokeStyle = '#ff8c1a';
+    c.strokeStyle = grip;
     c.lineWidth = 0.13;
     c.beginPath();
     c.moveTo(-1.42, -1.62);
