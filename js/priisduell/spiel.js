@@ -228,7 +228,7 @@ function duelOver(all) {
   profile.bestDuel = Math.max(best, duel.n);
   saveProfile();
   endRound({
-    title: all ? 'Alles ausverkauft!' : 'Keine Herzen mehr!',
+    title: all ? 'Alles ausverkauft!' : duel.hearts > 0 ? 'Feierabend!' : 'Keine Herzen mehr!',
     pts: duel.pts,
     detail: `${duel.n} richtige ${duel.n === 1 ? 'Antwort' : 'Antworten'}`,
     before: duel.unl0,
@@ -366,6 +366,7 @@ export const duelGame = {
   update: updateDuel,
   draw: drawDuel,
   pause: pauseDuel,
+  quit: () => duelOver(false),
   resume: resumeDuel,
   playing: () => !!duel && (duel.phase === 'play' || duel.phase === 'rev'),
   paused: () => !!duel && duel.phase === 'pause',

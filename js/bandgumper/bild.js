@@ -274,7 +274,7 @@ function playerPose() {
     pose.sc = 1 + 0.45 * Math.sin(Math.PI * t);
     pose.py = pose.shy - Math.sin(Math.PI * t) * U * 0.35;
   }
-  if (band.phase === 'dead' || band.phase === 'over') {
+  if (band.dead) {
     const t = Math.min(1, band.deadT);
     if (band.dead === 'fall') {
       pose.sc = 1 - 0.7 * t;
@@ -437,7 +437,7 @@ function drawPlayer() {
   ctx.globalAlpha = alpha;
   ctx.translate(px, py);
   ctx.rotate(rot);
-  const alive = band.phase !== 'over' && band.phase !== 'dead';
+  const alive = !band.dead;
   const red = alive && band.combo >= COMBO_MIN ? band.combo - COMBO_MIN + 1 : 0;
   if (red) drawFlame(PLAYER_R * U * sc, red);
   drawFigure(band.char, !alive, band.freeze > 0 && alive, PLAYER_R * U * sc);

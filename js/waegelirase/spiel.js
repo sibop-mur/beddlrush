@@ -221,7 +221,7 @@ function runOver() {
   profile.bestWDist = Math.max(profile.bestWDist || 0, m);
   saveProfile();
   endRound({
-    title: DEATH_TEXTS[run.dead] || 'Autsch!',
+    title: run.dead ? DEATH_TEXTS[run.dead] || 'Autsch!' : 'Feierabend!',
     pts: run.pts,
     detail: `${m} Meter`,
     before: run.unl0,
@@ -784,6 +784,7 @@ export const runGame = {
   update: updateRun,
   draw: drawRun,
   pause: pauseRun,
+  quit: runOver,
   playing: () => !!run && run.phase === 'play',
   paused: () => !!run && run.phase === 'pause',
   resume() {

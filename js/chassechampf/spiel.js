@@ -924,7 +924,8 @@ function afterKo() {
   startFight(lost);
 }
 
-function champOver() {
+// left = selber aufgehört statt verloren
+function champOver(left) {
   champ.phase = 'over';
   const best = profile.bestKampf || 0;
   const record = champ.wins > best;
@@ -932,12 +933,12 @@ function champOver() {
   saveProfile();
   const wins = n => `${n} ${n === 1 ? 'Sieg' : 'Siege'}`;
   endRound({
-    title: 'Ab ins Wägeli!',
+    title: left ? 'Feierabend!' : 'Ab ins Wägeli!',
     pts: champ.pts,
     detail: wins(champ.wins),
     before: champ.unl0,
     record,
-    text: `Der ${champ.f[1].rival.n} hat dich weggeräumt. Du hast ${champ.pts} Punkte geholt (${wins(champ.wins)}, ${champ.coins} Rp).`,
+    text: `${left ? '' : `Der ${champ.f[1].rival.n} hat dich weggeräumt. `}Du hast ${champ.pts} Punkte geholt (${wins(champ.wins)}, ${champ.coins} Rp).`,
     goal:
       !champ.wins && !best
         ? ''
@@ -1283,6 +1284,7 @@ export const champGame = {
   update: updateChamp,
   draw: () => drawChamp(champ),
   pause: pauseChamp,
+  quit: () => champOver(true),
   resume: resumeChamp,
   playing: () => !!champ && LIVE.includes(champ.phase),
   paused: () => !!champ && (champ.phase === 'pause' || !!champ.net?.menuOpen),

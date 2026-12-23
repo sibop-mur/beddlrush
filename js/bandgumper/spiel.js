@@ -223,7 +223,7 @@ export function bandOver() {
   const more = band.recBand - band.score;
   const record = band.score > band.recBand;
   endRound({
-    title: band.dead === 'hit' ? 'Autsch!' : 'Vom Band gefallen!',
+    title: { hit: 'Autsch!', '': 'Feierabend!' }[band.dead] || 'Vom Band gefallen!',
     pts: band.pts,
     detail: `${band.score} ${band.score === 1 ? 'Band' : 'Bänder'}`,
     before: band.unl0,
@@ -358,6 +358,7 @@ export const bandGame = {
   update: updateBand,
   draw: drawBand,
   pause: pauseBand,
+  quit: bandOver,
   playing: () => !!band && band.phase === 'play',
   paused: () => band.phase === 'pause',
   resume() {

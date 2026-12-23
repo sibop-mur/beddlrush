@@ -50,6 +50,7 @@ export function endRound({ title, text, pts, detail, before = [], goal, record }
 
 export function showPause(text) {
   showOverlay('Pause', text, 'Weiter', false, false);
+  $('quit').hidden = false;
 }
 
 export function showOverlay(t, p, btn, pick, name) {
@@ -63,7 +64,7 @@ export function showOverlay(t, p, btn, pick, name) {
   // nur am Rundenende, siehe endRound
   $('share').hidden = true;
   $('duB').hidden = btn === 'Weiter' || !games[mode].canDuel?.();
-  $('duStop').hidden = true;
+  $('quit').hidden = $('duStop').hidden = true;
   showEndRank(-1);
   $('goRow').before($('pick'), $('pickN'));
   $('back').hidden = btn === 'Weiter';
