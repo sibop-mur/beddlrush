@@ -31,8 +31,10 @@
 <link rel="modulepreload" href="js/fortschritt/shop.js">
 <link rel="modulepreload" href="js/rangliste/anzeige.js">
 <link rel="modulepreload" href="js/rangliste/claude.js">
+<link rel="modulepreload" href="js/rangliste/eintragen.js">
 <link rel="modulepreload" href="js/rangliste/gemeinsam.js">
 <link rel="modulepreload" href="js/rangliste/geraet.js">
+<link rel="modulepreload" href="js/rangliste/namen.js">
 <link rel="modulepreload" href="js/rangliste/supabase.js">
 <link rel="modulepreload" href="js/rangliste/verbinden.js">
 <link rel="modulepreload" href="js/zeichnen/artikel.js">
@@ -83,6 +85,7 @@
 <link rel="modulepreload" href="js/ui/fenster.js">
 <link rel="modulepreload" href="js/ui/figurenwahl.js">
 <link rel="modulepreload" href="js/ui/infofenster.js">
+<link rel="modulepreload" href="js/ui/namensfeld.js">
 <link rel="modulepreload" href="js/ui/neuigkeiten.js">
 <link rel="modulepreload" href="js/ui/shopfenster.js">
 <link rel="modulepreload" href="js/ui/teilen.js">
@@ -170,6 +173,7 @@
           <li><b>Riesiger neuer Shop:</b> Kleider, Brillen, Bärte, Schmuck und ganze Häute. Vom Fan-Schal bis zu den Goldzähnen, alles zum Anprobieren</li>
           <li>Das <b>Schutzschild</b> sieht jetzt aus wie aus der Zukunft</li>
           <li>In der Drogerie hängen weniger Parfumwolken in der Luft</li>
+          <li>Die Rangliste kennt dich jetzt: Neue Rekorde werden <b>automatisch eingetragen</b></li>
           <li>In der Pause kannst du jedes <b>Spiel verlassen</b>, deine Punkte zählen trotzdem</li>
           <li>Die Tagesaufgaben sind weg, der Score lässt sich über das <b>Teilen-Symbol</b> verschicken</li>
         </ul>
@@ -346,7 +350,9 @@
         <h2 id="ovT">BeddlRush</h2>
         <p id="ovP" class="ovp">Hüpf vom Boden über die Kassenbänder und lande nur auf freien Stellen. Fahr nicht übers Bandende hinaus!</p>
         <div id="prog" hidden></div>
-        <form id="nameF" hidden><input id="name" maxlength="12" placeholder="Dein Name" autocomplete="nickname" aria-label="Dein Name"><button>Eintragen</button></form>
+        <form id="nameF" hidden><input id="name" maxlength="12" placeholder="Dein Name" autocomplete="nickname" aria-label="Dein Name" aria-describedby="nameH"><button>Eintragen</button></form>
+        <p id="nameH" aria-live="polite" hidden></p>
+        <p id="nameA" hidden><span>Eingetragen als <b id="nameAs"></b></span><button id="nameE" type="button">Ändern</button></p>
         <div id="pick" role="group" aria-label="Figur wählen"></div>
         <p id="pickN" aria-live="polite"></p>
         <div id="endR" hidden>

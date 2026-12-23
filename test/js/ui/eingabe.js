@@ -1,17 +1,16 @@
 // Knöpfe, Tasten und Wischen
 import { $, stage } from '../kern/dom.js';
-import { load, store } from '../kern/speicher.js';
-import { mode, band, games } from '../kern/zustand.js';
+import { mode, games } from '../kern/zustand.js';
 import { unlockAudio, arpeggio } from '../ton/ton.js';
 import { musicOn, setMusic } from '../ton/musik.js';
 import { profile, saveProfile, spend } from '../fortschritt/profil.js';
 import { START_SHIELD_PRICE } from '../fortschritt/shop.js';
-import { clearLastEntry, addTop } from '../rangliste/geraet.js';
-import { saveOnline } from '../rangliste/gemeinsam.js';
-import { renderTop, setView } from '../rangliste/anzeige.js';
+import { clearLastEntry } from '../rangliste/geraet.js';
+import { setView } from '../rangliste/anzeige.js';
 import { endChance } from '../waegelirase/spiel.js';
 import { answer } from '../priisduell/spiel.js';
 import { chooseItem } from '../chassechampf/spiel.js';
+import { bindName } from './namensfeld.js';
 import { showNews, closeNews } from './neuigkeiten.js';
 import { showModes, pickMode } from './auswahl.js';
 import { openShop, closeShop, renderShop } from './shopfenster.js';
@@ -35,18 +34,7 @@ const onTap = (id, fn) =>
 function bindRanking() {
   onClick('tAll', () => setView('all'));
   onClick('tDev', () => setView('dev'));
-  $('name').value = load('beddlrush-name') || load('kassensprung-name', '');
-  // Resultat eintragen: immer auf dem Gerät, bei einem neuen eigenen Rekord auch in der gemeinsamen Rangliste
-  $('nameF').addEventListener('submit', e => {
-    e.preventDefault();
-    const n = $('name').value.trim() || 'Anonym';
-    const res = games[mode].result();
-    store('beddlrush-name', n);
-    addTop({ n, s: res.s, b: res.b, c: band.char, d: Date.now() });
-    $('nameF').hidden = true;
-    saveOnline({ n, s: res.s, b: res.onlineB ?? res.b, c: band.char, d: Date.now() });
-    renderTop();
-  });
+  bindName();
 }
 
 function bindMenu() {

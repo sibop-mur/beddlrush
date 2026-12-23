@@ -1,5 +1,5 @@
 // Start-, Pause- und Schlussfenster
-import { $, focusSoon } from '../kern/dom.js';
+import { $ } from '../kern/dom.js';
 import { confetti } from '../kern/effekte.js';
 import { games, mode } from '../kern/zustand.js';
 import { newChars } from '../fortschritt/profil.js';
@@ -7,6 +7,7 @@ import { shopGoal } from '../fortschritt/shop.js';
 import { qualifies, currentBoard } from '../rangliste/gemeinsam.js';
 import { renderTop, showEndRank } from '../rangliste/anzeige.js';
 import { buildPick } from './figurenwahl.js';
+import { hideName, offerEntry } from './namensfeld.js';
 import { shopLabel } from './shopfenster.js';
 import { prepareShare } from './teilen.js';
 
@@ -40,7 +41,8 @@ export function endRound({ title, text, pts, detail, before = [], goal, record }
     confetti();
   }
   buildPick();
-  showOverlay(title, text, 'Nochmal', true, qual);
+  showOverlay(title, text, 'Nochmal', true);
+  if (qual) offerEntry();
   // am Rundenende steht die Rangliste vor den Figuren
   $('menu').after($('pick'), $('pickN'));
   showEndRank(pts);
@@ -49,18 +51,18 @@ export function endRound({ title, text, pts, detail, before = [], goal, record }
 }
 
 export function showPause(text) {
-  showOverlay('Pause', text, 'Weiter', false, false);
+  showOverlay('Pause', text, 'Weiter', false);
   $('quit').hidden = false;
 }
 
-export function showOverlay(t, p, btn, pick, name) {
+export function showOverlay(t, p, btn, pick) {
   shopLabel();
   renderGoals([]);
   $('ovT').textContent = t;
   $('ovP').textContent = p;
   $('go').textContent = btn;
   $('pick').hidden = $('pickN').hidden = !pick;
-  $('nameF').hidden = !name;
+  hideName();
   // nur am Rundenende, siehe endRound
   $('share').hidden = true;
   $('duB').hidden = btn === 'Weiter' || !games[mode].canDuel?.();
@@ -72,5 +74,4 @@ export function showOverlay(t, p, btn, pick, name) {
   const g = currentBoard();
   if (g.refresh) g.refresh();
   renderTop();
-  if (name) focusSoon('name');
 }
