@@ -247,7 +247,71 @@ header {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-height: 67px; /* immer gleich hoch, sonst springt das Spielfeld */
   padding: 8px 12px;
+}
+/* data-top: wahl, start, pause oder spiel, dazu .fenster (siehe js/ui/kopfzeile.js) */
+header:not([data-top='start'], .fenster) #back,
+header:is([data-top='start'], .fenster) h1,
+header:is([data-top='wahl'], [data-top='start']) :is(.stat, #pause),
+header:is([data-top='pause'], [data-top='spiel'], .fenster) #shopB,
+header[data-top='pause'] #pause,
+header[data-top='spiel'] #music {
+  display: none;
+}
+#back,
+#shopB,
+#music {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font:
+    700 17px/1.1 'Baloo 2',
+    sans-serif;
+  cursor: pointer;
+}
+#back {
+  gap: 9px;
+  margin-right: auto;
+  padding: 0 16px 0 13px;
+}
+#back svg {
+  width: 12px;
+  height: 20px;
+}
+#shopB {
+  gap: 7px;
+  padding: 0 12px 0 8px;
+  text-align: left;
+}
+#shopB svg,
+#music svg {
+  width: 30px;
+  height: 30px;
+}
+#shopB small {
+  display: block;
+  color: #ffc98f;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+#shopB small::after {
+  content: ' Rp';
+}
+#music {
+  width: 44px;
+}
+#music[aria-pressed='true'] .off {
+  display: none;
+}
+#music[aria-pressed='false'] :not(.off) {
+  opacity: 0.6;
 }
 h1 {
   margin: 0;
@@ -366,21 +430,73 @@ canvas#c {
   gap: 7px;
   margin: 4px 0 6px;
 }
-#menu + #pick {
-  margin-top: 16px;
-}
 #pickN {
   min-height: 24px;
   margin: 0 0 10px !important;
   font-size: 15px;
 }
-#pick[hidden],
+#figB[hidden],
+#homeB[hidden],
+#endPts[hidden],
+#ovP:empty,
 #nameF[hidden],
 #nameH[hidden],
 #nameA[hidden],
 #tabs[hidden],
 .note[hidden] {
   display: none;
+}
+/* gewählte Figur im Startfenster und im Warteraum */
+#figB {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 72px;
+  margin: 12px 0 14px;
+  padding: 6px 12px 6px 8px;
+  border: 2px solid #e3e6ee;
+  border-radius: 18px;
+  background: #f6f7fb;
+  color: var(--navy);
+  font:
+    500 13.5px/1.2 'Baloo 2',
+    sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+#duPick #figB {
+  margin-top: 0;
+}
+#figB canvas {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  margin: 0 -4px;
+}
+#figB span {
+  flex: 1;
+}
+#figB b {
+  display: block;
+  font-size: 17px;
+  line-height: 1.15;
+}
+#figB small {
+  font-size: inherit;
+}
+#figB em {
+  flex: none;
+  color: #b85600;
+  font-weight: 700;
+  font-style: normal;
+  font-size: 14px;
+  text-align: center;
+}
+#figB em small {
+  display: block;
+  color: #5b6475;
+  font-size: 12px;
 }
 .pc {
   width: 58px;
@@ -588,12 +704,19 @@ canvas#c {
     transform: rotate(9deg) scale(1.08);
   }
 }
-#maC {
+#extra {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+#maC,
+#newsLink {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 42px;
-  margin: 12px auto 0;
+  min-height: 44px;
   padding: 0 16px 0 10px;
   border: 2px solid #ffe0bd;
   border-radius: 999px;
@@ -603,6 +726,11 @@ canvas#c {
     700 15px 'Baloo 2',
     sans-serif;
   cursor: pointer;
+}
+#newsLink {
+  padding: 0 14px;
+  border-color: #e3e6ee;
+  background: #f6f7fb;
 }
 #maC svg {
   width: 26px;
@@ -645,57 +773,49 @@ canvas#c {
 }
 #menu {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  gap: 4px;
-  margin: 18px -6px 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 14px;
 }
 .ib {
-  position: relative;
-  min-height: 62px;
-  padding: 4px 0 0;
-  border: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 46px;
+  padding: 0 6px;
+  border: 2px solid #e3e6ee;
   border-radius: 14px;
-  background: none;
+  background: #f6f7fb;
   color: var(--navy);
   font:
-    700 11.5px/1.2 'Baloo 2',
+    700 15px 'Baloo 2',
     sans-serif;
   cursor: pointer;
 }
 .ib svg {
-  display: block;
-  width: 38px;
-  height: 38px;
-  margin: 0 auto 2px;
-}
-.ib:active svg {
-  transform: scale(0.9);
-}
-.ib i {
-  position: absolute;
-  top: 0;
-  left: 54%;
-  min-width: 20px;
-  padding: 2px 5px 0;
-  border: 2px solid #fff;
-  border-radius: 999px;
-  background: var(--navy);
-  color: #fff;
-  font:
-    800 11px/1.2 'Baloo 2',
-    sans-serif;
-}
-#music[aria-pressed='false'] svg {
-  opacity: 0.6;
-}
-#music[aria-pressed='true'] .off {
-  display: none;
+  flex: none;
+  width: 26px;
+  height: 26px;
 }
 @media (max-width: 350px) {
-  #menu {
-    grid-auto-flow: row;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  h1 {
+    font-size: 20px;
+  }
+  .ib {
+    font-size: 14px;
+  }
+  #figB {
+    gap: 6px;
+    padding-right: 8px;
+    font-size: 12.5px;
+  }
+  #figB canvas {
+    width: 46px;
+    height: 46px;
+  }
+  #figB em {
+    font-size: 13px;
   }
   #land button {
     gap: 6px;
@@ -703,13 +823,21 @@ canvas#c {
     font-size: 13.5px;
   }
 }
+/* bleibt unten stehen, auch wenn das Fenster länger ist als der Bildschirm */
 #goRow {
+  position: sticky;
+  bottom: -14px; /* so viel Rand hat #ov */
+  z-index: 1;
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 10px;
+  margin: 0 -18px;
+  padding: 10px 18px 12px;
+  background: linear-gradient(rgba(255, 255, 255, 0), #fff 12px);
 }
-#share {
+#share,
+#homeB {
+  flex: none;
   display: grid;
   place-items: center;
   width: 54px;
@@ -720,7 +848,8 @@ canvas#c {
   color: #1f6fd1;
   cursor: pointer;
 }
-#share svg {
+#share svg,
+#homeB svg {
   width: 28px;
   height: 28px;
 }
@@ -730,8 +859,27 @@ canvas#c {
   margin: -4px 8px -4px -4px;
   vertical-align: middle;
 }
+#endPts {
+  margin: 0 0 12px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+#endPts b {
+  margin-right: 2px;
+  color: var(--org);
+  font-size: 46px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+#endPts span {
+  display: block;
+  color: #5b6475;
+  font-size: 15px;
+}
 #endR {
-  margin: 0 0 14px;
+  margin: 0 0 6px;
   padding: 6px 8px 2px;
   border: 2px solid #ffe0bd;
   border-radius: 16px;
@@ -769,14 +917,15 @@ canvas#c {
   margin: 8px 0 0 !important;
 }
 #go {
-  min-height: 52px;
-  padding: 0 30px;
+  flex: 1;
+  min-height: 56px;
+  padding: 0 16px;
   border: 0;
   border-radius: 14px;
   background: var(--org);
   color: #fff;
   font:
-    800 20px 'Baloo 2',
+    800 22px 'Baloo 2',
     sans-serif;
   cursor: pointer;
   box-shadow: 0 4px 0 #c45f00;
@@ -877,8 +1026,7 @@ ol li canvas {
   color: #5b6475;
   margin: 12px 0 0 !important;
 }
-.stat[hidden],
-#back[hidden] {
+.stat[hidden] {
   display: none;
 }
 #modes {
@@ -1238,19 +1386,6 @@ ol li canvas {
   cursor: pointer;
   box-shadow: 0 4px 0 #c45f00;
 }
-#newsLink {
-  display: block;
-  margin: 12px auto 0;
-  border: 0;
-  background: none;
-  color: #5b6475;
-  font:
-    700 14px 'Baloo 2',
-    sans-serif;
-  text-decoration: underline;
-  cursor: pointer;
-  min-height: 32px;
-}
 .card h2 span {
   color: var(--org);
 }
@@ -1286,10 +1421,40 @@ ol li canvas {
   line-height: 1.1;
   margin-top: 5px;
 }
+@media (max-width: 350px) {
+  .mode b {
+    font-size: 15.5px;
+  }
+}
 .mode small {
   font-size: 12px;
   line-height: 1.2;
   color: #5b6475;
+}
+.mode small.best {
+  color: #b85600;
+  font-size: 13px;
+  font-weight: 700;
+}
+/* Handy im Querformat: alle vier nebeneinander */
+@media (max-height: 450px) and (min-width: 540px) {
+  #modes .card {
+    max-width: none;
+    padding: 10px 14px;
+  }
+  #modes p {
+    display: none;
+  }
+  #mgrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-top: 4px;
+  }
+  .mode b {
+    font-size: 14px;
+  }
+  #extra {
+    margin-top: 10px;
+  }
 }
 .mode:not(:disabled):hover,
 .mode:not(:disabled):focus-visible {
@@ -1940,13 +2105,13 @@ ol li canvas {
   display: none;
 }
 #duB {
-  margin-top: 14px;
+  margin-top: 6px;
   min-height: 44px;
   border-color: var(--org);
 }
 #quit,
 #duStop {
-  margin-top: 14px;
+  margin-top: 6px;
   min-height: 44px;
 }
 #duR {

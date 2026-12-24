@@ -99,6 +99,7 @@ const FILES = [
   'js/ui/figurenwahl.js',
   'js/ui/forderung.js',
   'js/ui/infofenster.js',
+  'js/ui/kopfzeile.js',
   'js/ui/laenderwahl.js',
   'js/ui/maerklikarte.js',
   'js/ui/namensfeld.js',

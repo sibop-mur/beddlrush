@@ -1,10 +1,13 @@
 # BeddlRush
 
-Endlose Supermarkt-Spiele fürs iPhone. Spiel als Erdnüssli, Mandarinli oder eine freischaltbare Figur, sammle Rappen und knack den Highscore.
+![BeddlRush: Erdnüssli rast im Einkaufswagen durch den Laden](vorschau.jpg)
+
+Vier Supermarkt-Spiele fürs iPhone, direkt im Browser. Spiel als Erdnüssli, Mandarinli oder eine freischaltbare Figur, sammle Rappen und knack den Highscore.
 
 - **Bandgumper:** Spring per Tippen über die Kassenbänder und lande nur auf freien Stellen.
 - **Wägelirase:** Sitz im Einkaufswagen und rase durch die Gänge. Wisch zum Ausweichen, Springen und Ducken.
 - **Priis-Duell:** Zwei Produkte, ein Preis. Tipp auf das teurere.
+- **Chassechampf:** Wirf Einkäufe über die Kasse, bis der Gegner im Wägeli landet. Gegen den Computer oder live gegen Freunde.
 
 **Spielen:** https://sibop-mur.github.io/beddlrush/
 
@@ -12,11 +15,14 @@ Aufs iPhone als App: Link in Safari öffnen → Teilen → Zum Home-Bildschirm.
 
 ## Features
 
-- Spielauswahl mit Vorschaubildern und «Was ist neu»-Fenster
+- Spielauswahl mit Vorschaubildern und eigenen Rekorden. Oben bleiben Zurück, Shop und Musik immer am gleichen Ort
+- Figur wählen in einem eigenen Fenster, «Neu in …» zeigt, was sich geändert hat
 - Bandgumper: Kassenbänder in Gegenrichtung, leere Bodenfelder, Spezial-Bänder (Stop & Go, Turbo, Wechsel), Warentrenner, Combos mit Flamme, Freezes (max. 3), Ladenwelten alle 25 Bänder
 - Wägelirase: Themenbereiche Kühlecke, Night Shopping, Gemüse-Markt, Aktionstag, Bayram-Basar, Drogerie & Apotheke und im Dezember Weihnachtsmarkt, jeder mit eigener Musik, eigenen Hindernissen und eigenen Münzen
 - Wägelirase: Ladendetektiv, Rampen, Rekord-Linie, Rappen-Regen, Zweite Chance und Power-ups (Magnet, Schutzschild, x2, Sprungfedern, Rakete, Mystery-Box)
 - Priis-Duell: 154 Schweizer oder 200 deutsche Produkte (Flagge im Startfenster), 5 Stufen, Serien und 3 Herzen (keine offiziellen Preise eines Ladens)
+- Chassechampf: Ziehen, zielen, loslassen. Würfe fangen und zurückschicken, Gutscheine, Ablaufdatum, Durchsagen und drei Gegner vom Lehrling bis zum Chef
+- Duell gegen Freunde: Link schicken oder fünfstelligen Code durchgeben, dann live von Handy zu Handy
 - Rappen-Shop mit Anprobe: Hüte, Kleider, Brillen, Bärte, Schmuck, Häute, Wägeli-Farben und Start-Schild
 - Freischaltbare Figuren: Baumnüssli, Zitröneli, Rüebli, Chriesi, Brokkoli, Avocädeli, Kassezetteli. Dazu vier, die nur in der Kiste stecken: Gipfeli, Fonduechäsli, Chili, Goldigs Eili. Jede hat eine eigene Eigenschaft
 - Märkli-Karte: In jedem Spiel gibt es Märkli, 10 davon sind eine Kiste mit Rappen, Shop-Sachen oder einer Figur. Freigespielte Figuren kommen in der goldenen Kiste, Sprungspuren, Chläber und einige Outfits gibt es nur dort
@@ -45,6 +51,8 @@ Aufs iPhone als App: Link in Safari öffnen → Teilen → Zum Home-Bildschirm.
 | `supabase-namen.sql` | Prüft Namen auch in der Datenbank und erlaubt, den eigenen Namen zu ändern (nach `supabase-duell.sql` ausführen) |
 | `fonts/` | Schrift Baloo 2 mit Lizenz (SIL Open Font License) |
 | `ANLEITUNG.md` | Kurzanleitung |
+| `IDEEN.md` | Ideen, die noch nicht beschlossen sind |
+| `test/` | Testseite: dasselbe Spiel mit Hilfen zum Ausprobieren und ohne gemeinsame Rangliste |
 
 ### Aufbau von `js/`
 
@@ -63,7 +71,7 @@ Ohne Build-Schritt: Der Browser lädt die Dateien direkt als JavaScript-Module, 
 | `chassechampf/` | Chassechampf: Regeln, Flugbahn, Computergegner, Durchsagen, Bild, Duell gegen Freunde (`leitung.js`, `duell.js`, `spiegel.js`) |
 | `kiste/` | Kiste auspacken: Inhalt mit Chancen, Ablauf, Kiste, Auftritte der Figuren, Geräusche |
 | `intro/` | Kurzes Intro beim ersten Öffnen am Tag, mit einem Tipp zu überspringen |
-| `ui/` | Fenster, Menüs und Eingabe |
+| `ui/` | Spielauswahl, Kopfzeile, Fenster und Eingabe |
 
 Neue Dateien in `js/` auch in `index.html` (Vorausladen) und in `sw.js` (Offline-Modus) eintragen.
 

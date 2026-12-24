@@ -252,8 +252,8 @@ function runOver() {
     title: run.dead ? DEATH_TEXTS[run.dead] || 'Autsch!' : 'Feierabend!',
     pts: run.pts,
     detail: `${m} Meter`,
+    coins: run.coins,
     record,
-    text: `Du hast ${run.pts} Punkte geholt (${m} m, ${run.coins} Rp).`,
     goal: !best
       ? m >= 50
         ? `Erster Rekord: ${m} m. Den knackst du!`
@@ -833,6 +833,7 @@ export const runGame = {
     ],
     ['Nach einem Unfall', ['Einmal pro Runde kannst du für 50 Rp weiterfahren']],
   ],
+  best: () => (profile.bestWDist ? `${profile.bestWDist} m` : ''),
   before: '',
   after: ' m',
   watchFps: true,

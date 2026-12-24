@@ -233,10 +233,9 @@ function duelOver(all) {
     title: all ? 'Alles ausverkauft!' : duel.hearts > 0 ? 'Feierabend!' : 'Keine Herzen mehr!',
     pts: duel.pts,
     detail: rightAnswers(duel.n),
+    coins: duel.coins,
     record,
-    text:
-      (all ? 'Du hast alle Produkte geschafft! ' : '') +
-      `Du hast ${duel.pts} Punkte geholt (${duel.n} richtig, Stufe ${levelAt(duel.n) + 1}, ${duel.coins} Rp).`,
+    text: all ? 'Du hast alle Produkte geschafft!' : '',
     goal:
       !duel.n && !best
         ? ''
@@ -356,6 +355,7 @@ export const duelGame = {
     ],
     ['Preise', Object.values(COUNTRIES).flatMap(c => c.help)],
   ],
+  best: () => (profile.bestDuel ? `${profile.bestDuel} richtig` : ''),
   before: 'Richtig ',
   after: '',
   available: () => country().products.length > 0,

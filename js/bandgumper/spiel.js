@@ -265,6 +265,8 @@ function getUp() {
   bandHud();
 }
 
+const bands = n => `${n} ${n === 1 ? 'Band' : 'Bänder'}`;
+
 export function bandOver() {
   band.phase = 'over';
   profile.bestPts = Math.max(profile.bestPts, band.pts);
@@ -275,15 +277,15 @@ export function bandOver() {
   endRound({
     title: { hit: 'Autsch!', '': 'Feierabend!' }[band.dead] || 'Vom Band gefallen!',
     pts: band.pts,
-    detail: `${band.score} ${band.score === 1 ? 'Band' : 'Bänder'}`,
+    detail: bands(band.score),
+    coins: band.coins,
     record,
-    text: `Du hast ${band.pts} Punkte geholt (${band.score} ${band.score === 1 ? 'Band' : 'Bänder'}, ${band.coins} Rp).`,
     goal:
       !band.score && !band.recBand
         ? ''
         : record
-          ? `Neuer Rekord: ${band.score} Bänder!`
-          : `Noch ${more} ${more === 1 ? 'Band' : 'Bänder'} bis zu deinem Rekord (${band.recBand})`,
+          ? `Neuer Rekord: ${bands(band.score)}!`
+          : `Noch ${bands(more)} bis zu deinem Rekord (${band.recBand})`,
   });
 }
 
@@ -397,6 +399,7 @@ export const bandGame = {
       ],
     ],
   ],
+  best: () => (profile.bestBand ? bands(profile.bestBand) : ''),
   before: 'Band ',
   after: '',
   showsFreeze: true,

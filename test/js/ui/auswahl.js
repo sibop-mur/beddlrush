@@ -8,6 +8,7 @@ import { showOverlay } from './fenster.js';
 import { renderHelp } from './infofenster.js';
 import { refreshCrates } from './maerklikarte.js';
 import { buildPick } from './figurenwahl.js';
+import { shopLabel } from './shopfenster.js';
 
 export function setModeUI() {
   const g = games[mode];
@@ -17,13 +18,25 @@ export function setModeUI() {
   renderHelp(g.name, g.help);
 }
 
+// Unter jedem Spiel steht der eigene Rekord, vor der ersten Runde worum es geht
+function showRecords() {
+  for (const el of document.querySelectorAll('#mgrid small')) {
+    const best = games[el.parentElement.dataset.m].best();
+    el.textContent = best ? `Rekord: ${best}` : el.dataset.text;
+    el.classList.toggle('best', !!best);
+  }
+}
+
 export function showModes() {
   if (games[mode].playing()) return;
   $('ov').hidden = true;
   $('duel').hidden = $('champ').hidden = true;
   $('modes').hidden = false;
+  $('modes').scrollTop = 0;
+  showRecords();
   drawModePreviews();
   refreshCrates();
+  shopLabel();
 }
 
 export function pickMode(m) {

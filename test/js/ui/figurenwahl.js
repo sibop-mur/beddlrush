@@ -9,6 +9,21 @@ const howTo = k => {
   return waitingChars().includes(k) ? 'wartet in der goldenen Kiste' : CHARS[k].req;
 };
 
+const noteOf = k => games[mode]?.charNote?.(k) || '';
+
+// Knopf im Startfenster: die gewählte Figur, was sie kann und wie viele man schon hat
+function showChosen() {
+  const el = $('figB');
+  const all = Object.keys(CHARS);
+  const mine = all.filter(isUnlocked).length;
+  drawCharIcon(el.querySelector('canvas'), band.char, false);
+  el.querySelector('span b').textContent = CHARS[band.char].n;
+  el.querySelector('span small').textContent = noteOf(band.char);
+  el.querySelector('em small').textContent = `${mine} von ${all.length}`;
+  el.setAttribute('aria-label', `Figur wechseln, gewählt: ${CHARS[band.char].n}`);
+  $('figC').textContent = `${mine} von ${all.length} gesammelt`;
+}
+
 // Zeile unter den Figuren: Name, bei gesperrten auch, wie man sie bekommt, sonst was sie in diesem Spiel besonders kann
 function showCharName(k) {
   const el = $('pickN');
@@ -16,7 +31,7 @@ function showCharName(k) {
   b.textContent = CHARS[k].n;
   el.textContent = '';
   el.append(b);
-  const note = isUnlocked(k) ? games[mode]?.charNote?.(k) : howTo(k);
+  const note = isUnlocked(k) ? noteOf(k) : howTo(k);
   if (note) el.append(': ' + note);
 }
 
@@ -42,7 +57,9 @@ export function buildPick() {
     });
     el.append(b);
   }
-  if (band) showCharName(band.char);
+  if (!band) return;
+  showCharName(band.char);
+  showChosen();
 }
 
 export function setChar(t) {
@@ -50,4 +67,5 @@ export function setChar(t) {
   band.char = t;
   document.querySelectorAll('#pick .pc').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === t));
   showCharName(t);
+  showChosen();
 }

@@ -120,7 +120,7 @@ notify pgrst, 'reload schema';
 commit;
 
 -- 4) Kontrolle: bei "bereit" muss true stehen
-select public.name_ok('Murat')
+select public.name_ok('Peter')
        and not public.name_ok('4rsch')
        and has_function_privilege('authenticated', 'public.rename_player(text)', 'execute')
        and not has_function_privilege('anon', 'public.rename_player(text)', 'execute')

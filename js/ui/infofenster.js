@@ -1,7 +1,7 @@
-// Fenster Rangliste und Anleitung: halten das Startmenü kurz
+// Fenster Rangliste, Anleitung, Märkli-Karte und Figur: halten das Startmenü kurz
 import { $, focusSoon } from '../kern/dom.js';
 
-export const INFO_WINDOWS = ['rankW', 'helpW', 'maW'];
+export const INFO_WINDOWS = ['rankW', 'helpW', 'maW', 'figW'];
 
 const okButton = id => $(id).querySelector('.ok');
 

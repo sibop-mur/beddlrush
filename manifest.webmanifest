@@ -1,7 +1,7 @@
 {
   "name": "BeddlRush",
   "short_name": "BeddlRush",
-  "description": "Hüpf über die Kassenbänder und knack den Highscore.",
+  "description": "Vier Supermarkt-Spiele: hüpfen, rasen, Preise raten und Einkäufe werfen.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -34,22 +34,26 @@ function renderGoals(lines) {
   el.hidden = !lines.length;
 }
 
-// Rundenende in jedem Spiel: neue Figuren, Rangliste und das nächste Ziel anzeigen (detail: kurzer Text fürs Teilen)
-export function endRound({ title, text, pts, detail, goal, record }) {
+// Rundenende in jedem Spiel: neue Figuren, Rangliste und das nächste Ziel anzeigen (detail: wie weit man kam)
+export function endRound({ title, text = '', pts, detail, coins, goal, record }) {
   const { b } = games[mode].result();
   const stamps = earnStamps(mode, b, { record, char: band.char });
   const qual = qualifies(pts);
   currentBoard().saved = '';
-  if (qual) text += ' Das reicht für die Rangliste!';
+  const lines = [text];
+  if (qual) lines.push('Das reicht für die Rangliste!');
   if (waitingChars().length) {
-    text += ' Ziel geschafft: Eine goldene Kiste wartet auf dich!';
+    lines.push('Ziel geschafft: Eine goldene Kiste wartet auf dich!');
     confetti();
   }
   buildPick();
-  showOverlay(title, text, 'Nochmal', true);
+  showOverlay(title, lines.join(' ').trim(), 'Nochmal', true);
+  $('endPts').querySelector('b').textContent = pts;
+  $('endPts').querySelector('span').textContent = `${detail} · ${coins} Rp`;
+  $('endPts').hidden = $('homeB').hidden = false;
   if (qual) offerEntry();
-  // am Rundenende steht die Rangliste vor den Figuren
-  $('menu').after($('pick'), $('pickN'));
+  // am Rundenende steht die Rangliste vor der Figur
+  $('menu').before($('figB'));
   showEndRank(pts);
   renderRoundGoals(goal, record);
   refreshCrates();
@@ -70,18 +74,18 @@ export function showOverlay(t, p, btn, pick) {
   if (btn === 'Weiter') $('goal').hidden = true;
   else showGoal();
   $('go').textContent = btn;
-  $('pick').hidden = $('pickN').hidden = !pick;
+  $('figB').hidden = !pick;
   hideName();
   showCountries(btn !== 'Weiter');
   // nur am Rundenende, siehe endRound
-  $('share').hidden = true;
+  $('share').hidden = $('homeB').hidden = $('endPts').hidden = true;
   $('duB').hidden = btn === 'Weiter' || !games[mode].canDuel?.();
   $('quit').hidden = $('duStop').hidden = true;
   showEndRank(-1);
   showRoundStamps(null);
-  $('goRow').before($('pick'), $('pickN'));
-  $('back').hidden = btn === 'Weiter';
+  $('goRow').before($('figB'));
   $('ov').hidden = false;
+  $('ov').scrollTop = 0;
   const g = currentBoard();
   if (g.refresh) g.refresh();
   renderTop();

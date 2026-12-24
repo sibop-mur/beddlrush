@@ -20,6 +20,7 @@ import { openInvite } from './ui/duellfenster.js';
 import { openChallenge, watchGoal } from './ui/forderung.js';
 import { buildPick, setChar } from './ui/figurenwahl.js';
 import { pause, bindInput } from './ui/eingabe.js';
+import { updateTop } from './ui/kopfzeile.js';
 
 let lastFrame = 0;
 
@@ -27,6 +28,7 @@ function loop(t) {
   watchQuality((t - lastFrame) / 1000);
   const dt = Math.min(0.05, (t - lastFrame) / 1000 || 0);
   lastFrame = t;
+  updateTop();
   if (!introCovers() && !crateOpen()) {
     const g = games[mode];
     g.update(dt);

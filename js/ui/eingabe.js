@@ -12,12 +12,13 @@ import { answer } from '../priisduell/spiel.js';
 import { chooseItem } from '../chassechampf/spiel.js';
 import { bindName } from './namensfeld.js';
 import { showNews, closeNews } from './neuigkeiten.js';
+import { CLOSE, goBack } from './kopfzeile.js';
 import { showModes, pickMode } from './auswahl.js';
 import { openShop, closeShop, renderShop } from './shopfenster.js';
 import { INFO_WINDOWS, openInfo, closeInfo } from './infofenster.js';
 import { bindStamps } from './maerklikarte.js';
 import { bindCountries } from './laenderwahl.js';
-import { bindDuelWindow, closeDuel } from './duellfenster.js';
+import { bindDuelWindow } from './duellfenster.js';
 import { openChallenge } from './forderung.js';
 import { shareScore, copyShareText, closeShareWindow } from './teilen.js';
 
@@ -58,7 +59,8 @@ function bindMenu() {
     if (g.result().s > 0) g.quit();
     else showModes();
   });
-  onTap('back', showModes);
+  onTap('back', goBack);
+  onTap('homeB', showModes);
   onClick('newsLink', showNews);
   onTap('newsOk', closeNews);
   document.querySelectorAll('#mgrid .mode[data-m]').forEach(b =>
@@ -85,6 +87,7 @@ function bindInfo() {
   onClick('rankB', () => openInfo('rankW'));
   onClick('endR', () => openInfo('rankW'));
   onClick('helpB', () => openInfo('helpW'));
+  onClick('figB', () => openInfo('figW'));
   for (const id of INFO_WINDOWS) {
     const ok = $(id).querySelector('.ok');
     ok.addEventListener('click', () => closeInfo(id));
@@ -179,11 +182,7 @@ function bindKeys() {
   const giveUp = () => endChance(false);
   // ein offenes Fenster bekommt die Tasten vor dem Spiel
   const windowKeys = {
-    news: { Escape: closeNews },
-    shop: { Escape: closeShop },
-    shareW: { Escape: closeShareWindow },
-    ...Object.fromEntries(INFO_WINDOWS.map(id => [id, { Escape: () => closeInfo(id) }])),
-    duW: { Escape: closeDuel },
+    ...Object.fromEntries(Object.entries(CLOSE).map(([id, close]) => [id, { Escape: close }])),
     chance: { Escape: giveUp, n: giveUp, Enter: drive, ' ': drive },
   };
   addEventListener('keydown', e => {

@@ -1,0 +1,50 @@
+// Kopfzeile: links der Weg zurück, rechts Shop und Musik. Während einer Runde stehen dort Punkte und Pause.
+// Welche Knöpfe man sieht, regelt css/style.css über data-top (wahl, start, pause, spiel) und die Klasse "fenster".
+import { $ } from '../kern/dom.js';
+import { games, mode } from '../kern/zustand.js';
+import { showModes } from './auswahl.js';
+import { closeDuel } from './duellfenster.js';
+import { INFO_WINDOWS, closeInfo } from './infofenster.js';
+import { closeNews } from './neuigkeiten.js';
+import { closeShop } from './shopfenster.js';
+import { closeShareWindow } from './teilen.js';
+
+const isOpen = id => !$(id).hidden;
+
+// Fenster, aus denen der Zurück-Knopf (und Escape) einen Schritt zurück führt
+export const CLOSE = {
+  news: closeNews,
+  shop: closeShop,
+  shareW: closeShareWindow,
+  ...Object.fromEntries(INFO_WINDOWS.map(id => [id, () => closeInfo(id)])),
+  duW: closeDuel,
+};
+const openWindow = () => Object.keys(CLOSE).find(isOpen);
+
+export function goBack() {
+  const id = openWindow();
+  if (id) CLOSE[id]();
+  else showModes();
+}
+
+function place() {
+  if (isOpen('modes')) return 'wahl';
+  if (isOpen('duW')) return 'start';
+  if (!isOpen('ov')) return 'spiel';
+  return games[mode].paused() ? 'pause' : 'start';
+}
+
+let shown = '';
+
+// In jedem Bild: passt die Kopfzeile noch zu dem, was gerade offen ist?
+export function updateTop() {
+  const at = place();
+  const win = !!openWindow();
+  if (at + win === shown) return;
+  shown = at + win;
+  const el = document.querySelector('header');
+  el.dataset.top = at;
+  el.classList.toggle('fenster', win);
+  $('back').querySelector('span').textContent = win ? 'Zurück' : 'Spiele';
+  $('back').setAttribute('aria-label', win ? 'Zurück' : 'Zurück zur Spielauswahl');
+}
