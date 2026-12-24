@@ -111,8 +111,7 @@ function play(step, t, d) {
   if (at === 0 || at === 3 || (at === 7 && bar % 4 === 3)) {
     for (const k of chord) tone(hz(k), t, d * (at ? 1.1 : 1.8), 'sine', 0.0065);
   }
-  // Fingerschnippen auf zwei und vier, dazu leise Besen
-  if (at === 2 || at === 6) noiseHit(t, 2300, 0.06, 0.03, 'bandpass');
+  // leise Besen
   noiseHit(t, 7500, at % 2 ? 0.03 : 0.045, at % 4 === 2 ? 0.007 : 0.004);
   // Kasse im Hintergrund: piep-piep
   if (bar % 8 === 7 && at < 2) tone(1245, t, 0.07, 'sine', 0.008);
