@@ -4,7 +4,7 @@ import { mode, games } from '../kern/zustand.js';
 import { unlockAudio, arpeggio } from '../ton/ton.js';
 import { musicOn, setMusic } from '../ton/musik.js';
 import { profile, saveProfile, spend } from '../fortschritt/profil.js';
-import { START_SHIELD_PRICE } from '../fortschritt/shop.js';
+import { START_SHIELD_PRICE, MAX_SHIELDS } from '../fortschritt/shop.js';
 import { clearLastEntry } from '../rangliste/geraet.js';
 import { setView } from '../rangliste/anzeige.js';
 import { endChance } from '../waegelirase/spiel.js';
@@ -15,6 +15,7 @@ import { showNews, closeNews } from './neuigkeiten.js';
 import { showModes, pickMode } from './auswahl.js';
 import { openShop, closeShop, renderShop } from './shopfenster.js';
 import { INFO_WINDOWS, openInfo, closeInfo } from './infofenster.js';
+import { bindStamps } from './maerklikarte.js';
 import { bindCountries } from './laenderwahl.js';
 import { bindDuelWindow, closeDuel } from './duellfenster.js';
 import { openChallenge } from './forderung.js';
@@ -71,7 +72,7 @@ function bindShop() {
   onTap('shopB', openShop);
   onTap('shopOk', closeShop);
   onClick('sShB', () => {
-    if (profile.startShield < 5 && spend(START_SHIELD_PRICE)) {
+    if (profile.startShield < MAX_SHIELDS && spend(START_SHIELD_PRICE)) {
       profile.startShield++;
       saveProfile();
       arpeggio([523, 784, 1047], 70);
@@ -207,6 +208,7 @@ export function bindInput() {
   bindShop();
   bindInfo();
   bindCountries();
+  bindStamps();
   bindShare();
   onTap('chYes', () => endChance(true));
   onTap('chNo', () => endChance(false));

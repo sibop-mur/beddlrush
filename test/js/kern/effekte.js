@@ -3,6 +3,7 @@ import { REDUCED_MOTION } from './dom.js';
 import { randomOf } from './helfer.js';
 import { ctx, U, W, H, dpr } from './leinwand.js';
 import { drawText } from '../zeichnen/formen.js';
+import { drawBit } from '../zeichnen/spur.js';
 
 // Effekte ausserhalb des Spielstands
 let confettiBits = [];
@@ -66,8 +67,11 @@ export function drawConfetti() {
     ctx.globalAlpha = Math.max(0, 1 - c.age / 2.4);
     ctx.translate(c.x, c.y);
     ctx.rotate(c.r);
-    ctx.fillStyle = c.c;
-    ctx.fillRect(-4, -2.5, 8, 5);
+    if (c.shape) drawBit(ctx, c.shape, c.c, 9);
+    else {
+      ctx.fillStyle = c.c;
+      ctx.fillRect(-4, -2.5, 8, 5);
+    }
     ctx.restore();
   }
   ctx.globalAlpha = 1;
@@ -85,6 +89,24 @@ export function confetti() {
       vr: (Math.random() - 0.5) * 12,
       c: randomOf(['#ff8c1a', '#ffd23f', '#3a86ff', '#e63946', '#06d6a0', '#ffffff']),
       age: 0,
+    });
+  }
+}
+
+// Kleine Spur beim Springen: n Teilchen in diesen Farben, x/y in CSS-Pixeln, shape = Form aus spur.js
+export function burst(x, y, cols, n = 7, shape = '') {
+  if (REDUCED_MOTION) return;
+  for (let k = 0; k < n; k++) {
+    confettiBits.push({
+      x,
+      y,
+      vx: (Math.random() - 0.5) * 260,
+      vy: -40 - Math.random() * 190,
+      r: Math.random() * 6,
+      vr: (Math.random() - 0.5) * 14,
+      c: randomOf(cols),
+      shape,
+      age: shape ? 1.2 : 1.5, // so sind sie schon nach etwa einer Sekunde weg
     });
   }
 }

@@ -14,6 +14,11 @@ export const CHARS = {
   brok: { n: 'Brokkoli', req: '100 Rappen in einer Wägelirase-Runde', test: s => s.bestRunCoins >= 100 },
   avo: { n: 'Avocädeli', req: '15 richtige Antworten im Priis-Duell', test: s => s.bestDuel >= 15 },
   zett: { n: 'Kassezetteli', req: 'Serie 10 im Priis-Duell', test: s => s.bestDuelSerie >= 10 },
+  // crate = steckt nur im Harass; rar = kommt noch seltener
+  gipf: { n: 'Gipfeli', crate: true },
+  fond: { n: 'Fonduechäsli', crate: true },
+  chil: { n: 'Chili', crate: true },
+  eili: { n: 'Goldigs Eili', crate: true, rar: true },
 };
 
 export const profile = {
@@ -36,6 +41,12 @@ export const profile = {
   bestDuel: 0,
   bestDuelSerie: 0,
   bestKampf: 0,
+  spur: '', // Sprungspur
+  stick: '', // Chläber auf dem Wägeli
+  maerkli: 0, // auf der angefangenen Karte
+  rest: {}, // angefangenes Märkli je Spiel
+  harass: 0, // volle Karten, noch nicht geöffnet
+  ohneFigur: 0, // Harasse seit der letzten Figur
 };
 
 Object.assign(profile, loadJSON('beddlrush-stats', {}));
@@ -45,17 +56,21 @@ localTops.band.list.forEach(e => {
   profile.bestBand = Math.max(profile.bestBand, +e.b || 0);
 });
 
-export const saveProfile = () => storeJSON('beddlrush-stats', profile);
-export const isUnlocked = k => !!CHARS[k] && (!CHARS[k].test || CHARS[k].test(profile));
-export const openChars = () => Object.keys(CHARS).filter(isUnlocked);
+const reached = k => !CHARS[k].crate && (!CHARS[k].test || CHARS[k].test(profile));
 
-// Namen der Figuren, die seit Rundenbeginn dazugekommen sind
-export const newChars = before =>
-  before.length
-    ? openChars()
-        .filter(k => !before.includes(k))
-        .map(k => CHARS[k].n)
-    : [];
+// Figuren, die man schon ausgepackt hat. Beim ersten Mal sind es alle, die man vor den Harassen freigespielt hat
+profile.known ??= Object.keys(CHARS).filter(reached);
+
+export const saveProfile = () => storeJSON('beddlrush-stats', profile);
+export const isUnlocked = k => !!CHARS[k] && profile.known.includes(k);
+export const lockedChars = () => Object.keys(CHARS).filter(k => !isUnlocked(k));
+// Ziel geschafft: Die Figur wartet im goldenen Harass
+export const waitingChars = () => lockedChars().filter(reached);
+
+export function unlockChar(k) {
+  if (!isUnlocked(k)) profile.known.push(k);
+}
+
 export const wallet = () => Math.max(0, (profile.coins || 0) + (profile.bonus || 0) - (profile.spent || 0));
 
 export function spend(n) {

@@ -29,6 +29,8 @@
 <link rel="modulepreload" href="js/ton/ton.js">
 <link rel="modulepreload" href="js/fortschritt/profil.js">
 <link rel="modulepreload" href="js/fortschritt/shop.js">
+<link rel="modulepreload" href="js/fortschritt/maerkli.js">
+<link rel="modulepreload" href="js/fortschritt/talente.js">
 <link rel="modulepreload" href="js/rangliste/anzeige.js">
 <link rel="modulepreload" href="js/rangliste/claude.js">
 <link rel="modulepreload" href="js/rangliste/eintragen.js">
@@ -38,11 +40,14 @@
 <link rel="modulepreload" href="js/rangliste/supabase.js">
 <link rel="modulepreload" href="js/rangliste/verbinden.js">
 <link rel="modulepreload" href="js/zeichnen/artikel.js">
+<link rel="modulepreload" href="js/zeichnen/chleber.js">
 <link rel="modulepreload" href="js/zeichnen/figuren.js">
 <link rel="modulepreload" href="js/zeichnen/formen.js">
+<link rel="modulepreload" href="js/zeichnen/harassfiguren.js">
 <link rel="modulepreload" href="js/zeichnen/huete.js">
 <link rel="modulepreload" href="js/zeichnen/muenzen.js">
 <link rel="modulepreload" href="js/zeichnen/outfit.js">
+<link rel="modulepreload" href="js/zeichnen/spur.js">
 <link rel="modulepreload" href="js/bandgumper/baender.js">
 <link rel="modulepreload" href="js/bandgumper/bild.js">
 <link rel="modulepreload" href="js/bandgumper/spiel.js">
@@ -81,6 +86,12 @@
 <link rel="modulepreload" href="js/chassechampf/spiel.js">
 <link rel="modulepreload" href="js/chassechampf/stimmung.js">
 <link rel="modulepreload" href="js/chassechampf/ware.js">
+<link rel="modulepreload" href="js/harass/ablauf.js">
+<link rel="modulepreload" href="js/harass/auftritt.js">
+<link rel="modulepreload" href="js/harass/bild.js">
+<link rel="modulepreload" href="js/harass/inhalt.js">
+<link rel="modulepreload" href="js/harass/kiste.js">
+<link rel="modulepreload" href="js/harass/klang.js">
 <link rel="modulepreload" href="js/intro/ablauf.js">
 <link rel="modulepreload" href="js/intro/bild.js">
 <link rel="modulepreload" href="js/ui/auswahl.js">
@@ -91,6 +102,7 @@
 <link rel="modulepreload" href="js/ui/forderung.js">
 <link rel="modulepreload" href="js/ui/infofenster.js">
 <link rel="modulepreload" href="js/ui/laenderwahl.js">
+<link rel="modulepreload" href="js/ui/maerklikarte.js">
 <link rel="modulepreload" href="js/ui/namensfeld.js">
 <link rel="modulepreload" href="js/ui/neuigkeiten.js">
 <link rel="modulepreload" href="js/ui/shopfenster.js">
@@ -99,6 +111,14 @@
 </head>
 <body>
 <div id="intro" aria-hidden="true"><canvas></canvas></div>
+<div id="haW" role="dialog" aria-modal="true" aria-label="Harass öffnen" hidden>
+  <canvas aria-hidden="true"></canvas>
+  <div id="haP" hidden>
+    <div class="hasl"><div id="haZ" aria-live="polite"><b id="haN"></b><p id="haI"></p><dl id="haD"></dl></div></div>
+    <div class="habt"><button id="haUse" type="button"></button><button id="haOk" type="button"></button></div>
+    <button id="haX" class="mini" type="button" hidden>Später weiter</button>
+  </div>
+</div>
 <main>
   <header>
     <h1>Beddl<span>Rush</span></h1>
@@ -158,12 +178,20 @@
           <button class="mode" data-m="duell" type="button"><canvas aria-hidden="true"></canvas><b>Priis-Duell</b><small>Was ist teurer?</small></button>
           <button class="mode" data-m="kampf" type="button"><canvas aria-hidden="true"></canvas><b>Chassechampf</b><small>Wirf den Gegner ins Wägeli</small></button>
         </div>
+        <button id="maC" type="button"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#7c4d20" d="M4 11h24v17H4z"/><path fill="#ffe08a" d="M7 12h18v15H7z"/><path fill="#d99b55" stroke="#7c4d20" stroke-width="1.2" d="M4 11.500h24v4H4zM4 17.500h24v4H4zM4 23.500h24v4H4zM3 6.500h26v4H3z"/><path fill="#b9793a" stroke="#7c4d20" stroke-width="1.2" d="M4 11.500h4v16H4zM24 11.500h4v16h-4z"/></svg><span></span></button>
         <button id="newsLink" type="button">Was ist neu? · Version 4.0</button>
       </div>
     </div>
     <div id="news" role="dialog" aria-modal="true" aria-labelledby="newsT" hidden>
       <div class="card">
         <h2 id="newsT">Was ist neu <span class="ver">4.0</span></h2>
+        <h3>Harass und Eigenschaften</h3>
+        <ul>
+          <li><b>Märkli-Karte:</b> In jedem Spiel gibt es Märkli. 10 davon sind ein <b>Harass</b> mit Rappen, Shop-Sachen oder einer Figur</li>
+          <li>Neue Figuren warten im <b>goldenen Harass</b>, sobald du ihr Ziel schaffst</li>
+          <li><b>Nur im Harass:</b> Gipfeli, Fonduechäsli, Chili und Goldigs Eili, dazu Sprungspuren, Chläber fürs Wägeli und mehr</li>
+          <li>Jede Figur hat jetzt auch im Bandgumper und Wägelirase eine eigene <b>Eigenschaft</b></li>
+        </ul>
         <h3>Neues Spiel: Chassechampf</h3>
         <ul>
           <li>Ziehen, zielen, loslassen: Wirf <b>Einkäufe</b> über die Kasse, bis der Gegner im Wägeli landet</li>
@@ -313,6 +341,25 @@
         <button class="ok" type="button">Fertig</button>
       </div>
     </div>
+    <div id="maW" class="info" role="dialog" aria-modal="true" aria-labelledby="maH" hidden>
+      <div class="card">
+        <h2 id="maH">Märkli-Karte</h2>
+        <div class="mks" id="maS"></div>
+        <button id="maGo" class="hago" type="button" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#7c4d20" d="M4 11h24v17H4z"/><path fill="#ffe08a" d="M7 12h18v15H7z"/><path fill="#d99b55" stroke="#7c4d20" stroke-width="1.2" d="M4 11.500h24v4H4zM4 17.500h24v4H4zM4 23.500h24v4H4zM3 6.500h26v4H3z"/><path fill="#b9793a" stroke="#7c4d20" stroke-width="1.2" d="M4 11.500h4v16H4zM24 11.500h4v16h-4z"/></svg><span></span></button>
+        <p class="small" id="maF"></p>
+        <h3>So kommst du zu Märkli</h3>
+        <ul id="maL"></ul>
+        <p class="small" id="maX"></p>
+        <h3>Goldener Harass</h3>
+        <p class="small">Schaffst du das Ziel einer gesperrten Figur, wartet sie darin auf dich.</p>
+        <h3>Was ist drin?</h3>
+        <p class="small" id="maO"></p>
+        <h3>Gibt es nur im Harass</h3>
+        <p class="small" id="maN"></p>
+        <div id="maTest" hidden><b>Nur zum Testen</b><button id="maT1" class="mini" type="button">Zufall</button> <button id="maT3" class="mini" type="button">Alltagsware</button> <button id="maT4" class="mini" type="button">Kiste in der Kiste</button> <button id="maT5" class="mini" type="button">Nur im Harass</button> <button id="maT2" class="mini" type="button">Neue Figur</button> <button id="maT6" class="mini" type="button">Goldener Harass</button></div>
+        <button class="ok" type="button">Alles klar</button>
+      </div>
+    </div>
     <div id="helpW" class="info" role="dialog" aria-modal="true" aria-labelledby="helpT" hidden>
       <div class="card">
         <h2 id="helpT">Anleitung</h2>
@@ -362,6 +409,8 @@
         <p id="ovP" class="ovp">Hüpf vom Boden über die Kassenbänder und lande nur auf freien Stellen. Fahr nicht übers Bandende hinaus!</p>
         <p id="goal" role="status" hidden></p>
         <div id="prog" hidden></div>
+        <button id="maR" type="button" aria-label="Märkli-Karte ansehen" hidden><span class="mks" id="maRS"></span><small id="maRT"></small></button>
+        <button id="haGo" class="hago" type="button" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#7c4d20" d="M4 11h24v17H4z"/><path fill="#ffe08a" d="M7 12h18v15H7z"/><path fill="#d99b55" stroke="#7c4d20" stroke-width="1.2" d="M4 11.500h24v4H4zM4 17.500h24v4H4zM4 23.500h24v4H4zM3 6.500h26v4H3z"/><path fill="#b9793a" stroke="#7c4d20" stroke-width="1.2" d="M4 11.500h4v16H4zM24 11.500h4v16h-4z"/></svg><span></span></button>
         <form id="nameF" hidden><input id="name" maxlength="12" placeholder="Dein Name" autocomplete="nickname" aria-label="Dein Name" aria-describedby="nameH"><button>Eintragen</button></form>
         <p id="nameH" aria-live="polite" hidden></p>
         <p id="nameA" hidden><span>Eingetragen als <b id="nameAs"></b></span><button id="nameE" type="button">Ändern</button></p>

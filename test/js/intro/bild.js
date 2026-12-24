@@ -2,6 +2,8 @@
 import { clamp } from '../kern/helfer.js';
 import { band } from '../kern/zustand.js';
 import { cartColors } from '../fortschritt/shop.js';
+import { profile } from '../fortschritt/profil.js';
+import { drawChleber } from '../zeichnen/chleber.js';
 import { circle, poly, roundRect, linearGradient, drawTextOn } from '../zeichnen/formen.js';
 import { drawChar } from '../zeichnen/figuren.js';
 import { paintDetective } from '../waegelirase/detektiv.js';
@@ -243,6 +245,10 @@ function drawPlate(c) {
   ]);
   roundRect(c, -0.36, -1.14, 0.74, 0.42, 0.08);
   c.fill();
+  if (profile.stick) {
+    drawChleber(c, profile.stick, 0.01, -0.93, 0.25);
+    return;
+  }
   c.save();
   c.translate(0.01, -0.92);
   c.scale(0.003, 0.003);
@@ -251,7 +257,7 @@ function drawPlate(c) {
 }
 
 // Figuren mit dem Gesicht weit unten sitzen höher, sonst verdeckt der Korbrand den Mund
-const SEAT = { mand: 0.2, baum: 0.18, zitr: 0.24, chri: 0.26, brok: 0.42 };
+const SEAT = { mand: 0.2, baum: 0.18, zitr: 0.24, chri: 0.26, brok: 0.42, gipf: 0.1, fond: 0.4, eili: 0.18 };
 
 function drawRacer(c, t, x) {
   const brake = part(t, [mix(CART[0], CART[1], 0.5), CART[1] + 0.12]);

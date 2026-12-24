@@ -1,6 +1,6 @@
 // Kleider, Schmuck, Gesicht und Haut aus dem Shop
 import { clamp } from '../kern/helfer.js';
-import { circle, ellipse, poly, roundRect, linearGradient, drawTextOn } from './formen.js';
+import { circle, ellipse, poly, roundRect, linearGradient, radialGradient, drawTextOn } from './formen.js';
 
 // Wo sitzt was? (x, y) = Mitte des Ausschnitts unter dem Kinn, w = halbe Breite des Körpers, h = Höhe bis zu den Füssen,
 // n = halbe Breite am Hals, ear = halbe Breite auf Höhe des Gesichts, fy = Höhe der Augen, clip = Kreis, in dem die Kleider bleiben
@@ -14,6 +14,10 @@ export const BODY = {
   brok: { x: 0, y: 0.72, w: 0.45, h: 0.34, n: 0.42, ear: 0.46, fy: 0.38 },
   avo: { x: 0, y: 0.08, w: 0.84, h: 1, n: 0.72, ear: 0.58, fy: -0.32 },
   zett: { x: 0, y: 0.1, w: 0.68, h: 0.88, n: 0.68, ear: 0.68, fy: -0.32 },
+  gipf: { x: 0, y: 0.28, w: 0.78, h: 0.36, n: 0.8, ear: 0.92, fy: -0.14 },
+  fond: { x: 0, y: 0.66, w: 0.72, h: 0.32, n: 0.78, ear: 0.92, fy: 0.28 },
+  chil: { x: 0, y: 0.2, w: 0.56, h: 0.85, n: 0.52, ear: 0.6, fy: -0.18 },
+  eili: { x: 0, y: 0.42, w: 0.82, h: 0.58, n: 0.82, ear: 0.84, fy: -0.02 },
 };
 
 const lines = (c, col, w, ...paths) => {
@@ -107,6 +111,37 @@ export const WEAR = {
   },
 
   fliege: { over: (c, b) => bow(c, b.x, neckY(b, b.x) + 0.05, 1, '#e63946', '#a81c28') },
+
+  // blaues Hemd mit kleinen Edelweiss, nur im Harass
+  edelweiss: {
+    on(c, b) {
+      shirt(c, b, '#7fb2e5');
+      for (let k = -4; k <= 4; k++) {
+        lines(c, 'rgba(255,255,255,.4)', 0.025, [
+          [b.x + k * 0.22 + 0.11, b.y - 0.3],
+          [b.x + k * 0.22 + 0.11, b.y + 1.4],
+        ]);
+        for (let r = 0; r < 5; r++) {
+          const x = b.x + k * 0.22;
+          const y = b.y + 0.14 + r * 0.24 + (k & 1 ? 0.12 : 0);
+          c.fillStyle = '#ffffff';
+          for (let q = 0; q < 6; q++) {
+            ellipse(c, x + Math.cos(q * 1.047) * 0.048, y + Math.sin(q * 1.047) * 0.048, 0.038, 0.018, q * 1.047);
+            c.fill();
+          }
+          c.fillStyle = '#e63946';
+          circle(c, x, y, 0.024);
+        }
+      }
+      neckBand(c, b, '#ffffff', 0.09);
+      lines(c, '#2f5f96', 0.03, [
+        [b.x, neckY(b, b.x) + 0.04],
+        [b.x, b.y + 1.4],
+      ]);
+      c.fillStyle = '#ffffff';
+      for (let r = 0; r < 4; r++) circle(c, b.x, neckY(b, b.x) + 0.12 + r * 0.22, 0.03);
+    },
+  },
 
   schuerze: {
     on(c, b) {
@@ -380,6 +415,38 @@ export const BEARDS = {
 };
 
 export const FACES = {
+  // nur im Harass
+  laser(c, x, y, s) {
+    for (const d of [-1, 1]) {
+      const cx = x + d * 0.28 * s;
+      c.save();
+      c.translate(cx, y);
+      c.scale(s, s);
+      c.fillStyle = radialGradient(c, 0, 0, 0, 0.42, [
+        [0, 'rgba(255,60,40,.95)'],
+        [0.45, 'rgba(255,40,40,.5)'],
+        [1, 'rgba(255,0,0,0)'],
+      ]);
+      circle(c, 0, 0, 0.42);
+      for (const [w, col] of [
+        [0.1, 'rgba(255,60,50,.65)'],
+        [0.04, '#ffffff'],
+      ]) {
+        c.fillStyle = col;
+        poly(c, [
+          [-0.55, 0],
+          [0, -w],
+          [0.55, 0],
+          [0, w],
+        ]);
+        c.fill();
+      }
+      c.fillStyle = '#ffffff';
+      circle(c, 0, 0, 0.08);
+      c.restore();
+    }
+  },
+
   clown(c, x, y, s) {
     c.fillStyle = '#c1121f';
     circle(c, x, y + 0.13 * s, 0.15 * s);
@@ -719,6 +786,48 @@ function star(c, x, y, r) {
 }
 
 export const GEMS = {
+  // Glocke am breiten Lederriemen, nur im Harass
+  glogge(c, b) {
+    const drop = Math.min(0.42, b.h * 0.42);
+    const strap = (w, col, dash) => {
+      c.strokeStyle = col;
+      c.lineWidth = w;
+      c.setLineDash(dash || []);
+      c.beginPath();
+      for (let k = -9; k <= 9; k++) c.lineTo(b.x + (k / 9) * b.n * 0.86, b.y - 0.08 + drop * (1 - (k / 9) ** 2));
+      c.stroke();
+      c.setLineDash([]);
+    };
+    strap(0.2, '#4a260f');
+    strap(0.14, '#8a4a20');
+    strap(0.05, '#ffe9bf', [0.02, 0.14]);
+    c.save();
+    c.translate(b.x, b.y - 0.02 + drop);
+    c.fillStyle = '#5c3a00';
+    circle(c, 0, 0.52, 0.08);
+    for (const [g, col] of [
+      [0.045, '#8a5f00'],
+      [0, '#f2b92e'],
+    ]) {
+      c.fillStyle = col;
+      c.beginPath();
+      c.moveTo(-0.16 - g, 0.02 - g);
+      c.lineTo(0.16 + g, 0.02 - g);
+      c.bezierCurveTo(0.24 + g, 0.22, 0.24 + g, 0.36, 0.34 + g, 0.5 + g);
+      c.lineTo(-0.34 - g, 0.5 + g);
+      c.bezierCurveTo(-0.24 - g, 0.36, -0.24 - g, 0.22, -0.16 - g, 0.02 - g);
+      c.fill();
+    }
+    lines(c, '#b97a00', 0.035, [
+      [-0.27, 0.39],
+      [0.27, 0.39],
+    ]);
+    c.fillStyle = 'rgba(255,255,255,.65)';
+    ellipse(c, -0.12, 0.2, 0.035, 0.12, 0.12);
+    c.fill();
+    c.restore();
+  },
+
   ohrring(c, b) {
     const [x, y] = b.face;
     for (const d of [-1, 1]) {
@@ -824,7 +933,37 @@ const cover = (c, mode, col) => {
   c.globalCompositeOperation = 'source-atop';
 };
 
+const RAINBOW = ['#ff3b5c', '#ff8c1a', '#ffd23f', '#35c46a', '#2f9fe0', '#8f50d9'];
+
 export const SKINS = {
+  // nur im Harass
+  regenbogen: {
+    line: '#2b1a4a',
+    draw(c) {
+      cover(c, 'saturation', '#808080');
+      cover(c, 'source-atop', 'rgba(255,255,255,.72)');
+      c.globalCompositeOperation = 'multiply';
+      c.fillStyle = linearGradient(
+        c,
+        -0.7,
+        -1.1,
+        0.7,
+        1.1,
+        RAINBOW.map((col, k) => [k / (RAINBOW.length - 1), col]),
+      );
+      c.fillRect(...FULL);
+      c.globalCompositeOperation = 'source-atop';
+      c.fillStyle = linearGradient(c, -1, -1, 1, 1, [
+        [0.15, 'rgba(255,255,255,0)'],
+        [0.27, 'rgba(255,255,255,.6)'],
+        [0.36, 'rgba(255,255,255,0)'],
+      ]);
+      c.fillRect(...FULL);
+      star(c, -0.45, -0.55, 0.16);
+      star(c, 0.5, 0.45, 0.14);
+    },
+  },
+
   schoggi: {
     line: '#ffe3c2',
     draw(c) {

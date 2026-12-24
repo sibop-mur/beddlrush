@@ -1,8 +1,9 @@
 // Start-, Pause- und Schlussfenster
 import { $ } from '../kern/dom.js';
 import { confetti } from '../kern/effekte.js';
-import { games, mode } from '../kern/zustand.js';
-import { newChars } from '../fortschritt/profil.js';
+import { band, games, mode } from '../kern/zustand.js';
+import { waitingChars } from '../fortschritt/profil.js';
+import { earnStamps } from '../fortschritt/maerkli.js';
 import { shopGoal } from '../fortschritt/shop.js';
 import { qualifies, currentBoard } from '../rangliste/gemeinsam.js';
 import { renderTop, showEndRank } from '../rangliste/anzeige.js';
@@ -12,6 +13,7 @@ import { shopLabel } from './shopfenster.js';
 import { prepareShare } from './teilen.js';
 import { showGoal } from './forderung.js';
 import { showCountries } from './laenderwahl.js';
+import { refreshCrates, showRoundStamps } from './maerklikarte.js';
 
 function renderRoundGoals(rec, win) {
   const g = shopGoal();
@@ -33,13 +35,14 @@ function renderGoals(lines) {
 }
 
 // Rundenende in jedem Spiel: neue Figuren, Rangliste und das nächste Ziel anzeigen (detail: kurzer Text fürs Teilen)
-export function endRound({ title, text, pts, detail, before = [], goal, record }) {
-  const neu = newChars(before);
+export function endRound({ title, text, pts, detail, goal, record }) {
+  const { b } = games[mode].result();
+  const stamps = earnStamps(mode, b, { record, char: band.char });
   const qual = qualifies(pts);
   currentBoard().saved = '';
   if (qual) text += ' Das reicht für die Rangliste!';
-  if (neu.length) {
-    text += ` Neu freigeschaltet: ${neu.join(', ')}!`;
+  if (waitingChars().length) {
+    text += ' Ziel geschafft: Ein goldener Harass wartet auf dich!';
     confetti();
   }
   buildPick();
@@ -49,6 +52,8 @@ export function endRound({ title, text, pts, detail, before = [], goal, record }
   $('menu').after($('pick'), $('pickN'));
   showEndRank(pts);
   renderRoundGoals(goal, record);
+  refreshCrates();
+  showRoundStamps(stamps);
   prepareShare({ pts, detail, record, won: showGoal(pts) });
 }
 
@@ -73,6 +78,7 @@ export function showOverlay(t, p, btn, pick) {
   $('duB').hidden = btn === 'Weiter' || !games[mode].canDuel?.();
   $('quit').hidden = $('duStop').hidden = true;
   showEndRank(-1);
+  showRoundStamps(null);
   $('goRow').before($('pick'), $('pickN'));
   $('back').hidden = btn === 'Weiter';
   $('ov').hidden = false;

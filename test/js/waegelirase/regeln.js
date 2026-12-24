@@ -1,6 +1,8 @@
 // Wägelirase: Masse, Hindernisse und Power-ups
 // Welt: x quer (3 Spuren), y Höhe, z nach vorn (Meter). z ist relativ zum Wagen (0 = Wagen).
 
+import { playsAs } from '../fortschritt/talente.js';
+
 // Meter: Breite einer Spur, Abstand der Kamera zum Wägeli, Sichtweite, halbe Gangbreite, Regalhöhe, Deckenhöhe, Länge eines Regals
 export const LANE_W = 1.15;
 export const CAM_DIST = 3.4;
@@ -86,7 +88,8 @@ export const obstacleX = o => (o.x != null ? o.x : (o.l - 1) * LANE_W);
 export const ROOF_H = 1.13;
 export const RAMP_LEN = 2.4;
 export const FLY_H = 2.2;
-export const CHASE_TIME = 6.5;
+const CHASE_TIME = 6.5;
+export const chaseTime = () => (playsAs('zitr') ? 4 : CHASE_TIME);
 
 // Power-ups: d = Dauer (s), w = Gewicht beim Auslosen, col = Farbe, n = Meldung
 export const POWERUPS = {
@@ -98,8 +101,16 @@ export const POWERUPS = {
   pflaster: { d: 1, w: 0, col: '#e0559a', n: 'Pflaster!' },
 };
 
+// Was eine Figur an den Power-ups ändert: Erdnüssli das Schild, Brokkoli alle anderen
+export function powerupTime(t) {
+  const { d } = POWERUPS[t];
+  if (t === 'schild') return playsAs('nuss') ? d + 5 : d;
+  return playsAs('brok') ? d * 1.4 : d;
+}
+
 // Chance auf ein Power-up pro Hindernis-Reihe ab 120 m
-export const POWERUP_CHANCE = 0.1;
+const POWERUP_CHANCE = 0.1;
+export const powerupChance = () => POWERUP_CHANCE * (playsAs('rueb') ? 1.4 : 1);
 export const CLOUD_GAP = 55; // so viele Meter liegen mindestens zwischen zwei Parfumwolken
 
 export function newRunState() {
@@ -123,6 +134,9 @@ export function newRunState() {
     pks: [],
     nextZ: 28,
     shield: 0,
+    ram: playsAs('baum'), // rammt ein niedriges Hindernis weg
+    core: playsAs('avo'), // steht einmal wieder auf
+    tired: false, // danach gibt es viel weniger Punkte
     magnet: 0,
     x2: 0,
     feder: 0,
@@ -145,7 +159,6 @@ export function newRunState() {
     cam: 0,
     fx: [],
     mile: 500,
-    unl0: [],
     segs: [{ s: 0, e: 350, k: 'gang', i: 0 }],
     deck: [],
     lastTh: '',
@@ -157,6 +170,7 @@ export function newRunState() {
     tkD: 50,
     lastBox: 0,
     lastCloud: 0,
+    twin: 0, // gezählte Rappen fürs Chriesi
     cStr: 0,
     cLast: -9,
     rain: 0,

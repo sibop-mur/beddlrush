@@ -1,7 +1,7 @@
 // Fenster Rangliste und Anleitung: halten das Startmenü kurz
 import { $, focusSoon } from '../kern/dom.js';
 
-export const INFO_WINDOWS = ['rankW', 'helpW'];
+export const INFO_WINDOWS = ['rankW', 'helpW', 'maW'];
 
 const okButton = id => $(id).querySelector('.ok');
 
@@ -13,7 +13,7 @@ export function openInfo(id) {
 
 export function closeInfo(id) {
   $(id).hidden = true;
-  focusSoon('go', 0, { preventScroll: true });
+  focusSoon($('modes').hidden ? 'go' : 'maC', 0, { preventScroll: true });
 }
 
 // Anleitung: Abschnitte als [Titel, [Zeilen]]; eine Zeile ist Text oder ein Link { text, href }

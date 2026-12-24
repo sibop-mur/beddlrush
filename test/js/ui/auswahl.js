@@ -6,6 +6,7 @@ import { clearLastEntry } from '../rangliste/geraet.js';
 import { drawModePreviews } from './vorschau.js';
 import { showOverlay } from './fenster.js';
 import { renderHelp } from './infofenster.js';
+import { refreshCrates } from './maerklikarte.js';
 import { buildPick } from './figurenwahl.js';
 
 export function setModeUI() {
@@ -22,6 +23,7 @@ export function showModes() {
   $('duel').hidden = $('champ').hidden = true;
   $('modes').hidden = false;
   drawModePreviews();
+  refreshCrates();
 }
 
 export function pickMode(m) {

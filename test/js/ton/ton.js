@@ -19,9 +19,10 @@ export function unlockAudio() {
   } catch (e) {}
 }
 
-export function jumpSound() {
-  beep(260, 0.18, 'sine', 0.18, 820);
-  setTimeout(() => beep(820, 0.08, 'triangle', 0.06, 1100), 60);
+// voice = Tonhöhe der Figur
+export function jumpSound(voice = 1) {
+  beep(260 * voice, 0.18, 'sine', 0.18, 820 * voice);
+  setTimeout(() => beep(820 * voice, 0.08, 'triangle', 0.06, 1100 * voice), 60);
 }
 
 // Fröhliches "Uiii!" beim Springen im Wägelirase: Der Stimmton läuft durch vier Filter (Formanten),
@@ -39,12 +40,12 @@ const UIII_FORMANTS = [
   [3900, 4600, 7, 0.32],
 ];
 
-export function uiii() {
+export function uiii(pitch = 1) {
   if (!audio) return;
   try {
     const t = audio.currentTime + 0.01;
     const end = t + UIII_TIME;
-    const k = 0.96 + Math.random() * 0.08; // jeder Sprung klingt ein wenig anders
+    const k = pitch * (0.96 + Math.random() * 0.08); // jeder Sprung klingt ein wenig anders
     const out = audio.createGain();
     out.gain.setValueAtTime(0.0001, t);
     out.gain.linearRampToValueAtTime(0.3, t + 0.054);

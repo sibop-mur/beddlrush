@@ -3,10 +3,11 @@ import { $, focusSoon, buzz } from '../kern/dom.js';
 import { randomOf, clamp } from '../kern/helfer.js';
 import { run, setRun } from '../kern/zustand.js';
 import { quality } from '../kern/leinwand.js';
-import { clearFx, updateFx, confetti, showBanner, shakeBy } from '../kern/effekte.js';
+import { clearFx, updateFx, confetti, showBanner, shakeBy, burst } from '../kern/effekte.js';
 import { audio, uiii, beep, arpeggio, noiseHit, whistle } from '../ton/ton.js';
-import { profile, saveProfile, openChars, wallet, spend } from '../fortschritt/profil.js';
-import { SHOP, CHANCE_PRICE } from '../fortschritt/shop.js';
+import { profile, saveProfile, wallet, spend } from '../fortschritt/profil.js';
+import { EGG_COINS, TWIN_COIN, jumpLook, playsAs, talentNote, talentOf } from '../fortschritt/talente.js';
+import { SHOP, CHANCE_PRICE, MAX_SHIELDS } from '../fortschritt/shop.js';
 import { localTops } from '../rangliste/geraet.js';
 import {
   LANE_W,
@@ -17,10 +18,12 @@ import {
   obstacleX,
   ROOF_H,
   FLY_H,
-  CHASE_TIME,
+  chaseTime,
   POWERUPS,
+  powerupTime,
   newRunState,
 } from './regeln.js';
+import { project } from './kamera.js';
 import { nameSigns } from './namensschilder.js';
 import { STAGES, segmentAt, stageAt } from './welten.js';
 import { drawRun } from './bild.js';
@@ -31,10 +34,15 @@ function runText(txt, col) {
   run.fx.push({ txt, col, age: 0 });
 }
 
+// Teilchen beim Wägeli, y = Höhe in Metern
+function burstAt(y, cols, n, shape) {
+  const at = project(run.x, run.y + y, 0.3);
+  if (at) burst(at[0], at[1], cols, n, shape);
+}
+
 function startRun() {
   setRun(newRunState());
   run.phase = 'play';
-  run.unl0 = openChars();
   // zum Start schaut kurz der Detektiv vorbei (zählt noch nicht)
   run.intro = 2.3;
   run.det = -1.2;
@@ -48,11 +56,12 @@ function startRun() {
   if (profile.startShield > 0) {
     profile.startShield--;
     saveProfile();
-    run.shield = POWERUPS.schild.d;
+    run.shield = powerupTime('schild');
     runText('Start-Schild!', '#1f9d55');
   }
   extendTrack();
   clearFx();
+  if (playsAs('chil')) usePowerup('rakete');
   $('ov').hidden = true;
   runHud();
 }
@@ -75,6 +84,23 @@ export function endChance(yes) {
     return;
   }
   run.used2 = true;
+  driveOn();
+  runText("Weiter geht's!", '#1f9d55');
+  arpeggio([523, 659, 784, 1047], 70);
+}
+
+// Avocädeli: der zähe Kern steht einmal pro Runde wieder auf
+function getUp() {
+  run.core = false;
+  run.tired = true;
+  driveOn();
+  showBanner('Zäher Kern!');
+  runText('Ab jetzt weniger Punkte', '#4d7a1f');
+  arpeggio([392, 523, 659, 784], 70, 0.06);
+}
+
+// nach einem Unfall weiterfahren, der Weg ist frei
+function driveOn() {
   run.phase = 'play';
   run.dead = '';
   run.deadT = 0;
@@ -89,8 +115,6 @@ export function endChance(yes) {
   run.duck = 0;
   run.rakete = 0;
   for (const o of run.obs) if (o.z < run.dist + 28 && o.z + o.len > run.dist - 3) o.gone = true;
-  runText("Weiter geht's!", '#1f9d55');
-  arpeggio([523, 659, 784, 1047], 70);
   runHud();
 }
 
@@ -167,7 +191,7 @@ function stumble(t) {
     crash('erwischt');
     return true;
   }
-  run.chase = CHASE_TIME;
+  run.chase = chaseTime();
   run.halt = 1.3;
   run.intro = 0;
   whistle();
@@ -194,7 +218,9 @@ function swipe(d) {
       run.vy = run.feder > 0 ? 11.5 : 8.2;
       run.y += 0.001;
       run.duck = 0;
-      uiii();
+      const { voice, cols, shape } = jumpLook();
+      uiii(voice);
+      burstAt(0.1, cols, shape ? 12 : 9, shape);
     }
   } else if (d === 'd') {
     run.duck = 0.7;
@@ -226,7 +252,6 @@ function runOver() {
     title: run.dead ? DEATH_TEXTS[run.dead] || 'Autsch!' : 'Feierabend!',
     pts: run.pts,
     detail: `${m} Meter`,
-    before: run.unl0,
     record,
     text: `Du hast ${run.pts} Punkte geholt (${m} m, ${run.coins} Rp).`,
     goal: !best
@@ -256,25 +281,26 @@ function usePowerup(t) {
     return;
   }
   const u = POWERUPS[t];
+  const time = powerupTime(t);
   runText(u.n, u.col);
   if (t === 'magnet') {
-    run.magnet = u.d;
+    run.magnet = time;
     arpeggio([440, 660, 880], 60);
   } else if (t === 'schild') {
-    run.shield = u.d;
+    run.shield = time;
     arpeggio([523, 784, 1047], 70);
   } else if (t === 'x2') {
-    run.x2 = u.d;
+    run.x2 = time;
     arpeggio([660, 880, 1320], 60);
   } else if (t === 'feder') {
-    run.feder = u.d;
+    run.feder = time;
     arpeggio([392, 587, 784, 1175], 55);
   } else {
-    run.rakete = u.d;
+    run.rakete = time;
     run.chase = 0;
     run.vy = 0;
     run.duck = 0;
-    addAirCoins(u.d);
+    addAirCoins(time);
     beep(160, 0.8, 'sawtooth', 0.05, 880);
     arpeggio([523, 659, 784, 1047], 80);
   }
@@ -283,14 +309,14 @@ function usePowerup(t) {
 // Mystery-Box: meist Rappen, manchmal ein Start-Schild, selten ein Hut, den es nur hier gibt
 function openMysteryBox() {
   const r = Math.random();
-  const hats = SHOP.hat.filter(h => h.p < 0 && !(profile.own || []).includes('hat:' + h.k));
+  const hats = SHOP.hat.filter(h => h.p === -1 && !(profile.own || []).includes('hat:' + h.k));
   let msg;
   if (r < 0.1 && hats.length) {
     const h = randomOf(hats);
     profile.own.push('hat:' + h.k);
     msg = `Seltener Hut: ${h.n}!`;
     arpeggio([523, 659, 784, 1047, 1319, 1568], 80, 0.06);
-  } else if (r < 0.3 && (profile.startShield || 0) < 5) {
+  } else if (r < 0.3 && (profile.startShield || 0) < MAX_SHIELDS) {
     profile.startShield = (profile.startShield || 0) + 1;
     msg = 'Start-Schild für die nächste Runde!';
     arpeggio([523, 784, 1047], 70);
@@ -366,7 +392,8 @@ function updateCrash(dt) {
   run.deadT += dt;
   moveDetective(dt);
   if (run.deadT <= 1.3) return;
-  if (!run.used2 && wallet() >= CHANCE_PRICE) offerChance();
+  if (run.core) getUp();
+  else if (!run.used2 && wallet() >= CHANCE_PRICE) offerChance();
   else runOver();
 }
 
@@ -392,7 +419,7 @@ const COUNTDOWNS = [
   'sneeze',
 ];
 
-const pointFactor = () => (run.x2 > 0 ? 2 : 1);
+const pointFactor = () => (run.x2 > 0 ? 2 : 1) * (run.tired ? 0.25 : 1);
 
 function driveForward(dt) {
   // Tempo: 9 m/s am Start, ca. 13 bei 700 m, 16 bei 1500 m, gegen 20 hin
@@ -463,10 +490,11 @@ function updateWeather(dt, stage) {
 function steer(dt, stage) {
   const target = (run.lane - 1) * LANE_W;
   if (stage === 'kuehl') {
-    run.vx += ((target - run.x) * 70 - run.vx * 7.5) * dt;
+    const [pull, grip] = playsAs('mand') ? [110, 10.5] : [70, 7.5];
+    run.vx += ((target - run.x) * pull - run.vx * grip) * dt;
     run.x += run.vx * dt;
   } else {
-    run.x += (target - run.x) * Math.min(1, dt * 15);
+    run.x += (target - run.x) * Math.min(1, dt * (playsAs('mand') ? 26 : 15));
     run.vx = 0;
   }
   run.camX += (run.x * 0.55 - run.camX) * Math.min(1, dt * 6);
@@ -534,7 +562,8 @@ function updateHeight(dt) {
     run.y += (FLY_H - run.y) * Math.min(1, dt * 4);
     run.vy = 0;
   } else if (run.vy > 0 || run.y > ground + 0.002) {
-    run.vy -= 26 * dt;
+    // Gipfeli segelt auf dem Weg nach unten
+    run.vy -= (playsAs('gipf') && run.vy < 0 ? 15 : 26) * dt;
     run.y += run.vy * dt;
     if (run.y <= ground) {
       run.y = ground;
@@ -573,6 +602,16 @@ function hitObstacle() {
       continue;
     }
     if (!touches(o)) continue;
+    if (run.ram && CLEAR_HEIGHT[o.t]) {
+      run.ram = false;
+      o.gone = true;
+      shakeBy(0.3);
+      runText('Dicker Schädel!', '#6e4520');
+      beep(130, 0.2, 'square', 0.07, 70);
+      burstAt(0.5, talentOf('baum').bits, 16);
+      buzz(60);
+      continue;
+    }
     if (run.shield > 0) {
       run.shield = 0;
       o.gone = true;
@@ -588,7 +627,13 @@ function hitObstacle() {
 }
 
 function earnCoins(n, points) {
+  const shells = Math.floor(run.coins / EGG_COINS.wagen);
   run.coins += n;
+  if (playsAs('eili') && Math.floor(run.coins / EGG_COINS.wagen) > shells) {
+    run.shield = Math.max(run.shield, powerupTime('schild'));
+    runText('Goldigi Schale!', '#c48a00');
+    arpeggio([523, 784, 1047], 70);
+  }
   profile.coins += n;
   run.ptsF += points * pointFactor();
 }
@@ -620,7 +665,11 @@ function collectStamp() {
 // k.b: '' Rappen, 's' Stempel, 'h' Harçlık-Umschlag, sonst Grittibänz
 function collectCoin(k) {
   k.got = true;
-  const n = k.b && k.b !== 's' ? 5 : 1;
+  let n = k.b && k.b !== 's' ? 5 : 1;
+  if (n === 1 && playsAs('chri') && ++run.twin % TWIN_COIN === 0) {
+    n = 2;
+    runText('Zwilling! +2 Rp', '#d7263d');
+  }
   earnCoins(n, 5 * n);
   if (!k.rain && run.rain <= 0) countStreak();
   if (k.b === 's') collectStamp();
@@ -646,7 +695,8 @@ function collectThings() {
     const zr = k.z - run.dist;
     if (zr < -0.8 || zr > 7) continue;
     const pulled = run.magnet > 0 && zr < 6;
-    if (pulled || (reaches(k, 0.55, 0.55) && Math.abs(run.y + 0.6 - k.y) < 0.75)) collectCoin(k);
+    const [wide, high] = playsAs('fond') ? [0.95, 3] : [0.55, 0.75];
+    if (pulled || (reaches(k, 0.55, wide) && Math.abs(run.y + 0.6 - k.y) < high)) collectCoin(k);
   }
   for (const k of run.clouds) {
     // darunter ducken oder darüber springen hilft
@@ -816,6 +866,7 @@ export const runGame = {
   toast(txt) {
     run.fx.push({ txt, col: '#1f9d55', age: -0.4, dy: -1.1 });
   },
+  charNote: k => talentNote(k, 'wagen'),
   track: () => stageAt(run, run.dist),
   musicLevel: () => clamp(Math.floor((run.v - 9) / 1.1), 0, 8),
   // b geht in die gemeinsame Rangliste und muss dort zwischen 1 und den Punkten liegen

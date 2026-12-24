@@ -9,8 +9,10 @@ import { drawItem, drawDivider } from '../zeichnen/artikel.js';
 import { drawPickup } from '../zeichnen/muenzen.js';
 import { drawChar } from '../zeichnen/figuren.js';
 import {
-  COMBO_TIME,
-  COMBO_MIN,
+  comboTime,
+  boostTime,
+  shieldHits,
+  comboMin,
   BELT_W,
   PITCH,
   PLAYER_R,
@@ -94,7 +96,7 @@ function drawFigure(type, dead, frozen, R) {
   }
 }
 
-const beltY = i => H * 0.72 - (i * PITCH - band.cam) * U;
+export const beltY = i => H * 0.72 - (i * PITCH - band.cam) * U;
 
 // Theke rund ums Band, im Weihnachts-Thema mit Lichterkette
 function drawCounter(b, y, kd) {
@@ -365,10 +367,10 @@ function drawAtmosphere() {
 function drawActivePowerups() {
   let hx = 10;
   for (const [t, v, max] of [
-    ['lupe', band.lupe, 6],
-    ['uhr', band.slow, 5],
-    ['magnet', band.magnet, 8],
-    ['schild', band.shield ? 1 : 0, 1],
+    ['lupe', band.lupe, boostTime('lupe')],
+    ['uhr', band.slow, boostTime('uhr')],
+    ['magnet', band.magnet, boostTime('magnet')],
+    ['schild', band.shield, shieldHits()],
   ]) {
     if (v <= 0) continue;
     ctx.fillStyle = 'rgba(255,255,255,.88)';
@@ -418,7 +420,7 @@ function drawCombo(px, py, sc) {
   ctx.fillStyle = 'rgba(20,33,61,.25)';
   ctx.fillRect(px - bw / 2, by + U * 0.22, bw, 5);
   ctx.fillStyle = '#ff8c1a';
-  ctx.fillRect(px - bw / 2, by + U * 0.22, bw * Math.max(0, band.comboT / COMBO_TIME), 5);
+  ctx.fillRect(px - bw / 2, by + U * 0.22, bw * Math.max(0, band.comboT / comboTime()), 5);
 }
 
 // Figur mit Schatten, Ringen, Flamme und Combo
@@ -438,7 +440,7 @@ function drawPlayer() {
   ctx.translate(px, py);
   ctx.rotate(rot);
   const alive = !band.dead;
-  const red = alive && band.combo >= COMBO_MIN ? band.combo - COMBO_MIN + 1 : 0;
+  const red = alive && band.combo >= comboMin() ? band.combo - comboMin() + 1 : 0;
   if (red) drawFlame(PLAYER_R * U * sc, red);
   drawFigure(band.char, !alive, band.freeze > 0 && alive, PLAYER_R * U * sc);
   ctx.restore();

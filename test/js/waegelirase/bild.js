@@ -5,7 +5,7 @@ import { ctx, U, W, H, dpr, quality } from '../kern/leinwand.js';
 import { shakeCanvas, drawBanner, drawConfetti } from '../kern/effekte.js';
 import { circle, roundRect, drawText, drawSignText } from '../zeichnen/formen.js';
 import { drawPickup } from '../zeichnen/muenzen.js';
-import { LANE_W, VIEW_FAR, AISLE_HALF, POWERUPS } from './regeln.js';
+import { LANE_W, VIEW_FAR, AISLE_HALF, POWERUPS, powerupTime } from './regeln.js';
 import { STAGES, segmentAt, stageAt } from './welten.js';
 import { camera, setCamera, project } from './kamera.js';
 import { drawNameSign } from './namensschilder.js';
@@ -269,7 +269,7 @@ export function drawRun() {
     ctx.fillStyle = 'rgba(20,33,61,.15)';
     ctx.fillRect(hx + 33, hy + 12, 28, 6);
     ctx.fillStyle = POWERUPS[t].col;
-    ctx.fillRect(hx + 33, hy + 12, 28 * Math.min(1, v / POWERUPS[t].d), 6);
+    ctx.fillRect(hx + 33, hy + 12, 28 * Math.min(1, v / powerupTime(t)), 6);
     hx += 76;
   }
   if (run.phase === 'play' && run.t < 4) {

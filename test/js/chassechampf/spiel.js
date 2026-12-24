@@ -5,7 +5,7 @@ import { band, champ, setChamp } from '../kern/zustand.js';
 import { W, H } from '../kern/leinwand.js';
 import { clearFx, updateFx, showBanner, confetti, shakeBy } from '../kern/effekte.js';
 import { audio, unlockAudio, beep, arpeggio, noiseHit } from '../ton/ton.js';
-import { CHARS, profile, saveProfile, openChars } from '../fortschritt/profil.js';
+import { CHARS, profile, saveProfile } from '../fortschritt/profil.js';
 import { myLook } from '../fortschritt/shop.js';
 import { endRound, showPause } from '../ui/fenster.js';
 import {
@@ -20,6 +20,8 @@ import {
   TRAITS,
   SHELL,
   SKULL,
+  FLUFFY,
+  RAGE,
   TWIN,
   REGROW,
   CORE_HP,
@@ -215,7 +217,6 @@ export function newChampState() {
     last: [], // Spur des letzten eigenen Wurfs
     fx: [],
     texts: [],
-    unl0: [],
     // nur im Duell gegen Freunde (siehe duell.js)
     net: null, // Verbindung zum anderen Handy
     zug: 0, // Nummer des Wurfs
@@ -453,6 +454,7 @@ export function caught(s, perfect) {
   const n = champ.rally;
   champ.bestRally = Math.max(champ.bestRally, n);
   champ.stat[by].retouren++;
+  if (f.char === 'eili') f.guarantee = true;
   if (by === 0) {
     champ.retours++;
     champ.pts += RETOUR_POINTS * n;
@@ -527,7 +529,6 @@ function skipCard() {
 // Spielfeld zeigen und Zähler auf Anfang
 export function openField(state) {
   setChamp(state);
-  champ.unl0 = openChars();
   clearFx();
   $('ov').hidden = true;
   $('champ').hidden = false;
@@ -563,6 +564,11 @@ function announce(ev) {
 // Abgelaufene Produkte platzen in der Hand. Das tut weh, wirft aber niemanden um.
 function spoil(f) {
   for (const id of f.hand.filter(k => f.days[k] < 1)) {
+    if (f.char === 'fond') {
+      say(TRAITS.fond.n + '!', f, '#ffd447');
+      replaceItem(f, id);
+      continue;
+    }
     const lost = Math.min(SPOILED, Math.max(0, f.hp - 1));
     f.hp -= lost;
     f.hurt = 0.6;
@@ -662,9 +668,12 @@ export function nextTurn() {
   beginTurn();
 }
 
-// Schaden am Gegner von "by"
+// Schaden am Gegner von "by"; direct = Volltreffer (true), Spritzer (false) oder Nachbrennen (nicht angegeben)
 function hurt(by, dmg, direct) {
   const f = champ.f[1 - by];
+  const from = champ.f[by];
+  if (direct !== undefined && from.char === 'chil' && from.hp * 2 <= from.max) dmg = Math.round(dmg * RAGE);
+  if (direct === false && f.char === 'gipf') dmg = Math.round(dmg * FLUFFY);
   if (f.guarantee) {
     f.guarantee = false;
     say('Garantie!', f, '#9fd0ff', true);
@@ -942,7 +951,6 @@ function champOver(left) {
     title: left ? 'Feierabend!' : 'Ab ins Wägeli!',
     pts: champ.pts,
     detail: wins(champ.wins),
-    before: champ.unl0,
     record,
     text: `${left ? '' : `Der ${champ.f[1].rival.n} hat dich weggeräumt. `}Du hast ${champ.pts} Punkte geholt (${wins(champ.wins)}, ${champ.coins} Rp).`,
     goal:

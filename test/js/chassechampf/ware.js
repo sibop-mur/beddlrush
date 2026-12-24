@@ -1,4 +1,5 @@
 // Chassechampf: Produkte und Geschosse zeichnen (Mitte 0/0, Grösse ca. ±1)
+import { eiliBody, fondueBody, gipfeliBody } from '../zeichnen/harassfiguren.js';
 import { circle, ellipse, poly, roundRect, radialGradient, linearGradient } from '../zeichnen/formen.js';
 import { drawItem } from '../zeichnen/artikel.js';
 
@@ -227,6 +228,39 @@ const WARES = {
     c.fillRect(-0.55, -0.72, 1.1, 0.25);
     c.fillStyle = '#8d95a5';
     for (const y of [-0.28, 0, 0.28]) c.fillRect(-0.5, y, 1, 0.11);
+  },
+
+  gipf(c) {
+    c.translate(0, 0.1);
+    gipfeliBody(c);
+  },
+
+  fond(c) {
+    c.scale(0.85, 0.85);
+    fondueBody(c);
+  },
+
+  chil(c) {
+    // Feuerball
+    for (const [r, col] of [
+      [1.15, 'rgba(255,90,31,.45)'],
+      [0.95, '#e8301c'],
+      [0.7, '#ff8c1a'],
+      [0.4, '#ffe45c'],
+    ]) {
+      c.fillStyle = col;
+      c.beginPath();
+      for (let k = 0; k < 14; k++) {
+        const q = k % 2 ? r * 0.8 : r;
+        c.lineTo(Math.cos(k * 0.4488) * q, Math.sin(k * 0.4488) * q);
+      }
+      c.fill();
+    }
+  },
+
+  eili(c) {
+    c.scale(0.95, 0.95);
+    eiliBody(c);
   },
 };
 
