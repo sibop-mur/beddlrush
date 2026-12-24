@@ -37,9 +37,10 @@ declare
      hure huren huere arsch arsche fick neger nazi nazis sex sexy anal anus kacke pisse piss shit
      cunt cock dildo porn slut rape kkk spasti mongo kanake muschi schwanz bastard sik sikim amk pic
      ibne puta puto merde cazzo rapist culo picka kurva kurve pidhi';
-  -- auch in die Länge gezogen: aus "abc def" wird a+b+c+|d+e+f+
-  parts_re constant text := regexp_replace(regexp_replace(btrim(parts, E' \n'), '([a-z])', '\1+', 'g'), '\s+', '|', 'g');
-  words_re constant text := regexp_replace(regexp_replace(btrim(words, E' \n'), '([a-z])', '\1+', 'g'), '\s+', '|', 'g');
+  -- auch in die Länge gezogen: aus "abc def" wird a+b+c+|d+e+f+. Alles ausser Buchstaben trennt nur,
+  -- denn beim Kopieren können andere Zeilenumbrüche hineingeraten
+  parts_re constant text := regexp_replace(replace(btrim(regexp_replace(parts, '[^a-z]+', ' ', 'g')), ' ', '|'), '([a-z])', '\1+', 'g');
+  words_re constant text := regexp_replace(replace(btrim(regexp_replace(words, '[^a-z]+', ' ', 'g')), ' ', '|'), '([a-z])', '\1+', 'g');
   n text;
   one text;
 begin
