@@ -8,11 +8,13 @@ import { unlockAudio, beep, arpeggio } from '../ton/ton.js';
 import { profile, saveProfile, openChars } from '../fortschritt/profil.js';
 import { roundRect } from '../zeichnen/formen.js';
 import { drawChar } from '../zeichnen/figuren.js';
-import { products, LEVELS, levelAt, pickRival } from './auswahl.js';
+import { LEVELS, levelAt, pickRival } from './auswahl.js';
+import { COUNTRIES, country } from './laender.js';
 import { packIcon } from './packungen.js';
 import { endRound, showPause } from '../ui/fenster.js';
 
-const francs = v => 'Fr. ' + v.toFixed(2);
+const price = v => country().price(v);
+const rightAnswers = n => `${n} richtige ${n === 1 ? 'Antwort' : 'Antworten'}`;
 let bannerTimer = 0;
 
 function newDuelState() {
@@ -66,10 +68,10 @@ function renderCard(id, p, show, anim) {
   el.className = 'dc' + (show ? '' : ' q') + (anim ? ' ' + anim : '');
   el.querySelector('.dn').textContent = p.n;
   el.querySelector('.dg').textContent = p.g;
-  el.querySelector('.dp').textContent = show ? francs(p.p) : '?';
+  el.querySelector('.dp').textContent = show ? price(p.p) : '?';
   el.setAttribute(
     'aria-label',
-    `${id === 'dA' ? 'Links' : 'Rechts'}: ${p.n}, ${p.g}, ${show ? francs(p.p) : 'Preis unbekannt'}`,
+    `${id === 'dA' ? 'Links' : 'Rechts'}: ${p.n}, ${p.g}, ${show ? price(p.p) : 'Preis unbekannt'}`,
   );
   packIcon(el.querySelector('canvas'), p);
 }
@@ -100,6 +102,8 @@ function startDuel() {
   duel.phase = 'play';
   duel.recBase = profile.bestDuel || 0;
   duel.unl0 = openChars();
+  const { products, note } = country();
+  $('dNote').textContent = note;
   const mid = products.filter(p => p.p >= 2 && p.p <= 12);
   duel.A = randomOf(mid.length ? mid : products);
   duel.used.add(duel.A);
@@ -134,7 +138,7 @@ function showResult() {
   const exp = B.p > A.p ? 'B' : 'A';
   const diff = Math.abs(B.p - A.p);
   const fb = $('dFb');
-  $('dB').querySelector('.dp').textContent = francs(B.p);
+  $('dB').querySelector('.dp').textContent = price(B.p);
   $('dB').classList.remove('q');
   $('d' + exp).classList.add('win');
   if (duel.ok) {
@@ -177,7 +181,7 @@ function showResult() {
     fb.textContent =
       (duel.pick ? 'Falsch! ' : 'Zeit abgelaufen! ') +
       (exp === 'A' ? 'Links' : 'Rechts') +
-      ` ist ${francs(diff)} teurer`;
+      ` ist ${price(diff)} teurer`;
     beep(220, 0.35, 'sawtooth', 0.05, 90);
     duel.sad = 1.6;
     buzz(90);
@@ -230,7 +234,7 @@ function duelOver(all) {
   endRound({
     title: all ? 'Alles ausverkauft!' : duel.hearts > 0 ? 'Feierabend!' : 'Keine Herzen mehr!',
     pts: duel.pts,
-    detail: `${duel.n} richtige ${duel.n === 1 ? 'Antwort' : 'Antworten'}`,
+    detail: rightAnswers(duel.n),
     before: duel.unl0,
     record,
     text:
@@ -240,8 +244,8 @@ function duelOver(all) {
       !duel.n && !best
         ? ''
         : record
-          ? `Neuer Rekord: ${duel.n} richtige Antworten!`
-          : `Noch ${best - duel.n} richtige ${best - duel.n === 1 ? 'Antwort' : 'Antworten'} bis zu deinem Rekord (${best})`,
+          ? `Neuer Rekord: ${rightAnswers(duel.n)}!`
+          : `Noch ${rightAnswers(best - duel.n)} bis zu deinem Rekord (${best})`,
   });
 }
 
@@ -270,7 +274,7 @@ function updateDuel(dt) {
   } else if (duel.phase === 'rev') {
     if (duel.rv < 1) {
       duel.rv = Math.min(1, duel.rv + dt / 0.75);
-      $('dB').querySelector('.dp').textContent = francs(duel.B.p * (1 - Math.pow(1 - duel.rv, 3)));
+      $('dB').querySelector('.dp').textContent = price(duel.B.p * (1 - Math.pow(1 - duel.rv, 3)));
       duel.tick -= dt;
       if (duel.tick <= 0) {
         duel.tick = 0.07;
@@ -353,11 +357,12 @@ export const duelGame = {
         'Die Zeit sinkt von 10 auf 6 Sekunden',
       ],
     ],
-    ['Preise', ['Richtpreise, keine offiziellen Preise eines Ladens']],
+    ['Preise', Object.values(COUNTRIES).flatMap(c => c.help)],
   ],
   before: 'Richtig ',
   after: '',
-  available: () => products.length > 0,
+  available: () => country().products.length > 0,
+  hasCountries: true,
   reset() {
     setDuel(newDuelState());
     duelHud();

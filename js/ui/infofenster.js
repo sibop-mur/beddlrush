@@ -16,7 +16,7 @@ export function closeInfo(id) {
   focusSoon('go', 0, { preventScroll: true });
 }
 
-// Anleitung: Abschnitte als [Titel, [Zeilen]]
+// Anleitung: Abschnitte als [Titel, [Zeilen]]; eine Zeile ist Text oder ein Link { text, href }
 export function renderHelp(name, sections) {
   $('helpT').textContent = name;
   const el = $('help');
@@ -27,7 +27,14 @@ export function renderHelp(name, sections) {
     const ul = document.createElement('ul');
     for (const line of lines) {
       const li = document.createElement('li');
-      li.textContent = line;
+      if (line.href) {
+        const a = document.createElement('a');
+        a.href = line.href;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.textContent = line.text;
+        li.append(a);
+      } else li.textContent = line;
       ul.append(li);
     }
     el.append(h, ul);

@@ -39,6 +39,23 @@ function contentColor(p, col) {
     [/Pesto/, '#4d7c2a'],
     [/Sugo|Passata/, '#c0392b'],
     [/Energy Milk/, '#7a4a26'],
+    // deutsche Liste
+    [/^afri cola|Spezi/, '#4a2210'],
+    [/Nudossi|Haselnusscreme/, '#4a2a12'],
+    [/Sprite|Gerolsteiner/, '#e4f0e6'],
+    [/fritz-limo/, '#ff8c1a'],
+    [/Triple Pink/, '#e0567f'],
+    [/Powerade/, '#2f9fe0'],
+    [/Listerine/, '#8a5fd0'],
+    [/Spülmittel/, '#a9d96a'],
+    [/yfood/, '#ead9b8'],
+    [/Miracel/, '#fbf3d8'],
+    [/Hausmachersenf/, '#c99a2a'],
+    [/Balsamico/, '#2a1512'],
+    [/Sriracha|Tabasco|Chili-Sauce/, '#c02a14'],
+    [/Sonnenblumenöl/, '#e6c63a'],
+    [/Saure Gurken/, '#8fa03a'],
+    [/Joghurt Heidelbeere/, '#8a6ab8'],
   ]) {
     if (v && re.test(n)) return v;
   }

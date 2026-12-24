@@ -16,7 +16,7 @@ Aufs iPhone als App: Link in Safari öffnen → Teilen → Zum Home-Bildschirm.
 - Bandgumper: Kassenbänder in Gegenrichtung, leere Bodenfelder, Spezial-Bänder (Stop & Go, Turbo, Wechsel), Warentrenner, Combos mit Flamme, Freezes (max. 3), Ladenwelten alle 25 Bänder
 - Wägelirase: Themenbereiche Kühlecke, Night Shopping, Gemüse-Markt, Aktionstag, Bayram-Basar, Drogerie & Apotheke und im Dezember Weihnachtsmarkt, jeder mit eigener Musik, eigenen Hindernissen und eigenen Münzen
 - Wägelirase: Ladendetektiv, Rampen, Rekord-Linie, Rappen-Regen, Zweite Chance und Power-ups (Magnet, Schutzschild, x2, Sprungfedern, Rakete, Mystery-Box)
-- Priis-Duell: 154 Produkte mit Richtpreisen, 5 Stufen, Serien und 3 Herzen (Richtpreise, keine offiziellen Preise eines Ladens)
+- Priis-Duell: 154 Schweizer oder 200 deutsche Produkte (Flagge im Startfenster), 5 Stufen, Serien und 3 Herzen (keine offiziellen Preise eines Ladens)
 - Rappen-Shop mit Anprobe: Hüte, Kleider, Brillen, Bärte, Schmuck, Häute, Wägeli-Farben und Start-Schild
 - Freischaltbare Figuren: Baumnüssli, Zitröneli, Rüebli, Chriesi, Brokkoli, Avocädeli, Kassezetteli
 - Score nach der Runde als Bild teilen, mit „Schlag mich“-Link direkt ins richtige Spiel
@@ -35,7 +35,8 @@ Aufs iPhone als App: Link in Safari öffnen → Teilen → Zum Home-Bildschirm.
 | `config.js` | Supabase-Zugang für die gemeinsame Rangliste und die Duelle gegen Freunde (optional). `ohneRangliste: true` lässt nur die Duelle zu, `probeSchilder` zeigt Beispiel-Namen im Wägelirase, `introImmer: true` zeigt das Intro bei jedem Öffnen (beides für Testseiten) |
 | `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png` | App-Name und App-Icon |
 | `sw.js` | Offline-Modus |
-| `produkte.js` | Produktliste mit Richtpreisen fürs Priis-Duell |
+| `produkte.js` | Schweizer Produktliste mit Richtpreisen fürs Priis-Duell |
+| `produkte-de.js` | Deutsche Produktliste fürs Priis-Duell: 200 Produkte mit Preisen aus [Open Prices](https://prices.openfoodfacts.org) von Open Food Facts, Lizenz [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Die Datei steht unter derselben Lizenz |
 | `supabase.sql` | Datenbank-Tabelle für die Rangliste (Bandgumper) |
 | `supabase-konten.sql` | Anonyme Spielerkonten: ein Eintrag pro Spieler, nur selbst verbesserbar (legt auch die Wägelirase-Rangliste an) |
 | `supabase-duell.sql` | Gemeinsame Rangliste fürs Priis-Duell und Freigabe aller Figuren (nach den beiden anderen ausführen) |
@@ -56,7 +57,7 @@ Ohne Build-Schritt: Der Browser lädt die Dateien direkt als JavaScript-Module, 
 | `zeichnen/` | Figuren, Outfits, Artikel, Rappen, Power-ups und Grundformen |
 | `bandgumper/` | Bandgumper: Bänder, Ladenwelten, Ablauf, Bild |
 | `waegelirase/` | Wägelirase: Regeln, Themenbereiche, Strecke, Ablauf, Bild |
-| `priisduell/` | Priis-Duell: Produktwahl, Ablauf, Packungen |
+| `priisduell/` | Priis-Duell: Länder mit Preisen (`laender.js`), Produktwahl, Ablauf, Packungen |
 | `chassechampf/` | Chassechampf: Regeln, Flugbahn, Computergegner, Durchsagen, Bild, Duell gegen Freunde (`leitung.js`, `duell.js`, `spiegel.js`) |
 | `intro/` | Kurzes Intro beim ersten Öffnen am Tag, mit einem Tipp zu überspringen |
 | `ui/` | Fenster, Menüs und Eingabe |

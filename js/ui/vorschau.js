@@ -6,7 +6,7 @@ import { drawItem } from '../zeichnen/artikel.js';
 import { drawChar } from '../zeichnen/figuren.js';
 import { newRunState } from '../waegelirase/regeln.js';
 import { renderRun } from '../waegelirase/bild.js';
-import { products } from '../priisduell/auswahl.js';
+import { country } from '../priisduell/laender.js';
 import { drawPack } from '../priisduell/packungen.js';
 import { newChampState } from '../chassechampf/spiel.js';
 import { paintStage } from '../chassechampf/buehne.js';
@@ -123,6 +123,7 @@ function previewDuel(c, w, h) {
   g.addColorStop(1, '#ffdcae');
   c.fillStyle = g;
   c.fillRect(0, 0, w, h);
+  const { products, price } = country();
   const card = (x, name, hidden) => {
     const p = products.find(q => q.n === name) || products[0];
     c.fillStyle = '#ffffff';
@@ -133,7 +134,7 @@ function previewDuel(c, w, h) {
     c.scale(h * 0.52, h * 0.52);
     drawPack(c, p.f, p.c, p);
     c.restore();
-    drawTextOn(c, hidden ? '?' : p.p.toFixed(2), x, h * 0.78, h * 0.15, hidden ? '#ff8c1a' : '#14213d');
+    drawTextOn(c, hidden ? '?' : price(p.p).replace('Fr. ', ''), x, h * 0.78, h * 0.15, hidden ? '#ff8c1a' : '#14213d');
   };
   card(w * 0.26, 'Nutella', false);
   card(w * 0.74, 'Coca-Cola', true);

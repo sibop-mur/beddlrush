@@ -11,6 +11,7 @@ import { hideName, offerEntry } from './namensfeld.js';
 import { shopLabel } from './shopfenster.js';
 import { prepareShare } from './teilen.js';
 import { showGoal } from './forderung.js';
+import { showCountries } from './laenderwahl.js';
 
 function renderRoundGoals(rec, win) {
   const g = shopGoal();
@@ -66,6 +67,7 @@ export function showOverlay(t, p, btn, pick) {
   $('go').textContent = btn;
   $('pick').hidden = $('pickN').hidden = !pick;
   hideName();
+  showCountries(btn !== 'Weiter');
   // nur am Rundenende, siehe endRound
   $('share').hidden = true;
   $('duB').hidden = btn === 'Weiter' || !games[mode].canDuel?.();

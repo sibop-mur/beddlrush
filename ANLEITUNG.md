@@ -27,7 +27,8 @@ In `config.js` gehört **nur** der öffentliche Schlüssel. Ein **Secret key** b
 | `config.js` | Zugang zur gemeinsamen Rangliste (optional) |
 | `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png` | App-Name und Icon |
 | `sw.js` | Offline-Modus |
-| `produkte.js` | Produktliste mit Richtpreisen fürs Priis-Duell |
+| `produkte.js` | Schweizer Produktliste mit Richtpreisen fürs Priis-Duell |
+| `produkte-de.js` | Deutsche Produktliste fürs Priis-Duell, Preise aus Open Prices (Lizenz ODbL 1.0) |
 | `supabase.sql` | Datenbank-Tabelle für die Rangliste (Bandgumper) |
 | `supabase-konten.sql` | Anonyme Spielerkonten: ein Eintrag pro Spieler, nur selbst verbesserbar (legt auch die Wägelirase-Rangliste an) |
 | `supabase-duell.sql` | Gemeinsame Rangliste fürs Priis-Duell und Freigabe aller Figuren (nach den beiden anderen ausführen) |
