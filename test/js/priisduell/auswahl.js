@@ -1,11 +1,7 @@
 // Priis-Duell: Produkte, Stufen und die Wahl des nächsten Paars
 import { randomOf } from '../kern/helfer.js';
 import { duel } from '../kern/zustand.js';
-
-// Zwei Produkte, nur eines mit Preis: Tipp auf das teurere. Je mehr richtige Antworten, desto näher liegen die Preise.
-export const products = (Array.isArray(window.BEDDL_PRODUKTE) ? window.BEDDL_PRODUKTE : [])
-  .filter(p => p && p.n && +p.p > 0)
-  .map(p => ({ ...p, p: +p.p, g: p.g || '' }));
+import { country } from './laender.js';
 
 // Sorte -> Abteilung
 const DEPARTMENTS = {
@@ -13,6 +9,7 @@ const DEPARTMENTS = {
   kakao: 'fr',
   muesli: 'fr',
   aufstrich: 'fr',
+  brot: 'fr',
   schoggi: 'su',
   guetzli: 'su',
   suess: 'su',
@@ -22,9 +19,11 @@ const DEPARTMENTS = {
   saft: 'ge',
   milch: 'ku',
   kaese: 'ku',
+  wurst: 'ku',
   pasta: 'vo',
   sauce: 'vo',
   backen: 'vo',
+  konserve: 'vo',
   tkpizza: 'tk',
   glace: 'tk',
   tk: 'tk',
@@ -38,6 +37,7 @@ const DEPARTMENTS = {
 
 const departmentOf = p => DEPARTMENTS[p.s] || p.s;
 
+// Zwei Produkte, nur eines mit Preis: Tipp auf das teurere. Je mehr richtige Antworten, desto näher liegen die Preise.
 // Stufen: ab n richtigen Antworten; Preisverhältnis teuer zu günstig zwischen lo und hi; welche Produkte; Sekunden pro Frage
 export const LEVELS = [
   { n: 0, lo: 2, hi: 99, cat: 'diff', t: 10, ban: '' },
@@ -58,7 +58,7 @@ export const levelAt = n => {
 // neues Produkt zum bekannten Produkt A: passend zur Stufe, zufällig teurer oder günstiger; wenn nichts passt, wird gelockert
 export function pickRival(A) {
   const s = LEVELS[levelAt(duel.n)];
-  const pool = products.filter(p => p !== A && !duel.used.has(p));
+  const pool = country().products.filter(p => p !== A && !duel.used.has(p));
   const ratio = p => Math.max(p.p, A.p) / Math.min(p.p, A.p);
   const cats = {
     diff: p => departmentOf(p) !== departmentOf(A),

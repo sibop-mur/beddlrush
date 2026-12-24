@@ -45,6 +45,7 @@ const ART_BY_SORT = {
   kakao: 'tasse',
   muesli: 'flocken',
   aufstrich: 'brot',
+  brot: 'brot',
   schoggi: 'schoggi',
   guetzli: 'guetzli',
   suess: 'bonbon',
@@ -54,6 +55,8 @@ const ART_BY_SORT = {
   saft: 'orange',
   milch: 'tropfen',
   kaese: 'kaese',
+  wurst: 'wurst',
+  konserve: 'blatt',
   pasta: 'pasta',
   sauce: 'tomate',
   backen: 'weizen',
@@ -786,6 +789,68 @@ const ARTS = {
     c.fill();
   },
 
+  wurst({ c, fill, line }) {
+    c.save();
+    c.rotate(-0.35);
+    fill('#b5483a');
+    for (const s of [-1, 1]) {
+      c.save();
+      c.translate(s * 0.62, 0);
+      c.rotate(s * 0.5);
+      roundRect(c, -0.09, -0.06, 0.18, 0.12, 0.03);
+      c.fill();
+      c.restore();
+    }
+    roundRect(c, -0.6, -0.24, 1.2, 0.48, 0.24);
+    c.fill();
+    fill('rgba(255,255,255,.35)');
+    roundRect(c, -0.42, -0.17, 0.7, 0.09, 0.045);
+    c.fill();
+    line('#8a2f26', 0.05);
+    for (const x of [-0.26, 0, 0.26]) {
+      c.beginPath();
+      c.moveTo(x - 0.05, 0.13);
+      c.lineTo(x + 0.05, -0.02);
+      c.stroke();
+    }
+    c.restore();
+  },
+
+  beere({ c, art, fill }) {
+    const [dark, light] = art === 'beere' ? ['#c21f36', '#ff8a96'] : ['#3f3f94', '#9aa0e6'];
+    fill('#4caf50');
+    ellipse(c, 0.08, -0.42, 0.24, 0.11, -0.5);
+    c.fill();
+    for (const [x, y] of [
+      [-0.3, 0.12],
+      [0.3, 0.1],
+      [0, -0.18],
+    ]) {
+      fill(dark);
+      circle(c, x, y, 0.29);
+      fill(light);
+      circle(c, x - 0.09, y - 0.1, 0.07);
+    }
+  },
+
+  mango({ c, fill }) {
+    fill('#4caf50');
+    ellipse(c, 0.2, -0.5, 0.24, 0.1, -0.4);
+    c.fill();
+    c.save();
+    c.rotate(-0.5);
+    fill('#f0632d');
+    ellipse(c, 0, 0.03, 0.58, 0.42);
+    c.fill();
+    fill('#ffc02e');
+    ellipse(c, 0.08, 0.09, 0.47, 0.33);
+    c.fill();
+    fill('rgba(255,255,255,.4)');
+    ellipse(c, -0.16, -0.14, 0.16, 0.07);
+    c.fill();
+    c.restore();
+  },
+
   erbse({ c, fill }) {
     fill('#4caf50');
     c.beginPath();
@@ -1327,7 +1392,12 @@ const ARTS = {
     }
   },
 };
-Object.assign(ARTS, { teetasse: ARTS.tasse, orange: ARTS.zitrone, tropfenG: ARTS.tropfen }); // gleiche Zeichnung
+Object.assign(ARTS, {
+  teetasse: ARTS.tasse,
+  orange: ARTS.zitrone,
+  tropfenG: ARTS.tropfen,
+  heidelbeere: ARTS.beere,
+}); // gleiche Zeichnung
 
 export function drawArt(c, art, x, y, r) {
   if (!art) return;

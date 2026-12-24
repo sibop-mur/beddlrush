@@ -65,6 +65,7 @@
 <link rel="modulepreload" href="js/priisduell/auswahl.js">
 <link rel="modulepreload" href="js/priisduell/bildchen.js">
 <link rel="modulepreload" href="js/priisduell/etiketten.js">
+<link rel="modulepreload" href="js/priisduell/laender.js">
 <link rel="modulepreload" href="js/priisduell/packungen.js">
 <link rel="modulepreload" href="js/priisduell/spiel.js">
 <link rel="modulepreload" href="js/chassechampf/bild.js">
@@ -89,6 +90,7 @@
 <link rel="modulepreload" href="js/ui/figurenwahl.js">
 <link rel="modulepreload" href="js/ui/forderung.js">
 <link rel="modulepreload" href="js/ui/infofenster.js">
+<link rel="modulepreload" href="js/ui/laenderwahl.js">
 <link rel="modulepreload" href="js/ui/namensfeld.js">
 <link rel="modulepreload" href="js/ui/neuigkeiten.js">
 <link rel="modulepreload" href="js/ui/shopfenster.js">
@@ -117,7 +119,7 @@
       <div class="dtime" aria-hidden="true"><i id="dTime"></i></div>
       <p id="dFb" aria-live="polite"></p>
       <canvas id="dChar" aria-hidden="true"></canvas>
-      <p class="dnote">Richtpreise Schweiz, Stand Dezember 2026. Keine offiziellen Preise eines Ladens.</p>
+      <p class="dnote" id="dNote"></p>
       <div id="dBan" hidden></div>
     </div>
     <div id="champ" hidden>
@@ -182,6 +184,7 @@
           <li>Die Rangliste kennt dich jetzt: Neue Rekorde werden <b>automatisch eingetragen</b></li>
           <li>In der Pause kannst du jedes <b>Spiel verlassen</b>, deine Punkte zählen trotzdem</li>
           <li><b>Schlag mich:</b> Verschick deinen Score über das Teilen-Symbol. Der Link führt direkt ins Spiel und zeigt, was zu schlagen ist</li>
+          <li><b>Priis-Duell mit Deutschland:</b> Wähl vor dem Start die Flagge und rate bei 200 Produkten mit Preisen in Euro</li>
           <li>Im Wägelirase hängt jetzt ein <b>Schild</b> dort, wo der beste Lauf der anderen geendet hat</li>
           <li>Die Tagesaufgaben sind weg</li>
         </ul>
@@ -370,6 +373,10 @@
           <p id="endNote"></p>
           <button id="endAll" type="button">Top 20 ansehen</button>
         </div>
+        <div id="land" role="group" aria-label="Land wählen" hidden>
+          <button type="button" data-land="ch"><svg viewBox="0 0 30 20" aria-hidden="true"><path fill="#da291c" d="M0 0h30v20H0z"/><path fill="#fff" d="M13 4h4v4h4v4h-4v4h-4v-4H9V8h4z"/></svg><span>Schweiz</span></button>
+          <button type="button" data-land="de"><svg viewBox="0 0 30 20" aria-hidden="true"><path fill="#1a1a1a" d="M0 0h30v7H0z"/><path fill="#d8232a" d="M0 6.700h30v7H0z"/><path fill="#ffce00" d="M0 13.300h30V20H0z"/></svg><span>Deutschland</span></button>
+        </div>
         <div id="goRow">
           <button id="go">Los geht's</button>
           <button id="share" type="button" aria-label="Score teilen" title="Score teilen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d="M12 14.500V3.200M7.800 7 12 2.800 16.200 7M8.500 10.500H6.200A1.700 1.700 0 0 0 4.500 12.200v7.100A1.700 1.700 0 0 0 6.200 21h11.600a1.700 1.700 0 0 0 1.700-1.700v-7.100a1.700 1.700 0 0 0-1.700-1.700h-2.300"/></svg></button>
@@ -391,6 +398,7 @@
 
 <script src="config.js"></script>
 <script src="produkte.js"></script>
+<script src="produkte-de.js"></script>
 <script type="module" src="js/start.js"></script>
 </body>
 </html>

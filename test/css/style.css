@@ -300,6 +300,44 @@ canvas#c {
   margin-top: 10px;
   min-height: 40px;
 }
+#land {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin: 14px 0;
+}
+#land[hidden] {
+  display: none;
+}
+#land button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 1 1 0;
+  max-width: 170px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 3px solid #e3e6ee;
+  border-radius: 15px;
+  background: #f6f7fb;
+  color: var(--navy);
+  font:
+    700 15px 'Baloo 2',
+    sans-serif;
+  cursor: pointer;
+}
+#land button[aria-pressed='true'] {
+  border-color: var(--org);
+  background: #fff2e3;
+}
+#land svg {
+  width: 27px;
+  height: 18px;
+  flex: none;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px rgba(20, 33, 61, 0.12);
+}
 #menu {
   display: grid;
   grid-auto-flow: column;
@@ -353,6 +391,11 @@ canvas#c {
   #menu {
     grid-auto-flow: row;
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #land button {
+    gap: 6px;
+    padding: 0 4px;
+    font-size: 13.5px;
   }
 }
 #goRow {
@@ -861,6 +904,9 @@ ol li canvas {
   line-height: 1.35;
 }
 #news li,
+#help a {
+  color: #b34d00;
+}
 #help li {
   margin: 3px 0;
 }
@@ -1059,6 +1105,10 @@ ol li canvas {
   .dc canvas {
     width: min(100%, 142px, 16vh);
   }
+  #dChar {
+    width: 60px;
+    height: 60px;
+  }
 }
 .dn {
   font:
@@ -1173,6 +1223,34 @@ ol li canvas {
     sans-serif;
   color: #7a8191;
   text-align: center;
+}
+/* Handy im Querformat */
+@media (max-height: 450px) {
+  #duel {
+    gap: 4px;
+    padding: 6px 12px 4px;
+  }
+  .dq {
+    font-size: 20px;
+  }
+  .dc {
+    gap: 0;
+    padding: 4px 6px 6px;
+  }
+  .dn {
+    min-height: 36px;
+  }
+  .dp {
+    margin-top: 2px;
+    font-size: 20px;
+  }
+  #dFb {
+    font-size: 16px;
+    min-height: 21px;
+  }
+  #dChar {
+    display: none;
+  }
 }
 #dBan {
   position: absolute;
