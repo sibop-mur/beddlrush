@@ -83,7 +83,6 @@ function bindShop() {
 }
 
 function bindInfo() {
-  onClick('rankB', () => openInfo('rankW'));
   onClick('endR', () => openInfo('rankW'));
   onClick('helpB', () => openInfo('helpW'));
   onClick('figB', () => openInfo('figW'));

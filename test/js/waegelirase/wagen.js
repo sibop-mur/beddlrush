@@ -184,7 +184,7 @@ function drawArms(c, { Y, p, grab }) {
 }
 
 // Griff; bei den schnellen Wägeli ist er ein Heckflügel
-function drawHandle(c, { p, lw, colors, mount, grab, wing, steel }) {
+function drawHandle(c, { p, lw, colors, mount, grab, wing, tray, steel }) {
   const w = Math.max(0.47, grab + 0.12);
   const g1 = p(-w, 1.1, -0.64);
   const g2 = p(w, 1.1, -0.64);
@@ -199,9 +199,12 @@ function drawHandle(c, { p, lw, colors, mount, grab, wing, steel }) {
     c.lineTo(b[0], b[1]);
   }
   c.stroke();
+  // breiter Sockel unter dem Flügel
+  if (tray) quad(c, [p(-w * 0.86, 1.1, -0.6), p(w * 0.86, 1.1, -0.6), p(x * 1.1, y, z), p(-x * 1.1, y, z)], tray);
   if (wing) {
     quad(c, [p(-w, 1.13, -0.54), p(w, 1.13, -0.54), g2, g1], wing[0]);
-    for (const s of [-1, 1]) {
+    // seitliche Platten, ausser bei einem Flügel mit Sockel
+    for (const s of tray ? [] : [-1, 1]) {
       quad(c, [p(s * w, 1.17, -0.52), p(s * w, 1.17, -0.68), p(s * w, 1.03, -0.68), p(s * w, 1.03, -0.52)], wing[1]);
       c.strokeStyle = wing[1];
       c.lineWidth = lw(0.035);

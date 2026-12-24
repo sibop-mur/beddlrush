@@ -771,18 +771,17 @@ canvas#c {
   }
 }
 #menu {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 14px;
+  display: flex;
+  justify-content: center;
+  margin-top: 2px;
 }
 .ib {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 46px;
-  padding: 0 6px;
+  min-height: 44px;
+  padding: 0 18px 0 12px;
   border: 2px solid #e3e6ee;
   border-radius: 14px;
   background: #f6f7fb;
@@ -906,29 +905,52 @@ canvas#c {
   font-size: 15px;
 }
 #endR {
-  margin: 0 0 6px;
-  padding: 6px 8px 2px;
+  margin: 0 0 10px;
+  padding: 4px 8px 6px;
   border: 2px solid #ffe0bd;
   border-radius: 16px;
   background: #fffaf3;
   cursor: pointer;
 }
-#endHint {
-  margin: 0 0 4px;
+#endR div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 4px;
+}
+#endR div b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-size: 16px;
+}
+#endR svg {
+  width: 22px;
+  height: 22px;
+}
+#endHint {
+  margin: 4px 0 0;
+  font-size: 15px;
   font-weight: 800;
+  line-height: 1.25;
   color: #b85600;
 }
 #endTop li {
   padding: 1px 6px;
 }
+/* so hoch wie drei Zeilen, damit beim Laden nichts springt */
+#endTop.load {
+  min-height: 73px;
+}
 #endNote {
   margin: 4px 0 0;
   font-size: 13px;
+  line-height: 1.25;
   color: #5b6475;
 }
 #endAll {
-  min-height: 30px;
+  min-height: 34px;
+  padding: 0;
   border: 0;
   background: none;
   color: var(--navy);
@@ -1132,7 +1154,6 @@ ol li canvas {
 #shareW[hidden],
 .info[hidden],
 #pickN[hidden],
-#endR[hidden],
 #endNote:empty,
 #endHint:empty,
 #chance[hidden] {

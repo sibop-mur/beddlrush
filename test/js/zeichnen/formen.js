@@ -32,10 +32,13 @@ export function roundPoly(c, pts, r) {
   c.moveTo((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
   pts.forEach((p, i) => {
     const q = pts[(i + 1) % n];
-    // höchstens bis zur Mitte der kürzeren Kante
     const o = pts[(i + n - 1) % n];
-    const edge = Math.min(Math.hypot(p[0] - q[0], p[1] - q[1]), Math.hypot(p[0] - o[0], p[1] - o[1]));
-    c.arcTo(p[0], p[1], q[0], q[1], Math.min(r, edge / 2));
+    const [ux, uy, vx, vy] = [q[0] - p[0], q[1] - p[1], o[0] - p[0], o[1] - p[1]];
+    // Die Rundung darf höchstens bis zur Mitte der kürzeren Kante reichen. Je spitzer die Ecke, desto weiter
+    // reicht sie, darum muss der Radius dort kleiner sein. Sonst schiessen Zacken aus der Form heraus.
+    const half = Math.min(Math.hypot(ux, uy), Math.hypot(vx, vy)) / 2;
+    const angle = Math.abs(Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy));
+    c.arcTo(p[0], p[1], q[0], q[1], Math.min(r, half * Math.tan(angle / 2)));
   });
   c.closePath();
 }

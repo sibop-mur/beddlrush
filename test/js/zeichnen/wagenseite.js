@@ -114,8 +114,22 @@ const BODIES = {
   },
 };
 
-function car({ form, col, grip, r = 0.24, wing, under, decor, burn, over }) {
-  const { pts, r: corner } = BODIES[form];
+function car({
+  form,
+  col,
+  grip,
+  r = 0.24,
+  wheels = [-0.88, 0.95],
+  wing,
+  under,
+  decor,
+  burn,
+  over,
+  roof,
+  shape,
+  rims = wheel,
+}) {
+  const { pts, r: corner } = BODIES[form] || {};
   const [light, dark] = col;
   return {
     far(c, t) {
@@ -124,23 +138,25 @@ function car({ form, col, grip, r = 0.24, wing, under, decor, burn, over }) {
         c.scale(1, 0.3);
         glow(c, 0, 0, 1.9, under, 0.8);
         c.restore();
-      } else shadow(c);
-      // Scheibe
-      c.fillStyle = 'rgba(190,228,245,.75)';
-      poly(c, [
-        [0.72, -0.9],
-        [0.34, -1.4],
-        [0.24, -1.4],
-        [0.42, -0.9],
-      ]);
-      c.fill();
-      c.strokeStyle = '#2a2e38';
-      c.lineWidth = 0.05;
-      c.stroke();
-      if (!wing) handle(c, -1.2, -0.85, grip);
+      } else shadow(c, shape ? 1.6 : 1.35);
+      if (!roof) {
+        // Scheibe
+        c.fillStyle = 'rgba(190,228,245,.75)';
+        poly(c, [
+          [0.72, -0.9],
+          [0.34, -1.4],
+          [0.24, -1.4],
+          [0.42, -0.9],
+        ]);
+        c.fill();
+        c.strokeStyle = '#2a2e38';
+        c.lineWidth = 0.05;
+        c.stroke();
+      }
+      if (!wing && !roof) handle(c, -1.2, -0.85, grip);
       over?.(c, t);
       c.fillStyle = shade(dark, 0.55);
-      roundRect(c, -1.1, -1, 1.8, 0.4, 0.05);
+      roundRect(c, -1.1, roof ? -0.84 : -1, 1.8, 0.4, 0.05);
       c.fill();
     },
     near(c, turn, stick, t) {
@@ -160,7 +176,9 @@ function car({ form, col, grip, r = 0.24, wing, under, decor, burn, over }) {
         roundRect(c, -1.62, -1.36, 0.36, 0.22, 0.05);
         c.fill();
       }
-      roundPoly(c, pts, corner);
+      roof?.(c);
+      if (shape) shape(c);
+      else roundPoly(c, pts, corner);
       c.fillStyle = linearGradient(c, 0, -0.98, 0, -0.2, [
         [0, light],
         [0.45, dark],
@@ -171,31 +189,155 @@ function car({ form, col, grip, r = 0.24, wing, under, decor, burn, over }) {
       c.clip();
       decor(c, t);
       c.restore();
-      // Türe und Glanz
-      c.strokeStyle = 'rgba(20,28,44,.35)';
-      c.lineWidth = 0.025;
-      roundRect(c, -0.48, -0.88, 0.94, 0.62, 0.07);
-      c.stroke();
-      c.strokeStyle = 'rgba(255,255,255,.65)';
-      c.lineWidth = 0.035;
-      c.lineCap = 'round';
-      c.beginPath();
-      c.moveTo(-1, -0.9);
-      c.lineTo(0.4, -0.9);
-      c.stroke();
+      if (!shape) {
+        // Türe und Glanz
+        c.strokeStyle = 'rgba(20,28,44,.35)';
+        c.lineWidth = 0.025;
+        roundRect(c, -0.48, -0.88, 0.94, 0.62, 0.07);
+        c.stroke();
+        c.strokeStyle = 'rgba(255,255,255,.65)';
+        c.lineWidth = 0.035;
+        c.lineCap = 'round';
+        c.beginPath();
+        c.moveTo(-1, -0.9);
+        c.lineTo(0.4, -0.9);
+        c.stroke();
+      }
       if (stick) drawChleber(c, stick, -0.01, -0.56, 0.24);
       // Radkästen und Räder
-      for (const x of [-0.88, 0.95]) {
+      for (const x of wheels) {
         c.fillStyle = 'rgba(15,18,26,.9)';
         c.beginPath();
         c.arc(x, -r, r * 1.22, Math.PI, 0);
         c.lineTo(x + r * 1.22, -0.18);
         c.lineTo(x - r * 1.22, -0.18);
         c.fill();
-        wheel(c, x, r, turn);
+        rims(c, x, r, turn);
       }
     },
   };
+}
+
+// silberne Felge mit fünf breiten Speichen, dahinter die rote Bremse
+function sportWheel(c, x, r, turn) {
+  c.fillStyle = '#1d2026';
+  circle(c, x, -r, r);
+  c.fillStyle = '#33373f';
+  circle(c, x, -r, r * 0.74);
+  c.strokeStyle = '#e0202e';
+  c.lineWidth = r * 0.16;
+  c.beginPath();
+  c.arc(x, -r, r * 0.46, -0.7, 0.7);
+  c.stroke();
+  c.save();
+  c.translate(x, -r);
+  c.rotate(turn);
+  c.fillStyle = '#e6eaf0';
+  for (let k = 0; k < 5; k++) {
+    c.rotate((Math.PI * 2) / 5);
+    c.beginPath();
+    c.moveTo(-r * 0.1, 0);
+    c.quadraticCurveTo(-r * 0.16, -r * 0.4, -r * 0.3, -r * 0.72);
+    c.lineTo(r * 0.16, -r * 0.74);
+    c.quadraticCurveTo(r * 0.06, -r * 0.4, r * 0.14, 0);
+    c.fill();
+  }
+  c.restore();
+  c.strokeStyle = '#f7f9fb';
+  c.lineWidth = r * 0.09;
+  c.beginPath();
+  c.arc(x, -r, r * 0.74, 0, Math.PI * 2);
+  c.stroke();
+  c.fillStyle = '#aab2be';
+  circle(c, x, -r, r * 0.17);
+}
+
+// Umriss des Elfers: flache Haube, runde Kotflügel, das Heck fällt sanft ab
+function elferShape(c) {
+  c.beginPath();
+  c.moveTo(-1.42, -0.2);
+  c.quadraticCurveTo(-1.64, -0.3, -1.6, -0.52);
+  c.quadraticCurveTo(-1.56, -0.72, -1.36, -0.78);
+  c.quadraticCurveTo(-1.04, -0.88, -0.66, -0.8);
+  c.lineTo(0.7, -0.8);
+  c.quadraticCurveTo(1.04, -0.86, 1.3, -0.72);
+  c.quadraticCurveTo(1.62, -0.56, 1.66, -0.36);
+  c.quadraticCurveTo(1.66, -0.2, 1.54, -0.2);
+  c.closePath();
+}
+
+// flaches Dach mit Fenstern und Heckflügel: Die Figur schaut oben heraus
+function elferRoof(c) {
+  const cabin = () => {
+    c.moveTo(1, -0.74);
+    c.quadraticCurveTo(0.62, -1.14, 0.38, -1.24);
+    c.quadraticCurveTo(0.1, -1.35, -0.26, -1.29);
+    c.quadraticCurveTo(-0.8, -1.18, -1.44, -0.72);
+    c.closePath();
+  };
+  const windows = () => {
+    c.moveTo(0.76, -0.81);
+    c.quadraticCurveTo(0.5, -1.08, 0.32, -1.16);
+    c.quadraticCurveTo(0.12, -1.23, -0.1, -1.23);
+    c.lineTo(-0.16, -0.81);
+    c.closePath();
+    c.moveTo(-0.24, -0.81);
+    c.lineTo(-0.18, -1.23);
+    c.quadraticCurveTo(-0.5, -1.18, -0.84, -0.92);
+    c.quadraticCurveTo(-0.92, -0.81, -0.8, -0.81);
+    c.closePath();
+  };
+  // Fenster zuerst, dahinter sieht man die Figur
+  c.fillStyle = 'rgba(170,205,222,.38)';
+  c.beginPath();
+  windows();
+  c.fill();
+  c.fillStyle = 'rgba(255,255,255,.35)';
+  poly(c, [
+    [0.32, -1.16],
+    [0.2, -1.2],
+    [0.06, -0.81],
+    [0.24, -0.81],
+  ]);
+  c.fill();
+  // Flügel: Sockel und geschwungenes Blatt
+  c.fillStyle = '#4d0e1a';
+  poly(c, [
+    [-0.98, -0.98],
+    [-1.56, -1.04],
+    [-1.46, -0.72],
+    [-1.02, -0.8],
+  ]);
+  c.fill();
+  c.fillStyle = '#a62c40';
+  c.beginPath();
+  c.moveTo(-0.86, -1.03);
+  c.quadraticCurveTo(-1.36, -1.03, -1.68, -1.18);
+  c.lineTo(-1.72, -1.05);
+  c.quadraticCurveTo(-1.4, -0.93, -0.98, -0.93);
+  c.closePath();
+  c.fill();
+  c.strokeStyle = '#1b1d23';
+  c.lineWidth = 0.05;
+  c.lineCap = 'round';
+  c.beginPath();
+  c.moveTo(-1.69, -1.19);
+  c.lineTo(-1.73, -1.04);
+  c.stroke();
+  c.fillStyle = linearGradient(c, 0, -1.32, 0, -0.74, [
+    [0, '#c04458'],
+    [0.4, '#8d2235'],
+    [1, '#8d2235'],
+  ]);
+  c.beginPath();
+  cabin();
+  windows();
+  c.fill('evenodd');
+  c.strokeStyle = 'rgba(20,10,14,.7)';
+  c.lineWidth = 0.025;
+  c.beginPath();
+  windows();
+  c.stroke();
 }
 
 const rearLight = (c, x, y, w, h, col = '#ff2d3d') => {
@@ -271,16 +413,44 @@ const LAMPS = ['#ff5ad1', '#ffe14d', '#5affc3', '#5ab8ff'];
 
 const SIDES = {
   porschti: car({
-    form: 'rund',
-    col: ['#ffffff', '#c3ccd8'],
-    grip: '#23262d',
+    col: ['#a62c40', '#6a1626'],
+    r: 0.28,
+    wheels: [-0.98, 1.02],
+    shape: elferShape,
+    roof: elferRoof,
+    rims: sportWheel,
     decor(c) {
-      c.fillStyle = '#c81d2b';
-      c.fillRect(-1.5, -0.42, 3.1, 0.06);
-      c.fillRect(-1.5, -0.33, 3.1, 0.03);
-      rearLight(c, -1.5, -0.72, 0.2, 0.08);
-      headLight(c, 1.3, -0.64, 0.1, 0.09);
-      drawSignText(c, 'PORSCHTI', 0, -0.52, 0.12, 0.84, '#23262d');
+      // Glanz auf Kotflügeln und Türe, dunkler Schweller
+      c.fillStyle = 'rgba(255,175,185,.3)';
+      ellipse(c, 1.02, -0.75, 0.32, 0.045);
+      c.fill();
+      ellipse(c, -1.02, -0.74, 0.36, 0.045);
+      c.fill();
+      c.fillRect(-0.62, -0.75, 1.2, 0.022);
+      c.fillStyle = 'rgba(20,6,10,.55)';
+      c.fillRect(-1.7, -0.27, 3.4, 0.1);
+      c.strokeStyle = 'rgba(20,6,10,.45)';
+      c.lineWidth = 0.022;
+      c.beginPath();
+      c.moveTo(0.62, -0.8);
+      c.quadraticCurveTo(0.66, -0.5, 0.56, -0.3);
+      c.lineTo(-0.42, -0.3);
+      c.quadraticCurveTo(-0.28, -0.5, -0.2, -0.8);
+      c.stroke();
+      c.fillStyle = '#1b1d23';
+      roundRect(c, -0.12, -0.66, 0.16, 0.035, 0.015);
+      c.fill();
+      rearLight(c, -1.68, -0.62, 0.32, 0.11, '#e0142c');
+      rearLight(c, -1.42, -0.62, 0.07, 0.05, '#ffb35c');
+      c.save();
+      c.translate(1.4, -0.6);
+      c.rotate(0.6);
+      headLight(c, 0, 0, 0.13, 0.075);
+      c.restore();
+      c.fillStyle = '#ffb35c';
+      roundRect(c, 1.52, -0.39, 0.16, 0.05, 0.025);
+      c.fill();
+      drawSignText(c, 'PORSCHTI', 0.1, -0.4, 0.11, 0.7, '#f3d9dd');
     },
   }),
   rapperari: car({

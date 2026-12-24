@@ -6,9 +6,9 @@ import { lastEntry, localTops } from './geraet.js';
 import { currentBoard } from './gemeinsam.js';
 import { drawCharIcon } from '../zeichnen/figuren.js';
 
-// Anzahl Zeilen: im Fenster und im Ausschnitt am Rundenende
+// Anzahl Zeilen: im Fenster und im Ausschnitt
 const FULL_ROWS = 20;
-const END_ROWS = 5;
+const BEST_ROWS = 3;
 
 function rankRow(i, e, me) {
   const li = document.createElement('li');
@@ -34,43 +34,46 @@ function addNote(ol, t) {
   ol.append(li);
 }
 
-// Ausschnitt am Rundenende: die besten 5 und der eigene Platz, dazu wen man als Nächstes schlagen kann
+// Ausschnitt in jedem Fenster eines Spiels: die besten 3, am Rundenende auch wen man als Nächstes schlagen kann
 let roundPts = -1; // Punkte der letzten Runde, -1 = kein Rundenende
 
-export function showEndRank(pts) {
+export function showBest(pts) {
   roundPts = pts;
-  renderEndRank();
+  renderBest();
 }
 
-function renderEndRank() {
-  $('endR').hidden = roundPts < 0;
-  if (roundPts < 0) return;
+function renderBest() {
   const ol = $('endTop');
   const hint = $('endHint');
   const g = currentBoard();
+  const ended = roundPts >= 0;
   ol.textContent = hint.textContent = '';
-  $('endNote').textContent = g.on ? g.saved : '';
-  $('endAll').textContent = g.on ? `Top ${FULL_ROWS} ansehen` : 'Ganze Rangliste ansehen';
+  ol.className = '';
+  $('endNote').textContent = ended && g.on ? g.saved : '';
+  $('endAll').textContent = g.on ? `Top ${FULL_ROWS} ansehen` : 'Alle ansehen';
   if (g.on && !g.rows) {
-    addNote(ol, g.state === 'loading' ? 'Rangliste lädt …' : 'Die gemeinsame Rangliste ist gerade nicht erreichbar.');
+    const loading = g.state === 'loading';
+    ol.className = loading ? 'load' : '';
+    addNote(ol, loading ? 'Rangliste lädt …' : 'Die gemeinsame Rangliste ist gerade nicht erreichbar.');
     return;
   }
-  const others = g.on ? g.rows.filter(e => e.id !== g.me) : localTops[mode].list.filter((e, i) => i !== lastEntry);
-  const best = g.on ? Math.max(g.mine, roundPts) : roundPts;
+  const local = localTops[mode].list;
+  const others = g.on ? g.rows.filter(e => e.id !== g.me) : local.filter((e, i) => !ended || i !== lastEntry);
+  const best = Math.max(g.on ? g.mine : 0, roundPts);
   const place = others.filter(e => e.s >= best).length;
   const me = { n: 'Du', s: best, c: band.char };
   const list = best > 0 ? [...others.slice(0, place), me, ...others.slice(place)] : others;
-  if (!list.length) addNote(ol, 'Noch niemand eingetragen. Sei die erste Person!');
-  list.slice(0, END_ROWS).forEach((e, i) => ol.append(rankRow(i, e, e === me)));
+  if (!list.length) addNote(ol, 'Noch leer. Hol dir Platz 1!');
+  list.slice(0, BEST_ROWS).forEach((e, i) => ol.append(rankRow(i, e, e === me)));
   if (best <= 0) return;
-  if (place >= END_ROWS) ol.append(rankRow(place, me, true));
   const next = others[place - 1];
-  hint.textContent = next ? `Schlag ${next.n} (${next.s}) für Platz ${place}!` : 'Platz 1! Kannst du ihn verteidigen?';
+  if (next) hint.textContent = `Schlag ${next.n} (${next.s}) für Platz ${place}!`;
+  else if (ended) hint.textContent = 'Platz 1! Kannst du ihn verteidigen?';
 }
 
 export function renderTop() {
   renderFullRank();
-  renderEndRank();
+  renderBest();
 }
 
 function renderFullRank() {

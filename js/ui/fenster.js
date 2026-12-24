@@ -6,7 +6,7 @@ import { waitingChars } from '../fortschritt/profil.js';
 import { earnStamps } from '../fortschritt/maerkli.js';
 import { shopGoal } from '../fortschritt/shop.js';
 import { qualifies, currentBoard } from '../rangliste/gemeinsam.js';
-import { renderTop, showEndRank } from '../rangliste/anzeige.js';
+import { renderTop, showBest } from '../rangliste/anzeige.js';
 import { buildPick } from './figurenwahl.js';
 import { hideName, offerEntry } from './namensfeld.js';
 import { shopLabel } from './shopfenster.js';
@@ -54,7 +54,7 @@ export function endRound({ title, text = '', pts, detail, coins, goal, record })
   if (qual) offerEntry();
   // am Rundenende steht die Rangliste vor der Figur
   $('menu').before($('figB'));
-  showEndRank(pts);
+  showBest(pts);
   renderRoundGoals(goal, record);
   refreshCrates();
   showRoundStamps(stamps);
@@ -81,7 +81,7 @@ export function showOverlay(t, p, btn, pick) {
   $('share').hidden = $('endPts').hidden = true;
   $('duB').hidden = btn === 'Weiter' || !games[mode].canDuel?.();
   $('quit').hidden = $('duStop').hidden = true;
-  showEndRank(-1);
+  showBest(-1);
   showRoundStamps(null);
   $('goRow').before($('figB'));
   $('ov').hidden = false;

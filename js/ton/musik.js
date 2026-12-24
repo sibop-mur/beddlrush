@@ -167,8 +167,9 @@ export function musicTick(name) {
       place = now;
     }
     const lv = now === 'menu' ? 0 : games[mode].musicLevel();
-    if (nextNoteAt < audio.currentTime) nextNoteAt = audio.currentTime + 0.05;
-    while (nextNoteAt < audio.currentTime + 0.15) {
+    // etwas Vorrat, damit auf dem Handy kein Ton zu spät kommt und abgehackt beginnt
+    if (nextNoteAt < audio.currentTime + 0.02) nextNoteAt = audio.currentTime + 0.05;
+    while (nextNoteAt < audio.currentTime + 0.25) {
       if (musicStep % 16 === 0) currentTrack = TRACKS[name] || TRACKS.gang;
       const m = currentTrack;
       const step = 60 / (112 + lv * 6) / 2 / m.tempo;

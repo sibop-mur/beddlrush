@@ -19,6 +19,14 @@ export function unlockAudio() {
   } catch (e) {}
 }
 
+// Lautstärkeregler, der stumm beginnt. Ohne das spielt Safari den ersten Moment eines geplanten Tons
+// manchmal in voller Lautstärke, das knackt.
+function quietGain() {
+  const g = audio.createGain();
+  g.gain.value = 0;
+  return g;
+}
+
 // voice = Tonhöhe der Figur
 export function jumpSound(voice = 1) {
   beep(260 * voice, 0.18, 'sine', 0.18, 820 * voice);
@@ -46,7 +54,7 @@ export function uiii(pitch = 1) {
     const t = audio.currentTime + 0.01;
     const end = t + UIII_TIME;
     const k = pitch * (0.96 + Math.random() * 0.08); // jeder Sprung klingt ein wenig anders
-    const out = audio.createGain();
+    const out = quietGain();
     out.gain.setValueAtTime(0.0001, t);
     out.gain.linearRampToValueAtTime(0.3, t + 0.054);
     out.gain.linearRampToValueAtTime(0.255, t + UIII_TIME * 0.72);
@@ -120,7 +128,7 @@ export const arpeggio = (fs, gap = 70, v = 0.05) =>
 
 export function tone(f, t, d, type, v) {
   const o = audio.createOscillator();
-  const g = audio.createGain();
+  const g = quietGain();
   o.type = type;
   o.frequency.value = f;
   g.gain.setValueAtTime(0, t);
@@ -141,7 +149,7 @@ export function noiseHit(t, freq, d, v, type = 'highpass') {
   }
   const n = audio.createBufferSource();
   const f = audio.createBiquadFilter();
-  const g = audio.createGain();
+  const g = quietGain();
   n.buffer = hitNoise;
   f.type = type;
   f.frequency.value = freq;
@@ -162,7 +170,7 @@ export function whistle() {
       [0.18, 0.32],
     ]) {
       const o = audio.createOscillator();
-      const g = audio.createGain();
+      const g = quietGain();
       const lf = audio.createOscillator();
       const lg2 = audio.createGain();
       o.type = 'sine';

@@ -148,6 +148,12 @@ const TAILS = {
     [0.54, 0.84],
     [0.5, 0.9],
   ],
+  elfer: [
+    [0.5, 0.19],
+    [0.63, 0.36],
+    [0.62, 0.62],
+    [0.46, 0.85],
+  ],
   keil: [
     [0.44, 0.2],
     [0.6, 0.42],
@@ -155,16 +161,29 @@ const TAILS = {
     [0.46, 0.82],
   ],
 };
-const CORNER = { rund: 0.12, kante: 0.05, keil: 0.025 };
+const CORNER = { rund: 0.12, elfer: 0.14, kante: 0.05, keil: 0.025 };
 
 // Motorhaube: von der Scheibe bis zur Nase; die Kante ist kantiger und kürzer
 const HOODS = {
   rund: [0.5, 0.8, 0.42, 0.66, 1.12],
+  elfer: [0.53, 0.8, 0.45, 0.64, 1.14],
   kante: [0.5, 0.88, 0.48, 0.82, 1],
   keil: [0.52, 0.78, 0.38, 0.54, 1.2],
 };
 
-function car({ form, col, tail, hood, over, glass = 'rgba(190,228,245,.5)', under, wheel = 0.17, ...rest }) {
+function car({
+  form,
+  col,
+  tail,
+  hood,
+  over,
+  roof,
+  glass = 'rgba(190,228,245,.5)',
+  under,
+  wheel = 0.17,
+  screen = 0.27,
+  ...rest
+}) {
   const [w, h, wn, hn, zn] = HOODS[form];
   const [light, dark] = col;
   return {
@@ -219,8 +238,8 @@ function car({ form, col, tail, hood, over, glass = 'rgba(190,228,245,.5)', unde
         cart,
         [
           [-w * 0.9, h, 0.16],
-          [-w * 0.72, h + 0.27, 0.04],
-          [w * 0.72, h + 0.27, 0.04],
+          [-w * 0.72, h + screen, 0.04],
+          [w * 0.72, h + screen, 0.04],
           [w * 0.9, h, 0.16],
         ],
         glass,
@@ -242,6 +261,7 @@ function car({ form, col, tail, hood, over, glass = 'rgba(190,228,245,.5)', unde
       over?.(c, cart);
     },
     near(c, cart) {
+      roof?.(c, cart);
       // Heckdeckel, dann das Heck mit Reifen, Lichtern und Schild
       patch(
         c,
@@ -298,32 +318,140 @@ function checks(c, x, y, w, h, n, dark, light) {
 
 const blink = (t, s) => Math.sin(t * 11) * s > 0;
 
+// Fläche mit Ausschnitt, zum Beispiel ein Dach mit Fenster
+function framed(c, cart, outer, inner, fill) {
+  c.beginPath();
+  for (const pts of [outer, inner]) {
+    pts.forEach((q, i) => {
+      const [x, y] = cart.p(...q);
+      if (i) c.lineTo(x, y);
+      else c.moveTo(x, y);
+    });
+    c.closePath();
+  }
+  c.fillStyle = fill;
+  c.fill('evenodd');
+}
+
+// weinroter Turbo mit rundem Dach: Die Figur schaut oben aus dem Schiebedach
 const porschti = car({
-  form: 'rund',
-  col: ['#f4f7fa', '#b9c2ce'],
-  hood: (c, cart) => stripes(c, cart, 'rund', [-0.1, 0.1], 0.055, '#c81d2b'),
+  form: 'elfer',
+  col: ['#a62c40', '#6a1626'],
+  wing: ['#8d2235', '#1b1d23'],
+  tray: '#4d0e1a',
+  screen: 0.18,
+  mount: [0.36, 0.82, -0.4],
+  hood(c, cart) {
+    // gewölbte Kotflügel
+    both(s =>
+      patch(
+        c,
+        cart,
+        [
+          [s * 0.32, 0.815, 0.18],
+          [s * 0.31, 0.68, 1.02],
+          [s * 0.4, 0.68, 1.02],
+          [s * 0.47, 0.815, 0.18],
+        ],
+        'rgba(255,170,180,.22)',
+      ),
+    );
+  },
+  over(c, cart) {
+    // vorderer Rand des Schiebedachs
+    patch(
+      c,
+      cart,
+      [
+        [-0.39, 0.98, 0.05],
+        [0.39, 0.98, 0.05],
+        [0.38, 1.01, -0.03],
+        [-0.38, 1.01, -0.03],
+      ],
+      '#8d2235',
+    );
+  },
+  roof(c, cart) {
+    const inner = [
+      [-0.32, 0.98, -0.2],
+      [0.32, 0.98, -0.2],
+      [0.42, 0.83, -0.44],
+      [-0.42, 0.83, -0.44],
+    ];
+    const top = cart.p(0, 1.01, -0.14)[1];
+    const low = cart.p(0, 0.82, -0.46)[1];
+    // Heckscheibe, dahinter sieht man die Figur
+    patch(c, cart, inner, 'rgba(46,58,76,.42)');
+    patch(
+      c,
+      cart,
+      [
+        [-0.24, 0.98, -0.2],
+        [-0.12, 0.98, -0.2],
+        [-0.25, 0.83, -0.44],
+        [-0.39, 0.83, -0.44],
+      ],
+      'rgba(255,255,255,.2)',
+    );
+    framed(
+      c,
+      cart,
+      [
+        [-0.4, 0.98, -0.02],
+        [-0.36, 1.01, -0.14],
+        [0.36, 1.01, -0.14],
+        [0.4, 0.98, -0.02],
+        [0.52, 0.8, -0.47],
+        [-0.52, 0.8, -0.47],
+      ],
+      inner,
+      linearGradient(c, 0, top, 0, low, [
+        [0, '#c04458'],
+        [0.5, '#8d2235'],
+        [1, '#6a1626'],
+      ]),
+    );
+  },
   tail(c) {
-    // schwarzer Balken mit durchgehendem Leuchtband
-    c.fillStyle = '#23262d';
-    roundRect(c, -0.52, -0.77, 1.04, 0.1, 0.05);
-    c.fill();
+    // durchgehendes rotes Leuchtband mit dem Schriftzug
     c.save();
-    c.translate(0, -0.72);
-    c.scale(1, 0.22);
-    glow(c, 0, 0, 0.6, '#ff2d3d', 0.7);
+    c.translate(0, -0.66);
+    c.scale(1, 0.24);
+    glow(c, 0, 0, 0.62, '#ff2d3d', 0.55);
     c.restore();
-    c.fillStyle = '#ff2d3d';
-    roundRect(c, -0.49, -0.742, 0.98, 0.045, 0.02);
+    c.fillStyle = '#3a0610';
+    roundRect(c, -0.57, -0.725, 1.14, 0.135, 0.06);
     c.fill();
-    c.fillStyle = 'rgba(255,255,255,.6)';
-    roundRect(c, -0.46, -0.736, 0.92, 0.012, 0.006);
+    c.fillStyle = '#c3102a';
+    roundRect(c, -0.55, -0.71, 1.1, 0.105, 0.05);
     c.fill();
-    drawSignText(c, 'PORSCHTI', 0, -0.63, 0.055, 0.5, '#2b2f38');
-    plate(c, -0.51, 'BR 911');
-    c.fillStyle = '#23262d';
-    roundRect(c, -0.4, -0.32, 0.8, 0.13, 0.05);
+    both(s => {
+      c.fillStyle = '#ff3b4b';
+      roundRect(c, s * 0.43 - 0.11, -0.705, 0.22, 0.095, 0.045);
+      c.fill();
+      c.fillStyle = '#ffb35c';
+      roundRect(c, s * 0.49 - 0.045, -0.7, 0.09, 0.04, 0.02);
+      c.fill();
+    });
+    drawSignText(c, 'PORSCHTI', 0, -0.656, 0.068, 0.56, '#ffe3e6');
+    c.strokeStyle = 'rgba(255,190,200,.45)';
+    c.lineWidth = 0.014;
+    c.beginPath();
+    c.moveTo(-0.5, -0.755);
+    c.lineTo(0.5, -0.755);
+    c.stroke();
+    plate(c, -0.49, 'BR 911');
+    c.fillStyle = '#1b1d23';
+    roundRect(c, -0.5, -0.33, 1, 0.12, 0.05);
     c.fill();
-    both(s => pipe(c, s * 0.13, -0.25, 0.05));
+    both(s => {
+      c.fillStyle = '#c9d0da';
+      ellipse(c, s * 0.31, -0.255, 0.085, 0.05);
+      c.fill();
+      c.fillStyle = '#17191e';
+      ellipse(c, s * 0.31, -0.255, 0.062, 0.033);
+      c.fill();
+    });
   },
 });
 
