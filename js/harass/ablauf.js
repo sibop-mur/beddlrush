@@ -5,11 +5,13 @@ import { dpr } from '../kern/leinwand.js';
 import { unlockAudio } from '../ton/ton.js';
 import { profile, saveProfile } from '../fortschritt/profil.js';
 import { TALENTS } from '../fortschritt/talente.js';
+import { CARD_SIZE } from '../fortschritt/maerkli.js';
+import { MAX_SHIELDS } from '../fortschritt/shop.js';
 import { TRAITS } from '../chassechampf/regeln.js';
 import { setChar, buildPick } from '../ui/figurenwahl.js';
-import { ARRIVE, BUILD_UP, HOLD, drawScene, slotY, viewFor } from './bild.js';
+import { ARRIVE, BUILD_UP, HOLD, INNER_HOP, INNER_TIME, drawScene, slotY, viewFor } from './bild.js';
 import { ENTRANCES } from './auftritt.js';
-import { LEVELS, TOP, crateCount, giftName, takeCrate } from './inhalt.js';
+import { INNER_LEVEL, LEVELS, TOP, crateCount, giftName, takeCrate } from './inhalt.js';
 import { fanfare, knock, levelUp, play } from './klang.js';
 
 const TAPS = 3;
@@ -28,13 +30,14 @@ function climbs(level) {
   return steps.sort(() => Math.random() - 0.5);
 }
 
-function newState(gift) {
+// from = Stufe, mit der das Licht beginnt; inner = die Kiste kam aus einer anderen und steht schon da
+function newState(gift, from = gift.golden ? TOP : 0, inner = false) {
   return {
     gift,
-    golden: gift.golden,
-    level: gift.golden ? TOP : 0,
-    climbs: climbs(gift.golden ? 0 : gift.level),
-    phase: REDUCED_MOTION ? 'warten' : 'herein',
+    look: gift.golden ? 'gold' : inner ? 'violett' : '',
+    level: from,
+    climbs: climbs(gift.level - from),
+    phase: REDUCED_MOTION || inner ? 'warten' : 'herein',
     calm: REDUCED_MOTION, // ohne Wackeln, Strahlen drehen sich nicht
     t: 0, // Zeit in dieser Phase
     clock: 0,
@@ -70,6 +73,12 @@ const outward = (speed, up) => ({
   vr: (Math.random() - 0.5) * 16,
 });
 
+const CHIPS = {
+  '': ['#e9b877', '#cf9450', '#7c4d20'],
+  gold: ['#ffe58a', '#f2c230', '#c98a00'],
+  violett: ['#d9a8ff', '#a865ea', '#6d35b0'],
+};
+
 function hit() {
   st.hits++;
   st.since = 0;
@@ -87,7 +96,7 @@ function hit() {
     x: (Math.random() - 0.5) * 3,
     y: -Math.random() * 2.3,
     size: 0.12 + Math.random() * 0.2,
-    col: randomOf(st.golden ? ['#ffe58a', '#f2c230', '#c98a00'] : ['#e9b877', '#cf9450', '#7c4d20']),
+    col: randomOf(CHIPS[st.look]),
     ...outward(5, 7),
   }));
   if (st.hits >= TAPS || st.calm) {
@@ -98,25 +107,28 @@ function hit() {
 }
 
 function burst() {
-  const { golden, gift } = st;
+  const { look, gift } = st;
   st.flash = 1;
   shakeBy(0.8);
   buzz(80);
   play('auf');
   const col = LEVELS[gift.level].col;
   st.rings.push({ age: 0, col }, { age: -0.12, col: '#ffffff' });
-  spray('deckel', 1, () => ({ x: 0, y: -2.4, vx: 2.4, vy: -15, vr: 7, r: 0, golden, life: 2.4 }));
+  spray('deckel', 1, () => ({ x: 0, y: -2.4, vx: 2.4, vy: -15, vr: 7, r: 0, look, life: 2.4 }));
   spray('latte', 9, k => ({
     x: ((k % 3) - 1) * 1.1,
     y: -0.3 - Math.floor(k / 3) * 0.8,
     size: 1 + Math.random() * 1.2,
-    golden,
+    look,
     seed: k,
     ...outward(9, 12),
     vx: ((k % 3) - 1) * (5 + Math.random() * 5) + (Math.random() - 0.5) * 4,
   }));
   if (gift.type === 'figur') enter('schatten');
-  else reveal();
+  else if (gift.type === 'kiste') {
+    enter('kiste');
+    levelUp(2);
+  } else reveal();
 }
 
 function reveal() {
@@ -139,6 +151,9 @@ function reveal() {
 
 // ---------- Kassenzettel ----------
 
+const NEW = { cart: 'Neue Farbe fürs Wägeli', spur: 'Neue Sprungspur', stick: 'Neuer Chläber fürs Wägeli' };
+const VALUE = { [-1]: 'unverkäuflich', [-2]: 'gibt es nur im Harass' };
+
 function describe({ type, k, slot, it, n, level }) {
   if (type === 'figur') {
     const t = TALENTS[k];
@@ -152,11 +167,15 @@ function describe({ type, k, slot, it, n, level }) {
     ];
   }
   if (type === 'ware') {
-    return [
-      slot === 'cart' ? 'Neue Farbe fürs Wägeli' : 'Neu in deinem Schrank',
-      [['Wert im Shop', it.p > 0 ? `${it.p} Rp` : 'unverkäuflich']],
-    ];
+    return [NEW[slot] || 'Neu in deinem Schrank', [['Wert im Shop', VALUE[it.p] || `${it.p} Rp`]]];
   }
+  if (type === 'maerkli') {
+    return ['Klebt schon auf deiner Karte', [['Märkli-Karte', `${profile.maerkli} von ${CARD_SIZE}`]]];
+  }
+  if (type === 'schild') {
+    return ['Schützt dich am Anfang der nächsten Runde', [['Du hast', `${profile.startShield} von ${MAX_SHIELDS}`]]];
+  }
+  if (type === 'nomol') return ['Da steht grad noch einer!', [['Harass', '+1']]];
   return [level ? 'Hier hast du schon alles, darum gibt es Rappen' : 'Direkt aufs Guthaben', [['Rückgeld', `${n} Rp`]]];
 }
 
@@ -174,7 +193,7 @@ function showReceipt() {
     dd.textContent = b;
     dl.append(dt, dd);
   }
-  const use = { figur: 'Auswählen', ware: gift.slot === 'cart' ? 'Benutzen' : 'Anziehen' }[gift.type];
+  const use = { figur: 'Auswählen', ware: NEW[gift.slot] ? 'Benutzen' : 'Anziehen' }[gift.type];
   $('haUse').hidden = !use;
   $('haUse').textContent = use || '';
   $('haUse').disabled = false;
@@ -242,7 +261,20 @@ function step(dt) {
       st.heard++;
     }
     if (st.t >= act.time + HOLD) reveal();
+  } else if (st.phase === 'kiste') {
+    if (!st.heard && st.t > INNER_HOP) {
+      st.heard = 1;
+      play('stopp');
+      shakeBy(0.15);
+    }
+    if (st.t >= INNER_TIME) openInner();
   }
+}
+
+// Die Kiste aus der Kiste steht da und will auch noch aufgeklopft werden
+function openInner() {
+  const { bits, rings, clock } = st;
+  st = { ...newState(st.gift.inner, INNER_LEVEL, true), bits, rings, clock };
 }
 
 function paint() {

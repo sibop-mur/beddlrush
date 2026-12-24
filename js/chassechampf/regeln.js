@@ -186,6 +186,53 @@ export const SPECIALS = {
     wrap: true,
     col: '#fffdf6',
   },
+  gipf: {
+    n: 'Znünisäckli',
+    info: 'Zwei Gipfeli hintereinander, beide springen einmal weiter',
+    dmg: 15,
+    splash: 1,
+    wumm: 14,
+    speed: 1,
+    r: 0.34,
+    burst: 2,
+    bounce: 1,
+    col: '#e2923a',
+  },
+  fond: {
+    n: 'Heisschäs',
+    info: 'Spritzt weit und brennt zwei Runden nach',
+    dmg: 12,
+    splash: 2.1,
+    wumm: 16,
+    speed: 0.95,
+    r: 0.44,
+    burn: 2,
+    col: '#ffd447',
+  },
+  chil: {
+    n: 'Feuerspucke',
+    info: 'Fliegt schnell und flach und brennt nach',
+    dmg: 22,
+    splash: 0.9,
+    wumm: 24,
+    speed: 1.25,
+    grav: 0.6,
+    r: 0.36,
+    burn: 1,
+    col: '#ff5a1f',
+  },
+  eili: {
+    n: 'Goldregen',
+    info: 'Teilt sich in der Luft in vier goldene Eier',
+    dmg: 11,
+    splash: 0.9,
+    wumm: 12,
+    speed: 1,
+    r: 0.36,
+    split: 4,
+    spread: 0.12,
+    col: '#ffd23f',
+  },
 };
 
 export const kindOf = (id, char) => (id === 'spezial' ? SPECIALS[char] || SPECIALS.nuss : ITEMS[id]);
@@ -201,10 +248,16 @@ export const TRAITS = {
   brok: { n: 'Gesund', info: 'Erholt sich jede Runde um 3 Energie' },
   avo: { n: 'Zäher Kern', info: 'Steht einmal pro Kampf mit 10 Energie wieder auf' },
   zett: { n: 'Treuepunkte', info: 'Lädt die Spezialattacke viel schneller' },
+  gipf: { n: 'Luftig', info: 'Spritzer und Streifschüsse machen nur halben Schaden' },
+  fond: { n: 'Chäsfäde', info: 'Abgelaufene Produkte kleben fest und schaden nicht' },
+  chil: { n: 'Scharf', info: 'Wirft stärker, sobald nur noch die Hälfte der Energie da ist' },
+  eili: { n: 'Goldigi Schale', info: 'Nach einer Retoure schadet der nächste Treffer nicht' },
 };
 export const SHELL = 0.5;
 export const SKULL = 0.85;
 export const SOUR = 1.4;
+export const FLUFFY = 0.5;
+export const RAGE = 1.2;
 export const TWIN = 3;
 export const REGROW = 3;
 export const CORE_HP = 10;

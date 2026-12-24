@@ -35,7 +35,7 @@ import {
   champHud,
 } from './spiel.js';
 
-const VERSION = 1; // bei Änderungen am Ablauf erhöhen, damit nicht verschiedene Versionen gegeneinander spielen
+const VERSION = 2; // bei Änderungen am Ablauf erhöhen, damit nicht verschiedene Versionen gegeneinander spielen
 const WIN_FIGHTS = 2;
 const AIM_EVERY = 0.25; // Sekunden zwischen zwei Meldungen beim Zielen
 const LOST_AFTER = 7000; // so lange nichts gehört: Hinweis anzeigen

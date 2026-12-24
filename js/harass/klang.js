@@ -29,6 +29,16 @@ const SOUNDS = {
   druck() {
     for (let k = 0; k < 9; k++) noise(3200, 0.045, 0.07, 'bandpass', k * 0.09);
   },
+  segeln: () => beep(760, 0.55, 'sine', 0.05, 330),
+  blubb() {
+    for (let k = 0; k < 4; k++) setTimeout(() => beep(170 + k * 45, 0.09, 'sine', 0.13, 320 + k * 60), k * 85);
+  },
+  zieh: () => beep(180, 0.6, 'triangle', 0.07, 520),
+  zisch() {
+    noise(1500, 0.55, 0.22, 'bandpass');
+    beep(180, 0.5, 'sawtooth', 0.05, 1100);
+  },
+  glanz: () => arpeggio([784, 988, 1175, 1568, 1976, 2349], 110, 0.05),
   // Kiste
   herein: () => beep(85, 0.7, 'triangle', 0.07, 60),
   stopp() {

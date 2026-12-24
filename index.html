@@ -40,11 +40,14 @@
 <link rel="modulepreload" href="js/rangliste/supabase.js">
 <link rel="modulepreload" href="js/rangliste/verbinden.js">
 <link rel="modulepreload" href="js/zeichnen/artikel.js">
+<link rel="modulepreload" href="js/zeichnen/chleber.js">
 <link rel="modulepreload" href="js/zeichnen/figuren.js">
 <link rel="modulepreload" href="js/zeichnen/formen.js">
+<link rel="modulepreload" href="js/zeichnen/harassfiguren.js">
 <link rel="modulepreload" href="js/zeichnen/huete.js">
 <link rel="modulepreload" href="js/zeichnen/muenzen.js">
 <link rel="modulepreload" href="js/zeichnen/outfit.js">
+<link rel="modulepreload" href="js/zeichnen/spur.js">
 <link rel="modulepreload" href="js/bandgumper/baender.js">
 <link rel="modulepreload" href="js/bandgumper/bild.js">
 <link rel="modulepreload" href="js/bandgumper/spiel.js">
@@ -186,6 +189,7 @@
         <ul>
           <li><b>Märkli-Karte:</b> In jedem Spiel gibt es Märkli. 10 davon sind ein <b>Harass</b> mit Rappen, Shop-Sachen oder einer Figur</li>
           <li>Neue Figuren warten im <b>goldenen Harass</b>, sobald du ihr Ziel schaffst</li>
+          <li><b>Nur im Harass:</b> Gipfeli, Fonduechäsli, Chili und Goldigs Eili, dazu Sprungspuren, Chläber fürs Wägeli und mehr</li>
           <li>Jede Figur hat jetzt auch im Bandgumper und Wägelirase eine eigene <b>Eigenschaft</b></li>
         </ul>
         <h3>Neues Spiel: Chassechampf</h3>
@@ -342,6 +346,7 @@
         <h2 id="maH">Märkli-Karte</h2>
         <div class="mks" id="maS"></div>
         <button id="maGo" class="hago" type="button" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#7c4d20" d="M4 11h24v17H4z"/><path fill="#ffe08a" d="M7 12h18v15H7z"/><path fill="#d99b55" stroke="#7c4d20" stroke-width="1.2" d="M4 11.500h24v4H4zM4 17.500h24v4H4zM4 23.500h24v4H4zM3 6.500h26v4H3z"/><path fill="#b9793a" stroke="#7c4d20" stroke-width="1.2" d="M4 11.500h4v16H4zM24 11.500h4v16h-4z"/></svg><span></span></button>
+        <p class="small" id="maF"></p>
         <h3>So kommst du zu Märkli</h3>
         <ul id="maL"></ul>
         <p class="small" id="maX"></p>
@@ -349,7 +354,9 @@
         <p class="small">Schaffst du das Ziel einer gesperrten Figur, wartet sie darin auf dich.</p>
         <h3>Was ist drin?</h3>
         <p class="small" id="maO"></p>
-        <div id="maTest" hidden><b>Nur zum Testen</b><button id="maT1" class="mini" type="button">Harass</button> <button id="maT2" class="mini" type="button">Goldener Harass</button></div>
+        <h3>Gibt es nur im Harass</h3>
+        <p class="small" id="maN"></p>
+        <div id="maTest" hidden><b>Nur zum Testen</b><button id="maT1" class="mini" type="button">Zufall</button> <button id="maT3" class="mini" type="button">Alltagsware</button> <button id="maT4" class="mini" type="button">Kiste in der Kiste</button> <button id="maT5" class="mini" type="button">Nur im Harass</button> <button id="maT2" class="mini" type="button">Neue Figur</button> <button id="maT6" class="mini" type="button">Goldener Harass</button></div>
         <button class="ok" type="button">Alles klar</button>
       </div>
     </div>

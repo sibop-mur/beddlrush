@@ -12,7 +12,7 @@ import {
   comboTime,
   boostTime,
   shieldHits,
-  COMBO_MIN,
+  comboMin,
   BELT_W,
   PITCH,
   PLAYER_R,
@@ -440,7 +440,7 @@ function drawPlayer() {
   ctx.translate(px, py);
   ctx.rotate(rot);
   const alive = !band.dead;
-  const red = alive && band.combo >= COMBO_MIN ? band.combo - COMBO_MIN + 1 : 0;
+  const red = alive && band.combo >= comboMin() ? band.combo - comboMin() + 1 : 0;
   if (red) drawFlame(PLAYER_R * U * sc, red);
   drawFigure(band.char, !alive, band.freeze > 0 && alive, PLAYER_R * U * sc);
   ctx.restore();

@@ -10,6 +10,9 @@ const POST = 0.36;
 
 const WOOD = { light: '#e9b877', mid: '#cf9450', dark: '#9a6530', line: '#7c4d20', ink: '#5a3412' };
 const GOLD = { light: '#fff0a8', mid: '#f7c531', dark: '#c98a00', line: '#9b6700', ink: '#7a4d00' };
+const VIOLET = { light: '#d9a8ff', mid: '#a865ea', dark: '#6d35b0', line: '#47207a', ink: '#fff0a8' };
+// look: '' aus Holz, 'gold' oder 'violett'
+const MATERIAL = { gold: GOLD, violett: VIOLET };
 
 function board(c, x, y, w, h, m, seed) {
   c.fillStyle = linearGradient(c, 0, y, 0, y + h, [
@@ -103,9 +106,9 @@ const CRACKS = [
   ],
 ];
 
-// light = Farbe des Lichts, glow 0–1 = wie stark, cracks = Anzahl Risse
-export function drawCrate(c, { light, glow, cracks, golden }) {
-  const m = golden ? GOLD : WOOD;
+// light = Farbe des Lichts, glow 0–1 = wie stark, cracks = Anzahl Risse, look = Holz
+export function drawCrate(c, { light, glow, cracks, look }) {
+  const m = MATERIAL[look] || WOOD;
   const hw = CRATE_W / 2;
   c.lineJoin = 'round';
   // hinter den Latten
@@ -135,7 +138,7 @@ export function drawCrate(c, { light, glow, cracks, golden }) {
     c.fill();
     c.restore();
   }
-  if (golden) drawCrown(c, 0, -CRATE_H / 2, 0.46);
+  if (look === 'gold') drawCrown(c, 0, -CRATE_H / 2, 0.46);
   else {
     c.save();
     c.translate(-0.42, -CRATE_H / 2 + 0.02);
@@ -175,8 +178,8 @@ export function drawCrate(c, { light, glow, cracks, golden }) {
 }
 
 // Deckel: drei Bretter, (0, 0) = Mitte der Vorderkante
-export function drawLid(c, golden) {
-  const m = golden ? GOLD : WOOD;
+export function drawLid(c, look) {
+  const m = MATERIAL[look] || WOOD;
   const hw = CRATE_W / 2 + 0.1;
   const bw = BACK_W / 2 + 0.06;
   poly(c, [
@@ -209,6 +212,6 @@ export function drawLid(c, golden) {
 }
 
 // ein Stück Latte, das beim Öffnen wegfliegt; (0, 0) = Mitte
-export function drawSplinter(c, w, golden, seed) {
-  board(c, -w / 2, -0.2, w, 0.4, golden ? GOLD : WOOD, seed);
+export function drawSplinter(c, w, look, seed) {
+  board(c, -w / 2, -0.2, w, 0.4, MATERIAL[look] || WOOD, seed);
 }

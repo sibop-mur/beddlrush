@@ -225,6 +225,186 @@ export const ENTRANCES = {
       [0.82, 'pop'],
     ],
   },
+
+  // segelt wie ein Blatt herunter und verliert Brösmeli
+  gipf: {
+    time: 1.7,
+    pose(u) {
+      const f = part(u, 0, 0.82);
+      const land = part(u, 0.82, 1);
+      const squash = Math.sin(land * Math.PI) * 0.1;
+      return {
+        x: Math.sin(f * Math.PI * 3) * 1.3 * (1 - f),
+        y: -3.6 * (1 - f),
+        rot: Math.cos(f * Math.PI * 3) * 0.5 * (1 - f) + wave(land, 2) * (1 - land) * 0.18,
+        sx: 1 + squash,
+        sy: 1 - squash,
+      };
+    },
+    extra(c, u) {
+      c.fillStyle = '#e2a04a';
+      for (let k = 0; k < 11; k++) {
+        const born = 0.1 + k * 0.065;
+        const v = part(u, born, born + 0.34);
+        if (!v || v >= 1) continue;
+        const f = part(born, 0, 0.82);
+        c.globalAlpha = 1 - v;
+        ellipse(
+          c,
+          Math.sin(f * Math.PI * 3) * 1.3 * (1 - f) + Math.sin(k * 7) * 0.7,
+          -3.6 * (1 - f) + 0.6 + v * 1.8,
+          0.09 + (k % 3) * 0.025,
+          0.06,
+          k + v * 5,
+        );
+        c.fill();
+      }
+      c.globalAlpha = 1;
+    },
+    sounds: [
+      [0, 'segeln'],
+      [0.42, 'segeln'],
+      [0.82, 'pop'],
+    ],
+  },
+
+  // zieht sich an langen Chäsfäde aus der Kiste, bis sie reissen
+  fond: {
+    time: 1.5,
+    pose(u) {
+      const pull = part(u, 0, 0.66);
+      const free = spring(part(u, 0.66, 1));
+      const high = pull < 1 ? -0.75 * soft(pull) : -0.75 * (1 - free);
+      return {
+        y: BELOW * (1 - soft(part(u, 0, 0.3))) + high,
+        sy: 1 + (pull < 1 ? 0.16 * pull : 0.16 * (1 - free)),
+        x: pull < 1 ? Math.sin(u * 70) * 0.05 * pull : 0,
+      };
+    },
+    extra(c, u) {
+      const pull = part(u, 0, 0.66);
+      const snap = part(u, 0.66, 0.82);
+      if (pull < 0.3 || snap >= 1) return;
+      const top = 0.9 - 0.75 * soft(pull);
+      c.lineCap = 'round';
+      for (const [x, w] of [
+        [-0.85, 0.16],
+        [-0.42, 0.1],
+        [0.08, 0.2],
+        [0.5, 0.09],
+        [0.88, 0.15],
+      ]) {
+        // zuerst ein ganzer Faden, nach dem Reissen zwei kurze Enden
+        for (const [y0, y1] of snap
+          ? [
+              [top, top + 0.7 * (1 - snap)],
+              [1.3 - 0.35 * (1 - snap), 1.3],
+            ]
+          : [[top, 1.3]]) {
+          c.strokeStyle = '#ffd447';
+          c.lineWidth = w * (1.2 - 0.6 * pull);
+          c.beginPath();
+          c.moveTo(x, y0);
+          c.quadraticCurveTo(x * 1.12, (y0 + y1) / 2, x * 1.25, y1);
+          c.stroke();
+        }
+      }
+    },
+    sounds: [
+      [0, 'blubb'],
+      [0.25, 'zieh'],
+      [0.66, 'pop'],
+    ],
+  },
+
+  // schiesst mit Feuer unter dem Hintern nach oben und fällt wieder herunter
+  chil: {
+    time: 1.45,
+    pose(u) {
+      const up = part(u, 0.04, 0.36);
+      const down = part(u, 0.44, 0.76);
+      const land = part(u, 0.76, 1);
+      const squash = Math.sin(land * Math.PI) * 0.2 * (1 - land);
+      const y = down ? -4.4 * (1 - down * down) : BELOW * (1 - up) - 4.4 * up ** 1.6;
+      return {
+        y,
+        x: up > 0 && up < 1 ? Math.sin(u * 140) * 0.06 : 0,
+        rot: down && down < 1 ? down * Math.PI * 2 : 0,
+        sx: 1 + squash - (up > 0 && up < 1 ? 0.1 : 0),
+        sy: 1 - squash + (up > 0 && up < 1 ? 0.14 : 0),
+      };
+    },
+    extra(c, u) {
+      const up = part(u, 0.04, 0.36);
+      const off = part(u, 0.36, 0.5);
+      if (!up || off >= 1) return;
+      const y = BELOW * (1 - up) - 4.4 * up ** 1.6 + 1;
+      c.save();
+      c.globalAlpha = 1 - off;
+      for (const [w, long, col] of [
+        [0.55, 3.2, '#ff3b1f'],
+        [0.38, 2.4, '#ff9a1f'],
+        [0.2, 1.5, '#ffe45c'],
+      ]) {
+        const flick = 1 + Math.sin(u * 160 + w * 9) * 0.14;
+        c.fillStyle = col;
+        c.beginPath();
+        c.moveTo(-w, y);
+        c.quadraticCurveTo(-w * 0.8, y + long * 0.5 * flick, 0, y + long * flick);
+        c.quadraticCurveTo(w * 0.8, y + long * 0.5 * flick, w, y);
+        c.fill();
+      }
+      c.restore();
+    },
+    shake: 0.35,
+    sounds: [
+      [0.03, 'zisch'],
+      [0.44, 'fall'],
+      [0.76, 'donner'],
+    ],
+  },
+
+  // steigt feierlich auf, dreht sich und wackelt, bis es stillsteht
+  eili: {
+    time: 1.8,
+    pose(u) {
+      const up = soft(part(u, 0, 0.5));
+      const turn = Math.cos((1 - soft(part(u, 0, 0.6))) * 14) || 0.01;
+      const w = part(u, 0.6, 1);
+      const lean = Math.sin(w * Math.PI * 5) * 0.34 * (1 - w);
+      return {
+        y: BELOW * 1.1 * (1 - up) - 0.7 * Math.sin(part(u, 0.3, 0.6) * Math.PI),
+        x: lean * 0.7,
+        rot: lean,
+        sx: u < 0.6 ? turn : 1,
+      };
+    },
+    extra(c, u) {
+      const v = part(u, 0.12, 1);
+      for (let k = 0; k < 12; k++) {
+        const a = k * 0.5236 + u * 2.4;
+        const on = Math.max(0, Math.sin(u * 16 + k * 2.1)) * Math.min(1, v * 4) * (1 - v * 0.4);
+        const r = 1.35 + (k % 3) * 0.24;
+        c.save();
+        c.translate(Math.cos(a) * r, Math.sin(a) * r * 0.9 - 0.1);
+        c.scale(on, on);
+        c.fillStyle = '#ffe98a';
+        c.beginPath();
+        for (let q = 0; q < 8; q++) {
+          const l = q % 2 ? 0.06 : 0.26;
+          c.lineTo(Math.cos((q * Math.PI) / 4) * l, Math.sin((q * Math.PI) / 4) * l);
+        }
+        c.fill();
+        c.restore();
+      }
+    },
+    sounds: [
+      [0, 'glanz'],
+      [0.6, 'knack'],
+      [0.7, 'knack'],
+      [0.8, 'knack'],
+    ],
+  },
 };
 
 // Danach steht die Figur nie ganz still, jede bewegt sich auf ihre Art
@@ -250,6 +430,16 @@ export function idlePose(k, t) {
     }
     case 'avo':
       return { rot: Math.sin(t * 1.6) * 0.1, ...breathe };
+    case 'gipf':
+      return { y: -0.16 - Math.sin(t * 1.7) * 0.14, rot: Math.sin(t * 1.7 + 1) * 0.12 };
+    case 'fond':
+      return { sx: 1 + Math.sin(t * 6) * 0.018, sy: 1 + Math.sin(t * 6 + 1.5) * 0.025, rot: Math.sin(t * 1.4) * 0.05 };
+    case 'chil':
+      return { rot: Math.sin(t * 5.2) * 0.09, x: Math.sin(t * 5.2) * 0.07, sy: 1 + Math.abs(Math.sin(t * 5.2)) * 0.05 };
+    case 'eili': {
+      const lean = Math.sin(t * 2) * 0.13;
+      return { rot: lean, x: lean * 0.6 };
+    }
     case 'zett':
       return { rot: Math.sin(t * 2.2) * 0.06, sy: 1 + Math.sin(t * 5) * 0.025 };
     default:

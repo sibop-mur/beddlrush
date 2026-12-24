@@ -4,7 +4,10 @@ import { band, games, mode } from '../kern/zustand.js';
 import { CHARS, isUnlocked, waitingChars } from '../fortschritt/profil.js';
 import { drawCharIcon } from '../zeichnen/figuren.js';
 
-const howTo = k => (waitingChars().includes(k) ? 'wartet im goldenen Harass' : CHARS[k].req);
+const howTo = k => {
+  if (CHARS[k].crate) return 'steckt nur im Harass';
+  return waitingChars().includes(k) ? 'wartet im goldenen Harass' : CHARS[k].req;
+};
 
 // Zeile unter den Figuren: Name, bei gesperrten auch, wie man sie bekommt, sonst was sie in diesem Spiel besonders kann
 function showCharName(k) {

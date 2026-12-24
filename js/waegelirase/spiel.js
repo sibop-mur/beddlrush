@@ -1,13 +1,13 @@
 // Wägelirase: Spiellogik
 import { $, focusSoon, buzz } from '../kern/dom.js';
 import { randomOf, clamp } from '../kern/helfer.js';
-import { band, run, setRun } from '../kern/zustand.js';
+import { run, setRun } from '../kern/zustand.js';
 import { quality } from '../kern/leinwand.js';
 import { clearFx, updateFx, confetti, showBanner, shakeBy, burst } from '../kern/effekte.js';
 import { audio, uiii, beep, arpeggio, noiseHit, whistle } from '../ton/ton.js';
 import { profile, saveProfile, wallet, spend } from '../fortschritt/profil.js';
-import { TWIN_COIN, playsAs, talentNote, talentOf } from '../fortschritt/talente.js';
-import { SHOP, CHANCE_PRICE } from '../fortschritt/shop.js';
+import { EGG_COINS, TWIN_COIN, jumpLook, playsAs, talentNote, talentOf } from '../fortschritt/talente.js';
+import { SHOP, CHANCE_PRICE, MAX_SHIELDS } from '../fortschritt/shop.js';
 import { localTops } from '../rangliste/geraet.js';
 import {
   LANE_W,
@@ -35,9 +35,9 @@ function runText(txt, col) {
 }
 
 // Teilchen beim Wägeli, y = Höhe in Metern
-function burstAt(y, cols, n) {
+function burstAt(y, cols, n, shape) {
   const at = project(run.x, run.y + y, 0.3);
-  if (at) burst(at[0], at[1], cols, n);
+  if (at) burst(at[0], at[1], cols, n, shape);
 }
 
 function startRun() {
@@ -61,6 +61,7 @@ function startRun() {
   }
   extendTrack();
   clearFx();
+  if (playsAs('chil')) usePowerup('rakete');
   $('ov').hidden = true;
   runHud();
 }
@@ -217,9 +218,9 @@ function swipe(d) {
       run.vy = run.feder > 0 ? 11.5 : 8.2;
       run.y += 0.001;
       run.duck = 0;
-      const { voice, bits } = talentOf(band.char);
+      const { voice, cols, shape } = jumpLook();
       uiii(voice);
-      burstAt(0.1, bits, 9);
+      burstAt(0.1, cols, shape ? 12 : 9, shape);
     }
   } else if (d === 'd') {
     run.duck = 0.7;
@@ -308,14 +309,14 @@ function usePowerup(t) {
 // Mystery-Box: meist Rappen, manchmal ein Start-Schild, selten ein Hut, den es nur hier gibt
 function openMysteryBox() {
   const r = Math.random();
-  const hats = SHOP.hat.filter(h => h.p < 0 && !(profile.own || []).includes('hat:' + h.k));
+  const hats = SHOP.hat.filter(h => h.p === -1 && !(profile.own || []).includes('hat:' + h.k));
   let msg;
   if (r < 0.1 && hats.length) {
     const h = randomOf(hats);
     profile.own.push('hat:' + h.k);
     msg = `Seltener Hut: ${h.n}!`;
     arpeggio([523, 659, 784, 1047, 1319, 1568], 80, 0.06);
-  } else if (r < 0.3 && (profile.startShield || 0) < 5) {
+  } else if (r < 0.3 && (profile.startShield || 0) < MAX_SHIELDS) {
     profile.startShield = (profile.startShield || 0) + 1;
     msg = 'Start-Schild für die nächste Runde!';
     arpeggio([523, 784, 1047], 70);
@@ -561,7 +562,8 @@ function updateHeight(dt) {
     run.y += (FLY_H - run.y) * Math.min(1, dt * 4);
     run.vy = 0;
   } else if (run.vy > 0 || run.y > ground + 0.002) {
-    run.vy -= 26 * dt;
+    // Gipfeli segelt auf dem Weg nach unten
+    run.vy -= (playsAs('gipf') && run.vy < 0 ? 15 : 26) * dt;
     run.y += run.vy * dt;
     if (run.y <= ground) {
       run.y = ground;
@@ -625,7 +627,13 @@ function hitObstacle() {
 }
 
 function earnCoins(n, points) {
+  const shells = Math.floor(run.coins / EGG_COINS.wagen);
   run.coins += n;
+  if (playsAs('eili') && Math.floor(run.coins / EGG_COINS.wagen) > shells) {
+    run.shield = Math.max(run.shield, powerupTime('schild'));
+    runText('Goldigi Schale!', '#c48a00');
+    arpeggio([523, 784, 1047], 70);
+  }
   profile.coins += n;
   run.ptsF += points * pointFactor();
 }
@@ -687,7 +695,8 @@ function collectThings() {
     const zr = k.z - run.dist;
     if (zr < -0.8 || zr > 7) continue;
     const pulled = run.magnet > 0 && zr < 6;
-    if (pulled || (reaches(k, 0.55, 0.55) && Math.abs(run.y + 0.6 - k.y) < 0.75)) collectCoin(k);
+    const [wide, high] = playsAs('fond') ? [0.95, 3] : [0.55, 0.75];
+    if (pulled || (reaches(k, 0.55, wide) && Math.abs(run.y + 0.6 - k.y) < high)) collectCoin(k);
   }
   for (const k of run.clouds) {
     // darunter ducken oder darüber springen hilft

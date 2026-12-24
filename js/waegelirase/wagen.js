@@ -2,8 +2,10 @@
 import { mod } from '../kern/helfer.js';
 import { band } from '../kern/zustand.js';
 import { cartColors } from '../fortschritt/shop.js';
+import { profile } from '../fortschritt/profil.js';
 import { circle, ellipse, poly, roundRect, linearGradient, drawSignText, shieldRing } from '../zeichnen/formen.js';
 import { drawChar } from '../zeichnen/figuren.js';
+import { drawChleber } from '../zeichnen/chleber.js';
 import { camera, project, quad } from './kamera.js';
 
 function drawWheel(c, q, r) {
@@ -147,15 +149,11 @@ function drawBackWall(c, { p, lw, colors, front, back }) {
   ]);
   roundRect(c, pl[0], pl[1], pr[0] - pl[0], pr[1] - pl[1], (pr[1] - pl[1]) * 0.2);
   c.fill();
-  drawSignText(
-    c,
-    'BR',
-    (pl[0] + pr[0]) / 2,
-    (pl[1] + pr[1]) / 2,
-    (pr[1] - pl[1]) * 0.42,
-    (pr[0] - pl[0]) * 0.8,
-    '#fff',
-  );
+  const mx = (pl[0] + pr[0]) / 2;
+  const my = (pl[1] + pr[1]) / 2;
+  const h = pr[1] - pl[1];
+  if (profile.stick) drawChleber(c, profile.stick, mx, my, h * 0.6);
+  else drawSignText(c, 'BR', mx, my, h * 0.42, (pr[0] - pl[0]) * 0.8, '#fff');
   c.strokeStyle = '#a9b2c0';
   c.lineWidth = lw(0.03);
   c.beginPath();

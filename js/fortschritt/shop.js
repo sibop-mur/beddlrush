@@ -1,7 +1,7 @@
 // Sortiment im Rappen-Shop
 import { profile, wallet } from './profil.js';
 
-// p = Preis in Rappen, 0 = gehört allen, -1 = nur aus der Mystery-Box. Guthaben = gesammelte minus ausgegebene Rappen.
+// p = Preis in Rappen, 0 = gehört allen, -1 = nur aus der Mystery-Box, -2 = nur im Harass (h = Stufe dort). Guthaben = gesammelte minus ausgegebene Rappen.
 export const SHOP = {
   hat: [
     { k: '', n: 'Kein Hut', p: 0 },
@@ -14,6 +14,8 @@ export const SHOP = {
     { k: 'heilig', n: 'Heiligenschein', p: 3500 },
     { k: 'party', n: 'Partyhut', p: -1 },
     { k: 'koch', n: 'Kochmütze', p: -1 },
+    { k: 'harass', n: 'Harass-Hut', p: -2, h: 1 },
+    { k: 'caquelon', n: 'Caquelon', p: -2, h: 2 },
   ],
   wear: [
     { k: '', n: 'Nichts', p: 0 },
@@ -25,6 +27,7 @@ export const SHOP = {
     { k: 'umhang', n: 'Heldenumhang', p: 1500 },
     { k: 'smoking', n: 'Smoking', p: 2500 },
     { k: 'pelz', n: 'Kunstpelz', p: 4500 },
+    { k: 'edelweiss', n: 'Edelweisshemd', p: -2, h: 2 },
   ],
   face: [
     { k: '', n: 'Natürlich', p: 0 },
@@ -42,6 +45,7 @@ export const SHOP = {
     { k: 'chlaus', n: 'Samichlaus-Bart', p: 1200 },
     { k: 'taucher', n: 'Taucherbrille', p: 1500 },
     { k: 'monokel', n: 'Monokel', p: 1800 },
+    { k: 'laser', n: 'Laseraugen', p: -2, h: 3 },
   ],
   gem: [
     { k: '', n: 'Kein Schmuck', p: 0 },
@@ -51,6 +55,7 @@ export const SHOP = {
     { k: 'uhr', n: 'Wanduhr am Kettli', p: 3000 },
     { k: 'filet', n: 'Rindsfilet am Kettli', p: 4900 },
     { k: 'brillant', n: 'Brillantzähne', p: 7500 },
+    { k: 'glogge', n: 'Chueglogge', p: -2, h: 1 },
   ],
   skin: [
     { k: '', n: 'Natur', p: 0 },
@@ -59,6 +64,7 @@ export const SHOP = {
     { k: 'zebra', n: 'Zebra', p: 2000 },
     { k: 'galaxie', n: 'Galaxie', p: 5000 },
     { k: 'gold', n: 'Pures Gold', p: 9999 },
+    { k: 'regenbogen', n: 'Regenbogen', p: -2, h: 3 },
   ],
   cart: [
     { k: 'orange', n: 'Orange', p: 0, c: ['#ffa53a', '#e8730a', '#ff8c1a'] },
@@ -70,9 +76,27 @@ export const SHOP = {
     { k: 'rose', n: 'Roségold', p: 900, c: ['#ffd9cf', '#c9776a', '#eba698'] },
     { k: 'diamant', n: 'Diamant', p: 2800, c: ['#f2fdff', '#7cc7e6', '#b9ecff'] },
   ],
+  // Kleinigkeiten aus der Alltagsware
+  spur: [
+    { k: '', n: 'Normal', p: 0 },
+    { k: 'herz', n: 'Herzli', p: -2, h: 0 },
+    { k: 'stern', n: 'Sternli', p: -2, h: 0 },
+    { k: 'bluemli', n: 'Blüemli', p: -2, h: 0 },
+    { k: 'blitz', n: 'Blitzli', p: -2, h: 0 },
+    { k: 'noetli', n: 'Nötli', p: -2, h: 0 },
+  ],
+  stick: [
+    { k: '', n: 'BR', p: 0 },
+    { k: 'smile', n: 'Smiley', p: -2, h: 0 },
+    { k: 'flamme', n: 'Flamme', p: -2, h: 0 },
+    { k: 'edelweiss', n: 'Edelweiss', p: -2, h: 0 },
+    { k: 'chue', n: 'Chue', p: -2, h: 0 },
+    { k: 'prozent', n: '50%-Chläber', p: -2, h: 0 },
+  ],
 };
 
 export const START_SHIELD_PRICE = 30;
+export const MAX_SHIELDS = 5;
 export const CHANCE_PRICE = 50;
 
 // 9999 -> 9'999

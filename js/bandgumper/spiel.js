@@ -6,9 +6,11 @@ import { U, H } from '../kern/leinwand.js';
 import { clearFx, updateFx, confetti, showBanner, shakeBy, burst } from '../kern/effekte.js';
 import { jumpSound, beep, arpeggio } from '../ton/ton.js';
 import { profile, saveProfile } from '../fortschritt/profil.js';
-import { TWIN_COIN, playsAs, talentNote, talentOf } from '../fortschritt/talente.js';
+import { EGG_COINS, TWIN_COIN, jumpLook, playsAs, talentNote } from '../fortschritt/talente.js';
 import {
-  COMBO_MIN,
+  comboMin,
+  beltGrip,
+  coinReach,
   BELT_W,
   PITCH,
   PLAYER_R,
@@ -51,9 +53,9 @@ function startBand() {
 function jump() {
   if (!band || band.phase !== 'play' || band.p.jt >= 0) return;
   band.p.jt = 0;
-  const { voice, bits } = talentOf(band.char);
+  const { voice, cols, shape } = jumpLook();
   jumpSound(voice);
-  burst(band.p.x * U, beltY(band.p.i) + U * 0.2, bits);
+  burst(band.p.x * U, beltY(band.p.i) + U * 0.2, cols, shape ? 10 : 7, shape);
 }
 
 const HYPE = [
@@ -93,11 +95,16 @@ function collectCoin(cx, bi) {
   const n = playsAs('chri') && band.coins % (TWIN_COIN + 1) === TWIN_COIN - 1 ? 2 : 1;
   const points = addPoints(5 * n);
   band.coins += n;
+  if (playsAs('eili') && band.coins % EGG_COINS.band === 0 && !band.shield) {
+    band.shield = 1;
+    bandText('Goldigi Schale!', '#c48a00', band.p.x, band.p.i + 0.6);
+    arpeggio([523, 784, 1047], 70);
+  }
   profile.coins += n;
   saveProfile();
   bandHud();
   bandText(n > 1 ? `Zwilling! +${points}` : `+${points}`, n > 1 ? '#d7263d' : '#c48a00', cx, bi + 0.2);
-  if (band.magnet > 0 && Math.abs(cx - band.p.x) > 0.5) band.fx.push({ kind: 'coinfly', x: cx, y: bi, age: 0 });
+  if (Math.abs(cx - band.p.x) > 0.5) band.fx.push({ kind: 'coinfly', x: cx, y: bi, age: 0 });
   beep(1320, 0.05, 'square', 0.035);
   setTimeout(() => beep(1760, 0.09, 'square', 0.035), 50);
 }
@@ -126,7 +133,7 @@ function collectPickups(p, b) {
   for (let k = b.pk.length - 1; k >= 0; k--) {
     const pk = b.pk[k];
     const cx = mod(pk.p + b.off, BELT_LEN) - BELT_PAD;
-    if (Math.abs(cx - p.x) < (pk.t === 'coin' && band.magnet > 0 ? 2.2 : 0.5)) {
+    if (Math.abs(cx - p.x) < (pk.t !== 'coin' ? 0.5 : band.magnet > 0 ? 2.2 : coinReach())) {
       b.pk.splice(k, 1);
       if (pk.t === 'coin') collectCoin(cx, p.i);
       else if (pk.t === 'magnet') {
@@ -153,7 +160,7 @@ function collectPickups(p, b) {
 // Freeze gibt es nur mit Combo: alle 4 sauberen, schnellen Band-Sprünge in Folge = 1 Freeze (erster also beim Combo-Start)
 function earnFreeze(p) {
   band.streak++;
-  if (band.streak % 4 === 0 && band.combo >= COMBO_MIN && band.freeze < 3) {
+  if (band.streak % 4 === 0 && band.combo >= comboMin() && band.freeze < 3) {
     band.freeze++;
     bandText('Freeze +1', '#2f9fe0', p.x, p.i);
     arpeggio([880, 1175, 1568]);
@@ -210,7 +217,7 @@ function land() {
   band.comboT = comboTime();
   if (band.combo > profile.bestCombo) profile.bestCombo = band.combo;
   if (hit < 0 && !b.floor) earnFreeze(p);
-  const bonus = band.combo >= COMBO_MIN ? Math.min(band.combo - COMBO_MIN + 1, 5) : 0;
+  const bonus = band.combo >= comboMin() ? Math.min(band.combo - comboMin() + 1, 5) : 0;
   addPoints(10 + bonus);
   if (bonus) {
     hype(band.combo, p.x, p.i + 0.95);
@@ -308,7 +315,8 @@ function updateBand(dt) {
     band.lupe = Math.max(0, band.lupe - dt);
     band.slow = Math.max(0, band.slow - dt);
     band.magnet = Math.max(0, band.magnet - dt);
-    if (band.magnet > 0 && p.jt < 0) {
+    if ((band.magnet > 0 || playsAs('fond')) && p.jt < 0) {
+      const reach = band.magnet > 0 ? 1.6 : 1;
       for (const bi of [p.i, p.i + 1]) {
         const b = beltAt(bi);
         if (!b.pk) continue;
@@ -316,7 +324,7 @@ function updateBand(dt) {
           const pk = b.pk[k];
           if (pk.t !== 'coin') continue;
           const cx = mod(pk.p + b.off, BELT_LEN) - BELT_PAD;
-          if (Math.abs(cx - p.x) < 1.6) {
+          if (Math.abs(cx - p.x) < reach) {
             b.pk.splice(k, 1);
             collectCoin(cx, bi);
           }
@@ -327,7 +335,7 @@ function updateBand(dt) {
       p.jt += dt / jumpTime();
       if (p.jt >= 1) land();
     } else {
-      p.x += beltSpeed(beltAt(p.i)) * dt;
+      p.x += beltSpeed(beltAt(p.i)) * beltGrip() * dt;
       if (p.x < 0.15 || p.x > BELT_W - 0.15) {
         if (band.shield) {
           band.shield--;
@@ -340,7 +348,7 @@ function updateBand(dt) {
       if (band.combo > 0) {
         band.comboT -= dt;
         if (band.comboT <= 0) {
-          if (band.combo >= COMBO_MIN) bandText('Combo weg', '#6b7280', p.x, p.i);
+          if (band.combo >= comboMin()) bandText('Combo weg', '#6b7280', p.x, p.i);
           band.combo = 0;
           band.comboT = 0;
           band.streak = 0;
@@ -420,7 +428,7 @@ export const bandGame = {
   },
   charNote: k => talentNote(k, 'band'),
   track: () => 'gang',
-  musicLevel: () => clamp(band.combo - COMBO_MIN + 1, 0, 8),
+  musicLevel: () => clamp(band.combo - comboMin() + 1, 0, 8),
   result: () => ({ s: band.pts, b: band.score }),
 };
 

@@ -405,6 +405,18 @@ canvas#c {
 .pc.locked {
   background: #f1f2f6;
 }
+/* schmale Handys: fünf nebeneinander */
+@media (max-width: 359px) {
+  .pc {
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+  }
+  .pc canvas {
+    width: 36px;
+    height: 36px;
+  }
+}
 .tabs {
   display: flex;
   gap: 6px;

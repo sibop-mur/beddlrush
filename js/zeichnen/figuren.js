@@ -3,6 +3,7 @@ import { profile } from '../fortschritt/profil.js';
 import { clamp } from '../kern/helfer.js';
 import { circle, ellipse, poly, roundRect } from './formen.js';
 import { drawHat } from './huete.js';
+import { chiliBody, eiliBody, fondueBody, gipfeliBody } from './harassfiguren.js';
 import { BODY, SKINS, WEAR, FACES, BEARDS, GEMS } from './outfit.js';
 
 let faceless = false; // Gesicht weglassen und sich nur merken, wo es hingehört
@@ -351,6 +352,27 @@ const CHARACTERS = {
     c.lineTo(0.45, 0.64);
     c.stroke();
     drawFace(c, 0, -0.32, 0.95, dead);
+  },
+
+  // nur im Harass
+  gipf({ c, dead }) {
+    gipfeliBody(c);
+    drawFace(c, 0, -0.14, 1, dead);
+  },
+
+  fond({ c, dead }) {
+    fondueBody(c);
+    drawFace(c, 0.05, 0.28, 0.95, dead);
+  },
+
+  chil({ c, dead }) {
+    chiliBody(c);
+    drawFace(c, 0.01, -0.18, 0.85, dead);
+  },
+
+  eili({ c, dead }) {
+    eiliBody(c);
+    drawFace(c, 0, -0.02, 1, dead, '#5c3a00');
   },
 };
 

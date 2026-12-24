@@ -6,7 +6,10 @@ import { clearRecent, pickType } from '../zeichnen/artikel.js';
 
 // so lange (s) darf man für eine Combo warten, ab so vielen Sprüngen zählt sie
 const COMBO_TIME = 1;
-export const COMBO_MIN = 4;
+const COMBO_MIN = 4;
+export const comboMin = () => (playsAs('chil') ? 3 : COMBO_MIN);
+export const beltGrip = () => (playsAs('gipf') ? 0.88 : 1); // so stark nimmt das Band die Figur mit
+export const coinReach = () => (playsAs('fond') ? 1.1 : 0.5);
 export const comboTime = () => (playsAs('zitr') ? 1.35 : COMBO_TIME);
 
 // Masse in Bandhöhen: sichtbare Breite, Abstand der Bänder, Radius der Figur, Rand ausserhalb des Bildes, ganze Länge

@@ -18,8 +18,8 @@ Aufs iPhone als App: Link in Safari öffnen → Teilen → Zum Home-Bildschirm.
 - Wägelirase: Ladendetektiv, Rampen, Rekord-Linie, Rappen-Regen, Zweite Chance und Power-ups (Magnet, Schutzschild, x2, Sprungfedern, Rakete, Mystery-Box)
 - Priis-Duell: 154 Schweizer oder 200 deutsche Produkte (Flagge im Startfenster), 5 Stufen, Serien und 3 Herzen (keine offiziellen Preise eines Ladens)
 - Rappen-Shop mit Anprobe: Hüte, Kleider, Brillen, Bärte, Schmuck, Häute, Wägeli-Farben und Start-Schild
-- Freischaltbare Figuren: Baumnüssli, Zitröneli, Rüebli, Chriesi, Brokkoli, Avocädeli, Kassezetteli. Jede hat eine eigene Eigenschaft
-- Märkli-Karte: In jedem Spiel gibt es Märkli, 10 davon sind ein Harass mit Rappen, Shop-Sachen oder einer Figur. Freigespielte Figuren kommen im goldenen Harass
+- Freischaltbare Figuren: Baumnüssli, Zitröneli, Rüebli, Chriesi, Brokkoli, Avocädeli, Kassezetteli. Dazu vier, die nur im Harass stecken: Gipfeli, Fonduechäsli, Chili, Goldigs Eili. Jede hat eine eigene Eigenschaft
+- Märkli-Karte: In jedem Spiel gibt es Märkli, 10 davon sind ein Harass mit Rappen, Shop-Sachen oder einer Figur. Freigespielte Figuren kommen im goldenen Harass, Sprungspuren, Chläber und einige Outfits gibt es nur dort
 - Score nach der Runde als Bild teilen, mit „Schlag mich“-Link direkt ins richtige Spiel
 - Wägelirase: Schilder zeigen, wie weit die anderen aus der Rangliste gekommen sind
 - Musik, Soundeffekte, Konfetti bei neuem Rekord

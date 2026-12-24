@@ -20,6 +20,8 @@ import {
   TRAITS,
   SHELL,
   SKULL,
+  FLUFFY,
+  RAGE,
   TWIN,
   REGROW,
   CORE_HP,
@@ -452,6 +454,7 @@ export function caught(s, perfect) {
   const n = champ.rally;
   champ.bestRally = Math.max(champ.bestRally, n);
   champ.stat[by].retouren++;
+  if (f.char === 'eili') f.guarantee = true;
   if (by === 0) {
     champ.retours++;
     champ.pts += RETOUR_POINTS * n;
@@ -561,6 +564,11 @@ function announce(ev) {
 // Abgelaufene Produkte platzen in der Hand. Das tut weh, wirft aber niemanden um.
 function spoil(f) {
   for (const id of f.hand.filter(k => f.days[k] < 1)) {
+    if (f.char === 'fond') {
+      say(TRAITS.fond.n + '!', f, '#ffd447');
+      replaceItem(f, id);
+      continue;
+    }
     const lost = Math.min(SPOILED, Math.max(0, f.hp - 1));
     f.hp -= lost;
     f.hurt = 0.6;
@@ -660,9 +668,12 @@ export function nextTurn() {
   beginTurn();
 }
 
-// Schaden am Gegner von "by"
+// Schaden am Gegner von "by"; direct = Volltreffer (true), Spritzer (false) oder Nachbrennen (nicht angegeben)
 function hurt(by, dmg, direct) {
   const f = champ.f[1 - by];
+  const from = champ.f[by];
+  if (direct !== undefined && from.char === 'chil' && from.hp * 2 <= from.max) dmg = Math.round(dmg * RAGE);
+  if (direct === false && f.char === 'gipf') dmg = Math.round(dmg * FLUFFY);
   if (f.guarantee) {
     f.guarantee = false;
     say('Garantie!', f, '#9fd0ff', true);

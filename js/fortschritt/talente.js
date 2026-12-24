@@ -1,6 +1,8 @@
 // Was jede Figur besonders macht: Eigenschaft im Bandgumper und Wägelirase, Stimme und Spur beim Springen.
 // Im Chassechampf haben die Figuren ihre eigenen Eigenschaften (TRAITS), die Namen sind dieselben.
 import { band } from '../kern/zustand.js';
+import { SPUR } from '../zeichnen/spur.js';
+import { profile } from './profil.js';
 
 // voice = Tonhöhe der Stimme (1 = normal), bits = Farben der Teilchen beim Springen
 export const TALENTS = {
@@ -62,10 +64,38 @@ export const TALENTS = {
   },
   zett: {
     n: 'Treuepunkte',
-    band: 'Sammelt pro Runde ein Märkli mehr',
-    wagen: 'Sammelt pro Runde ein Märkli mehr',
+    band: 'Kommt schneller zu Märkli',
+    wagen: 'Kommt schneller zu Märkli',
     voice: 1.08,
     bits: ['#fffdf6', '#d5dae4', '#ff8c1a'],
+  },
+  gipf: {
+    n: 'Luftig',
+    band: 'Das Band trägt es weniger weit mit',
+    wagen: 'Segelt beim Springen länger',
+    voice: 1.2,
+    bits: ['#e2923a', '#f6b955', '#8a4a12'],
+  },
+  fond: {
+    n: 'Chäsfäde',
+    band: 'Zieht Rappen aus der Nähe an',
+    wagen: 'Zieht Rappen in jeder Höhe und knapp daneben an',
+    voice: 0.66,
+    bits: ['#ffd447', '#ffe88f', '#d3242d'],
+  },
+  chil: {
+    n: 'Scharf',
+    band: 'Combos zählen schon ab 3 Sprüngen',
+    wagen: 'Startet jede Runde mit der Rakete',
+    voice: 1.3,
+    bits: ['#ff3b1f', '#ff9a1f', '#ffe45c'],
+  },
+  eili: {
+    n: 'Goldigi Schale',
+    band: 'Alle 10 Rappen gibt es ein Schutzschild',
+    wagen: 'Alle 50 Rappen gibt es ein Schutzschild',
+    voice: 1.45,
+    bits: ['#ffd23f', '#fff3a6', '#eda80a'],
   },
 };
 
@@ -73,3 +103,12 @@ export const TWIN_COIN = 5; // Chriesi: so oft zählt ein Rappen doppelt
 export const talentOf = k => TALENTS[k] || TALENTS.nuss;
 export const talentNote = (k, mode) => `${talentOf(k).n}. ${talentOf(k)[mode]}`;
 export const playsAs = k => band.char === k;
+
+export const EGG_COINS = { band: 10, wagen: 50 }; // Goldigs Eili: so viele Rappen für ein Schutzschild
+
+// Stimme und Teilchen beim Springen; eine Sprungspur aus dem Harass ersetzt die Farben der Figur
+export function jumpLook() {
+  const { voice, bits } = talentOf(band.char);
+  const spur = SPUR[profile.spur];
+  return { voice, cols: spur ? spur.cols : bits, shape: spur ? profile.spur : '' };
+}
