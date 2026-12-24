@@ -1,9 +1,8 @@
 // Intro: Ladentüren gehen auf, das Wägeli bremst, die Buchstaben fliegen heraus und bilden das Logo
 import { clamp } from '../kern/helfer.js';
 import { band } from '../kern/zustand.js';
-import { cartColors } from '../fortschritt/shop.js';
-import { profile } from '../fortschritt/profil.js';
-import { drawChleber } from '../zeichnen/chleber.js';
+import { myCart } from '../fortschritt/shop.js';
+import { drawSideCart } from '../zeichnen/wagenseite.js';
 import { circle, poly, roundRect, linearGradient, drawTextOn } from '../zeichnen/formen.js';
 import { drawChar } from '../zeichnen/figuren.js';
 import { paintDetective } from '../waegelirase/detektiv.js';
@@ -237,25 +236,6 @@ function drawLetter(c, i, size, outline) {
   c.restore();
 }
 
-function drawPlate(c) {
-  const [light, dark] = cartColors();
-  c.fillStyle = linearGradient(c, 0, -1.14, 0, -0.72, [
-    [0, light],
-    [1, dark],
-  ]);
-  roundRect(c, -0.36, -1.14, 0.74, 0.42, 0.08);
-  c.fill();
-  if (profile.stick) {
-    drawChleber(c, profile.stick, 0.01, -0.93, 0.25);
-    return;
-  }
-  c.save();
-  c.translate(0.01, -0.92);
-  c.scale(0.003, 0.003);
-  drawTextOn(c, 'BR', 0, 0, 100, '#fff');
-  c.restore();
-}
-
 // Figuren mit dem Gesicht weit unten sitzen höher, sonst verdeckt der Korbrand den Mund
 const SEAT = { mand: 0.2, baum: 0.18, zitr: 0.24, chri: 0.26, brok: 0.42, gipf: 0.1, fond: 0.4, eili: 0.18 };
 
@@ -270,8 +250,9 @@ function drawRacer(c, t, x) {
   c.translate(x + pivot, 0);
   c.rotate(tilt);
   c.translate(-pivot, moving ? -Math.abs(Math.sin(t * 32)) * 0.04 : 0);
-  const [, , grip] = cartColors();
-  drawCart(c, 0, false, x * 7, grip);
+  const item = myCart();
+  const how = { turn: x * 7, t };
+  drawSideCart(c, item, false, how);
   for (let i = 0; i < WORD.length; i++) {
     if (t >= launchOf(i)) continue;
     c.save();
@@ -288,8 +269,7 @@ function drawRacer(c, t, x) {
   c.scale(0.74, 0.74);
   drawChar(c, band.char, false);
   c.restore();
-  drawCart(c, 0, true, x * 7, grip);
-  drawPlate(c);
+  drawSideCart(c, item, true, how);
   c.restore();
 }
 

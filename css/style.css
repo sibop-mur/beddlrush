@@ -1220,7 +1220,7 @@ ol li canvas {
   gap: 2px;
 }
 .si canvas {
-  width: 56px;
+  width: auto;
   height: 56px;
   display: block;
 }

@@ -23,7 +23,7 @@ Aufs iPhone als App: Link in Safari öffnen → Teilen → Zum Home-Bildschirm.
 - Priis-Duell: 154 Schweizer oder 200 deutsche Produkte (Flagge im Startfenster), 5 Stufen, Serien und 3 Herzen (keine offiziellen Preise eines Ladens)
 - Chassechampf: Ziehen, zielen, loslassen. Würfe fangen und zurückschicken, Gutscheine, Ablaufdatum, Durchsagen und drei Gegner vom Lehrling bis zum Chef
 - Duell gegen Freunde: Link schicken oder fünfstelligen Code durchgeben, dann live von Handy zu Handy
-- Rappen-Shop mit Anprobe: Hüte, Kleider, Brillen, Bärte, Schmuck, Häute, Wägeli-Farben und Start-Schild
+- Rappen-Shop mit Anprobe: Hüte, Kleider, Brillen, Bärte, Schmuck, Häute, Wägeli (vom Taxi bis zur Badewanne, jedes mit eigener Hupe) und Start-Schild
 - Freischaltbare Figuren: Baumnüssli, Zitröneli, Rüebli, Chriesi, Brokkoli, Avocädeli, Kassezetteli. Dazu vier, die nur in der Kiste stecken: Gipfeli, Fonduechäsli, Chili, Goldigs Eili. Jede hat eine eigene Eigenschaft
 - Märkli-Karte: In jedem Spiel gibt es Märkli, 10 davon sind eine Kiste mit Rappen, Shop-Sachen oder einer Figur. Freigespielte Figuren kommen in der goldenen Kiste, Sprungspuren, Chläber und einige Outfits gibt es nur dort
 - Score nach der Runde als Bild teilen, mit „Schlag mich“-Link direkt ins richtige Spiel

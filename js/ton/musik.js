@@ -3,6 +3,7 @@ import { $ } from '../kern/dom.js';
 import { load, store } from '../kern/speicher.js';
 import { mode, games } from '../kern/zustand.js';
 import { audio, tone, noiseHit } from './ton.js';
+import { MENU } from './menumusik.js';
 
 export let musicOn = load('beddlrush-music') !== '0';
 const MAIN_LEAD = [
@@ -67,31 +68,7 @@ const TRACKS = {
     hat: 0,
     bells: 1,
   },
-  // Menü: leise Kaufhausmusik mit weichen Akkorden
-  menu: {
-    lead: [
-      76, 0, 0, 79, 0, 0, 74, 0, 72, 0, 0, 0, 0, 0, 0, 0, 77, 0, 0, 81, 0, 0, 76, 0, 74, 0, 0, 0, 0, 0, 0, 0, 79, 0, 0,
-      76, 0, 0, 74, 0, 72, 0, 0, 76, 0, 0, 0, 0, 77, 0, 0, 76, 0, 0, 72, 0, 74, 0, 0, 0, 0, 0, 71, 0,
-    ],
-    bass: [48, 55, 45, 52, 50, 57, 43, 50, 52, 59, 45, 52, 53, 48, 55, 43],
-    // ein Akkord pro Takt
-    chords: [
-      [64, 67, 71],
-      [60, 64, 67],
-      [65, 69, 72],
-      [65, 67, 71],
-      [62, 67, 71],
-      [60, 64, 67],
-      [65, 69, 72],
-      [65, 67, 71],
-    ],
-    wave: 'sine',
-    ring: 3.2,
-    vol: 0.012,
-    low: 0.014,
-    tempo: 0.76,
-    hat: 0,
-  },
+  menu: MENU,
   // Priis-Duell: verspielte Quiz-Melodie
   duell: {
     lead: [
@@ -146,6 +123,35 @@ const TRACKS = {
 let currentTrack = TRACKS.gang;
 let place = ''; // menu oder spiel, sonst leer
 
+// eine Achtel der Schleifen oben: Melodie, Bass und Schlagzeug
+function playStep(m, i, t, step) {
+  const n = m.lead[i % m.lead.length];
+  if (n) {
+    tone(midiToHz(n), t, step * (m.ring || 1.6), m.wave, m.vol || 0.02);
+    if (m.harm) tone(midiToHz(n - 4), t, step * 1.4, 'triangle', 0.012);
+  }
+  if (m.oompah) {
+    if (i % 2 === 0) {
+      const r = m.bass[(i >> 2) % 8];
+      tone(midiToHz(i % 4 === 0 ? r : r + 7), t, step * 1.2, 'triangle', i % 4 === 0 ? 0.06 : 0.035);
+    }
+  } else if (i % 4 === 0) {
+    tone(midiToHz(m.bass[(i >> 2) % m.bass.length]), t, step * (m.soft ? 6 : 3.5), 'triangle', m.soft ? 0.045 : 0.06);
+  }
+  if (m.hat && i % 2 === 1) tone(5200, t, 0.025, 'square', 0.005);
+  if (m.glass && i % 8 === 6) {
+    tone(midiToHz(96 + [0, 4, 7][(i >> 3) % 3]), t, 0.6, 'sine', 0.012);
+  }
+  if (m.clap && i % 8 === 4) noiseHit(t, 1400, 0.09, 0.05, 'bandpass');
+  if (m.bells) noiseHit(t, 7000, 0.06, i % 2 ? 0.012 : 0.022);
+  if (m.darb) {
+    const b = i % 8;
+    if (b === 0 || b === 5) tone(95, t, 0.16, 'sine', 0.09);
+    else if (b === 2 || b === 3 || b === 6) noiseHit(t, 2600, 0.05, b === 3 ? 0.02 : 0.035, 'bandpass');
+  }
+  if (m.soft && i % 16 === 8) tone(midiToHz(57), t, step * 6, 'sine', 0.02);
+}
+
 // plant alle 40 ms die nächsten Töne ein, name = was gerade laufen soll
 export function musicTick(name) {
   try {
@@ -166,49 +172,9 @@ export function musicTick(name) {
       if (musicStep % 16 === 0) currentTrack = TRACKS[name] || TRACKS.gang;
       const m = currentTrack;
       const step = 60 / (112 + lv * 6) / 2 / m.tempo;
-      const n = m.lead[musicStep % m.lead.length];
-      if (n) {
-        tone(midiToHz(n), nextNoteAt, step * (m.ring || 1.6), m.wave, m.vol || 0.02);
-        if (m.harm) tone(midiToHz(n - 4), nextNoteAt, step * 1.4, 'triangle', 0.012);
-      }
-      if (m.oompah) {
-        if (musicStep % 2 === 0) {
-          const r = m.bass[(musicStep >> 2) % 8];
-          tone(
-            midiToHz(musicStep % 4 === 0 ? r : r + 7),
-            nextNoteAt,
-            step * 1.2,
-            'triangle',
-            musicStep % 4 === 0 ? 0.06 : 0.035,
-          );
-        }
-      } else if (musicStep % 4 === 0) {
-        tone(
-          midiToHz(m.bass[(musicStep >> 2) % m.bass.length]),
-          nextNoteAt,
-          step * (m.soft ? 6 : 3.5),
-          'triangle',
-          m.low || (m.soft ? 0.045 : 0.06),
-        );
-      }
-      // Akkord auf der Eins und verschoben nach der Zwei, wie bei einer Bossa Nova
-      if (m.chords && (musicStep % 8 === 0 || musicStep % 8 === 3)) {
-        for (const k of m.chords[(musicStep >> 3) % m.chords.length]) {
-          tone(midiToHz(k), nextNoteAt, step * 4, 'sine', 0.005);
-        }
-      }
-      if (m.hat && musicStep % 2 === 1) tone(5200, nextNoteAt, 0.025, 'square', 0.005);
-      if (m.glass && musicStep % 8 === 6) {
-        tone(midiToHz(96 + [0, 4, 7][(musicStep >> 3) % 3]), nextNoteAt, 0.6, 'sine', 0.012);
-      }
-      if (m.clap && musicStep % 8 === 4) noiseHit(nextNoteAt, 1400, 0.09, 0.05, 'bandpass');
-      if (m.bells) noiseHit(nextNoteAt, 7000, 0.06, musicStep % 2 ? 0.012 : 0.022);
-      if (m.darb) {
-        const b = musicStep % 8;
-        if (b === 0 || b === 5) tone(95, nextNoteAt, 0.16, 'sine', 0.09);
-        else if (b === 2 || b === 3 || b === 6) noiseHit(nextNoteAt, 2600, 0.05, b === 3 ? 0.02 : 0.035, 'bandpass');
-      }
-      if (m.soft && musicStep % 16 === 8) tone(midiToHz(57), nextNoteAt, step * 6, 'sine', 0.02);
+      const at = nextNoteAt + (musicStep % 2 ? step * (m.swing || 0) : 0);
+      if (m.play) m.play(musicStep, at, step);
+      else playStep(m, musicStep, at, step);
       musicStep++;
       nextNoteAt += step;
     }

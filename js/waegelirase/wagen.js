@@ -1,12 +1,22 @@
 // Wägelirase: Einkaufswagen mit Figur und den Händen der Person, die schiebt
-import { mod } from '../kern/helfer.js';
 import { band } from '../kern/zustand.js';
-import { cartColors } from '../fortschritt/shop.js';
+import { myCart } from '../fortschritt/shop.js';
 import { profile } from '../fortschritt/profil.js';
-import { circle, ellipse, poly, roundRect, linearGradient, drawSignText, shieldRing } from '../zeichnen/formen.js';
+import { circle, ellipse, roundRect, linearGradient, drawSignText } from '../zeichnen/formen.js';
 import { drawChar } from '../zeichnen/figuren.js';
 import { drawChleber } from '../zeichnen/chleber.js';
 import { camera, project, quad } from './kamera.js';
+import { MODELS } from './modelle.js';
+import { drawAbove, drawBelow } from './wirkung.js';
+
+// Farben von Gitter und Gestell
+const STEEL = {
+  mesh: 'rgba(105,115,130,.75)',
+  wall: 'rgba(182,191,204,.57)',
+  rim: '#a9b2c0',
+  leg: '#8f99a8',
+  floor: 'rgba(95,105,120,.55)',
+};
 
 function drawWheel(c, q, r) {
   if (!q) return;
@@ -18,8 +28,8 @@ function drawWheel(c, q, r) {
 }
 
 // Gitter zwischen vier Ecken mit nx × ny Feldern
-function drawMesh(c, lw, A, B, C, D, nx, ny) {
-  c.strokeStyle = 'rgba(105,115,130,.75)';
+function drawMesh(c, { lw, steel }, A, B, C, D, nx, ny) {
+  c.strokeStyle = steel.mesh;
   c.lineWidth = lw(0.012);
   c.beginPath();
   for (let i = 1; i < nx; i++) {
@@ -60,36 +70,11 @@ function tiltCart(c, st, dead, dt, X, Y) {
   }
 }
 
-// Sprungfedern unter den Rädern
-function drawSprings(c, { X, Y, bob, lw }) {
-  c.strokeStyle = '#2f9fe0';
-  c.lineWidth = lw(0.022);
-  for (const [x, z] of [
-    [-0.33, 0.42],
-    [0.33, 0.42],
-    [-0.36, -0.42],
-    [0.36, -0.42],
-  ]) {
-    const a = project(X + x, Y, z);
-    const b = project(X + x, Y + bob - 0.02, z);
-    if (!a || !b) continue;
-    const w = a[2] * 0.05;
-    c.beginPath();
-    c.moveTo(a[0], a[1]);
-    for (let i = 1; i <= 6; i++) {
-      const u = i / 7;
-      c.lineTo(a[0] + (i % 2 ? w : -w), a[1] + (b[1] - a[1]) * u);
-    }
-    c.lineTo(b[0], b[1]);
-    c.stroke();
-  }
-}
-
 // Vorderräder und Gestell
-function drawChassis(c, { p, lw }) {
+function drawChassis(c, { p, lw, steel }) {
   drawWheel(c, p(-0.33, 0.07, 0.42), 0.065);
   drawWheel(c, p(0.33, 0.07, 0.42), 0.065);
-  c.strokeStyle = '#8f99a8';
+  c.strokeStyle = steel.leg;
   c.lineWidth = lw(0.028);
   c.beginPath();
   for (const [x, z] of [
@@ -108,21 +93,18 @@ function drawChassis(c, { p, lw }) {
 }
 
 // Korb: Vorderwand, Boden, Seiten
-function drawBasket(c, { p, lw, front }) {
-  quad(c, front, 'rgba(190,198,211,.6)');
-  drawMesh(c, lw, ...front, 9, 5);
-  quad(
-    c,
-    [p(-0.36, 0.44, -0.42), p(0.36, 0.44, -0.42), p(0.36, 0.44, 0.42), p(-0.36, 0.44, 0.42)],
-    'rgba(95,105,120,.55)',
-  );
+function drawBasket(c, cart) {
+  const { p, front, steel } = cart;
+  quad(c, front, steel.wall);
+  drawMesh(c, cart, ...front, 9, 5);
+  quad(c, [p(-0.36, 0.44, -0.42), p(0.36, 0.44, -0.42), p(0.36, 0.44, 0.42), p(-0.36, 0.44, 0.42)], steel.floor);
   for (const sx of [-1, 1]) {
     const A = p(sx * 0.44, 1.02, -0.5);
     const B = p(sx * 0.44, 1.02, 0.5);
     const C = p(sx * 0.36, 0.44, 0.42);
     const D = p(sx * 0.36, 0.44, -0.42);
-    quad(c, [A, B, C, D], 'rgba(178,187,201,.55)');
-    drawMesh(c, lw, A, B, C, D, 8, 5);
+    quad(c, [A, B, C, D], steel.wall);
+    drawMesh(c, cart, A, B, C, D, 8, 5);
   }
 }
 
@@ -139,8 +121,9 @@ function drawPassenger(c, { st, p, s0, char }) {
 }
 
 // Hinterwand (nah) mit Schild
-function drawBackWall(c, { p, lw, colors, front, back }) {
-  drawMesh(c, lw, ...back, 9, 5);
+function drawBackWall(c, cart) {
+  const { p, lw, colors, front, back, steel, sign } = cart;
+  drawMesh(c, cart, ...back, 9, 5);
   const pl = p(-0.27, 0.76, -0.46);
   const pr = p(0.27, 0.48, -0.46);
   c.fillStyle = linearGradient(c, 0, pl[1], 0, pr[1], [
@@ -153,8 +136,8 @@ function drawBackWall(c, { p, lw, colors, front, back }) {
   const my = (pl[1] + pr[1]) / 2;
   const h = pr[1] - pl[1];
   if (profile.stick) drawChleber(c, profile.stick, mx, my, h * 0.6);
-  else drawSignText(c, 'BR', mx, my, h * 0.42, (pr[0] - pl[0]) * 0.8, '#fff');
-  c.strokeStyle = '#a9b2c0';
+  else drawSignText(c, sign, mx, my, h * 0.42, (pr[0] - pl[0]) * 0.8, '#fff');
+  c.strokeStyle = steel.rim;
   c.lineWidth = lw(0.03);
   c.beginPath();
   for (const [A, B] of [
@@ -170,9 +153,9 @@ function drawBackWall(c, { p, lw, colors, front, back }) {
 }
 
 // Arme der schiebenden Person
-function drawArms(c, { Y, p }) {
+function drawArms(c, { Y, p, grab }) {
   for (const sx of [-1, 1]) {
-    const h = p(sx * 0.27, 1.1, -0.66);
+    const h = p(sx * grab, 1.1, -0.66);
     const e = project(camera.camX + sx * 0.8, Y * 0.6 + 0.5, camera.n + 0.5); // Schultern der Person hinter der Kamera
     if (h && e) {
       const dx = e[0] - h[0];
@@ -200,20 +183,33 @@ function drawArms(c, { Y, p }) {
   }
 }
 
-// Griff
-function drawHandle(c, { p, lw, colors, back }) {
-  const g1 = p(-0.47, 1.1, -0.64);
-  const g2 = p(0.47, 1.1, -0.64);
-  c.strokeStyle = '#9aa3b2';
+// Griff; bei den schnellen Wägeli ist er ein Heckflügel
+function drawHandle(c, { p, lw, colors, mount, grab, wing, steel }) {
+  const w = Math.max(0.47, grab + 0.12);
+  const g1 = p(-w, 1.1, -0.64);
+  const g2 = p(w, 1.1, -0.64);
+  const [x, y, z] = mount;
+  c.strokeStyle = wing ? wing[0] : steel.rim;
   c.lineWidth = lw(0.03);
   c.beginPath();
-  c.moveTo(g1[0], g1[1]);
-  c.lineTo(back[0][0], back[0][1]);
-  c.moveTo(g2[0], g2[1]);
-  c.lineTo(back[1][0], back[1][1]);
+  for (const s of [-1, 1]) {
+    const a = p(s * (wing ? x : w), 1.1, -0.64);
+    const b = p(s * x, y, z);
+    c.moveTo(a[0], a[1]);
+    c.lineTo(b[0], b[1]);
+  }
   c.stroke();
-  c.strokeStyle = colors[2];
-  c.lineWidth = lw(0.075);
+  if (wing) {
+    quad(c, [p(-w, 1.13, -0.54), p(w, 1.13, -0.54), g2, g1], wing[0]);
+    for (const s of [-1, 1]) {
+      quad(c, [p(s * w, 1.17, -0.52), p(s * w, 1.17, -0.68), p(s * w, 1.03, -0.68), p(s * w, 1.03, -0.52)], wing[1]);
+      c.strokeStyle = wing[1];
+      c.lineWidth = lw(0.035);
+      c.stroke();
+    }
+  }
+  c.strokeStyle = wing ? wing[1] : colors[2];
+  c.lineWidth = lw(wing ? 0.05 : 0.075);
   c.lineCap = 'round';
   c.beginPath();
   c.moveTo(g1[0], g1[1]);
@@ -222,9 +218,9 @@ function drawHandle(c, { p, lw, colors, back }) {
 }
 
 // Hände
-function drawHands(c, { p, lw }) {
+function drawHands(c, { p, lw, grab }) {
   for (const sx of [-1, 1]) {
-    const h = p(sx * 0.27, 1.1, -0.66);
+    const h = p(sx * grab, 1.1, -0.66);
     c.fillStyle = '#f1c27d';
     ellipse(c, h[0], h[1], h[2] * 0.075, h[2] * 0.06);
     c.fill();
@@ -253,70 +249,6 @@ function drawThrownFigure(c, { dt, X, Y, char }) {
   }
 }
 
-// Raketen links und rechts am Korb
-function drawRockets(c, { st, p }) {
-  for (const sx of [-1, 1]) {
-    const tp = p(sx * 0.55, 1.05, -0.25);
-    const bt = p(sx * 0.55, 0.38, -0.25);
-    if (!tp || !bt) continue;
-    const w = bt[2] * 0.085;
-    const fl = bt[2] * (0.32 + 0.12 * Math.sin(st.t * 47 + sx * 2));
-    c.fillStyle = 'rgba(255,140,26,.85)';
-    c.beginPath();
-    c.moveTo(bt[0] - w * 0.9, bt[1]);
-    c.quadraticCurveTo(bt[0], bt[1] + fl * 1.25, bt[0] + w * 0.9, bt[1]);
-    c.fill();
-    c.fillStyle = 'rgba(255,226,90,.95)';
-    c.beginPath();
-    c.moveTo(bt[0] - w * 0.5, bt[1]);
-    c.quadraticCurveTo(bt[0], bt[1] + fl * 0.7, bt[0] + w * 0.5, bt[1]);
-    c.fill();
-    c.fillStyle = '#c81d2b';
-    poly(c, [
-      [bt[0] - w, bt[1] - w * 0.2],
-      [bt[0] - w * 1.8, bt[1] + w * 0.3],
-      [bt[0] - w, bt[1] - w * 1.4],
-    ]);
-    c.fill();
-    poly(c, [
-      [bt[0] + w, bt[1] - w * 0.2],
-      [bt[0] + w * 1.8, bt[1] + w * 0.3],
-      [bt[0] + w, bt[1] - w * 1.4],
-    ]);
-    c.fill();
-    c.fillStyle = linearGradient(c, bt[0] - w, 0, bt[0] + w, 0, [
-      [0, '#cfd5de'],
-      [0.45, '#ffffff'],
-      [1, '#a9b2c0'],
-    ]);
-    roundRect(c, bt[0] - w, tp[1] + w, w * 2, bt[1] - tp[1] - w, w * 0.3);
-    c.fill();
-    c.fillStyle = '#e63946';
-    c.beginPath();
-    c.moveTo(bt[0] - w, tp[1] + w * 1.1);
-    c.quadraticCurveTo(bt[0], tp[1] - w * 1.2, bt[0] + w, tp[1] + w * 1.1);
-    c.closePath();
-    c.fill();
-    c.fillStyle = '#ff8c1a';
-    c.fillRect(bt[0] - w, bt[1] - w * 0.9, w * 2, w * 0.45);
-  }
-}
-
-// Magnet: rote Wellen
-function drawCartMagnet(c, { st, p }) {
-  const q = p(0, 0.75, 0);
-  c.strokeStyle = 'rgba(214,40,40,.3)';
-  c.lineWidth = 2;
-  for (let k = 0; k < 2; k++) {
-    const f = mod(st.t * 2 + k * 0.5, 1);
-    c.globalAlpha = 1 - f;
-    c.beginPath();
-    c.arc(q[0], q[1], q[2] * (0.6 + f * 0.9), 0, 7);
-    c.stroke();
-  }
-  c.globalAlpha = 1;
-}
-
 export function drawCart(c, st) {
   const dead = !!st.dead;
   const dt = dead ? Math.min(1, st.deadT / 0.8) : 0;
@@ -324,7 +256,10 @@ export function drawCart(c, st) {
   const Y = st.y;
   const G = st.gnd || 0;
   const lift = st.feder > 0 && !dead ? 0.13 : 0;
-  const bob = (st.phase === 'play' ? Math.sin(st.t * 18) * 0.012 : 0) + lift;
+  const item = myCart();
+  const model = MODELS[item.m] || {};
+  const hover = model.hover ? model.hover + 0.03 * Math.sin(st.t * 3) : 0;
+  const bob = (st.phase === 'play' && !hover ? Math.sin(st.t * 18) * 0.012 : 0) + lift + hover;
   const p = (dx, dy, dz) => project(X + dx, Y + dy + bob, dz);
   drawCartShadow(c, X, Y, G);
   c.save();
@@ -332,30 +267,54 @@ export function drawCart(c, st) {
   const s0 = p(0, 0, 0)[2];
   const lw = v => Math.max(1, v * s0);
   const char = st.char || band.char;
-  const colors = cartColors();
   // Ecken des Korbs: vorne (weit weg) und hinten (nah), je oben links, oben rechts, unten rechts, unten links
   const front = [p(-0.44, 1.02, 0.5), p(0.44, 1.02, 0.5), p(0.36, 0.44, 0.42), p(-0.36, 0.44, 0.42)];
   const back = [p(-0.44, 1.02, -0.5), p(0.44, 1.02, -0.5), p(0.36, 0.44, -0.42), p(-0.36, 0.44, -0.42)];
-  // alles, was die Teile des Wägelis zum Zeichnen brauchen; p: Punkt relativ zum Wägeli, lw: Strichbreite
-  const cart = { st, p, lw, s0, X, Y, dt, bob, front, back, colors, char };
-  if (lift) drawSprings(c, cart);
-  drawChassis(c, cart);
-  drawBasket(c, cart);
+  // alles, was die Teile des Wägelis zum Zeichnen brauchen; p: Punkt relativ zum Wägeli, lw: Strichbreite,
+  // ground: Punkt am Boden darunter, grab: wie weit aussen die Hände greifen, mount: wo der Griff befestigt ist
+  const cart = {
+    st,
+    p,
+    lw,
+    s0,
+    X,
+    Y,
+    dt,
+    bob,
+    front,
+    back,
+    char,
+    t: st.t,
+    lift,
+    floor: G + 0.02,
+    ground: project(X, G, 0),
+    colors: item.c,
+    grab: 0.27,
+    mount: [0.44, 1.02, -0.5],
+    sign: 'BR',
+    ...model,
+    steel: model.steel || STEEL,
+  };
+  if (!dead) drawBelow(c, cart);
+  if (model.far) model.far(c, cart);
+  else {
+    model.under?.(c, cart);
+    drawChassis(c, cart);
+    drawBasket(c, cart);
+  }
   if (!dead) drawPassenger(c, cart);
-  drawBackWall(c, cart);
-  // Hinterräder
-  drawWheel(c, p(-0.36, 0.08, -0.42), 0.08);
-  drawWheel(c, p(0.36, 0.08, -0.42), 0.08);
+  if (model.near) model.near(c, cart);
+  else {
+    drawBackWall(c, cart);
+    // Hinterräder
+    drawWheel(c, p(-0.36, 0.08, -0.42), 0.08);
+    drawWheel(c, p(0.36, 0.08, -0.42), 0.08);
+    model.after?.(c, cart);
+  }
   drawArms(c, cart);
   drawHandle(c, cart);
   drawHands(c, cart);
   c.restore();
   if (dead) drawThrownFigure(c, cart);
-  if (st.rakete > 0 && !dead) drawRockets(c, cart);
-  // Schutzschild und Magnet
-  if (st.shield > 0 && !dead && (st.shield > 1.2 || Math.sin(st.t * 22) > 0)) {
-    const q = p(0, 0.75, 0);
-    shieldRing(c, q[0], q[1], q[2] * 0.78, st.t);
-  }
-  if (st.magnet > 0 && !dead) drawCartMagnet(c, cart);
+  else drawAbove(c, cart);
 }

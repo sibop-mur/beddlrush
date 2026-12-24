@@ -24,6 +24,34 @@ export function roundRect(c, x, y, w, h, r) {
   else c.rect(x, y, w, h);
 }
 
+// Vieleck mit runden Ecken, r = Radius
+export function roundPoly(c, pts, r) {
+  const n = pts.length;
+  const [a, b] = [pts[n - 1], pts[0]];
+  c.beginPath();
+  c.moveTo((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+  pts.forEach((p, i) => {
+    const q = pts[(i + 1) % n];
+    // höchstens bis zur Mitte der kürzeren Kante
+    const o = pts[(i + n - 1) % n];
+    const edge = Math.min(Math.hypot(p[0] - q[0], p[1] - q[1]), Math.hypot(p[0] - o[0], p[1] - o[1]));
+    c.arcTo(p[0], p[1], q[0], q[1], Math.min(r, edge / 2));
+  });
+  c.closePath();
+}
+
+// weicher Lichtschein; al = wie hell in der Mitte
+export function glow(c, x, y, r, col, al = 1) {
+  const g = c.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, col);
+  g.addColorStop(1, col + '00');
+  c.save();
+  c.globalAlpha *= al;
+  c.fillStyle = g;
+  c.fillRect(x - r, y - r, 2 * r, 2 * r);
+  c.restore();
+}
+
 export function linearGradient(c, x0, y0, x1, y1, st) {
   const g = c.createLinearGradient(x0, y0, x1, y1);
   st.forEach(([o, col]) => g.addColorStop(o, col));

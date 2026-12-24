@@ -1,13 +1,14 @@
 // Die Szene beim Auspacken: dunkler Laden, Kassenband, Anzeige, Kiste und was herauskommt
 import { clamp, hash } from '../kern/helfer.js';
 import { band } from '../kern/zustand.js';
-import { cartColors, myLook } from '../fortschritt/shop.js';
+import { myCart, myLook } from '../fortschritt/shop.js';
 import { circle, ellipse, linearGradient, poly, radialGradient, roundRect, drawTextOn } from '../zeichnen/formen.js';
 import { drawChar } from '../zeichnen/figuren.js';
 import { drawPickup } from '../zeichnen/muenzen.js';
-import { drawChleber } from '../zeichnen/chleber.js';
+import { drawBadge } from '../zeichnen/powerups.js';
 import { SPUR, drawBit } from '../zeichnen/spur.js';
-import { paintStage, drawCart } from '../chassechampf/buehne.js';
+import { paintStage } from '../chassechampf/buehne.js';
+import { drawSideCart } from '../zeichnen/wagenseite.js';
 import { INNER_LEVEL, LEVELS } from './inhalt.js';
 import { ENTRANCES, applyPose, idlePose } from './auftritt.js';
 import { CRATE_H, drawCrate, drawLid, drawSplinter } from './kiste.js';
@@ -223,23 +224,17 @@ function drawFigure(c, st, light) {
   c.restore();
 }
 
-// Einkaufswagen mit der eigenen Figur drin; plate malt das Schild
-function drawMyCart(c, [light, dark, grip], stick) {
+// Einkaufswagen mit der eigenen Figur drin
+function drawMyCart(c, item, stick, t) {
+  const how = { stick, t, turn: t * 7 };
   c.scale(1.35, 1.35);
-  drawCart(c, 0, false, 0, grip);
+  drawSideCart(c, item, false, how);
   c.save();
   c.translate(-0.05, -1.75);
   c.scale(0.74, 0.74);
   drawChar(c, band.char, false);
   c.restore();
-  drawCart(c, 0, true, 0, grip);
-  c.fillStyle = linearGradient(c, 0, -1.14, 0, -0.72, [
-    [0, light],
-    [1, dark],
-  ]);
-  roundRect(c, -0.4, -1.16, 0.82, 0.46, 0.08);
-  c.fill();
-  if (stick) drawChleber(c, stick, 0.01, -0.93, 0.36);
+  drawSideCart(c, item, true, how);
 }
 
 // Figur hüpft, und bei jedem Sprung fliegt die neue Spur
@@ -269,8 +264,8 @@ function drawWare(c, st) {
   const sway = Math.sin(st.t * 2.2) * 0.05;
   c.save();
   c.scale(pop, pop);
-  if (slot === 'cart') drawMyCart(c, it.c, '');
-  else if (slot === 'stick') drawMyCart(c, cartColors(), it.k);
+  if (slot === 'cart') drawMyCart(c, it, '', st.t);
+  else if (slot === 'stick') drawMyCart(c, myCart(), it.k, st.t);
   else if (slot === 'spur') drawTrail(c, st, it.k);
   else {
     const size = slot === 'hat' ? FIGURE * 0.8 : FIGURE;
@@ -379,7 +374,7 @@ function drawShield(c, st) {
   c.translate(0, -1.85 + Math.sin(st.t * 2.2) * 0.12);
   c.rotate(Math.sin(st.t * 1.6) * 0.08);
   c.scale(pop, pop);
-  drawPickup(c, 'schild', 0);
+  drawBadge(c, 'schild');
   c.restore();
 }
 

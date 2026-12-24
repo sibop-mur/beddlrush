@@ -1,11 +1,12 @@
 // Wägelirase: ganzes Bild zusammensetzen
+import { REDUCED_MOTION } from '../kern/dom.js';
 import { mod, clamp } from '../kern/helfer.js';
 import { run } from '../kern/zustand.js';
 import { ctx, U, W, H, dpr, quality } from '../kern/leinwand.js';
-import { shakeCanvas, drawBanner, drawConfetti } from '../kern/effekte.js';
+import { shakeCanvas, drawBanner, drawConfetti, drawPops } from '../kern/effekte.js';
 import { circle, roundRect, drawText, drawSignText } from '../zeichnen/formen.js';
-import { drawPickup } from '../zeichnen/muenzen.js';
-import { LANE_W, VIEW_FAR, AISLE_HALF, POWERUPS, powerupTime } from './regeln.js';
+import { drawTimer, TIMER_R } from '../zeichnen/powerups.js';
+import { LANE_W, VIEW_FAR, AISLE_HALF, powerupTime } from './regeln.js';
 import { STAGES, segmentAt, stageAt } from './welten.js';
 import { camera, setCamera, project } from './kamera.js';
 import { drawNameSign } from './namensschilder.js';
@@ -13,6 +14,7 @@ import { drawSurroundings, drawGate, drawRecordLine, drawAisleSign } from './umg
 import { drawObstacle, drawCloud } from './hindernisse.js';
 import { drawCoin, drawPowerup } from './sammeln.js';
 import { drawCart } from './wagen.js';
+import { drawFlying, drawWaves, drawWind } from './wirkung.js';
 import { drawDetective } from './detektiv.js';
 
 // ganze Szene zeichnen (auch für das Vorschaubild)
@@ -80,8 +82,10 @@ export function renderRun(c, w, h, st, cartY, horY, zoom, camMax, dz = 0) {
     else drawCloud(c, e[2], e[3], st.t);
   };
   for (const e of list) if (e[4]) one(e);
+  drawWaves(c, st);
   drawCart(c, st);
   for (const e of list) if (!e[4]) one(e);
+  drawFlying(c, st);
   drawDetective(c, st);
 }
 
@@ -238,6 +242,7 @@ export function drawRun() {
   renderRun(ctx, W, H, run, H * 0.83, H * 0.36, 1.25, undefined, run.cam * CAM_ZOOM_IN);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   drawStageFx();
+  if (run.rakete > 0 && run.phase === 'play' && !REDUCED_MOTION) drawWind(ctx, W, H, run.t, run.rakete);
   if (run.sneeze > 0) {
     ctx.fillStyle = `rgba(255,160,205,${0.3 * Math.min(1, run.sneeze)})`;
     ctx.fillRect(0, 0, W, H);
@@ -248,29 +253,14 @@ export function drawRun() {
     drawText(f.txt, W / 2, H * 0.48 - Math.max(0, f.age) * 40 + (f.dy || 0) * U, U * 0.45, f.col, '#fff');
     ctx.globalAlpha = 1;
   }
+  drawPops();
   // aktive Power-ups mit Restzeit
-  let hx = 10;
-  let hy = 10;
+  let hx = 10 + TIMER_R;
   for (const t of ['rakete', 'feder', 'x2', 'magnet', 'schild', 'pflaster']) {
     const v = run[t === 'schild' ? 'shield' : t];
     if (!(v > 0)) continue;
-    if (hx + 74 > W - 6) {
-      hx = 10;
-      hy += 36;
-    }
-    ctx.fillStyle = 'rgba(255,255,255,.88)';
-    roundRect(ctx, hx, hy, 70, 30, 15);
-    ctx.fill();
-    ctx.save();
-    ctx.translate(hx + 16, hy + 15);
-    ctx.scale(44, 44);
-    drawPickup(ctx, t, 0);
-    ctx.restore();
-    ctx.fillStyle = 'rgba(20,33,61,.15)';
-    ctx.fillRect(hx + 33, hy + 12, 28, 6);
-    ctx.fillStyle = POWERUPS[t].col;
-    ctx.fillRect(hx + 33, hy + 12, 28 * Math.min(1, v / powerupTime(t)), 6);
-    hx += 76;
+    drawTimer(ctx, hx, 10 + TIMER_R, t, v / powerupTime(t), t !== 'pflaster' && v < 2, run.t);
+    hx += TIMER_R * 2 + 7;
   }
   if (run.phase === 'play' && run.t < 4) {
     ctx.globalAlpha = Math.min(1, (4 - run.t) / 0.6);

@@ -75,6 +75,19 @@ export const SHOP = {
     { k: 'gold', n: 'Gold', p: 300, c: ['#ffe58a', '#d4a017', '#f2c230'] },
     { k: 'rose', n: 'Roségold', p: 900, c: ['#ffd9cf', '#c9776a', '#eba698'] },
     { k: 'diamant', n: 'Diamant', p: 2800, c: ['#f2fdff', '#7cc7e6', '#b9ecff'] },
+    // m: eigene Form, gezeichnet in waegelirase/modelle.js (von hinten) und zeichnen/wagenseite.js (von der Seite)
+    { k: 'rost', n: 'Rostlaube', p: 350, m: 'rost', c: ['#c98a55', '#7d4a2a', '#a8703f'] },
+    { k: 'turbo', n: 'Turbo-Wägeli', p: 700, m: 'turbo', c: ['#ff5a52', '#a80f1c', '#e0202e'] },
+    { k: 'taxi', n: 'Taxi', p: 950, m: 'taxi', c: ['#ffd640', '#f0ac00', '#23262d'] },
+    { k: 'wanne', n: 'Badewanne', p: 1200, m: 'wanne', c: ['#ffffff', '#c3d2df', '#d4a017'] },
+    { k: 'poschti', n: 'Poschti-Auto', p: 1500, m: 'poschti', c: ['#ffde33', '#f5b800', '#d6202e'] },
+    { k: 'porschti', n: 'Porschti', p: 1900, m: 'porschti', c: ['#f4f7fa', '#b9c2ce', '#23262d'] },
+    { k: 'formel', n: 'Formel Eis', p: 2500, m: 'formel', c: ['#ffc2d8', '#d9487d', '#ff7fb0'] },
+    { k: 'rapperari', n: 'Rapperari', p: 3300, m: 'rapperari', c: ['#ff4b45', '#c10f1c', '#ffd23f'] },
+    { k: 'traktor', n: 'Traktor', p: -2, h: 1, m: 'traktor', c: ['#43b35a', '#1d6b2c', '#ffd23f'] },
+    { k: 'blaulicht', n: 'Blaulicht', p: -2, h: 2, m: 'blaulicht', c: ['#ffffff', '#d5dce5', '#1c4fc4'] },
+    { k: 'lambo', n: 'Lamborgrüezi', p: -2, h: 3, m: 'lambo', c: ['#e4ff4a', '#8fd400', '#b14dff'] },
+    { k: 'ufo', n: 'UFO', p: -2, h: 3, m: 'ufo', c: ['#f2f6ff', '#7b86a3', '#5affc3'] },
   ],
   // Kleinigkeiten aus der Alltagsware
   spur: [
@@ -124,4 +137,4 @@ export function shopGoal() {
     : `Noch ${items[0].p - w} Rp bis: ${items[0].n}`;
 }
 
-export const cartColors = () => (SHOP.cart.find(x => x.k === profile.cart) || SHOP.cart[0]).c;
+export const myCart = () => SHOP.cart.find(x => x.k === profile.cart) || SHOP.cart[0];

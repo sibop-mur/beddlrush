@@ -1,13 +1,14 @@
 // Wägelirase: Spiellogik
-import { $, focusSoon, buzz } from '../kern/dom.js';
+import { $, focusSoon, buzz, REDUCED_MOTION } from '../kern/dom.js';
 import { randomOf, clamp } from '../kern/helfer.js';
 import { run, setRun } from '../kern/zustand.js';
 import { quality } from '../kern/leinwand.js';
-import { clearFx, updateFx, confetti, showBanner, shakeBy, burst } from '../kern/effekte.js';
+import { clearFx, updateFx, confetti, showBanner, shakeBy, burst, popAt } from '../kern/effekte.js';
 import { audio, uiii, beep, arpeggio, noiseHit, whistle } from '../ton/ton.js';
+import { honk } from '../ton/hupe.js';
 import { profile, saveProfile, wallet, spend } from '../fortschritt/profil.js';
 import { EGG_COINS, TWIN_COIN, jumpLook, playsAs, talentNote, talentOf } from '../fortschritt/talente.js';
-import { SHOP, CHANCE_PRICE, MAX_SHIELDS } from '../fortschritt/shop.js';
+import { SHOP, CHANCE_PRICE, MAX_SHIELDS, myCart } from '../fortschritt/shop.js';
 import { localTops } from '../rangliste/geraet.js';
 import {
   LANE_W,
@@ -27,6 +28,7 @@ import { project } from './kamera.js';
 import { nameSigns } from './namensschilder.js';
 import { STAGES, segmentAt, stageAt } from './welten.js';
 import { drawRun } from './bild.js';
+import { updateFlying, updateWaves } from './wirkung.js';
 import { extendTrack, addAirCoins } from './strecke.js';
 import { endRound, showPause } from '../ui/fenster.js';
 
@@ -38,6 +40,11 @@ function runText(txt, col) {
 function burstAt(y, cols, n, shape) {
   const at = project(run.x, run.y + y, 0.3);
   if (at) burst(at[0], at[1], cols, n, shape);
+}
+
+// Mit Sprungfedern gibt es beim Abheben und Landen eine Druckwelle
+function springWave() {
+  if (run.feder > 0) run.waves.push({ x: run.x, y: run.gnd, z: run.dist, age: 0 });
 }
 
 function startRun() {
@@ -61,6 +68,7 @@ function startRun() {
   }
   extendTrack();
   clearFx();
+  honk(myCart().m);
   if (playsAs('chil')) usePowerup('rakete');
   $('ov').hidden = true;
   runHud();
@@ -216,6 +224,7 @@ function swipe(d) {
   } else if (d === 'u') {
     if (run.rakete <= 0 && run.y <= run.gnd + 0.001) {
       run.vy = run.feder > 0 ? 11.5 : 8.2;
+      springWave();
       run.y += 0.001;
       run.duck = 0;
       const { voice, cols, shape } = jumpLook();
@@ -568,6 +577,7 @@ function updateHeight(dt) {
     if (run.y <= ground) {
       run.y = ground;
       run.vy = 0;
+      springWave();
       beep(170, 0.07, 'sine', 0.07);
     }
   } else {
@@ -696,7 +706,10 @@ function collectThings() {
     if (zr < -0.8 || zr > 7) continue;
     const pulled = run.magnet > 0 && zr < 6;
     const [wide, high] = playsAs('fond') ? [0.95, 3] : [0.55, 0.75];
-    if (pulled || (reaches(k, 0.55, wide) && Math.abs(run.y + 0.6 - k.y) < high)) collectCoin(k);
+    if (pulled || (reaches(k, 0.55, wide) && Math.abs(run.y + 0.6 - k.y) < high)) {
+      if (pulled && zr > 0.6 && !REDUCED_MOTION) run.fly.push({ l: k.l, y: k.y, w: k.w, zr, age: 0 });
+      collectCoin(k);
+    }
   }
   for (const k of run.clouds) {
     // darunter ducken oder darüber springen hilft
@@ -708,6 +721,8 @@ function collectThings() {
   for (const k of run.pks) {
     if (!k.got && reaches(k, 0.6, 0.6) && Math.abs(run.y + 0.7 - (k.y || 0.7)) < 0.9) {
       k.got = true;
+      const at = project(run.x, run.y + 1, 0.2);
+      if (at) popAt(at[0], at[1], at[2] * 0.68, k.t);
       usePowerup(k.t);
     }
   }
@@ -753,6 +768,8 @@ function updateRun(dt) {
   run.t += dt;
   for (const f of run.fx) f.age += dt;
   run.fx = run.fx.filter(f => f.age < 1);
+  run.fly = updateFlying(run.fly, dt);
+  run.waves = updateWaves(run.waves, dt);
   moveCameraIn(dt);
   if (run.phase === 'dead') updateCrash(dt);
   else if (run.phase === 'chance') updateChance(dt);

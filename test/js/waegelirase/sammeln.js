@@ -1,8 +1,9 @@
 // Wägelirase: Rappen, Umschläge, Stempel und Power-ups zeichnen
 import { clamp } from '../kern/helfer.js';
 import { quality } from '../kern/leinwand.js';
-import { circle, ellipse, poly, roundRect } from '../zeichnen/formen.js';
+import { circle, ellipse, glow, linearGradient, poly, roundRect } from '../zeichnen/formen.js';
 import { drawPickup } from '../zeichnen/muenzen.js';
+import { powerCol } from '../zeichnen/powerups.js';
 import { LANE_W, VIEW_FAR } from './regeln.js';
 import { stageAt } from './welten.js';
 import { project } from './kamera.js';
@@ -167,6 +168,31 @@ export function drawCoin(c, k, zr, t, st) {
   c.restore();
 }
 
+// Lichtsäule mit Ring am Boden, damit man Power-ups schon von weitem sieht
+function drawBeam(c, k, zr, t) {
+  const y = (k.y || 0.7) - 0.67;
+  const b = project((k.l - 1) * LANE_W, y, zr);
+  const top = project((k.l - 1) * LANE_W, y + 1.9, zr);
+  if (!b || !top) return;
+  const col = powerCol(k.t);
+  const w = b[2] * 0.36;
+  c.fillStyle = linearGradient(c, 0, b[1], 0, top[1], [
+    [0, col + 'b0'],
+    [1, col + '00'],
+  ]);
+  c.fillRect(b[0] - w, top[1], 2 * w, b[1] - top[1]);
+  c.save();
+  c.translate(b[0], b[1]);
+  c.scale(b[2], b[2] * 0.4);
+  glow(c, 0, 0, 0.75, col, 0.8);
+  c.strokeStyle = '#ffffff';
+  c.lineWidth = 0.05;
+  c.beginPath();
+  c.arc(0, 0, 0.42 + 0.05 * Math.sin(t * 5), 0, 7);
+  c.stroke();
+  c.restore();
+}
+
 export function drawPowerup(c, k, zr, t) {
   const p = project((k.l - 1) * LANE_W, (k.y || 0.7) + 0.08 * Math.sin(t * 3), zr);
   if (!p) return;
@@ -174,6 +200,7 @@ export function drawPowerup(c, k, zr, t) {
   if (a <= 0) return;
   c.save();
   c.globalAlpha = a;
+  drawBeam(c, k, zr, t);
   c.translate(p[0], p[1]);
   const s = p[2] * 1.25;
   c.scale(s, s);

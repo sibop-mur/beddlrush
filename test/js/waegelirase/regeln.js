@@ -141,6 +141,8 @@ export function newRunState() {
     x2: 0,
     feder: 0,
     rakete: 0,
+    fly: [], // vom Magnet angezogene Rappen unterwegs ins Wägeli
+    waves: [], // Druckwellen der Sprungfedern
     grace: 0,
     camUp: 0,
     chase: 0,

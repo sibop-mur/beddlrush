@@ -3,7 +3,7 @@ import { $, buzz } from '../kern/dom.js';
 import { randomOf, mod, clamp } from '../kern/helfer.js';
 import { band, setBand } from '../kern/zustand.js';
 import { U, H } from '../kern/leinwand.js';
-import { clearFx, updateFx, confetti, showBanner, shakeBy, burst } from '../kern/effekte.js';
+import { clearFx, updateFx, confetti, showBanner, shakeBy, burst, popAt } from '../kern/effekte.js';
 import { jumpSound, beep, arpeggio } from '../ton/ton.js';
 import { profile, saveProfile } from '../fortschritt/profil.js';
 import { EGG_COINS, TWIN_COIN, jumpLook, playsAs, talentNote } from '../fortschritt/talente.js';
@@ -135,6 +135,7 @@ function collectPickups(p, b) {
     const cx = mod(pk.p + b.off, BELT_LEN) - BELT_PAD;
     if (Math.abs(cx - p.x) < (pk.t !== 'coin' ? 0.5 : band.magnet > 0 ? 2.2 : coinReach())) {
       b.pk.splice(k, 1);
+      if (pk.t !== 'coin') popAt(cx * U, beltY(p.i), U * 0.95, pk.t);
       if (pk.t === 'coin') collectCoin(cx, p.i);
       else if (pk.t === 'magnet') {
         band.magnet = boostTime('magnet');

@@ -3,10 +3,11 @@ import { REDUCED_MOTION } from '../kern/dom.js';
 import { mod, clamp } from '../kern/helfer.js';
 import { band } from '../kern/zustand.js';
 import { ctx, U, W, H, dpr } from '../kern/leinwand.js';
-import { shakeCanvas, drawBanner, drawConfetti } from '../kern/effekte.js';
-import { circle, ellipse, roundRect, drawText, shieldRing } from '../zeichnen/formen.js';
+import { shakeCanvas, drawBanner, drawConfetti, drawPops } from '../kern/effekte.js';
+import { circle, ellipse, glow, roundRect, drawText, shieldRing } from '../zeichnen/formen.js';
 import { drawItem, drawDivider } from '../zeichnen/artikel.js';
 import { drawPickup } from '../zeichnen/muenzen.js';
+import { drawTimer, powerCol, TIMER_R } from '../zeichnen/powerups.js';
 import { drawChar } from '../zeichnen/figuren.js';
 import {
   comboTime,
@@ -210,10 +211,27 @@ function drawBeltSigns(i, y, kd) {
   if (kd) drawText(kd.n, W - U * 0.12, y - U * 0.84, U * 0.28, kd.c, 'rgba(255,255,255,.85)', 'right');
 }
 
-// Lupe: freie Stellen grün markieren
+// Lupe: freie Stellen leuchten grün, ein Lichtstreifen wandert darüber
 function drawFreeSpots(b, y) {
-  ctx.fillStyle = `rgba(46,204,113,${0.38 * Math.min(1, band.lupe)})`;
-  for (const [a, c] of freeRanges(b)) ctx.fillRect(a * U, y - U * 0.44, (c - a) * U, U * 0.88);
+  const fade = Math.min(1, band.lupe);
+  const h = U * 0.88;
+  ctx.save();
+  for (const [a, c] of freeRanges(b)) {
+    const x = a * U + 2;
+    const w = (c - a) * U - 4;
+    if (w < 6) continue;
+    ctx.globalAlpha = fade * (0.8 + 0.2 * Math.sin(band.t * 6));
+    ctx.fillStyle = 'rgba(46,224,124,.34)';
+    roundRect(ctx, x, y - h / 2, w, h, U * 0.12);
+    ctx.fill();
+    ctx.strokeStyle = '#2fe07c';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    const scan = x + mod(band.t * 0.9, 1) * w;
+    ctx.fillStyle = `rgba(255,255,255,${0.55 * Math.sin(mod(band.t * 0.9, 1) * Math.PI)})`;
+    ctx.fillRect(Math.max(x, scan - U * 0.05), y - h / 2 + 2, Math.min(U * 0.1, x + w - scan), h - 4);
+  }
+  ctx.restore();
 }
 
 // Artikel
@@ -365,27 +383,16 @@ function drawAtmosphere() {
 
 // aktive Power-ups oben links
 function drawActivePowerups() {
-  let hx = 10;
-  for (const [t, v, max] of [
-    ['lupe', band.lupe, boostTime('lupe')],
-    ['uhr', band.slow, boostTime('uhr')],
-    ['magnet', band.magnet, boostTime('magnet')],
-    ['schild', band.shield, shieldHits()],
+  let hx = 10 + TIMER_R;
+  for (const [t, v, max, soon] of [
+    ['lupe', band.lupe, boostTime('lupe'), 1.5],
+    ['uhr', band.slow, boostTime('uhr'), 1.5],
+    ['magnet', band.magnet, boostTime('magnet'), 1.5],
+    ['schild', band.shield, shieldHits(), 0],
   ]) {
     if (v <= 0) continue;
-    ctx.fillStyle = 'rgba(255,255,255,.88)';
-    roundRect(ctx, hx, 10, 86, 30, 15);
-    ctx.fill();
-    ctx.save();
-    ctx.translate(hx + 15, 25);
-    ctx.scale(28, 28);
-    drawPickup(ctx, t, 0);
-    ctx.restore();
-    ctx.fillStyle = 'rgba(20,33,61,.15)';
-    ctx.fillRect(hx + 34, 22, 44, 6);
-    ctx.fillStyle = { lupe: '#1d7fa8', uhr: '#7b4fd0', magnet: '#d62828', schild: '#0fa08c' }[t];
-    ctx.fillRect(hx + 34, 22, (44 * v) / max, 6);
-    hx += 94;
+    drawTimer(ctx, hx, 10 + TIMER_R, t, v / max, v < soon, band.t);
+    hx += TIMER_R * 2 + 7;
   }
 }
 
@@ -398,18 +405,56 @@ function drawFreezeRing(px, py, sc) {
   ctx.stroke();
 }
 
-// Magnet: rote Wellen
+// Magnet: Ringe ziehen sich um die Figur zusammen
 function drawMagnetWaves(px, py) {
-  ctx.strokeStyle = `rgba(214,40,40,${0.25 * Math.min(1, band.magnet)})`;
-  ctx.lineWidth = 2;
-  for (let k = 0; k < 2; k++) {
-    const rr2 = PLAYER_R * U * (2 + mod(band.t * 2 + k, 1) * 2.5);
-    ctx.globalAlpha = 1 - mod(band.t * 2 + k, 1);
-    ctx.beginPath();
-    ctx.arc(px, py, rr2, 0, 7);
-    ctx.stroke();
+  const col = powerCol('magnet');
+  const fade = Math.min(1, band.magnet);
+  glow(ctx, px, py, PLAYER_R * U * 3.4, col, 0.4 * fade);
+  for (let k = 0; k < 3; k++) {
+    const f = mod(band.t * 1.1 + k / 3, 1);
+    ctx.globalAlpha = Math.sin(f * Math.PI) * 0.8 * fade;
+    for (const [stroke, w, d] of [
+      [col, 4, 0],
+      ['#ffffff', 1.5, 2],
+    ]) {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = w;
+      ctx.beginPath();
+      ctx.arc(px, py, PLAYER_R * U * (4.2 - 2.9 * f) - d, 0, 7);
+      ctx.stroke();
+    }
   }
   ctx.globalAlpha = 1;
+}
+
+// Zeitlupe: grosses Zifferblatt, dessen Zeiger langsam um die Figur läuft
+function drawSlowClock(px, py) {
+  const r = PLAYER_R * U * 2.3;
+  const fade = Math.min(1, band.slow);
+  const col = powerCol('uhr');
+  ctx.save();
+  ctx.translate(px, py);
+  glow(ctx, 0, 0, r * 1.35, col, 0.45 * fade);
+  ctx.globalAlpha = fade;
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = col;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  for (let k = 0; k < 12; k++) {
+    const a = (k * Math.PI) / 6;
+    const r0 = r * (k % 3 ? 0.92 : 0.84);
+    ctx.moveTo(Math.cos(a) * r0, Math.sin(a) * r0);
+    ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+  }
+  ctx.stroke();
+  const at = band.t * 0.9;
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.arc(0, 0, r, at - 1.1, at);
+  ctx.stroke();
+  ctx.fillStyle = '#ffffff';
+  circle(ctx, Math.cos(at) * r, Math.sin(at) * r, 5);
+  ctx.restore();
 }
 
 // Combo-Anzeige mit ablaufendem Balken
@@ -435,6 +480,7 @@ function drawPlayer() {
     shieldRing(ctx, px, py, PLAYER_R * U * sc * 1.7, band.t);
   }
   if (band.magnet > 0 && band.phase === 'play') drawMagnetWaves(px, py);
+  if (band.slow > 0 && band.phase === 'play') drawSlowClock(px, py);
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.translate(px, py);
@@ -471,6 +517,7 @@ export function drawBand() {
     );
   }
   drawAtmosphere();
+  drawPops();
   drawActivePowerups();
   // Banner und Konfetti
   drawBanner(H * 0.28);

@@ -3,14 +3,16 @@ import { $ } from '../kern/dom.js';
 import { band } from '../kern/zustand.js';
 import { confetti } from '../kern/effekte.js';
 import { arpeggio } from '../ton/ton.js';
+import { honk } from '../ton/hupe.js';
 import { CHARS, profile, saveProfile, wallet, spend } from '../fortschritt/profil.js';
-import { SHOP, START_SHIELD_PRICE, MAX_SHIELDS, rappen, owns, myLook, cartColors } from '../fortschritt/shop.js';
+import { SHOP, START_SHIELD_PRICE, MAX_SHIELDS, rappen, owns, myLook, myCart } from '../fortschritt/shop.js';
 import { talentOf } from '../fortschritt/talente.js';
-import { circle, roundRect, linearGradient, drawTextOn } from '../zeichnen/formen.js';
-import { drawPickup } from '../zeichnen/muenzen.js';
+import { drawTextOn } from '../zeichnen/formen.js';
+import { drawBadge } from '../zeichnen/powerups.js';
 import { drawChar } from '../zeichnen/figuren.js';
 import { BODY } from '../zeichnen/outfit.js';
 import { drawChleber } from '../zeichnen/chleber.js';
+import { drawSideCart } from '../zeichnen/wagenseite.js';
 import { SPUR, drawBit } from '../zeichnen/spur.js';
 import { buildPick, setChar } from './figurenwahl.js';
 
@@ -69,38 +71,42 @@ function drawFigure(c, w, h, look, k, midY = 0.3) {
 // Ausschnitt je Abteilung: Vergrösserung und wohin man schaut, gemessen ab den Augen
 const CLOSE_UP = { hat: [36, -0.45], wear: [40, 0.6], face: [62, 0.08], gem: [46, 0.42], skin: [36, 0.35] };
 
-function drawCart(c, s, col, stick) {
+// Wägeli von der Seite, rider = mit der eigenen Figur drin
+function drawCart(c, w, h, k, item, { rider, ...how } = {}) {
   c.save();
-  c.translate(s / 2, s / 2);
-  c.scale(s / 100, s / 100);
-  c.strokeStyle = '#a9b2c0';
-  c.lineWidth = 4;
-  c.strokeRect(-30, -30, 60, 44);
-  for (let x = -18; x < 30; x += 12) {
-    c.beginPath();
-    c.moveTo(x, -30);
-    c.lineTo(x, 14);
-    c.stroke();
+  c.translate(w / 2, h - k * 0.35);
+  c.scale(k, k);
+  drawSideCart(c, item, false, how);
+  if (rider) {
+    c.save();
+    c.translate(-0.05, -1.75);
+    c.scale(0.74, 0.74);
+    drawChar(c, myChar(), false, myLook());
+    c.restore();
   }
-  c.strokeStyle = col[2];
-  c.lineWidth = 8;
-  c.lineCap = 'round';
-  c.beginPath();
-  c.moveTo(-38, -38);
-  c.lineTo(38, -38);
-  c.stroke();
-  c.fillStyle = linearGradient(c, 0, -6, 0, 22, [
-    [0, col[0]],
-    [1, col[1]],
-  ]);
-  roundRect(c, -24, -6, 48, 28, 6);
-  c.fill();
-  if (stick) drawChleber(c, stick, 0, 8, 17);
-  else drawTextOn(c, 'BR', 0, 9, 18, '#fff');
-  c.fillStyle = '#2b2f36';
-  circle(c, -22, 30, 6);
-  circle(c, 22, 30, 6);
+  drawSideCart(c, item, true, how);
   c.restore();
+}
+
+const rides = () => tab === 'cart' || tab === 'stick';
+let rolling = false;
+
+// Probefahrt: Solange ein Wägeli in der Anprobe steht, drehen sich die Räder
+function roll(now) {
+  rolling = rides() && !$('shop').hidden;
+  if (!rolling) return;
+  renderRide(now / 1000);
+  requestAnimationFrame(roll);
+}
+
+function renderRide(t) {
+  const cv = $('sTryC');
+  const c = cv.getContext('2d');
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.clearRect(0, 0, cv.width, cv.height);
+  const item = (tab === 'cart' && trying) || myCart();
+  const stick = tab === 'stick' && trying ? trying.k : profile.stick;
+  drawCart(c, cv.width, cv.height, 78, item, { rider: true, stick, t, turn: t * 7 });
 }
 
 // Figur mitten im Sprung, darunter fliegt die Spur
@@ -130,16 +136,17 @@ function drawJump(c, w, h, k, spur) {
 
 // Anprobe: eigene Figur mit allem, was sie trägt, plus das angetippte Stück
 function renderTry() {
-  const cv = $('sTryC');
-  const c = cv.getContext('2d');
-  c.setTransform(1, 0, 0, 1, 0, 0);
-  c.clearRect(0, 0, cv.width, cv.height);
-  const wish = trying ? trying.k : profile[tab];
-  if (tab === 'cart' || tab === 'stick') {
-    c.translate((cv.width - cv.height) / 2, 0);
-    drawCart(c, cv.height, trying?.c || cartColors(), tab === 'stick' ? wish : profile.stick);
-  } else if (tab === 'spur') drawJump(c, cv.width, cv.height, 78, wish);
-  else drawFigure(c, cv.width, cv.height, trying ? { ...myLook(), [tab]: trying.k } : myLook(), 82, -0.4);
+  if (rides()) {
+    renderRide(0);
+    if (!rolling && !matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(roll);
+  } else {
+    const cv = $('sTryC');
+    const c = cv.getContext('2d');
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.clearRect(0, 0, cv.width, cv.height);
+    if (tab === 'spur') drawJump(c, cv.width, cv.height, 78, trying ? trying.k : profile.spur);
+    else drawFigure(c, cv.width, cv.height, trying ? { ...myLook(), [tab]: trying.k } : myLook(), 82, -0.4);
+  }
   const only = trying && ONLY[trying.p];
   const missing = trying ? trying.p - wallet() : 0;
   $('sTryN').textContent = !trying
@@ -152,6 +159,7 @@ function renderTry() {
 }
 
 function choose(it) {
+  if (tab === 'cart') honk(it.m);
   if (owns(tab, it)) {
     profile[tab] = it.k;
     trying = null;
@@ -176,9 +184,10 @@ function shopItem(it) {
   b.className = trying === it ? 'si arm' : 'si';
   b.setAttribute('aria-pressed', on);
   const cv = document.createElement('canvas');
-  cv.width = cv.height = 112;
+  cv.width = tab === 'cart' ? 160 : 112;
+  cv.height = 112;
   const c = cv.getContext('2d');
-  if (tab === 'cart') drawCart(c, 112, it.c);
+  if (tab === 'cart') drawCart(c, 160, 112, 41, it, { stick: '' });
   else if (tab === 'stick') {
     if (it.k) drawChleber(c, it.k, 56, 56, 44);
     else drawTextOn(c, 'BR', 56, 60, 44, '#14213d');
@@ -233,7 +242,7 @@ export function renderShop() {
   c.clearRect(0, 0, 88, 88);
   c.translate(44, 44);
   c.scale(150, 150);
-  drawPickup(c, 'schild', 0);
+  drawBadge(c, 'schild');
   $('sShN').textContent = profile.startShield
     ? `Du hast ${profile.startShield}. Wird beim nächsten Start automatisch eingesetzt.`
     : 'Startest du mit Schild, rettet er dich in den ersten 10 Sekunden.';

@@ -35,7 +35,7 @@ function place() {
   return games[mode].paused() ? 'pause' : 'start';
 }
 
-// Musik zu dem, was gerade zu sehen ist: jedes Spiel hat seine eigene, im Menü läuft eine ruhige, in der Pause keine
+// Musik zu dem, was gerade zu sehen ist: jedes Spiel hat seine eigene, im Menü läuft eine zum Schlendern, in der Pause keine
 export function trackNow() {
   if (document.hidden || !$('intro').hidden || crateOpen()) return '';
   if (games[mode].playing()) return games[mode].track();

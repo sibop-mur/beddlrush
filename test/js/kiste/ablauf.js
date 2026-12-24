@@ -151,7 +151,7 @@ function reveal() {
 
 // ---------- Kassenzettel ----------
 
-const NEW = { cart: 'Neue Farbe fürs Wägeli', spur: 'Neue Sprungspur', stick: 'Neuer Chläber fürs Wägeli' };
+const NEW = { cart: 'Neues Wägeli in deiner Garage', spur: 'Neue Sprungspur', stick: 'Neuer Chläber fürs Wägeli' };
 const VALUE = { [-1]: 'unverkäuflich', [-2]: 'gibt es nur in der Kiste' };
 
 function describe({ type, k, slot, it, n, level }) {

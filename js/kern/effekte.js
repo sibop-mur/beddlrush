@@ -4,14 +4,18 @@ import { randomOf } from './helfer.js';
 import { ctx, U, W, H, dpr } from './leinwand.js';
 import { drawText } from '../zeichnen/formen.js';
 import { drawBit } from '../zeichnen/spur.js';
+import { drawPop } from '../zeichnen/powerups.js';
 
 // Effekte ausserhalb des Spielstands
 let confettiBits = [];
 let banner = null;
 let shake = 0;
+let pops = []; // eingesammelte Power-ups, die gerade aufblitzen
+const POP_TIME = 0.6;
 
 export function clearFx() {
   confettiBits = [];
+  pops = [];
   banner = null;
 }
 
@@ -37,6 +41,8 @@ export function updateFx(dt) {
     banner.age += dt;
     if (banner.age > 1.9) banner = null;
   }
+  for (const p of pops) p.age += dt;
+  pops = pops.filter(p => p.age < POP_TIME);
   shake = Math.max(0, shake - dt);
 }
 
@@ -75,6 +81,21 @@ export function drawConfetti() {
     ctx.restore();
   }
   ctx.globalAlpha = 1;
+}
+
+// Power-up eingesammelt: Lichtring an dieser Stelle, size = Pixel pro Meter
+export function popAt(x, y, size, type) {
+  if (!REDUCED_MOTION) pops.push({ x, y, size, type, age: 0 });
+}
+
+export function drawPops() {
+  for (const { x, y, size, type, age } of pops) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(size, size);
+    drawPop(ctx, type, age / POP_TIME);
+    ctx.restore();
+  }
 }
 
 export function confetti() {
