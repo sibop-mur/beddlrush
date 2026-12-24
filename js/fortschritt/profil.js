@@ -40,7 +40,6 @@ export const profile = {
   bestWDist: 0,
   bestDuel: 0,
   bestDuelSerie: 0,
-  bestKampf: 0,
   spur: '', // Sprungspur
   stick: '', // Chläber auf dem Wägeli
   maerkli: 0, // auf der angefangenen Karte

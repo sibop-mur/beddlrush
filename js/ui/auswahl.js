@@ -30,7 +30,7 @@ function showRecords() {
 export function showModes() {
   if (games[mode].playing()) return;
   $('ov').hidden = true;
-  $('duel').hidden = $('champ').hidden = true;
+  $('duel').hidden = true;
   $('modes').hidden = false;
   $('modes').scrollTop = 0;
   showRecords();
@@ -46,9 +46,14 @@ export function pickMode(m) {
   setMode(m);
   setModeUI();
   $('modes').hidden = true;
-  $('duel').hidden = $('champ').hidden = true;
+  $('duel').hidden = true;
   clearLastEntry();
   g.reset();
   buildPick();
+  // eigenes Startfenster (Warteraum im BeddlBattle)
+  if (g.open) {
+    g.open();
+    return;
+  }
   showOverlay(g.name, g.intro, "Los geht's", true);
 }

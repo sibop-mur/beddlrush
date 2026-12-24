@@ -72,6 +72,7 @@ function renderBest() {
 }
 
 export function renderTop() {
+  if (!currentBoard()) return; // BeddlBattle hat keine Rangliste
   renderFullRank();
   renderBest();
 }

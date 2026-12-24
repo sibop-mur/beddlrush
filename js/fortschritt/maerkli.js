@@ -10,12 +10,11 @@ const PER_GAME = {
   band: { per: 40, one: 'Band', many: 'Bänder' },
   wagen: { per: 800, one: 'Meter', many: 'Meter' },
   duell: { per: 8, one: 'richtige Antwort', many: 'richtige Antworten' },
-  kampf: { per: 1, one: 'Sieg', many: 'Siege' },
 };
-export const RULES = Object.entries(PER_GAME).map(([mode, { per, one, many }]) => ({
-  mode,
-  text: per > 1 ? `1 pro ${per} ${many}` : `1 pro ${one}`,
-}));
+export const RULES = [
+  ...Object.entries(PER_GAME).map(([mode, { per, many }]) => ({ mode, text: `1 pro ${per} ${many}` })),
+  { mode: 'battle', text: '1 pro gewonnene Runde, 1 für den Sieg' }, // siehe battle/partie.js
+];
 
 const LOYAL = 4 / 3; // Kassezetteli kommt schneller dazu
 
@@ -27,7 +26,7 @@ export function addStamps(n) {
 }
 
 // Rundenende: gibt zurück, wie voll die Karte vorher war, wie viele Märkli dazukommen und was bis zum nächsten fehlt.
-// b = Bänder, Meter, richtige Antworten oder Siege
+// b = Bänder, Meter oder richtige Antworten
 export function earnStamps(mode, b, { record, char }) {
   const { per, one, many } = PER_GAME[mode];
   const before = profile.maerkli;

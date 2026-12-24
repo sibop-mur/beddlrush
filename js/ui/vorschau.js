@@ -1,16 +1,15 @@
 // Vorschaubilder in der Spielauswahl
 import { mod } from '../kern/helfer.js';
 import { band } from '../kern/zustand.js';
-import { ellipse, roundRect, drawTextOn } from '../zeichnen/formen.js';
+import { circle, ellipse, roundRect, drawTextOn } from '../zeichnen/formen.js';
 import { drawItem } from '../zeichnen/artikel.js';
 import { drawChar } from '../zeichnen/figuren.js';
 import { newRunState } from '../waegelirase/regeln.js';
 import { renderRun } from '../waegelirase/bild.js';
 import { country } from '../priisduell/laender.js';
 import { drawPack } from '../priisduell/packungen.js';
-import { newChampState } from '../chassechampf/spiel.js';
-import { paintStage } from '../chassechampf/buehne.js';
-import { drawWorld } from '../chassechampf/bild.js';
+import { GAMES } from '../battle/spiele.js';
+import { drawRays } from '../battle/requisiten.js';
 
 function previewBand(c, w, h) {
   const u = h / 3.2;
@@ -145,24 +144,48 @@ function previewDuel(c, w, h) {
   drawTextOn(c, 'VS', w / 2, h * 0.5 + 1, h * 0.12, '#ffffff');
 }
 
-function previewKampf(c, w, h) {
-  const st = newChampState();
-  const v = { s: w / 10, ox: 0, gy: h * 0.86 };
-  st.phase = 'flug';
-  Object.assign(st.f[1], { char: band.char === 'brok' ? 'rueb' : 'brok', hat: 'krone' });
-  const box = (kind, x, k) => ({ kind, x, y: 1.2 + k * 0.8, w: 0.8, h: 0.8, hp: 9, hp0: 9 });
-  st.blocks = [box('karton', 4.2, 0), box('kiste', 5, 0), box('karton', 5, 1), box('karton', 5.8, 0)];
-  st.shots = [{ art: 'melone', x: 6.6, y: 4.7, r: 0.62, vx: 1, vy: -1, age: 0.1 }];
-  st.last = [];
-  paintStage(c, w, h, v, false);
-  c.fillStyle = 'rgba(255,255,255,.85)';
-  for (let k = 0; k < 8; k++) {
-    const x = 2.6 + k * 0.5;
+// Glücksrad in der Mitte, die eigene Figur gegen eine andere
+function previewBattle(c, w, h) {
+  const x = w / 2;
+  const y = h * 0.5;
+  const r = h * 0.42;
+  c.fillStyle = '#ffd76a';
+  c.fillRect(0, 0, w, h);
+  drawRays(c, x, y, w, 'rgba(245,181,30,.5)', 0.13);
+  c.fillStyle = '#14213d';
+  circle(c, x, y, r + h * 0.045);
+  const cols = ['#ff8c1a', '#1f6fd1', '#ffffff', '#e2483d', '#ffd23f', '#1f9d55'];
+  Object.values(GAMES).forEach((g, k) => {
+    const mid = -Math.PI / 2 + (k * Math.PI) / 3;
+    c.fillStyle = cols[k];
     c.beginPath();
-    c.arc(x * v.s, v.gy - (5.1 - (x - 5.4) ** 2 * 0.36) * v.s, v.s * 0.1, 0, 7);
+    c.moveTo(x, y);
+    c.arc(x, y, r, mid - Math.PI / 6, mid + Math.PI / 6);
     c.fill();
-  }
-  drawWorld(c, st, v);
+    c.save();
+    c.translate(x + Math.cos(mid) * r * 0.64, y + Math.sin(mid) * r * 0.64);
+    c.scale(r / 118, r / 118);
+    g.icon(c);
+    c.restore();
+  });
+  c.fillStyle = '#14213d';
+  circle(c, x, y, r * 0.2);
+  c.fillStyle = '#ffd23f';
+  circle(c, x, y, r * 0.15);
+  const other = band.char === 'mand' ? 'nuss' : 'mand';
+  [band.char, other].forEach((k, i) => {
+    const side = i ? 1 : -1;
+    const fx = x + side * (w * 0.5 - h * 0.2);
+    c.fillStyle = 'rgba(20,33,61,.22)';
+    ellipse(c, fx, h * 0.92, h * 0.17, h * 0.04);
+    c.fill();
+    c.save();
+    c.translate(fx, h * 0.68);
+    c.rotate(-side * 0.12);
+    c.scale(h * 0.17, h * 0.17);
+    drawChar(c, k, false, i ? {} : undefined);
+    c.restore();
+  });
 }
 
 function previewSoon(c, w, h) {
@@ -177,7 +200,7 @@ function previewSoon(c, w, h) {
   drawTextOn(c, '?', w / 2, h / 2 + 2, h * 0.5, '#a7afbd');
 }
 
-const PREVIEWS = { band: previewBand, wagen: previewWagen, duell: previewDuel, kampf: previewKampf };
+const PREVIEWS = { band: previewBand, wagen: previewWagen, duell: previewDuel, battle: previewBattle };
 
 export function drawModePreviews() {
   document.querySelectorAll('#mgrid .mode').forEach(b => {

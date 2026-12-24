@@ -1,0 +1,185 @@
+// BeddlBattle: Glücksrad. Es dreht sich und bleibt beim ausgelosten Spiel stehen, gespielte Spiele sind grau.
+import { REDUCED_MOTION } from '../kern/dom.js';
+import { clamp } from '../kern/helfer.js';
+import { battle } from '../kern/zustand.js';
+import { ctx, W, H, dpr } from '../kern/leinwand.js';
+import { arpeggio, beep } from '../ton/ton.js';
+import { circle, poly, radialGradient, roundRect, drawText, drawTextOn } from '../zeichnen/formen.js';
+import { NAVY, TOP, fitText, isWide } from './bild.js';
+import { drawRays } from './requisiten.js';
+import { GAMES } from './spiele.js';
+
+const KEYS = Object.keys(GAMES);
+const COLORS = ['#ff8c1a', '#1f6fd1', '#ffffff', '#e2483d', '#ffd23f', '#1f9d55'];
+const PART = (2 * Math.PI) / KEYS.length;
+const SPIN = 2.5; // s, danach steht das Rad
+const TURNS = 4;
+
+const ease = u => 1 - (1 - u) ** 3;
+const time = () => (battle.phase === 'rad' ? battle.t : SPIN + 1); // hinter der Karte steht es still
+let ticked = 0;
+
+// Winkel des Rads: am Schluss steht das Spiel oben beim Zeiger, nicht immer genau in der Mitte
+function angle() {
+  const off = Math.sin(battle.nr * 7.3) * PART * 0.32;
+  const end = -KEYS.indexOf(battle.key) * PART + off;
+  const u = REDUCED_MOTION ? 1 : clamp(time() / SPIN, 0, 1);
+  return end - (1 - ease(u)) * TURNS * 2 * Math.PI;
+}
+
+// Klicken des Zeigers und der Gong am Schluss
+export function wheelSound(dt) {
+  const at = battle.t < dt ? NaN : Math.floor(angle() / (PART / 2));
+  if (battle.t < SPIN && at !== ticked && !Number.isNaN(at)) beep(1500, 0.02, 'square', 0.03);
+  ticked = at;
+  if (battle.t >= SPIN && battle.t - dt < SPIN) arpeggio([659, 880, 1319], 70, 0.06);
+}
+
+// Ein Sechstel des Rads. used: dieses Spiel war schon dran
+function drawPart(c, k, r, used) {
+  const game = GAMES[KEYS[k]];
+  const mid = -Math.PI / 2 + k * PART;
+  c.fillStyle = used ? '#c3cad6' : COLORS[k];
+  c.beginPath();
+  c.moveTo(0, 0);
+  c.arc(0, 0, r, mid - PART / 2, mid + PART / 2);
+  c.fill();
+  c.strokeStyle = 'rgba(20,33,61,.25)';
+  c.lineWidth = 2;
+  c.stroke();
+  c.save();
+  c.rotate(mid + Math.PI / 2);
+  c.globalAlpha = used ? 0.35 : 1;
+  c.save();
+  c.translate(0, -r * 0.54);
+  c.scale(r / 160, r / 160);
+  game.icon(c);
+  c.restore();
+  const dark = used || COLORS[k] === '#ffffff' || COLORS[k] === '#ffd23f';
+  drawTextOn(c, game.label, 0, -r * 0.84, r * 0.14, dark ? NAVY : '#ffffff');
+  c.restore();
+}
+
+// Alle sechs Teile einmal als Bild, danach dreht sich nur noch das Bild
+let disc = null;
+let discKey = '';
+function drawDisc(r) {
+  const used = KEYS.map(k => k !== battle.key && battle.played.includes(k));
+  const half = r + 2;
+  const px = Math.ceil(2 * half * dpr);
+  const key = [px, ...used].join();
+  if (key !== discKey) {
+    discKey = key;
+    disc ||= document.createElement('canvas');
+    disc.width = disc.height = px;
+    const c = disc.getContext('2d');
+    c.translate(px / 2, px / 2);
+    c.scale(px / (2 * half), px / (2 * half));
+    used.forEach((u, k) => drawPart(c, k, r, u));
+  }
+  ctx.drawImage(disc, -half, -half, 2 * half, 2 * half);
+}
+
+// Sonnenstrahlen, auch hinter dem Warteraum
+export function drawSunny(x, y, turn = 0) {
+  ctx.fillStyle = '#ffd76a';
+  ctx.fillRect(0, 0, W, H);
+  drawRays(ctx, x, y, W + H, 'rgba(245,181,30,.45)', REDUCED_MOTION ? 0 : turn);
+}
+
+// Rad und Tafel stehen untereinander, auf einem quer gehaltenen Handy nebeneinander
+function layout() {
+  const h = 92;
+  if (isWide()) {
+    const r = Math.min(W * 0.21, (H - TOP - 66) / 2);
+    const y = TOP + 44 + r;
+    return { r, x: W * 0.25, y, sign: { x: W * 0.47, y: y - h / 2, w: W * 0.5, h } };
+  }
+  const r = Math.min(W * 0.41, (H - TOP - 190) / 2, 210);
+  const y = TOP + 44 + r;
+  const w = Math.min(W - 40, 380);
+  return { r, x: W / 2, y, sign: { x: (W - w) / 2, y: Math.min(y + r + 34, H - h - 14), w, h } };
+}
+
+export function drawWheel() {
+  const { r, x, y, sign } = layout();
+  const stands = time() >= SPIN;
+  drawSunny(x, y, battle.t * 0.12);
+  ctx.save();
+  ctx.translate(x, y);
+  // weicher Schatten als Verlauf, das ist viel schneller als shadowBlur
+  ctx.fillStyle = radialGradient(ctx, 0, 10, r, r + 36, [
+    [0, 'rgba(90,50,0,.42)'],
+    [1, 'rgba(90,50,0,0)'],
+  ]);
+  circle(ctx, 0, 10, r + 36);
+  ctx.fillStyle = NAVY;
+  circle(ctx, 0, 0, r + 15);
+  ctx.save();
+  ctx.rotate(angle());
+  drawDisc(r);
+  ctx.restore();
+  // Lämpchen am Rand
+  for (let k = 0; k < 24; k++) {
+    const on = (k + Math.floor(battle.t * (stands ? 6 : 12))) % 2;
+    ctx.fillStyle = on ? '#ffd23f' : '#ffffff';
+    const a = (k * Math.PI) / 12;
+    circle(ctx, Math.cos(a) * (r + 7.5), Math.sin(a) * (r + 7.5), 3.4);
+  }
+  ctx.fillStyle = NAVY;
+  circle(ctx, 0, 0, r * 0.19);
+  ctx.fillStyle = '#ffd23f';
+  circle(ctx, 0, 0, r * 0.15);
+  drawText('BR', 0, 2, r * 0.15, NAVY);
+  // Zeiger
+  ctx.save();
+  ctx.translate(0, -r - 30);
+  if (!stands && !REDUCED_MOTION) ctx.rotate(Math.sin(battle.t * 40) * 0.09);
+  poly(ctx, [
+    [-18, -2],
+    [18, -2],
+    [0, 33],
+  ]);
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 6;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+  ctx.fillStyle = '#e63946';
+  ctx.fill();
+  ctx.restore();
+  ctx.restore();
+  drawChoice(sign, stands);
+}
+
+// Tafel zum Rad: welches Spiel es ist und ob eine Sonderregel gilt
+function drawChoice({ x, y, w, h }, stands) {
+  const mid = x + w / 2;
+  ctx.save();
+  ctx.shadowColor = 'rgba(90,50,0,.3)';
+  ctx.shadowBlur = 14;
+  ctx.shadowOffsetY = 5;
+  ctx.fillStyle = '#ffffff';
+  roundRect(ctx, x, y, w, h, 20);
+  ctx.fill();
+  ctx.restore();
+  const game = GAMES[battle.key];
+  if (!stands) {
+    fitText(
+      battle.final ? 'Finale! Alles läuft schneller' : `Runde ${battle.nr}`,
+      mid,
+      y + h / 2 + 2,
+      27,
+      w - 30,
+      NAVY,
+    );
+    return;
+  }
+  const rule = game.rules[battle.rule];
+  const pop = 1 + 0.12 * Math.max(0, 1 - (time() - SPIN) / 0.25);
+  fitText(game.name, mid, y + (rule ? 29 : h / 2 + 2), 31 * pop, w - 24, NAVY);
+  if (!rule) return;
+  ctx.fillStyle = '#1f6fd1';
+  roundRect(ctx, x + w * 0.09, y + 52, w * 0.82, 29, 15);
+  ctx.fill();
+  fitText(rule.n, mid, y + 68, 18, w * 0.76, '#ffffff');
+}

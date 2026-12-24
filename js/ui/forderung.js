@@ -2,7 +2,7 @@
 // Der Link ist nur zum Spass, in die Rangliste kommt dadurch nichts.
 import { $ } from '../kern/dom.js';
 import { confetti, showBanner } from '../kern/effekte.js';
-import { champ, games, mode } from '../kern/zustand.js';
+import { games, mode } from '../kern/zustand.js';
 import { arpeggio } from '../ton/ton.js';
 import { nameProblem } from '../rangliste/namen.js';
 import { pickMode } from './auswahl.js';
@@ -10,7 +10,7 @@ import { pickMode } from './auswahl.js';
 const LIVE = 'https://sibop-mur.github.io/beddlrush/';
 // bei Claude hat das Spiel keine eigene Adresse, die man verschicken könnte
 const PAGE = /claude/.test(location.hostname) ? LIVE : location.href.split('#')[0];
-const FORMAT = /^#ziel=(band|wagen|duell|kampf)-(.*)-(\d{1,7})$/;
+const FORMAT = /^#ziel=(band|wagen|duell)-(.*)-(\d{1,7})$/;
 
 let goal = null; // { m: Spiel, n: Name oder '', s: Punkte, hit: schon überholt }
 
@@ -31,9 +31,9 @@ function cleanName(raw) {
 export function openChallenge() {
   const [, m, n, s] = FORMAT.exec(location.hash) || [];
   if (!m || !+s) return false;
-  // nicht mitten in einer Runde oder in einem Duell
+  // nicht mitten in einer Runde oder einer Partie
   const free = !$('modes').hidden || (!$('ov').hidden && !games[mode].paused());
-  if (!free || !$('duW').hidden) return false;
+  if (!free || !$('baW').hidden) return false;
   if (games[m].available && !games[m].available()) return false;
   goal = { m, n: cleanName(n), s: +s, hit: false };
   pickMode(m); // zeigt über showOverlay auch das Ziel
@@ -43,7 +43,7 @@ export function openChallenge() {
 // In jedem Bild: Ist das Ziel gerade überholt?
 export function watchGoal() {
   if (!goal || goal.hit || goal.m !== mode || !games[mode].playing()) return;
-  if ((mode === 'kampf' && champ.net) || games[mode].result().s <= goal.s) return;
+  if (games[mode].result().s <= goal.s) return;
   goal.hit = true;
   (games[mode].banner ?? showBanner)(goal.n ? `${goal.n} geschlagen!` : 'Ziel geschlagen!');
   confetti();

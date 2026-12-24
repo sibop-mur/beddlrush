@@ -1313,12 +1313,6 @@ ol li canvas {
 #help {
   text-align: left;
 }
-#news summary {
-  margin-top: 14px;
-  min-height: 32px;
-  font-weight: 700;
-  cursor: pointer;
-}
 #prog {
   display: flex;
   flex-direction: column;

@@ -30,5 +30,4 @@ Noch anzuschauen:
 
 - Wochenrangliste und Tages-Challenge
 - Abzeichen und Treueprämie
-- Chassechampf: neue Orte, Chef-Tricks und eine gemeinsame Rangliste
-- Duell: zufälligen Gegner suchen
+- BeddlBattle: weitere Mini-Spiele, zufälligen Gegner suchen, mehr als zwei Leute, Turnier

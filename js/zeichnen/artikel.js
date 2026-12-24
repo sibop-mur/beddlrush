@@ -557,6 +557,34 @@ const ITEM_PAINTERS = {
     shine(-0.12, -0.18, 0.015, 0.06, 0, 0.35);
   },
 
+  // Karton: steht nie von selber auf dem Band, den schickt im BeddlBattle das Gegenüber
+  karton({ c }) {
+    c.fillStyle = '#c99359';
+    roundRect(c, -0.3, -0.24, 0.6, 0.52, 0.03);
+    c.fill();
+    c.fillStyle = '#dcab74';
+    roundRect(c, -0.33, -0.3, 0.66, 0.15, 0.03);
+    c.fill();
+    c.fillStyle = 'rgba(255,238,196,.9)';
+    c.fillRect(-0.06, -0.3, 0.12, 0.58);
+    c.strokeStyle = '#83562a';
+    c.lineWidth = 0.028;
+    roundRect(c, -0.3, -0.16, 0.6, 0.44, 0.03);
+    c.stroke();
+    roundRect(c, -0.33, -0.3, 0.66, 0.15, 0.03);
+    c.stroke();
+    // Pfeile nach oben
+    c.lineWidth = 0.032;
+    c.beginPath();
+    for (const x of [-0.19, 0.18]) {
+      c.moveTo(x, 0.18);
+      c.lineTo(x, 0.0);
+      c.moveTo(x - 0.05, 0.05);
+      c.lineTo(x, 0);
+      c.lineTo(x + 0.05, 0.05);
+    }
+    c.stroke();
+  },
   banane({ c, shine }) {
     // Banane
     c.beginPath();

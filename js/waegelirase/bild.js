@@ -77,6 +77,10 @@ export function renderRun(c, w, h, st, cartY, horY, zoom, camMax, dz = 0) {
     const z = s.b - st.dist;
     if (z > 0.6 && z < VIEW_FAR) list.push([z, 7, s, z, true]);
   }
+  for (const x of st.extras || []) {
+    const z = x.z - st.dist;
+    if (z > camera.n + 0.6 && z < VIEW_FAR) list.push([z, 9, x, z, x.flat || z > 0.15]); // flat: liegt am Boden
+  }
   list.sort((a, b) => b[0] - a[0]);
   const one = e => {
     if (e[1] === 0) drawObstacle(c, e[2], e[3]);
@@ -87,6 +91,7 @@ export function renderRun(c, w, h, st, cartY, horY, zoom, camMax, dz = 0) {
     else if (e[1] === 5) drawRecordLine(c, e[2], e[3]);
     else if (e[1] === 7) drawNameSign(c, e[2], e[3]);
     else if (e[1] === 8) drawPennants(c, e[2], e[3]);
+    else if (e[1] === 9) e[2].draw(c, e[3]);
     else drawCloud(c, e[2], e[3], st.t);
   };
   for (const e of list) if (e[4]) one(e);
@@ -289,8 +294,8 @@ export function drawRun() {
     drawTimer(ctx, hx, 10 + TIMER_R, t, v / powerupTime(t), t !== 'pflaster' && v < 2, run.t);
     hx += TIMER_R * 2 + 7;
   }
-  drawEventTimer();
-  if (run.phase === 'play' && run.t < 4) {
+  if (!run.race) drawEventTimer();
+  if (run.phase === 'play' && run.t < 4 && !run.race) {
     ctx.globalAlpha = Math.min(1, (4 - run.t) / 0.6);
     ctx.fillStyle = 'rgba(20,33,61,.72)';
     roundRect(ctx, 20, H * 0.55 - 21, W - 40, 42, 21);

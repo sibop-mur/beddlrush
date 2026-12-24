@@ -219,5 +219,11 @@ export function newRunState() {
     snow: 0,
     br: [],
     brT: 0,
+    // Rennen zu zweit im BeddlBattle, siehe battle/wagenrennen.js
+    race: false,
+    from: 0, // Tempo und Dichte wie so viele Meter weiter
+    pace: 1, // Faktor aufs Tempo
+    lightsOff: 0, // so lange ist das Licht aus
+    extras: [], // zusätzliche Sachen auf der Strecke: { z, draw(c, z relativ) }
   };
 }

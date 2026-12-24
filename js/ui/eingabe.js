@@ -9,7 +9,7 @@ import { clearLastEntry } from '../rangliste/geraet.js';
 import { setView } from '../rangliste/anzeige.js';
 import { endChance } from '../waegelirase/spiel.js';
 import { answer } from '../priisduell/spiel.js';
-import { chooseItem } from '../chassechampf/spiel.js';
+import { setPrepared } from '../battle/partie.js';
 import { bindName } from './namensfeld.js';
 import { showNews, closeNews } from './neuigkeiten.js';
 import { CLOSE, goBack } from './kopfzeile.js';
@@ -18,7 +18,7 @@ import { openShop, closeShop, renderShop } from './shopfenster.js';
 import { INFO_WINDOWS, openInfo, closeInfo } from './infofenster.js';
 import { bindStamps } from './maerklikarte.js';
 import { bindCountries } from './laenderwahl.js';
-import { bindDuelWindow } from './duellfenster.js';
+import { bindRoom } from './battlefenster.js';
 import { openChallenge } from './forderung.js';
 import { shareScore, copyShareText, closeShareWindow } from './teilen.js';
 
@@ -104,46 +104,35 @@ function bindDuel() {
   onClick('dB', () => answer('B'));
 }
 
-function bindChamp() {
-  [...$('chHand').children].forEach((b, i) =>
-    b.addEventListener('click', () => {
-      chooseItem(i);
-      b.blur(); // sonst drückt die Leertaste den Knopf, statt zu werfen
-    }),
-  );
-}
-
-// Ziehen auf dem Spielfeld (Spiele mit drag): nur der erste Finger zählt
-function bindDrag() {
-  let finger = null;
+// Berühren, Ziehen und Loslassen mit einem oder mehreren Fingern (Spiele mit touch)
+function bindFingers() {
+  const fingers = new Set();
   const at = e => {
     const r = stage.getBoundingClientRect();
-    return [e.clientX - r.left, e.clientY - r.top];
+    return [e.clientX - r.left, e.clientY - r.top, e.pointerId];
   };
   stage.addEventListener('pointerdown', e => {
-    const { drag } = games[mode];
-    if (!drag || finger !== null || e.target.closest(OVER_STAGE)) return;
+    const { touch } = games[mode];
+    if (!touch || e.target.closest(OVER_STAGE)) return;
     e.preventDefault();
-    finger = e.pointerId;
+    fingers.add(e.pointerId);
     try {
-      stage.setPointerCapture(finger); // weiterziehen, auch wenn der Finger das Feld verlässt
+      stage.setPointerCapture(e.pointerId); // weiterziehen, auch wenn der Finger das Feld verlässt
     } catch (err) {}
-    drag.down(...at(e));
+    touch.down(...at(e));
   });
   stage.addEventListener('pointermove', e => {
-    if (e.pointerId === finger) games[mode].drag?.move(...at(e));
+    if (fingers.has(e.pointerId)) games[mode].touch?.move(...at(e));
   });
-  const end = what => e => {
-    if (e.pointerId !== finger) return;
-    finger = null;
-    games[mode].drag?.[what]();
-  };
-  stage.addEventListener('pointerup', end('up'));
-  stage.addEventListener('pointercancel', end('cancel'));
+  for (const type of ['pointerup', 'pointercancel']) {
+    stage.addEventListener(type, e => {
+      if (fingers.delete(e.pointerId)) games[mode].touch?.up(e.pointerId);
+    });
+  }
 }
 
 // Fenster und Knöpfe über dem Spielfeld
-const OVER_STAGE = '#ov,#modes,#news,#shop,#shareW,#chance,.info,#chHand,#chSay';
+const OVER_STAGE = '#ov,#modes,#news,#shop,#shareW,#chance,.info';
 
 // Tippen und Wischen auf dem Spielfeld
 function bindTouch() {
@@ -182,6 +171,7 @@ function bindKeys() {
   const windowKeys = {
     ...Object.fromEntries(Object.entries(CLOSE).map(([id, close]) => [id, { Escape: close }])),
     chance: { Escape: giveUp, n: giveUp, Enter: drive, ' ': drive },
+    baK: { Enter: setPrepared, ' ': setPrepared },
   };
   addEventListener('keydown', e => {
     if (e.target.tagName === 'INPUT') return;
@@ -197,6 +187,7 @@ function bindKeys() {
     games[mode].key(e);
     if (e.key === 'Escape' || e.key === 'p') pause();
   });
+  addEventListener('keyup', e => games[mode].keyUp?.(e));
 }
 
 export function bindInput() {
@@ -210,10 +201,9 @@ export function bindInput() {
   onTap('chYes', () => endChance(true));
   onTap('chNo', () => endChance(false));
   bindDuel();
-  bindChamp();
-  bindDuelWindow();
+  bindRoom();
   bindTouch();
-  bindDrag();
+  bindFingers();
   bindKeys();
   // Menümusik: der erste Tipp irgendwo schaltet den Ton frei. Ist sie aus, stört das Menü keine andere Musik auf dem Handy
   addEventListener('pointerup', () => musicOn && unlockAudio());

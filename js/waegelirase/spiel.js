@@ -31,11 +31,11 @@ import { nameSigns } from './namensschilder.js';
 import { STAGES, segmentAt, stageAt } from './welten.js';
 import { drawRun } from './bild.js';
 import { updateFlying, updateWaves } from './wirkung.js';
-import { extendTrack, addAirCoins } from './strecke.js';
+import { extendTrack, addAirCoins, shopperLane } from './strecke.js';
 import { EVENTS, WARN_TIME, eventAt, finishEvent } from './ueberraschung.js';
 import { endRound, showPause } from '../ui/fenster.js';
 
-function runText(txt, col) {
+export function runText(txt, col) {
   run.fx.push({ txt, col, age: 0 });
 }
 
@@ -191,6 +191,10 @@ function stumble(t) {
   beep(300, 0.12, 'square', 0.05, 140);
   setTimeout(() => beep(180, 0.12, 'square', 0.04, 110), 90);
   buzz(50);
+  if (run.race) {
+    runText(t, '#e63946');
+    return false;
+  }
   if (run.chase > 0) {
     if (run.shield > 0) {
       run.shield = 0;
@@ -400,8 +404,14 @@ function moveCameraIn(dt) {
   run.cam += ((near ? 1 : 0) - run.cam) * Math.min(1, dt * (near ? 1.7 : 2.4));
 }
 
+const RACE_CRASH_TIME = 1.1; // s, im Rennen zu zweit geht es nach einem Unfall gleich weiter
+
 function updateCrash(dt) {
   run.deadT += dt;
+  if (run.race) {
+    if (run.deadT > RACE_CRASH_TIME) driveOn();
+    return;
+  }
   moveDetective(dt);
   if (run.deadT <= 1.3) return;
   if (run.core) getUp();
@@ -429,12 +439,13 @@ const COUNTDOWNS = [
   'shield',
   'rain',
   'sneeze',
+  'lightsOff',
 ];
 
 const pointFactor = () => (run.x2 > 0 ? 2 : 1) * (run.tired ? 0.25 : 1);
 
 function driveForward(dt) {
-  run.v = rideSpeed(run.dist) * (1 - (0.35 * run.stum) / 0.5);
+  run.v = rideSpeed(run.dist + run.from) * run.pace * (1 - (0.35 * run.stum) / 0.5);
   const step = run.v * dt;
   run.dist += step;
   run.ptsF += step * pointFactor() * (run.dist > DOUBLE_FROM ? 2 : 1);
@@ -513,7 +524,7 @@ function dropRainCoins(dt) {
 // Licht, Kälte und Schnee gehen beim Weltwechsel sanft über
 function updateWeather(dt, stage) {
   const ease = (k, on, speed) => (run[k] += ((on ? 1 : 0) - run[k]) * Math.min(1, dt * speed));
-  ease('dark', stageAt(run, run.dist + 6) === 'nacht', 1.2);
+  ease('dark', run.lightsOff > 0 || stageAt(run, run.dist + 6) === 'nacht', run.lightsOff > 0 ? 7 : 1.2);
   ease('cold', stage === 'kuehl', 1.5);
   ease('snow', stage === 'kuehl' || stage === 'xmas', 1);
   if (run.cold > 0.6 && quality > 1) {
@@ -563,14 +574,10 @@ function moveShopper(o, dt) {
   o.wk += dt;
   if (!o.sw && zr < 24) {
     o.sw = true;
-    if (Math.random() < 0.55) {
-      const free = [o.l - 1, o.l + 1].filter(
-        l => l >= 0 && l <= 2 && !run.obs.some(q => q !== o && !q.gone && q.l === l && Math.abs(q.z - o.z) < 5),
-      );
-      if (free.length) {
-        o.tl = randomOf(free);
-        o.warn = 0.7;
-      }
+    const to = o.to ?? shopperLane(o);
+    if (to >= 0) {
+      o.tl = to;
+      o.warn = 0.7;
     }
   }
   if (o.warn > 0) {
@@ -678,7 +685,7 @@ function earnCoins(n, points) {
     runText('Goldigi Schale!', '#c48a00');
     arpeggio([523, 784, 1047], 70);
   }
-  profile.coins += n;
+  if (!run.race) profile.coins += n;
   run.ptsF += points * pointFactor();
 }
 

@@ -11,7 +11,6 @@ const COLORS = {
   band: ['#ffb35c', '#ff8c1a'],
   wagen: ['#5cc8ff', '#1f7fd1'],
   duell: ['#ffd76a', '#f0a500'],
-  kampf: ['#ff9d8a', '#e2483d'],
 };
 
 let card = null; // { round, m: Spiel, blob: Promise } zur letzten Runde

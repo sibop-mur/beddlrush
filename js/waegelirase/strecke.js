@@ -14,6 +14,7 @@ import {
   POWERUPS,
   powerupChance,
   CLOUD_GAP,
+  rideSpeed,
   rowTime,
 } from './regeln.js';
 import { STAGES, stageAt } from './welten.js';
@@ -31,7 +32,7 @@ function pickPowerup() {
 }
 
 // ein Hindernis in Spur l, passend zur Welt S
-function addObstacle(z, l, t, S) {
+export function addObstacle(z, l, t, S) {
   const o = {
     z,
     l,
@@ -63,6 +64,18 @@ function addObstacle(z, l, t, S) {
   return o;
 }
 
+// In welche Spur wechselt dieser Kunde? -1 = er bleibt, wo er ist
+export function shopperLane(o) {
+  if (Math.random() >= 0.55) return -1;
+  const free = [o.l - 1, o.l + 1].filter(
+    l => l >= 0 && l <= 2 && !run.obs.some(q => q !== o && !q.gone && q.l === l && Math.abs(q.z - o.z) < 5),
+  );
+  return free.length ? randomOf(free) : -1;
+}
+
+// Rollgitter oder Absperrband über die ganze Breite
+export const wideObstacle = (z, t) => ({ z, l: 1, x: 0, t, len: OBSTACLE_LEN[t], h: 0, wide: true });
+
 // Ladenschluss: Rollgitter (ducken) und Absperrbänder (springen) über die ganze Breite, höchstens zweimal dasselbe
 function addClosingRow(z) {
   const { ev } = run;
@@ -70,7 +83,7 @@ function addClosingRow(z) {
   ev.same = duck === ev.duck ? ev.same + 1 : 1;
   ev.duck = duck;
   const t = duck ? 'gitter' : 'sperre';
-  run.obs.push({ z, l: 1, x: 0, t, len: OBSTACLE_LEN[t], h: 0, wide: true });
+  run.obs.push(wideObstacle(z, t));
   const l = Math.floor(Math.random() * 3);
   if (duck) coinLine(z - 3, l, 5);
   else {
@@ -236,15 +249,31 @@ function addRow(z, lv) {
   return maxLen;
 }
 
+// nächste Reihe anhängen: je weiter, desto dichter. Bei einer Überraschung gibt es dafür etwas mehr Platz.
+function addNextRow() {
+  const d = run.dist + run.from;
+  const room = eventAt(run, run.nextZ) ? 1.15 : 1;
+  const used = addRow(run.nextZ, Math.min(1, d / 2500));
+  run.nextZ += used + Math.max(9, run.v * rowTime(d) * room);
+}
+
 export function extendTrack() {
   while (run.nextZ < run.dist + VIEW_FAR) {
     planEvent(run, run.nextZ);
-    // je weiter, desto dichter. Bei einer Überraschung gibt es dafür etwas mehr Platz.
-    const lv = Math.min(1, run.dist / 2500);
-    const room = eventAt(run, run.nextZ) ? 1.15 : 1;
-    const used = addRow(run.nextZ, lv);
-    run.nextZ += used + Math.max(9, run.v * rowTime(run.dist) * room);
+    addNextRow();
   }
+}
+
+// Rennen zu zweit: die ganze Strecke bis zur Stelle end im Voraus bauen, danach kommt nichts mehr dazu
+export function buildTrack(end) {
+  while (run.nextZ < end) {
+    run.dist = Math.max(0, run.nextZ - VIEW_FAR);
+    run.v = rideSpeed(run.dist + run.from);
+    addNextRow();
+  }
+  run.dist = 0;
+  run.nextZ = Infinity;
+  for (const o of run.obs) if (o.t === 'kunde') o.to = shopperLane(o);
 }
 
 // Rappen-Spur in der Luft für die Rakete

@@ -7,7 +7,7 @@ Vier Supermarkt-Spiele fürs iPhone, direkt im Browser. Spiel als Erdnüssli, Ma
 - **Bandgumper:** Spring per Tippen über die Kassenbänder und lande nur auf freien Stellen.
 - **Wägelirase:** Sitz im Einkaufswagen und rase durch die Gänge. Wisch zum Ausweichen, Springen und Ducken.
 - **Priis-Duell:** Zwei Produkte, ein Preis. Tipp auf das teurere.
-- **Chassechampf:** Wirf Einkäufe über die Kasse, bis der Gegner im Wägeli landet. Gegen den Computer oder live gegen Freunde.
+- **BeddlBattle:** Du gegen einen Freund, live von Handy zu Handy. Das Glücksrad lost Mini-Spiele aus, drei Siege gewinnen.
 
 **Spielen:** https://sibop-mur.github.io/beddlrush/
 
@@ -22,8 +22,8 @@ Aufs iPhone als App: Link in Safari öffnen → Teilen → Zum Home-Bildschirm.
 - Wägelirase: Überraschungen ab 1500 m (Ladenschluss, Ausverkauf, frisch geputzter Boden). Ab 2500 m wird es bis 6000 m langsam schneller und dichter, dafür zählt jeder Meter doppelt
 - Wägelirase: Ladendetektiv, Rampen, Rekord-Linie, Rappen-Regen, Zweite Chance und Power-ups (Magnet, Schutzschild, x2, Sprungfedern, Rakete, Mystery-Box)
 - Priis-Duell: 154 Schweizer oder 200 deutsche Produkte (Flagge im Startfenster), 5 Stufen, Serien und 3 Herzen (keine offiziellen Preise eines Ladens)
-- Chassechampf: Ziehen, zielen, loslassen. Würfe fangen und zurückschicken, Gutscheine, Ablaufdatum, Durchsagen und drei Gegner vom Lehrling bis zum Chef
-- Duell gegen Freunde: Link schicken oder fünfstelligen Code durchgeben, dann live von Handy zu Handy
+- BeddlBattle: Link schicken oder fünfstelligen Code durchgeben, ein Konto braucht es nicht. Sechs Mini-Spiele (Wägelirase, Bandgumper, Priis-Duell, Fangen, Müsterli, WC-Papier), keines kommt zweimal
+- BeddlBattle: ab der zweiten Runde oft eine Sonderregel, bei 2:2 ein schnelleres Finale, Gemeinheiten für das andere Handy (Joghurt, Licht aus, Karton), Kassenzettel, Revanche und eine Bilanz gegen jeden Namen
 - Rappen-Shop mit Anprobe: Hüte, Kleider, Brillen, Bärte, Schmuck, Häute, Wägeli (vom Taxi bis zur Badewanne, jedes mit eigener Hupe) und Start-Schild
 - Freischaltbare Figuren: Baumnüssli, Zitröneli, Rüebli, Chriesi, Brokkoli, Avocädeli, Kassezetteli. Dazu vier, die nur in der Kiste stecken: Gipfeli, Fonduechäsli, Chili, Goldigs Eili. Jede hat eine eigene Eigenschaft
 - Märkli-Karte: In jedem Spiel gibt es Märkli, 10 davon sind eine Kiste mit Rappen, Shop-Sachen oder einer Figur. Freigespielte Figuren kommen in der goldenen Kiste, Sprungspuren, Chläber und einige Outfits gibt es nur dort
@@ -40,7 +40,7 @@ Aufs iPhone als App: Link in Safari öffnen → Teilen → Zum Home-Bildschirm.
 | `index.html` | Die Seite mit allen Fenstern und Knöpfen |
 | `css/style.css` | Aussehen der Seite |
 | `js/` | Das Spiel, aufgeteilt in kleine Dateien (Übersicht unten) |
-| `config.js` | Supabase-Zugang für die gemeinsame Rangliste und die Duelle gegen Freunde (optional). `ohneRangliste: true` lässt nur die Duelle zu, `probeSchilder` zeigt Beispiel-Namen im Wägelirase, `introImmer: true` zeigt das Intro bei jedem Öffnen, `probeKiste: true` gibt Kisten zum Ausprobieren (alles für Testseiten) |
+| `config.js` | Supabase-Zugang für die gemeinsame Rangliste und das BeddlBattle (optional). `ohneRangliste: true` lässt nur das BeddlBattle zu, `probeSchilder` zeigt Beispiel-Namen im Wägelirase, `introImmer: true` zeigt das Intro bei jedem Öffnen, `probeKiste: true` gibt Kisten zum Ausprobieren (alles für Testseiten) |
 | `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png` | App-Name und App-Icon |
 | `vorschau.jpg` | Titelbild, das WhatsApp und andere beim Verschicken des Links zeigen (Adresse steht in `index.html`) |
 | `sw.js` | Offline-Modus |
@@ -69,13 +69,13 @@ Ohne Build-Schritt: Der Browser lädt die Dateien direkt als JavaScript-Module, 
 | `bandgumper/` | Bandgumper: Bänder, Ladenwelten, Ablauf, Bild |
 | `waegelirase/` | Wägelirase: Regeln, Themenbereiche, Strecke, Ablauf, Bild |
 | `priisduell/` | Priis-Duell: Länder mit Preisen (`laender.js`), Produktwahl, Ablauf, Packungen |
-| `chassechampf/` | Chassechampf: Regeln, Flugbahn, Computergegner, Durchsagen, Bild, Duell gegen Freunde (`leitung.js`, `duell.js`, `spiegel.js`) |
+| `battle/` | BeddlBattle: Leitung von Handy zu Handy (`leitung.js`), Warteraum (`raum.js`), Ablauf einer Partie (`partie.js`) und je eine Datei pro Mini-Spiel. Ein neues Mini-Spiel wird in `spiele.js` angemeldet |
 | `kiste/` | Kiste auspacken: Inhalt mit Chancen, Ablauf, Kiste, Auftritte der Figuren, Geräusche |
 | `intro/` | Kurzes Intro beim ersten Öffnen am Tag, mit einem Tipp zu überspringen |
 | `ui/` | Spielauswahl, Kopfzeile, Fenster und Eingabe |
 
 Neue Dateien in `js/` auch in `index.html` (Vorausladen) und in `sw.js` (Offline-Modus) eintragen.
 
-Duelle gegen Freunde laufen direkt von Handy zu Handy über Supabase Realtime (Broadcast). Ein zufälliger Code mit fünf Zeichen bestimmt den Raum; er steckt im Einladungslink und lässt sich auch eintippen. Dafür braucht es keine Tabelle, und es wird nichts gespeichert.
+Das BeddlBattle läuft direkt von Handy zu Handy über Supabase Realtime (Broadcast). Ein zufälliger Code mit fünf Zeichen bestimmt den Raum; er steckt im Einladungslink und lässt sich auch eintippen. Dafür braucht es keine Tabelle, und es wird nichts gespeichert. Das Handy, das einlädt, lost die Runden aus und schickt sie fertig ans andere, damit beide genau dasselbe sehen.
 
 Einrichtung der gemeinsamen Rangliste: siehe [ANLEITUNG.md](ANLEITUNG.md).

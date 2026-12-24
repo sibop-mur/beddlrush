@@ -7,7 +7,7 @@ import { drawChar } from '../zeichnen/figuren.js';
 import { drawPickup } from '../zeichnen/muenzen.js';
 import { drawBadge } from '../zeichnen/powerups.js';
 import { SPUR, drawBit } from '../zeichnen/spur.js';
-import { paintStage } from '../chassechampf/buehne.js';
+import { paintStage } from '../zeichnen/buehne.js';
 import { drawSideCart } from '../zeichnen/wagenseite.js';
 import { INNER_LEVEL, LEVELS } from './inhalt.js';
 import { ENTRANCES, applyPose, idlePose } from './auftritt.js';
@@ -45,7 +45,7 @@ function drawShop(c, w, h, v, k) {
     shop.height = Math.round(h * k);
     const g = shop.getContext('2d');
     g.scale(k, k);
-    paintStage(g, w, h, { s: v.s * 0.8, ox: w / 2 - v.s * 4, gy: v.gy }, false);
+    paintStage(g, w, h, { s: v.s * 0.8, ox: w / 2 - v.s * 4, gy: v.gy });
     g.fillStyle = 'rgba(9,14,34,.86)';
     g.fillRect(0, 0, w, h);
   }
