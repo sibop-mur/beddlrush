@@ -2,6 +2,16 @@
 
 Noch nicht beschlossen, nur gesammelt.
 
+## Wägelirase: Hindernisse, die sich bewegen
+
+Als nächster Schritt, falls das Spiel hinten immer noch zu leicht ist (Überraschungen und mehr Tempo sind schon drin). Ab etwa 2000 Metern:
+
+- Ein **Hubstapler** fährt quer über den Gang.
+- **Kunden** kommen einem entgegen.
+- Ein **Kartonturm** kippt in die Nachbarspur.
+
+Alles kündigt sich kurz vorher an. Weitere Schraube: Power-ups weiter hinten etwas seltener.
+
 ## Wägelirase: verschiedene Welten
 
 Nach etwa 1000 Metern kommt man in eine ganz neue Welt, in der alles anders aussieht, zum Beispiel **Universum** oder **unter Wasser**.
@@ -10,7 +20,7 @@ Unterschied zu heute: Die Themenbereiche (Kühlecke, Drogerie, Bayram-Basar …)
 
 Noch anzuschauen:
 
-- Ab wann? 1000 m ist ein erster Wert. Zuerst messen, wie weit die meisten kommen, sonst sieht die neue Welt fast niemand.
+- Ab wann? Vorschlag: 3000 m. In der Rangliste (Dezember 2026) sind 4 von 6 Leuten weiter als 4900 m gefahren, also würden die meisten davon die neue Welt sehen.
 - Wie kommt man hinein? Zum Beispiel durch ein Tor, eine Rampe oder die Rakete.
 - Was sieht anders aus? Boden, Wände, Himmel, Licht, Hindernisse, Rappen, Musik und der Verfolger.
 - Fährt es sich auch anders? Im Universum zum Beispiel höher springen, unter Wasser weicher lenken.

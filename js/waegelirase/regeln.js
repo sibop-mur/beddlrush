@@ -1,6 +1,7 @@
 // Wägelirase: Masse, Hindernisse und Power-ups
 // Welt: x quer (3 Spuren), y Höhe, z nach vorn (Meter). z ist relativ zum Wagen (0 = Wagen).
 
+import { clamp } from '../kern/helfer.js';
 import { playsAs } from '../fortschritt/talente.js';
 
 // Meter: Breite einer Spur, Abstand der Kamera zum Wägeli, Sichtweite, halbe Gangbreite, Regalhöhe, Deckenhöhe, Länge eines Regals
@@ -11,6 +12,22 @@ export const AISLE_HALF = LANE_W * 1.5 + 0.45;
 export const SHELF_H = 3.62;
 export const CEILING_H = 4.7;
 export const SHELF_LEN = 2.6;
+
+// Schwierigkeit an der Stelle d (Meter seit Start). Ab HARDER_FROM wird es bis HARDEST_AT langsam nochmals schneller und dichter.
+const HARDER_FROM = 2500;
+const HARDEST_AT = 6000;
+const lateness = d => clamp((d - HARDER_FROM) / (HARDEST_AT - HARDER_FROM), 0, 1);
+const FIRST_EVENT_AT = 1500; // hier kommt die erste Überraschung
+export const DOUBLE_FROM = HARDER_FROM; // ab hier zählt jeder Meter doppelt
+
+// Tempo in m/s: 9 am Start, ca. 13 bei 700 m, 16 bei 1500 m, 18 bei 2500 m, 22 bei 6000 m
+export const rideSpeed = d => 9 + 11 * (1 - Math.exp(-d / 1500)) + 2.5 * lateness(d);
+
+// Zeit (s) bis zur nächsten Hindernis-Reihe: im Mittel 1,2 am Start, 0,9 bei 2500 m, 0,8 bei 6000 m, nie unter 0,62
+export function rowTime(d) {
+  const f = 1 - 0.25 * Math.min(1, d / HARDER_FROM) - 0.1 * lateness(d);
+  return Math.max(0.62, (0.95 + Math.random() * 0.55) * f);
+}
 
 // Text am Rundenende, je nach Hindernis
 export const DEATH_TEXTS = {
@@ -32,6 +49,10 @@ export const DEATH_TEXTS = {
   schwein: 'Haram! Ins Schwein gefahren!',
   parfum: 'Parfum-Turm umgeworfen!',
   watte: 'Über Watte gestolpert!',
+  putzer: 'In die Putzmaschine gekracht!',
+  warnschild: 'Übers Warnschild gestolpert!',
+  gitter: 'Ins Rollgitter gekracht!',
+  sperre: 'Im Absperrband hängen geblieben!',
 };
 
 // hohe und niedrige Hindernisse im Hauptgang (Themenbereiche haben eigene), doppelt = häufiger
@@ -59,6 +80,10 @@ export const OBSTACLE_LEN = {
   parfum: 0.85,
   watte: 0.9,
   shampoo: 2.2,
+  putzer: 1.7,
+  warnschild: 0.5,
+  gitter: 0.25,
+  sperre: 0.25,
 };
 
 // Höhe, ab der man über ein Hindernis hinweg ist (alles andere: hoch, ausweichen oder Sprungfedern)
@@ -70,6 +95,8 @@ export const CLEAR_HEIGHT = {
   lokum: 0.7,
   schwein: 0.75,
   watte: 0.7,
+  warnschild: 0.7,
+  sperre: 0.7,
 };
 export const TALL_TYPES = new Set([
   'regal',
@@ -81,6 +108,7 @@ export const TALL_TYPES = new Set([
   'kunde',
   'baklava',
   'parfum',
+  'putzer',
 ]);
 export const obstacleX = o => (o.x != null ? o.x : (o.l - 1) * LANE_W);
 
@@ -178,6 +206,9 @@ export function newRunState() {
     rain: 0,
     rainT: 0,
     lastRain: -999,
+    ev: null, // geplante oder laufende Überraschung, siehe ueberraschung.js
+    nextEv: FIRST_EVENT_AT,
+    lastEv: '',
     clouds: [],
     sneeze: 0,
     pflaster: 0,

@@ -66,6 +66,7 @@ const FILES = [
   'js/waegelirase/sammeln.js',
   'js/waegelirase/spiel.js',
   'js/waegelirase/strecke.js',
+  'js/waegelirase/ueberraschung.js',
   'js/waegelirase/regale.js',
   'js/waegelirase/umgebung.js',
   'js/waegelirase/ware.js',

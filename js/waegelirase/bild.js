@@ -10,7 +10,8 @@ import { LANE_W, VIEW_FAR, AISLE_HALF, powerupTime } from './regeln.js';
 import { STAGES, segmentAt, stageAt } from './welten.js';
 import { camera, setCamera, project } from './kamera.js';
 import { drawNameSign } from './namensschilder.js';
-import { drawSurroundings, drawGate, drawRecordLine, drawAisleSign } from './umgebung.js';
+import { drawSurroundings, drawGate, drawRecordLine, drawAisleSign, drawPennants } from './umgebung.js';
+import { EVENTS, eventLeft } from './ueberraschung.js';
 import { drawObstacle, drawCloud } from './hindernisse.js';
 import { drawCoin, drawPowerup } from './sammeln.js';
 import { drawCart } from './wagen.js';
@@ -66,6 +67,12 @@ export function renderRun(c, w, h, st, cartY, horY, zoom, camMax, dz = 0) {
     const z = st.recD - st.dist;
     if (z > camera.n + 0.4 && z < VIEW_FAR) list.push([z, 5, st.recD, z, z > 0.15]);
   }
+  if (st.ev?.k === 'rabatt') {
+    for (let zw = st.ev.s, nr = 0; zw < st.ev.e; zw += 9, nr++) {
+      const z = zw - st.dist;
+      if (z > camera.n + 0.6 && z < VIEW_FAR) list.push([z, 8, nr, z, z > 0.15]);
+    }
+  }
   for (const s of st.signs) {
     const z = s.b - st.dist;
     if (z > 0.6 && z < VIEW_FAR) list.push([z, 7, s, z, true]);
@@ -79,6 +86,7 @@ export function renderRun(c, w, h, st, cartY, horY, zoom, camMax, dz = 0) {
     else if (e[1] === 4) drawGate(c, e[2], e[3]);
     else if (e[1] === 5) drawRecordLine(c, e[2], e[3]);
     else if (e[1] === 7) drawNameSign(c, e[2], e[3]);
+    else if (e[1] === 8) drawPennants(c, e[2], e[3]);
     else drawCloud(c, e[2], e[3], st.t);
   };
   for (const e of list) if (e[4]) one(e);
@@ -237,6 +245,25 @@ function drawStageFx() {
 // so viele Meter fährt die Kamera nach dem Start näher ans Wägeli
 const CAM_ZOOM_IN = 0.8;
 
+// Oben rechts: welche Überraschung gerade läuft und wie lange noch
+const EVENT_COLOR = { schluss: '#ffd23f', rabatt: '#ff6b6b', putz: '#5bc8ff' };
+function drawEventTimer() {
+  const left = eventLeft(run);
+  if (!left || run.phase === 'over') return;
+  const w = 132;
+  const x = W - 10 - w;
+  ctx.fillStyle = 'rgba(20,33,61,.82)';
+  roundRect(ctx, x, 10, w, 36, 12);
+  ctx.fill();
+  drawText(EVENTS[run.ev.k].n.replace('!', ''), x + w / 2, 23, 15, '#fff');
+  ctx.fillStyle = 'rgba(255,255,255,.25)';
+  roundRect(ctx, x + 12, 35, w - 24, 5, 2.5);
+  ctx.fill();
+  ctx.fillStyle = EVENT_COLOR[run.ev.k];
+  roundRect(ctx, x + 12, 35, Math.max(5, (w - 24) * left), 5, 2.5);
+  ctx.fill();
+}
+
 export function drawRun() {
   shakeCanvas();
   renderRun(ctx, W, H, run, H * 0.83, H * 0.36, 1.25, undefined, run.cam * CAM_ZOOM_IN);
@@ -262,6 +289,7 @@ export function drawRun() {
     drawTimer(ctx, hx, 10 + TIMER_R, t, v / powerupTime(t), t !== 'pflaster' && v < 2, run.t);
     hx += TIMER_R * 2 + 7;
   }
+  drawEventTimer();
   if (run.phase === 'play' && run.t < 4) {
     ctx.globalAlpha = Math.min(1, (4 - run.t) / 0.6);
     ctx.fillStyle = 'rgba(20,33,61,.72)';

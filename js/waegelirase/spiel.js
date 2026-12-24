@@ -23,6 +23,8 @@ import {
   POWERUPS,
   powerupTime,
   newRunState,
+  rideSpeed,
+  DOUBLE_FROM,
 } from './regeln.js';
 import { project } from './kamera.js';
 import { nameSigns } from './namensschilder.js';
@@ -30,6 +32,7 @@ import { STAGES, segmentAt, stageAt } from './welten.js';
 import { drawRun } from './bild.js';
 import { updateFlying, updateWaves } from './wirkung.js';
 import { extendTrack, addAirCoins } from './strecke.js';
+import { EVENTS, WARN_TIME, eventAt, finishEvent } from './ueberraschung.js';
 import { endRound, showPause } from '../ui/fenster.js';
 
 function runText(txt, col) {
@@ -431,11 +434,10 @@ const COUNTDOWNS = [
 const pointFactor = () => (run.x2 > 0 ? 2 : 1) * (run.tired ? 0.25 : 1);
 
 function driveForward(dt) {
-  // Tempo: 9 m/s am Start, ca. 13 bei 700 m, 16 bei 1500 m, gegen 20 hin
-  run.v = (9 + 11 * (1 - Math.exp(-run.dist / 1500))) * (1 - (0.35 * run.stum) / 0.5);
+  run.v = rideSpeed(run.dist) * (1 - (0.35 * run.stum) / 0.5);
   const step = run.v * dt;
   run.dist += step;
-  run.ptsF += step * pointFactor();
+  run.ptsF += step * pointFactor() * (run.dist > DOUBLE_FROM ? 2 : 1);
   run.pts = Math.floor(run.ptsF);
 }
 
@@ -445,6 +447,36 @@ function enterStage(stage, nr) {
   showBanner(STAGES[stage].welcome);
   arpeggio([659, 784, 988, 1319], 90, 0.05);
   if (stage === 'drogerie') run.stamps = 0;
+}
+
+// Überraschung: zuerst eine Vorwarnung, dann beginnt sie, am Schluss eine kurze Meldung
+function updateEvent() {
+  const { ev } = run;
+  if (!ev) return;
+  if (!ev.warned && run.dist > ev.s - run.v * WARN_TIME) {
+    ev.warned = true;
+    ev.at = run.t;
+    showBanner(EVENTS[ev.k].n);
+    announce(ev.k);
+  }
+  if (!ev.on && run.dist >= ev.s) {
+    ev.on = true;
+    ev.onAt = run.t;
+    if (ev.k === 'rabatt') confetti();
+  }
+  if (run.dist >= ev.e) {
+    runText(EVENTS[ev.k].end, '#1f9d55');
+    arpeggio([523, 659, 784], 80, 0.05);
+    finishEvent(run);
+  }
+}
+
+// Töne zur Vorwarnung: Gong zum Ausverkauf und zum Ladenschluss, die Putzmaschine piepst
+function announce(k) {
+  buzz(40);
+  if (k === 'rabatt') arpeggio([784, 659, 523, 1047], 170, 0.06);
+  else if (k === 'putz') for (const i of [0, 1, 2]) setTimeout(() => beep(980, 0.16, 'square', 0.03), i * 320);
+  else arpeggio([1047, 784, 659, 523], 230, 0.06);
 }
 
 function checkDistance() {
@@ -495,10 +527,10 @@ function updateWeather(dt, stage) {
   run.br = run.br.filter(b => b.a < 1.2);
 }
 
-// Spurwechsel: in der Kühlecke schlittert das Wägeli nach
+// Spurwechsel: in der Kühlecke und auf nassem Boden schlittert das Wägeli nach
 function steer(dt, stage) {
   const target = (run.lane - 1) * LANE_W;
-  if (stage === 'kuehl') {
+  if (stage === 'kuehl' || eventAt(run, run.dist) === 'putz') {
     const [pull, grip] = playsAs('mand') ? [110, 10.5] : [70, 7.5];
     run.vx += ((target - run.x) * pull - run.vx * grip) * dt;
     run.x += run.vx * dt;
@@ -592,6 +624,8 @@ function updateHeight(dt) {
 
 // Stösst das Wägeli in dieser Höhe an?
 function touches(o) {
+  // unter dem Rollgitter kommt man nur geduckt durch, darüber geht es nicht
+  if (o.t === 'gitter') return run.y + (run.duck > 0 ? 0.9 : 1.45) > 1.18;
   if (o.t === 'banner') return run.y < 1.9 && run.y + (run.duck > 0 ? 0.9 : 1.45) > 1.18;
   if (o.t === 'wagen') return run.y < ROOF_H - 0.3;
   return run.y < (CLEAR_HEIGHT[o.t] || 1.95);
@@ -603,7 +637,7 @@ function hitObstacle() {
     if (o.gone || o.t === 'rampe') continue;
     const zr = o.z - run.dist;
     if (zr > 0.45 || zr + o.len < -0.45) continue;
-    if (Math.abs(run.x - obstacleX(o)) > LANE_W * 0.6) continue;
+    if (!o.wide && Math.abs(run.x - obstacleX(o)) > LANE_W * 0.6) continue;
     if (o.t === 'pfuetze' || o.t === 'shampoo') {
       if (run.y < 0.1 && !o.slip) {
         o.slip = true;
@@ -744,6 +778,7 @@ function updateRide(dt) {
   const { k: stage, i: stageNr } = segmentAt(run, run.dist);
   if (stageNr !== run.stI) enterStage(stage, stageNr);
   checkDistance();
+  updateEvent();
   if (run.rain > 0) dropRainCoins(dt);
   updateWeather(dt, stage);
   steer(dt, stage);
@@ -757,7 +792,10 @@ function updateRide(dt) {
   run.pts = Math.floor(run.ptsF);
   // alle 500 m ein kleiner Meter-Hinweis (das grosse Banner gehört der Begrüssung der neuen Welt)
   if (run.dist >= run.mile) {
-    runText(run.mile + ' m!', '#ff8c1a');
+    if (run.mile === DOUBLE_FROM) {
+      runText('2 Punkte pro Meter!', '#ff8c1a');
+      arpeggio([784, 988, 1175, 1568], 70, 0.05);
+    } else runText(run.mile + ' m!', '#ff8c1a');
     run.mile += 500;
   }
   runHud();
@@ -819,7 +857,7 @@ export const runGame = {
     [
       'Punkte',
       [
-        'Jeder Meter 1 Punkt, jeder Rappen 5',
+        'Jeder Meter 1 Punkt, ab 2500 m sogar 2, jeder Rappen 5',
         '35 Rappen am Stück: Rappen-Regen',
         'Gelbes Banner: dein Rekord',
         'Weisses Schild: So weit kam jemand aus der Rangliste',
@@ -846,6 +884,15 @@ export const runGame = {
         'Aktionstag: Kunden wechseln die Spur',
         'Bayram-Basar: Harçlık-Umschläge (+5 Rp)',
         'Drogerie: unter Parfumwolken ducken; Pflaster helfen gegen den Detektiv, 5 Treue-Stempel geben 15 Rp',
+      ],
+    ],
+    [
+      'Überraschungen',
+      [
+        'Ab 1500 m, sie dauern etwa 12 Sekunden und kündigen sich an',
+        'Ladenschluss: Unter den Rollgittern ducken, über die Absperrbänder springen',
+        'Ausverkauf: viele Kunden, viele Rappen',
+        'Frisch geputzt: Der Boden ist rutschig',
       ],
     ],
     ['Nach einem Unfall', ['Einmal pro Runde kannst du für 50 Rp weiterfahren']],
@@ -885,7 +932,7 @@ export const runGame = {
     run.fx.push({ txt, col: '#1f9d55', age: -0.4, dy: -1.1 });
   },
   charNote: k => talentNote(k, 'wagen'),
-  track: () => stageAt(run, run.dist),
+  track: () => (run.ev?.on && EVENTS[run.ev.k].music) || stageAt(run, run.dist),
   musicLevel: () => clamp(Math.floor((run.v - 9) / 1.1), 0, 8),
   // b geht in die gemeinsame Rangliste und muss dort zwischen 1 und den Punkten liegen
   result: () => ({

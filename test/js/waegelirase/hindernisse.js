@@ -2,9 +2,9 @@
 import { clamp } from '../kern/helfer.js';
 import { shade } from '../kern/farben.js';
 import { run } from '../kern/zustand.js';
-import { circle, ellipse, poly, roundRect, linearGradient, drawSignText } from '../zeichnen/formen.js';
+import { circle, ellipse, poly, roundRect, linearGradient, glow, drawSignText } from '../zeichnen/formen.js';
 import { drawItem } from '../zeichnen/artikel.js';
-import { LANE_W, VIEW_FAR, CEILING_H, obstacleX, ROOF_H } from './regeln.js';
+import { LANE_W, VIEW_FAR, AISLE_HALF, CEILING_H, obstacleX, ROOF_H } from './regeln.js';
 import { camera, project, quad, floorQuad } from './kamera.js';
 
 // Kasten mit sichtbaren Flächen, gibt das Bildschirm-Rechteck der Vorderseite zurück
@@ -380,6 +380,182 @@ const OBSTACLES = {
       c.fill();
       drawSignText(c, '%', (A[0] + B[0]) / 2, A[1] + h * 0.5, h * 0.52, (B[0] - A[0]) * 0.8, '#ffd23f');
     }
+  },
+
+  // Putzmaschine von hinten: Tank, gelbe Rundumleuchte, darunter die nasse Spur
+  putzer({ c, cx, hw, z0, z1 }) {
+    drawShadow(c, cx - hw, cx + hw, z0, z1);
+    drawBox(c, cx - hw, cx + hw, 0.03, 0.2, z0 + 0.1, z1, '#2b2f36', '#3a404a', '#1f2329');
+    const r = drawBox(
+      c,
+      cx - hw + 0.05,
+      cx + hw - 0.05,
+      0.2,
+      1.15,
+      z0 + 0.12,
+      z1 - 0.25,
+      '#1f8fd6',
+      '#5bb9f0',
+      '#1669a3',
+    );
+    if (r) {
+      c.fillStyle = '#f4f7fb';
+      c.fillRect(r.x, r.y + r.h * 0.36, r.w, r.h * 0.34);
+      drawSignText(c, 'BLITZBLANK', r.x + r.w / 2, r.y + r.h * 0.53, r.h * 0.17, r.w * 0.86, '#1669a3');
+      // Warnstreifen
+      const n = 8;
+      for (let k = 0; k < n; k++) {
+        c.fillStyle = k % 2 ? '#14213d' : '#ffd23f';
+        c.fillRect(r.x + (r.w * k) / n, r.y + r.h * 0.88, r.w / n + 0.5, r.h * 0.12);
+      }
+      c.fillStyle = '#ff5a4d';
+      for (const f of [0.1, 0.9]) circle(c, r.x + r.w * f, r.y + r.h * 0.19, r.s * 0.055);
+    }
+    // Abzieher und Räder
+    drawBox(c, cx - hw - 0.04, cx + hw + 0.04, 0.02, 0.11, z0, z0 + 0.08, '#14213d', '#2c3a5c', '#0d1628');
+    // Lehne und Lenksäule
+    drawBox(c, cx - 0.24, cx + 0.24, 1.15, 1.62, z0 + 0.35, z0 + 0.47, '#2b2f36', '#454c58', '#1f2329');
+    const a = project(cx + 0.33, 1.15, z0 + 0.3);
+    const b = project(cx + 0.33, 1.9, z0 + 0.3);
+    if (!a || !b) return;
+    c.strokeStyle = '#8a93a3';
+    c.lineWidth = Math.max(1, a[2] * 0.035);
+    c.beginPath();
+    c.moveTo(a[0], a[1]);
+    c.lineTo(b[0], b[1]);
+    c.stroke();
+    const light = 0.5 + 0.5 * Math.sin(run.t * 9);
+    glow(c, b[0], b[1], b[2] * 0.5, '#ffb01f', 0.35 + 0.5 * light);
+    c.fillStyle = light > 0.5 ? '#ffd76a' : '#ff9c1a';
+    roundRect(c, b[0] - b[2] * 0.08, b[1] - b[2] * 0.09, b[2] * 0.16, b[2] * 0.16, b[2] * 0.05);
+    c.fill();
+  },
+
+  // Rollgitter: senkt sich, während man darauf zufährt, unten bleibt ein Spalt zum Durchducken
+  gitter({ c, zr, z0 }) {
+    // mit der Rakete ist es noch offen, ganz nah wird es durchsichtig
+    const open = run.rakete > 0 ? 1 : clamp((zr - 15) / 26, 0, 1);
+    const y0 = 1.25 + 2.3 * open;
+    const a = project(-AISLE_HALF + 0.3, CEILING_H, z0);
+    const b = project(AISLE_HALF - 0.3, y0, z0);
+    if (!a || !b) return;
+    const s = a[2];
+    const w = b[0] - a[0];
+    const near = clamp((zr - 0.3) / 3, 0, 1);
+    const al = c.globalAlpha;
+    c.globalAlpha = al * near;
+    c.fillStyle = 'rgba(70,80,98,.16)';
+    c.fillRect(a[0], a[1], w, b[1] - a[1]);
+    c.strokeStyle = 'rgba(62,72,90,.75)';
+    c.lineWidth = Math.max(0.8, s * 0.018);
+    c.beginPath();
+    for (let y = b[1] - s * 0.24; y > a[1]; y -= s * 0.24) {
+      c.moveTo(a[0], y);
+      c.lineTo(b[0], y);
+    }
+    for (let k = 0; k <= 14; k++) {
+      const x = a[0] + (w * k) / 14;
+      c.moveTo(x, a[1]);
+      c.lineTo(x, b[1]);
+    }
+    c.stroke();
+    // Unterkante mit Warnstreifen, daran das Schild
+    c.globalAlpha = al * Math.max(near, 0.45 * clamp((zr + 0.8) / 0.8, 0, 1));
+    const h = s * 0.17;
+    const n = 18;
+    for (let k = 0; k < n; k++) {
+      c.fillStyle = k % 2 ? '#14213d' : '#ffd23f';
+      c.fillRect(a[0] + (w * k) / n, b[1] - h, w / n + 0.6, h);
+    }
+    c.globalAlpha = al * near;
+    c.fillStyle = '#c81d2b';
+    roundRect(c, a[0] + w * 0.29, b[1] - h - s * 0.5, w * 0.42, s * 0.42, s * 0.05);
+    c.fill();
+    drawSignText(c, 'GESCHLOSSEN', a[0] + w / 2, b[1] - h - s * 0.29, s * 0.16, w * 0.37, '#fff');
+    c.globalAlpha = al;
+  },
+
+  // Absperrband quer über den Gang
+  sperre({ c, z0 }) {
+    const xs = [-1.72, -0.575, 0.575, 1.72];
+    floorQuad(c, -1.8, 1.8, 0, z0 - 0.05, z0 + 0.12, 'rgba(0,0,0,.12)');
+    for (let k = 0; k < 3; k++) {
+      const a = project(xs[k], 0.66, z0);
+      const b = project(xs[k + 1], 0.66, z0);
+      if (!a || !b) return;
+      const h = a[2] * 0.15;
+      const n = 7;
+      for (let i = 0; i < n; i++) {
+        c.fillStyle = i % 2 ? '#ffffff' : '#e63946';
+        const x = a[0] + ((b[0] - a[0]) * i) / n;
+        c.fillRect(x, a[1], (b[0] - a[0]) / n + 0.6, h);
+      }
+    }
+    for (const x of xs) {
+      const p = project(x, 0, z0);
+      const q = project(x, 0.76, z0);
+      const w = p[2] * 0.045;
+      c.fillStyle = '#2b2f36';
+      ellipse(c, p[0], p[1], p[2] * 0.15, p[2] * 0.045);
+      c.fill();
+      c.fillRect(p[0] - w, q[1], w * 2, p[1] - q[1]);
+      c.fillStyle = '#ffd23f';
+      circle(c, q[0], q[1], w * 1.5);
+    }
+  },
+
+  // gelbes Aufstellschild «Achtung, rutschig»
+  warnschild({ c, cx, z0, z1 }) {
+    const w = 0.34;
+    const zm = (z0 + z1) / 2;
+    floorQuad(c, cx - w - 0.05, cx + w + 0.05, 0, z0, z1, 'rgba(0,0,0,.16)');
+    quad(
+      c,
+      [
+        project(cx - w, 0, z1),
+        project(cx - w * 0.6, 0.78, zm),
+        project(cx + w * 0.6, 0.78, zm),
+        project(cx + w, 0, z1),
+      ],
+      '#c99a12',
+    );
+    const A = [
+      project(cx - w, 0, z0),
+      project(cx - w * 0.6, 0.8, zm),
+      project(cx + w * 0.6, 0.8, zm),
+      project(cx + w, 0, z0),
+    ];
+    if (!quad(c, A, '#ffd23f')) return;
+    c.strokeStyle = '#b37800';
+    c.lineWidth = Math.max(1, A[0][2] * 0.018);
+    c.stroke();
+    const p = project(cx, 0.4, (z0 + zm) / 2);
+    c.save();
+    c.translate(p[0], p[1]);
+    c.scale(p[2], p[2]);
+    // rutschendes Männchen
+    c.fillStyle = c.strokeStyle = '#14213d';
+    c.lineWidth = 0.055;
+    c.lineCap = 'round';
+    circle(c, -0.07, -0.2, 0.055);
+    c.beginPath();
+    c.moveTo(-0.05, -0.12);
+    c.lineTo(0.02, 0.03);
+    c.lineTo(0.17, -0.02);
+    c.moveTo(0.02, 0.03);
+    c.lineTo(0.13, 0.13);
+    c.moveTo(-0.03, -0.08);
+    c.lineTo(0.12, -0.13);
+    c.moveTo(-0.03, -0.08);
+    c.lineTo(-0.16, 0);
+    c.stroke();
+    c.lineWidth = 0.03;
+    c.beginPath();
+    c.moveTo(-0.18, 0.2);
+    c.quadraticCurveTo(-0.08, 0.15, 0, 0.2);
+    c.quadraticCurveTo(0.09, 0.25, 0.18, 0.2);
+    c.stroke();
+    c.restore();
   },
 
   kunde({ c, o, zr, cx }) {

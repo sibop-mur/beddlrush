@@ -2,7 +2,7 @@
 import { clamp, hash } from '../kern/helfer.js';
 import { shade, mixColor } from '../kern/farben.js';
 import { quality } from '../kern/leinwand.js';
-import { AISLE_HALF, CEILING_H, SHELF_LEN } from './regeln.js';
+import { AISLE_HALF, CEILING_H, SHELF_LEN, VIEW_FAR } from './regeln.js';
 import { STAGES, stageAt } from './welten.js';
 import { camera, project, quad, wallQuad, floorQuad } from './kamera.js';
 
@@ -179,6 +179,72 @@ function drawShine(c, st, spans, zN) {
   for (const [a, b] of spans) floorQuad(c, -AISLE_HALF, AISLE_HALF, 0, a, b, g);
 }
 
+// Frisch geputzt: nasser Glanz, Wischspuren und Seifenblasen auf dem Abschnitt der Überraschung
+function drawWet(c, st, zN) {
+  const { ev, dist: d } = st;
+  if (ev?.k !== 'putz') return;
+  const a = Math.max(ev.s - d, zN);
+  const b = Math.min(ev.e - d, VIEW_FAR);
+  if (b <= a) return;
+  const half = AISLE_HALF - 0.5;
+  c.save();
+  floorQuad(c, -AISLE_HALF, AISLE_HALF, 0, a, b, 'rgba(70,160,240,.38)');
+  c.clip(); // Spiegelungen nur dort, wo es nass ist
+  // Regale und Lampen spiegeln sich auf dem Wasser viel stärker als auf trockenem Boden
+  for (let si = Math.floor((d + Math.min(b, 22)) / SHELF_LEN); si >= Math.floor((d + a) / SHELF_LEN); si--) {
+    const za = Math.max(si * SHELF_LEN - d, a);
+    const zb = Math.min((si + 1) * SHELF_LEN - d, b);
+    const S = STAGES[stageAt(st, si * SHELF_LEN + SHELF_LEN / 2)];
+    if (zb <= za) continue;
+    for (const side of [-1, 1]) {
+      for (const [y0, y1, k] of [
+        [-0.7, -0.15, 0],
+        [-1.45, -0.85, 1],
+      ]) {
+        c.globalAlpha = 0.26 - 0.1 * k;
+        const col = S.pcol[hash(si * 13 + (side > 0 ? 101 : 0), k) % S.pcol.length];
+        wallQuad(c, side * (AISLE_HALF - 0.44), y0, y1, za, zb, col);
+      }
+    }
+  }
+  c.globalAlpha = 1;
+  for (let z = Math.ceil((d + a) / 4) * 4 - d; z < Math.min(b, 34); z += 4) {
+    floorQuad(c, -0.62, 0.62, -CEILING_H, Math.max(a, z), z + 1.1, 'rgba(255,255,255,.42)');
+  }
+  // geschwungene Wischspuren
+  c.lineCap = 'round';
+  c.strokeStyle = 'rgba(255,255,255,.34)';
+  for (let i = Math.floor((d + Math.min(b, 26)) / 2.2); i >= Math.ceil((d + a) / 2.2); i--) {
+    const z = i * 2.2 - d;
+    const side = i % 2 ? 1 : -1;
+    const p = project(-half * 0.85 * side, 0, z);
+    const q = project(0, 0, z + 1.7);
+    const e = project(half * 0.85 * side, 0, z);
+    if (!p || !q || !e || z + 1.7 > b) continue;
+    c.lineWidth = Math.max(1, p[2] * 0.03);
+    c.beginPath();
+    c.moveTo(p[0], p[1]);
+    c.quadraticCurveTo(q[0], q[1], e[0], e[1]);
+    c.stroke();
+  }
+  // Schaum und Blasen
+  for (let i = Math.floor((d + Math.min(b, 30)) / 1.3); i >= Math.ceil((d + a) / 1.3); i--) {
+    const h = hash(i, 17);
+    const p = project(((h % 100) / 50 - 1) * half, 0.03 + ((h >>> 8) % 10) * 0.012, i * 1.3 - d);
+    if (!p) continue;
+    const r = p[2] * (0.035 + ((h >>> 5) % 5) * 0.012);
+    c.fillStyle = 'rgba(255,255,255,.45)';
+    c.beginPath();
+    c.arc(p[0], p[1], r, 0, 7);
+    c.fill();
+    c.fillStyle = '#ffffff';
+    c.beginPath();
+    c.arc(p[0] - r * 0.35, p[1] - r * 0.35, r * 0.28, 0, 7);
+    c.fill();
+  }
+  c.restore();
+}
+
 // spans: sichtbare Abschnitte [von, bis, Themenbereich]
 export function drawFloor(c, st, spans, zN) {
   const far = DETAIL_FAR[quality];
@@ -195,4 +261,5 @@ export function drawFloor(c, st, spans, zN) {
     }
   }
   drawShine(c, st, spans, zN);
+  drawWet(c, st, zN);
 }

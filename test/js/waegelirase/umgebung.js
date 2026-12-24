@@ -117,6 +117,37 @@ export function drawGate(c, s, zr) {
   c.globalAlpha = 1;
 }
 
+// Ausverkauf: rot-gelbe Wimpelkette mit Prozentzeichen quer über dem Gang
+export function drawPennants(c, nr, zr) {
+  c.globalAlpha = Math.min(clamp((VIEW_FAR - zr) / 12, 0, 1), clamp((zr - 0.5) / 3, 0, 1));
+  if (c.globalAlpha <= 0) return;
+  const n = 7;
+  const sag = x => 3.95 - 0.35 * (1 - (x / AISLE_HALF) ** 2);
+  const at = x => project(x, sag(x), zr);
+  c.strokeStyle = '#8e1220';
+  c.beginPath();
+  for (let k = 0; k <= 12; k++) {
+    const p = at(-AISLE_HALF + (k * 2 * AISLE_HALF) / 12);
+    c.lineWidth = Math.max(1, p[2] * 0.02);
+    c.lineTo(p[0], p[1]);
+  }
+  c.stroke();
+  for (let k = 0; k < n; k++) {
+    const [x, y, s] = at(-AISLE_HALF + ((k + 0.5) * 2 * AISLE_HALF) / n);
+    const red = (k + nr) % 2 === 0;
+    const w = s * 0.24;
+    c.fillStyle = red ? '#e63946' : '#ffd23f';
+    c.beginPath();
+    c.moveTo(x - w, y);
+    c.lineTo(x + w, y);
+    c.lineTo(x, y + s * 0.62);
+    c.closePath();
+    c.fill();
+    drawSignText(c, '%', x, y + s * 0.19, s * 0.2, w * 1.3, red ? '#ffffff' : '#c81d2b');
+  }
+  c.globalAlpha = 1;
+}
+
 // persönliche Rekord-Linie: karierter Streifen am Boden und gelbes Banner
 export function drawRecordLine(c, d, zr) {
   const a = Math.min(clamp((VIEW_FAR - zr) / 12, 0, 1), clamp((zr + 0.2) / 2.5, 0, 1));

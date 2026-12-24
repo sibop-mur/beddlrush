@@ -19,6 +19,7 @@ Aufs iPhone als App: Link in Safari öffnen → Teilen → Zum Home-Bildschirm.
 - Figur wählen in einem eigenen Fenster, «Neu in …» zeigt, was sich geändert hat
 - Bandgumper: Kassenbänder in Gegenrichtung, leere Bodenfelder, Spezial-Bänder (Stop & Go, Turbo, Wechsel), Warentrenner, Combos mit Flamme, Freezes (max. 3), Ladenwelten alle 25 Bänder
 - Wägelirase: Themenbereiche Kühlecke, Night Shopping, Gemüse-Markt, Aktionstag, Bayram-Basar, Drogerie & Apotheke und im Dezember Weihnachtsmarkt, jeder mit eigener Musik, eigenen Hindernissen und eigenen Münzen
+- Wägelirase: Überraschungen ab 1500 m (Ladenschluss, Ausverkauf, frisch geputzter Boden). Ab 2500 m wird es bis 6000 m langsam schneller und dichter, dafür zählt jeder Meter doppelt
 - Wägelirase: Ladendetektiv, Rampen, Rekord-Linie, Rappen-Regen, Zweite Chance und Power-ups (Magnet, Schutzschild, x2, Sprungfedern, Rakete, Mystery-Box)
 - Priis-Duell: 154 Schweizer oder 200 deutsche Produkte (Flagge im Startfenster), 5 Stufen, Serien und 3 Herzen (keine offiziellen Preise eines Ladens)
 - Chassechampf: Ziehen, zielen, loslassen. Würfe fangen und zurückschicken, Gutscheine, Ablaufdatum, Durchsagen und drei Gegner vom Lehrling bis zum Chef

@@ -14,8 +14,10 @@ import {
   POWERUPS,
   powerupChance,
   CLOUD_GAP,
+  rowTime,
 } from './regeln.js';
 import { STAGES, stageAt } from './welten.js';
+import { eventAt, planEvent } from './ueberraschung.js';
 
 // Power-up auslosen (nie zweimal dasselbe hintereinander)
 function pickPowerup() {
@@ -61,6 +63,27 @@ function addObstacle(z, l, t, S) {
   return o;
 }
 
+// Ladenschluss: Rollgitter (ducken) und Absperrbänder (springen) über die ganze Breite, höchstens zweimal dasselbe
+function addClosingRow(z) {
+  const { ev } = run;
+  const duck = ev.same >= 2 ? !ev.duck : Math.random() < 0.5;
+  ev.same = duck === ev.duck ? ev.same + 1 : 1;
+  ev.duck = duck;
+  const t = duck ? 'gitter' : 'sperre';
+  run.obs.push({ z, l: 1, x: 0, t, len: OBSTACLE_LEN[t], h: 0, wide: true });
+  const l = Math.floor(Math.random() * 3);
+  if (duck) coinLine(z - 3, l, 5);
+  else {
+    // im Bogen über das Band
+    for (let k = 0; k < 5; k++) run.cns.push({ z: z - 2.4 + k * 1.2, l, y: 0.6 + 1.05 * Math.sin((Math.PI * k) / 4) });
+  }
+  return OBSTACLE_LEN[t];
+}
+
+// niedrige Hindernisse in der Welt S, auf frisch geputztem Boden Warnschilder statt Pfützen
+const WET_LOW = ['warnschild', 'warnschild', 'karton', 'banner'];
+const lowTypes = (z, S) => (eventAt(run, z) === 'putz' ? WET_LOW : S.low || LOW_DEFAULT);
+
 // Reihe mit gelber Rampe: hinauf aufs Dach einer langen Wägeli-Schlange, oben liegen Rappen
 function addRampRow(z) {
   const L3 = [0, 1, 2].sort(() => Math.random() - 0.5);
@@ -81,8 +104,9 @@ function addRampRow(z) {
     maxLen = Math.max(maxLen, RAMP_LEN + off + lb);
   }
   if (Math.random() < 0.5) {
+    const at = w0 + lc * 0.45;
     const S = STAGES[stageAt(run, z)];
-    addObstacle(w0 + lc * 0.45, C, randomOf((S.low || LOW_DEFAULT).filter(t => t !== 'melone')), S);
+    addObstacle(at, C, randomOf(lowTypes(at, S).filter(t => t !== 'melone')), S);
   }
   if (run.dist > 120 && Math.random() < 0.3) {
     run.pks.push({ z: w0 + lc * 0.55, l: A, t: pickPowerup(), y: ROOF_H + 0.7 });
@@ -90,7 +114,40 @@ function addRampRow(z) {
   return maxLen;
 }
 
+// Rappen hintereinander in Spur l
+function coinLine(z, l, n) {
+  for (let k = 0; k < n; k++) run.cns.push({ z: z + k * 1.4, l, y: 0.6 });
+}
+
+// Ausverkauf: viele Kunden, manchmal ein Rabatt-Schild, dazwischen viele Rappen. Mindestens eine Spur ist immer frei.
+function addSaleRow(z) {
+  const S = STAGES.aktion;
+  const [a, b, c] = [0, 1, 2].sort(() => Math.random() - 0.5);
+  const r = Math.random();
+  addObstacle(z, a, 'kunde', S);
+  if (r < 0.35) addObstacle(z, b, 'kunde', S);
+  else if (r < 0.6) addObstacle(z, b, 'banner', S).txt = randomOf(['-50%', '-70%', 'ALLES\nMUSS WEG']);
+  else coinLine(z - 3, b, 5);
+  coinLine(z - 4, c, 7);
+  return OBSTACLE_LEN.kunde;
+}
+
+// Putzmaschine am Anfang des nassen Bodens, die beiden anderen Spuren sind frei
+function addMachineRow(z) {
+  const l = Math.floor(Math.random() * 3);
+  run.obs.push({ z, l, t: 'putzer', len: OBSTACLE_LEN.putzer, h: 0 });
+  coinLine(z - 3, (l + 1 + Math.floor(Math.random() * 2)) % 3, 6);
+  return OBSTACLE_LEN.putzer;
+}
+
 function addRow(z, lv) {
+  const event = eventAt(run, z);
+  if (event === 'rabatt') return addSaleRow(z);
+  if (event === 'schluss') return addClosingRow(z);
+  if (event === 'putz' && !run.ev.machine) {
+    run.ev.machine = true;
+    return addMachineRow(z);
+  }
   if (z >= 150 && Math.random() < 0.17) return addRampRow(z);
   const L3 = [0, 1, 2].sort(() => Math.random() - 0.5);
   const r = Math.random();
@@ -98,7 +155,7 @@ function addRow(z, lv) {
   let maxLen = 1;
   const S = STAGES[stageAt(run, z)];
   const TL = S.tall || TALL_DEFAULT;
-  const LW = S.low || LOW_DEFAULT;
+  const LW = lowTypes(z, S);
   const noRoll = () => {
     const t = randomOf(LW);
     return t === 'melone' ? 'pfuetze' : t;
@@ -150,6 +207,7 @@ function addRow(z, lv) {
           o.t === 'lokum' ||
           o.t === 'schwein' ||
           o.t === 'watte' ||
+          o.t === 'warnschild' ||
           o.t === 'shampoo'),
     );
     if (o) {
@@ -180,10 +238,12 @@ function addRow(z, lv) {
 
 export function extendTrack() {
   while (run.nextZ < run.dist + VIEW_FAR) {
-    // je weiter, desto dichter: Abstand zur nächsten Reihe sinkt von ca. 1,2 s auf 0,9 s, nie unter 0,62 s
+    planEvent(run, run.nextZ);
+    // je weiter, desto dichter. Bei einer Überraschung gibt es dafür etwas mehr Platz.
     const lv = Math.min(1, run.dist / 2500);
+    const room = eventAt(run, run.nextZ) ? 1.15 : 1;
     const used = addRow(run.nextZ, lv);
-    run.nextZ += used + Math.max(9, run.v * 0.62, run.v * (0.95 + Math.random() * 0.55) * (1 - 0.25 * lv));
+    run.nextZ += used + Math.max(9, run.v * rowTime(run.dist) * room);
   }
 }
 
