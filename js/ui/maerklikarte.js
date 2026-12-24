@@ -1,11 +1,11 @@
-// Märkli-Karte: am Rundenende, in der Spielauswahl und als eigenes Fenster, dazu der Weg zum Harass
+// Märkli-Karte: am Rundenende, in der Spielauswahl und als eigenes Fenster, dazu der Weg zur Kiste
 import { $ } from '../kern/dom.js';
 import { band, games } from '../kern/zustand.js';
 import { CHARS, profile, saveProfile, waitingChars } from '../fortschritt/profil.js';
 import { CARD_SIZE, MAX_PER_ROUND, RECORD_BONUS, RULES } from '../fortschritt/maerkli.js';
 import { SHOP } from '../fortschritt/shop.js';
-import { FIGURE_AFTER, LEVELS, TOP, crateCount, cratesToFigure, planGift } from '../harass/inhalt.js';
-import { openCrates } from '../harass/ablauf.js';
+import { FIGURE_AFTER, LEVELS, TOP, crateCount, cratesToFigure, planGift } from '../kiste/inhalt.js';
+import { openCrates } from '../kiste/ablauf.js';
 import { buildPick, setChar } from './figurenwahl.js';
 import { shopLabel } from './shopfenster.js';
 import { closeInfo, openInfo } from './infofenster.js';
@@ -29,7 +29,7 @@ function fillStamps(el, count, from = count) {
 const crateLabel = () => {
   const n = crateCount();
   const golden = waitingChars().length > 0;
-  return { n, golden, text: (golden ? 'Goldenen Harass öffnen' : 'Harass öffnen') + (n > 1 ? ` (${n})` : '') };
+  return { n, golden, text: (golden ? 'Goldene Kiste öffnen' : 'Kiste öffnen') + (n > 1 ? ` (${n})` : '') };
 };
 
 // Knöpfe und Zähler überall auf den neusten Stand bringen
@@ -43,16 +43,16 @@ export function refreshCrates() {
   $('maC').classList.toggle('voll', n > 0);
   $('maC').querySelector('span').textContent = n
     ? n > 1
-      ? `${n} Harasse warten!`
-      : 'Ein Harass wartet!'
+      ? `${n} Kisten warten!`
+      : 'Eine Kiste wartet!'
     : `Märkli-Karte ${profile.maerkli}/${CARD_SIZE}`;
   fillStamps($('maS'), profile.maerkli);
   const left = cratesToFigure();
   $('maF').hidden = !left;
   $('maF').textContent =
     left > 1
-      ? `Spätestens in ${left} Harassen ist eine neue Figur dabei.`
-      : 'Im nächsten Harass ist sicher eine neue Figur!';
+      ? `Spätestens in ${left} Kisten ist eine neue Figur dabei.`
+      : 'In der nächsten Kiste ist sicher eine neue Figur!';
 }
 
 // Rundenende: earned = { before, n, next } aus earnStamps, null = nicht zeigen
@@ -66,7 +66,7 @@ export function showRoundStamps(earned) {
   $('maRT').textContent = full
     ? 'Karte voll!'
     : n
-      ? `+${n} Märkli · noch ${CARD_SIZE - before - n} bis zum Harass`
+      ? `+${n} Märkli · noch ${CARD_SIZE - before - n} bis zur Kiste`
       : `Noch ${next} bis zum nächsten Märkli`;
 }
 
@@ -98,18 +98,18 @@ function buildRules() {
     list.append(li);
   }
   $('maX').textContent =
-    `Was übrig bleibt, zählt in der nächsten Runde weiter. Höchstens ${MAX_PER_ROUND} pro Runde, mit neuem Rekord ${MAX_PER_ROUND + RECORD_BONUS}. ${CARD_SIZE} Märkli sind ein Harass.`;
+    `Was übrig bleibt, zählt in der nächsten Runde weiter. Höchstens ${MAX_PER_ROUND} pro Runde, mit neuem Rekord ${MAX_PER_ROUND + RECORD_BONUS}. ${CARD_SIZE} Märkli sind eine Kiste.`;
   $('maO').textContent =
     LEVELS.map(l => `${l.n} ${Math.round(l.odds * 100)} %`).join(' · ') +
-    `. In der Alltagsware sind Rappen, Märkli, Start-Schilder, Sprungspuren und Chläber, manchmal sogar noch ein Harass. In den anderen sind Sachen aus dem Shop und ganz selten eine Figur, spätestens nach ${FIGURE_AFTER} Harassen. Harasse kosten nie echtes Geld.`;
+    `. In der Alltagsware sind Rappen, Märkli, Start-Schilder, Sprungspuren und Chläber, manchmal sogar noch eine Kiste. In den anderen sind Sachen aus dem Shop und ganz selten eine Figur, spätestens nach ${FIGURE_AFTER} Kisten. Kisten kosten nie echtes Geld.`;
   const secret = Object.values(CHARS).filter(ch => ch.crate);
   $('maN').textContent =
-    `Die Figuren ${secret.map(ch => ch.n).join(', ')}, ${exclusive()}. Im Shop steht dort «Nur im Harass».`;
+    `Die Figuren ${secret.map(ch => ch.n).join(', ')}, ${exclusive()}. Im Shop steht dort «Nur in der Kiste».`;
 }
 
-// Nur auf Testseiten (probeHarass in config.js): Harasse zum Ausprobieren, dort kommt alles der Reihe nach
+// Nur auf Testseiten (probeKiste in config.js): Kisten zum Ausprobieren, dort kommt alles der Reihe nach
 function bindTest() {
-  $('maTest').hidden = !window.BEDDL_CONFIG?.probeHarass;
+  $('maTest').hidden = !window.BEDDL_CONFIG?.probeKiste;
   const figure = k => ({ type: 'figur', level: TOP, k });
   const wares = Object.entries(SHOP).flatMap(([slot, list]) =>
     list.filter(it => it.p === -2).map(it => ({ type: 'ware', level: it.h, slot, it })),

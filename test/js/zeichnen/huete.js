@@ -19,7 +19,7 @@ const HAT_POS = {
 
 // Eine Zeichnung je Hut
 const HATS = {
-  // kleiner Harass, nur im Harass
+  // kleine Holzkiste, nur in der Kiste
   harass({ c }) {
     c.fillStyle = '#7c4d20';
     roundRect(c, -0.56, -0.74, 1.12, 0.78, 0.06);
@@ -49,7 +49,7 @@ const HATS = {
     c.fill();
   },
 
-  // umgedrehtes Caquelon, der Käse läuft herunter; nur im Harass
+  // umgedrehtes Caquelon, der Käse läuft herunter; nur in der Kiste
   caquelon({ c }) {
     c.strokeStyle = '#7b1016';
     c.lineWidth = 0.2;

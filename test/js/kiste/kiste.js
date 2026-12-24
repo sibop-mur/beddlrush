@@ -1,4 +1,4 @@
-// Der Harass: Holzkiste mit Latten, durch deren Ritzen das Licht dringt.
+// Die Kiste: aus Holz mit Latten, durch deren Ritzen das Licht dringt.
 // Masse in Einheiten, (0, 0) = Mitte der Unterkante vorn
 import { circle, linearGradient, poly, roundRect, drawTextOn } from '../zeichnen/formen.js';
 

@@ -1,4 +1,4 @@
-// Körper der Figuren, die es nur im Harass gibt (das Gesicht kommt in figuren.js dazu)
+// Körper der Figuren, die es nur in der Kiste gibt (das Gesicht kommt in figuren.js dazu)
 import { circle, ellipse, linearGradient, poly, roundRect } from './formen.js';
 
 // ---------- Gipfeli ----------

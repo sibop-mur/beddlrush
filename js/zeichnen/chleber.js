@@ -1,4 +1,4 @@
-// Chläber fürs Wägeli aus dem Harass: sitzen statt «BR» auf dem Schild
+// Chläber fürs Wägeli aus der Kiste: sitzen statt «BR» auf dem Schild
 import { circle, ellipse, poly, drawTextOn } from './formen.js';
 
 // Jeder Chläber passt in einen Kreis mit Radius 1

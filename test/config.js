@@ -4,7 +4,7 @@ window.BEDDL_CONFIG = {
   supabaseKey: 'sb_publishable_-qhV2fLfuX3OSWqd0N2QnA_V0G_hNYE',
   ohneRangliste: true,
   introImmer: true, // Intro bei jedem Öffnen statt einmal pro Tag
-  probeHarass: true, // Knöpfe im Märkli-Fenster, mit denen man jeden Harass ausprobieren kann
+  probeKiste: true, // Knöpfe im Märkli-Fenster, mit denen man jede Kiste ausprobieren kann
   // Beispiele für die Namensschilder im Wägelirase, weil die gemeinsame Rangliste hier aus ist
   probeSchilder: [{ n: 'Anna', b: 1600, c: 'mand' }, { n: 'Beat', b: 900, c: 'avo' }, { n: 'Cleo', b: 420, c: 'chri' }, { n: 'Dora', b: 150, c: 'nuss' }],
 };

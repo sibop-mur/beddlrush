@@ -112,7 +112,7 @@ export const WEAR = {
 
   fliege: { over: (c, b) => bow(c, b.x, neckY(b, b.x) + 0.05, 1, '#e63946', '#a81c28') },
 
-  // blaues Hemd mit kleinen Edelweiss, nur im Harass
+  // blaues Hemd mit kleinen Edelweiss, nur in der Kiste
   edelweiss: {
     on(c, b) {
       shirt(c, b, '#7fb2e5');
@@ -415,7 +415,7 @@ export const BEARDS = {
 };
 
 export const FACES = {
-  // nur im Harass
+  // nur in der Kiste
   laser(c, x, y, s) {
     for (const d of [-1, 1]) {
       const cx = x + d * 0.28 * s;
@@ -786,7 +786,7 @@ function star(c, x, y, r) {
 }
 
 export const GEMS = {
-  // Glocke am breiten Lederriemen, nur im Harass
+  // Glocke am breiten Lederriemen, nur in der Kiste
   glogge(c, b) {
     const drop = Math.min(0.42, b.h * 0.42);
     const strap = (w, col, dash) => {
@@ -936,7 +936,7 @@ const cover = (c, mode, col) => {
 const RAINBOW = ['#ff3b5c', '#ff8c1a', '#ffd23f', '#35c46a', '#2f9fe0', '#8f50d9'];
 
 export const SKINS = {
-  // nur im Harass
+  // nur in der Kiste
   regenbogen: {
     line: '#2b1a4a',
     draw(c) {

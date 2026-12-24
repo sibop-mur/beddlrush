@@ -1,4 +1,4 @@
-// Märkli-Karte: In jedem Spiel gibt es Märkli, eine volle Karte ist ein Harass
+// Märkli-Karte: In jedem Spiel gibt es Märkli, eine volle Karte ist eine Kiste
 import { profile, saveProfile } from './profil.js';
 
 export const CARD_SIZE = 10;
@@ -19,7 +19,7 @@ export const RULES = Object.entries(PER_GAME).map(([mode, { per, one, many }]) =
 
 const LOYAL = 4 / 3; // Kassezetteli kommt schneller dazu
 
-// Märkli aufkleben, eine volle Karte wird ein Harass
+// Märkli aufkleben, eine volle Karte wird eine Kiste
 export function addStamps(n) {
   const total = profile.maerkli + n;
   profile.harass += Math.floor(total / CARD_SIZE);

@@ -25,7 +25,10 @@ const TABS = {
   stick: 'Chläber',
 };
 // was man nicht kaufen kann, nach Preis in shop.js
-const ONLY = { [-1]: ['Mystery-Box', 'in der Mystery-Box oder im Harass'], [-2]: ['Nur im Harass', 'im Harass'] };
+const ONLY = {
+  [-1]: ['Mystery-Box', 'in der Mystery-Box oder in der Kiste'],
+  [-2]: ['Nur in der Kiste', 'in der Kiste'],
+};
 let tab = 'hat';
 let trying = null; // gerade anprobiert, aber noch nicht gekauft
 

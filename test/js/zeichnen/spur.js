@@ -1,4 +1,4 @@
-// Sprungspuren aus dem Harass: kleine Formen statt der Schnipsel in den Farben der Figur
+// Sprungspuren aus der Kiste: kleine Formen statt der Schnipsel in den Farben der Figur
 import { circle, poly, roundRect } from './formen.js';
 
 const starPath = (c, tips, inner) => {

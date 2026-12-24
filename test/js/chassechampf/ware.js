@@ -1,5 +1,5 @@
 // Chassechampf: Produkte und Geschosse zeichnen (Mitte 0/0, Grösse ca. ±1)
-import { eiliBody, fondueBody, gipfeliBody } from '../zeichnen/harassfiguren.js';
+import { eiliBody, fondueBody, gipfeliBody } from '../zeichnen/kistenfiguren.js';
 import { circle, ellipse, poly, roundRect, radialGradient, linearGradient } from '../zeichnen/formen.js';
 import { drawItem } from '../zeichnen/artikel.js';
 

@@ -1,4 +1,4 @@
-// Auftritt jeder Figur, wenn sie aus dem Harass kommt. Dieselbe Bewegung sieht man zuerst als Schatten.
+// Auftritt jeder Figur, wenn sie aus der Kiste kommt. Dieselbe Bewegung sieht man zuerst als Schatten.
 // pose(u): u läuft von 0 bis 1, zurück kommen Lage, Drehung und Streckung. (0, 0) ist ihr Platz auf dem Band
 import { clamp } from '../kern/helfer.js';
 import { circle, ellipse } from '../zeichnen/formen.js';

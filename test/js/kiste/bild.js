@@ -1,4 +1,4 @@
-// Die Szene beim Auspacken: dunkler Laden, Kassenband, Anzeige, Harass und was herauskommt
+// Die Szene beim Auspacken: dunkler Laden, Kassenband, Anzeige, Kiste und was herauskommt
 import { clamp, hash } from '../kern/helfer.js';
 import { band } from '../kern/zustand.js';
 import { cartColors, myLook } from '../fortschritt/shop.js';
@@ -12,7 +12,7 @@ import { INNER_LEVEL, LEVELS } from './inhalt.js';
 import { ENTRANCES, applyPose, idlePose } from './auftritt.js';
 import { CRATE_H, drawCrate, drawLid, drawSplinter } from './kiste.js';
 
-export const ARRIVE = 0.85; // so lange fährt der Harass herein (s)
+export const ARRIVE = 0.85; // so lange fährt die Kiste herein (s)
 export const BUILD_UP = 0.85; // vom letzten Schlag bis er aufspringt
 const SCAN = [0.3, 0.68]; // Laser und Piep
 export const INNER_HOP = 0.62; // Kiste in der Kiste: hüpft heraus und landet

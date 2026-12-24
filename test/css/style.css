@@ -110,7 +110,7 @@ main {
   opacity: 0;
   transition: opacity 0.18s;
 }
-/* Harass auspacken: liegt über allem */
+/* Kiste auspacken: liegt über allem */
 #haW {
   position: fixed;
   inset: 0;

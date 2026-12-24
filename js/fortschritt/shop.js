@@ -1,7 +1,7 @@
 // Sortiment im Rappen-Shop
 import { profile, wallet } from './profil.js';
 
-// p = Preis in Rappen, 0 = gehört allen, -1 = nur aus der Mystery-Box, -2 = nur im Harass (h = Stufe dort). Guthaben = gesammelte minus ausgegebene Rappen.
+// p = Preis in Rappen, 0 = gehört allen, -1 = nur aus der Mystery-Box, -2 = nur in der Kiste (h = Stufe dort). Guthaben = gesammelte minus ausgegebene Rappen.
 export const SHOP = {
   hat: [
     { k: '', n: 'Kein Hut', p: 0 },
@@ -14,7 +14,7 @@ export const SHOP = {
     { k: 'heilig', n: 'Heiligenschein', p: 3500 },
     { k: 'party', n: 'Partyhut', p: -1 },
     { k: 'koch', n: 'Kochmütze', p: -1 },
-    { k: 'harass', n: 'Harass-Hut', p: -2, h: 1 },
+    { k: 'harass', n: 'Kisten-Hut', p: -2, h: 1 },
     { k: 'caquelon', n: 'Caquelon', p: -2, h: 2 },
   ],
   wear: [

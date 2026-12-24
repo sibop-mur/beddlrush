@@ -152,7 +152,7 @@ function reveal() {
 // ---------- Kassenzettel ----------
 
 const NEW = { cart: 'Neue Farbe fürs Wägeli', spur: 'Neue Sprungspur', stick: 'Neuer Chläber fürs Wägeli' };
-const VALUE = { [-1]: 'unverkäuflich', [-2]: 'gibt es nur im Harass' };
+const VALUE = { [-1]: 'unverkäuflich', [-2]: 'gibt es nur in der Kiste' };
 
 function describe({ type, k, slot, it, n, level }) {
   if (type === 'figur') {
@@ -175,7 +175,7 @@ function describe({ type, k, slot, it, n, level }) {
   if (type === 'schild') {
     return ['Schützt dich am Anfang der nächsten Runde', [['Du hast', `${profile.startShield} von ${MAX_SHIELDS}`]]];
   }
-  if (type === 'nomol') return ['Da steht grad noch einer!', [['Harass', '+1']]];
+  if (type === 'nomol') return ['Da steht grad noch eine!', [['Kisten', '+1']]];
   return [level ? 'Hier hast du schon alles, darum gibt es Rappen' : 'Direkt aufs Guthaben', [['Rückgeld', `${n} Rp`]]];
 }
 
@@ -198,7 +198,7 @@ function showReceipt() {
   $('haUse').textContent = use || '';
   $('haUse').disabled = false;
   const left = crateCount();
-  $('haOk').textContent = left ? `Nächster Harass (${left})` : 'Fertig';
+  $('haOk').textContent = left ? `Nächste Kiste (${left})` : 'Fertig';
   $('haX').hidden = !left;
   box.classList.add('zettel');
   $('haP').hidden = false;
@@ -349,7 +349,7 @@ function onKey(e) {
   if (press && !e.repeat) tap();
 }
 
-// Öffnet alle vorhandenen Harasse nacheinander, done = danach
+// Öffnet alle vorhandenen Kisten nacheinander, done = danach
 export function openCrates(done) {
   if (st || !crateCount()) return;
   unlockAudio();

@@ -106,7 +106,7 @@ export const playsAs = k => band.char === k;
 
 export const EGG_COINS = { band: 10, wagen: 50 }; // Goldigs Eili: so viele Rappen für ein Schutzschild
 
-// Stimme und Teilchen beim Springen; eine Sprungspur aus dem Harass ersetzt die Farben der Figur
+// Stimme und Teilchen beim Springen; eine Sprungspur aus der Kiste ersetzt die Farben der Figur
 export function jumpLook() {
   const { voice, bits } = talentOf(band.char);
   const spur = SPUR[profile.spur];

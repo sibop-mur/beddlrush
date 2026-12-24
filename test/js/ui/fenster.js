@@ -42,7 +42,7 @@ export function endRound({ title, text, pts, detail, goal, record }) {
   currentBoard().saved = '';
   if (qual) text += ' Das reicht für die Rangliste!';
   if (waitingChars().length) {
-    text += ' Ziel geschafft: Ein goldener Harass wartet auf dich!';
+    text += ' Ziel geschafft: Eine goldene Kiste wartet auf dich!';
     confetti();
   }
   buildPick();

@@ -12,7 +12,7 @@ import { runGame } from './waegelirase/spiel.js';
 import { duelGame } from './priisduell/spiel.js';
 import { champGame } from './chassechampf/spiel.js';
 import { playIntro, closeIntro, introCovers } from './intro/ablauf.js';
-import { crateOpen } from './harass/ablauf.js';
+import { crateOpen } from './kiste/ablauf.js';
 import { NEWS_VERSION, showNews } from './ui/neuigkeiten.js';
 import { drawModePreviews } from './ui/vorschau.js';
 import { setModeUI, showModes } from './ui/auswahl.js';

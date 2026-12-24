@@ -43,7 +43,7 @@
 <link rel="modulepreload" href="js/zeichnen/chleber.js">
 <link rel="modulepreload" href="js/zeichnen/figuren.js">
 <link rel="modulepreload" href="js/zeichnen/formen.js">
-<link rel="modulepreload" href="js/zeichnen/harassfiguren.js">
+<link rel="modulepreload" href="js/zeichnen/kistenfiguren.js">
 <link rel="modulepreload" href="js/zeichnen/huete.js">
 <link rel="modulepreload" href="js/zeichnen/muenzen.js">
 <link rel="modulepreload" href="js/zeichnen/outfit.js">
@@ -86,12 +86,12 @@
 <link rel="modulepreload" href="js/chassechampf/spiel.js">
 <link rel="modulepreload" href="js/chassechampf/stimmung.js">
 <link rel="modulepreload" href="js/chassechampf/ware.js">
-<link rel="modulepreload" href="js/harass/ablauf.js">
-<link rel="modulepreload" href="js/harass/auftritt.js">
-<link rel="modulepreload" href="js/harass/bild.js">
-<link rel="modulepreload" href="js/harass/inhalt.js">
-<link rel="modulepreload" href="js/harass/kiste.js">
-<link rel="modulepreload" href="js/harass/klang.js">
+<link rel="modulepreload" href="js/kiste/ablauf.js">
+<link rel="modulepreload" href="js/kiste/auftritt.js">
+<link rel="modulepreload" href="js/kiste/bild.js">
+<link rel="modulepreload" href="js/kiste/inhalt.js">
+<link rel="modulepreload" href="js/kiste/kiste.js">
+<link rel="modulepreload" href="js/kiste/klang.js">
 <link rel="modulepreload" href="js/intro/ablauf.js">
 <link rel="modulepreload" href="js/intro/bild.js">
 <link rel="modulepreload" href="js/ui/auswahl.js">
@@ -111,7 +111,7 @@
 </head>
 <body>
 <div id="intro" aria-hidden="true"><canvas></canvas></div>
-<div id="haW" role="dialog" aria-modal="true" aria-label="Harass öffnen" hidden>
+<div id="haW" role="dialog" aria-modal="true" aria-label="Kiste öffnen" hidden>
   <canvas aria-hidden="true"></canvas>
   <div id="haP" hidden>
     <div class="hasl"><div id="haZ" aria-live="polite"><b id="haN"></b><p id="haI"></p><dl id="haD"></dl></div></div>
@@ -185,11 +185,11 @@
     <div id="news" role="dialog" aria-modal="true" aria-labelledby="newsT" hidden>
       <div class="card">
         <h2 id="newsT">Was ist neu <span class="ver">4.0</span></h2>
-        <h3>Harass und Eigenschaften</h3>
+        <h3>Kisten und Eigenschaften</h3>
         <ul>
-          <li><b>Märkli-Karte:</b> In jedem Spiel gibt es Märkli. 10 davon sind ein <b>Harass</b> mit Rappen, Shop-Sachen oder einer Figur</li>
-          <li>Neue Figuren warten im <b>goldenen Harass</b>, sobald du ihr Ziel schaffst</li>
-          <li><b>Nur im Harass:</b> Gipfeli, Fonduechäsli, Chili und Goldigs Eili, dazu Sprungspuren, Chläber fürs Wägeli und mehr</li>
+          <li><b>Märkli-Karte:</b> In jedem Spiel gibt es Märkli. 10 davon sind eine <b>Kiste</b> mit Rappen, Shop-Sachen oder einer Figur</li>
+          <li>Neue Figuren warten in der <b>goldenen Kiste</b>, sobald du ihr Ziel schaffst</li>
+          <li><b>Nur in der Kiste:</b> Gipfeli, Fonduechäsli, Chili und Goldigs Eili, dazu Sprungspuren, Chläber fürs Wägeli und mehr</li>
           <li>Jede Figur hat jetzt auch im Bandgumper und Wägelirase eine eigene <b>Eigenschaft</b></li>
         </ul>
         <h3>Neues Spiel: Chassechampf</h3>
@@ -350,13 +350,13 @@
         <h3>So kommst du zu Märkli</h3>
         <ul id="maL"></ul>
         <p class="small" id="maX"></p>
-        <h3>Goldener Harass</h3>
+        <h3>Goldene Kiste</h3>
         <p class="small">Schaffst du das Ziel einer gesperrten Figur, wartet sie darin auf dich.</p>
         <h3>Was ist drin?</h3>
         <p class="small" id="maO"></p>
-        <h3>Gibt es nur im Harass</h3>
+        <h3>Gibt es nur in der Kiste</h3>
         <p class="small" id="maN"></p>
-        <div id="maTest" hidden><b>Nur zum Testen</b><button id="maT1" class="mini" type="button">Zufall</button> <button id="maT3" class="mini" type="button">Alltagsware</button> <button id="maT4" class="mini" type="button">Kiste in der Kiste</button> <button id="maT5" class="mini" type="button">Nur im Harass</button> <button id="maT2" class="mini" type="button">Neue Figur</button> <button id="maT6" class="mini" type="button">Goldener Harass</button></div>
+        <div id="maTest" hidden><b>Nur zum Testen</b><button id="maT1" class="mini" type="button">Zufall</button> <button id="maT3" class="mini" type="button">Alltagsware</button> <button id="maT4" class="mini" type="button">Kiste in der Kiste</button> <button id="maT5" class="mini" type="button">Nur in der Kiste</button> <button id="maT2" class="mini" type="button">Neue Figur</button> <button id="maT6" class="mini" type="button">Goldene Kiste</button></div>
         <button class="ok" type="button">Alles klar</button>
       </div>
     </div>

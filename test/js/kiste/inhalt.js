@@ -1,4 +1,4 @@
-// Was in einem Harass steckt. Er kostet nie echtes Geld, und doppelt bekommt man nichts
+// Was in einer Kiste steckt. Sie kostet nie echtes Geld, und doppelt bekommt man nichts
 import { CHARS, profile, saveProfile, lockedChars, waitingChars, unlockChar } from '../fortschritt/profil.js';
 import { addStamps } from '../fortschritt/maerkli.js';
 import { MAX_SHIELDS, SHOP, owns } from '../fortschritt/shop.js';
@@ -23,8 +23,8 @@ const EVERYDAY = [
 ];
 
 const FIGURE_ODDS = 0.5; // so oft ist eine Rarität eine Figur
-export const FIGURE_AFTER = 10; // spätestens so viele Harasse bis zur nächsten Figur
-const ONLY_HERE = 3; // was es nur im Harass gibt, kommt so viel öfter dran als der Rest derselben Stufe
+export const FIGURE_AFTER = 10; // spätestens so viele Kisten bis zur nächsten Figur
+const ONLY_HERE = 3; // was es nur in der Kiste gibt, kommt so viel öfter dran als der Rest derselben Stufe
 
 const coins = (level, n) => ({ type: 'rappen', level, n });
 
@@ -83,7 +83,7 @@ function pickGift(from = 0) {
 
 const isGolden = () => waitingChars().length > 0;
 export const crateCount = () => profile.harass + waitingChars().length;
-// so viele Harasse dauert es höchstens bis zur nächsten Figur, 0 = es sind schon alle da
+// so viele Kisten dauert es höchstens bis zur nächsten Figur, 0 = es sind schon alle da
 export const cratesToFigure = () => (lockedChars().length ? Math.max(1, FIGURE_AFTER - profile.ohneFigur) : 0);
 
 function credit(gift) {
@@ -98,12 +98,12 @@ function credit(gift) {
 }
 
 let planned = null;
-// nur zum Testen: Der nächste Harass enthält genau das
+// nur zum Testen: Die nächste Kiste enthält genau das
 export function planGift(gift) {
   planned = gift;
 }
 
-// Nimmt einen Harass weg und schreibt den Inhalt sofort gut, die Animation zeigt ihn nur noch
+// Nimmt eine Kiste weg und schreibt den Inhalt sofort gut, die Animation zeigt ihn nur noch
 export function takeCrate() {
   let gift;
   if (isGolden()) gift = { type: 'figur', level: TOP, k: waitingChars()[0], golden: true };
