@@ -35,6 +35,7 @@ Aufs iPhone als App: Link in Safari öffnen → Teilen → Zum Home-Bildschirm.
 | `js/` | Das Spiel, aufgeteilt in kleine Dateien (Übersicht unten) |
 | `config.js` | Supabase-Zugang für die gemeinsame Rangliste und die Duelle gegen Freunde (optional). `ohneRangliste: true` lässt nur die Duelle zu, `probeSchilder` zeigt Beispiel-Namen im Wägelirase, `introImmer: true` zeigt das Intro bei jedem Öffnen, `probeKiste: true` gibt Kisten zum Ausprobieren (alles für Testseiten) |
 | `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png` | App-Name und App-Icon |
+| `vorschau.jpg` | Titelbild, das WhatsApp und andere beim Verschicken des Links zeigen (Adresse steht in `index.html`) |
 | `sw.js` | Offline-Modus |
 | `produkte.js` | Schweizer Produktliste mit Richtpreisen fürs Priis-Duell |
 | `produkte-de.js` | Deutsche Produktliste fürs Priis-Duell: 200 Produkte mit Preisen aus [Open Prices](https://prices.openfoodfacts.org) von Open Food Facts, Lizenz [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Die Datei steht unter derselben Lizenz |
