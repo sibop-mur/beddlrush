@@ -398,17 +398,18 @@ function drawHopper(c, u, size, look, light, glow) {
 
 function drawAgain(c, st) {
   // landet und hüpft dann ab und zu ungeduldig
-  const wait = Math.max(0, st.t - 1.1) % 1.3;
+  const wait = st.calm ? 0 : Math.max(0, st.t - 1.1) % 1.3;
   c.save();
   c.translate(0, -Math.abs(Math.sin(part(wait, 0, 0.36) * Math.PI)) * 0.35);
-  drawHopper(c, part(st.t, 0, 0.7), 0.72, '', '#ffffff', 0.3);
+  drawHopper(c, st.calm ? 1 : part(st.t, 0, 0.7), 0.72, '', '#ffffff', 0.3);
   c.restore();
 }
 
 // die violette Kiste landet klein und wächst dann auf volle Grösse
 function drawInner(c, st, light) {
-  const size = 0.45 + 0.55 * spring(part(st.t, INNER_HOP + 0.25, INNER_TIME));
-  drawHopper(c, part(st.t, 0, INNER_HOP), size, 'violett', light, 0.5);
+  const t = st.calm ? INNER_TIME : st.t;
+  const size = 0.45 + 0.55 * spring(part(t, INNER_HOP + 0.25, INNER_TIME));
+  drawHopper(c, part(t, 0, INNER_HOP), size, 'violett', light, 0.5);
 }
 
 const GIFTS = {
