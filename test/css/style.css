@@ -436,7 +436,6 @@ canvas#c {
   font-size: 15px;
 }
 #figB[hidden],
-#homeB[hidden],
 #endPts[hidden],
 #ovP:empty,
 #nameF[hidden],
@@ -835,23 +834,51 @@ canvas#c {
   padding: 10px 18px 12px;
   background: linear-gradient(rgba(255, 255, 255, 0), #fff 12px);
 }
-#share,
-#homeB {
+/* die Figur mit dem Schild schaut oben über den Knopf hinaus */
+#share {
   flex: none;
-  display: grid;
-  place-items: center;
-  width: 54px;
-  height: 52px;
-  border: 2px solid #e3e6ee;
+  position: relative;
+  width: 96px;
+  height: 56px;
+  padding: 0;
+  border: 0;
   border-radius: 14px;
-  background: #f6f7fb;
-  color: #1f6fd1;
+  background: #2f8be6;
+  box-shadow: 0 4px 0 #1b5fa8;
   cursor: pointer;
 }
-#share svg,
-#homeB svg {
-  width: 28px;
-  height: 28px;
+#share:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #1b5fa8;
+}
+#share canvas {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 96px;
+  height: 76px;
+  border-radius: 0 0 14px 14px;
+  transform-origin: 40% 100%;
+  animation: winken 5s infinite 1.5s;
+}
+@keyframes winken {
+  0%,
+  16%,
+  100% {
+    transform: none;
+  }
+  4%,
+  12% {
+    transform: rotate(-5deg) scale(1.04);
+  }
+  8% {
+    transform: rotate(5deg) scale(1.04);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #share canvas {
+    animation: none;
+  }
 }
 #duShare svg {
   width: 24px;

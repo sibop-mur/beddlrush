@@ -67,11 +67,59 @@ function drawCard({ pts, detail, record, char }) {
   return cv;
 }
 
+// Knopf zum Teilen: die eigene Figur demonstriert mit einem Schild
+function drawButton(char) {
+  const cv = $('share').querySelector('canvas');
+  const W = 96;
+  const H = 76;
+  cv.width = W * 3;
+  cv.height = H * 3;
+  const c = cv.getContext('2d');
+  c.scale(3, 3);
+  c.save();
+  c.translate(66, 60);
+  c.rotate(0.16);
+  c.strokeStyle = '#8a5a2b';
+  c.lineWidth = 5;
+  c.lineCap = 'round';
+  c.beginPath();
+  c.moveTo(0, 8);
+  c.lineTo(0, -24);
+  c.stroke();
+  c.fillStyle = '#ffe14d';
+  c.strokeStyle = '#14213d';
+  c.lineWidth = 2.5;
+  roundRect(c, -19, -53, 38, 36, 7);
+  c.fill();
+  c.stroke();
+  // das übliche Teilen-Zeichen: Pfeil aus der Schachtel
+  c.lineWidth = 3;
+  c.lineJoin = 'round';
+  c.beginPath();
+  c.moveTo(0, -29);
+  c.lineTo(0, -47);
+  c.moveTo(-5.5, -42);
+  c.lineTo(0, -47.5);
+  c.lineTo(5.5, -42);
+  c.moveTo(-6, -36);
+  c.lineTo(-10, -36);
+  c.lineTo(-10, -23.5);
+  c.lineTo(10, -23.5);
+  c.lineTo(10, -36);
+  c.lineTo(6, -36);
+  c.stroke();
+  c.restore();
+  c.translate(32, 47);
+  c.scale(24, 24);
+  drawChar(c, char, false);
+}
+
 // Nach der Runde vorbereiten: Das Teilen-Menü öffnet sich nur direkt nach dem Tippen, das Bild muss dann fertig sein
 export function prepareShare(result) {
   card = null;
   $('share').hidden = !(result.pts > 0);
   if (!(result.pts > 0)) return;
+  drawButton(band.char);
   const round = { ...result, char: band.char };
   card = {
     round,

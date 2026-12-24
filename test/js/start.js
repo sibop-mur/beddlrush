@@ -20,7 +20,7 @@ import { openInvite } from './ui/duellfenster.js';
 import { openChallenge, watchGoal } from './ui/forderung.js';
 import { buildPick, setChar } from './ui/figurenwahl.js';
 import { pause, bindInput } from './ui/eingabe.js';
-import { updateTop } from './ui/kopfzeile.js';
+import { trackNow, updateTop } from './ui/kopfzeile.js';
 
 let lastFrame = 0;
 
@@ -84,7 +84,7 @@ function boot(data) {
 Object.assign(games, { band: bandGame, wagen: runGame, duell: duelGame, kampf: champGame });
 bindInput();
 watchSize();
-setInterval(musicTick, 40);
+setInterval(() => musicTick(trackNow()), 40);
 
 // Claude lädt die Seite nach einer Änderung neu: Spielstand mitgeben und danach weiterspielen
 window.claude?.hot?.snapshot?.(() => ({ S: band, name: $('name').value }));

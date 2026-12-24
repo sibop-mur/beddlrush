@@ -67,6 +67,31 @@ const TRACKS = {
     hat: 0,
     bells: 1,
   },
+  // Menü: leise Kaufhausmusik mit weichen Akkorden
+  menu: {
+    lead: [
+      76, 0, 0, 79, 0, 0, 74, 0, 72, 0, 0, 0, 0, 0, 0, 0, 77, 0, 0, 81, 0, 0, 76, 0, 74, 0, 0, 0, 0, 0, 0, 0, 79, 0, 0,
+      76, 0, 0, 74, 0, 72, 0, 0, 76, 0, 0, 0, 0, 77, 0, 0, 76, 0, 0, 72, 0, 74, 0, 0, 0, 0, 0, 71, 0,
+    ],
+    bass: [48, 55, 45, 52, 50, 57, 43, 50, 52, 59, 45, 52, 53, 48, 55, 43],
+    // ein Akkord pro Takt
+    chords: [
+      [64, 67, 71],
+      [60, 64, 67],
+      [65, 69, 72],
+      [65, 67, 71],
+      [62, 67, 71],
+      [60, 64, 67],
+      [65, 69, 72],
+      [65, 67, 71],
+    ],
+    wave: 'sine',
+    ring: 3.2,
+    vol: 0.012,
+    low: 0.014,
+    tempo: 0.76,
+    hat: 0,
+  },
   // Priis-Duell: verspielte Quiz-Melodie
   duell: {
     lead: [
@@ -119,22 +144,29 @@ const TRACKS = {
 };
 
 let currentTrack = TRACKS.gang;
+let place = ''; // menu oder spiel, sonst leer
 
-// plant alle 40 ms die nächsten Töne ein
-export function musicTick() {
+// plant alle 40 ms die nächsten Töne ein, name = was gerade laufen soll
+export function musicTick(name) {
   try {
-    const game = games[mode];
-    if (!audio || !musicOn || !game.playing() || audio.state !== 'running') {
+    if (!audio || !musicOn || !name || audio.state !== 'running') {
       nextNoteAt = 0;
       return;
     }
-    const lv = game.musicLevel();
+    const now = name === 'menu' ? 'menu' : 'spiel';
+    if (now !== place) {
+      // von vorn anfangen, nach einer Runde erst wenn deren Schlusston verklungen ist
+      musicStep = 0;
+      nextNoteAt = audio.currentTime + (place && now === 'menu' ? 1.5 : 0.05);
+      place = now;
+    }
+    const lv = now === 'menu' ? 0 : games[mode].musicLevel();
     if (nextNoteAt < audio.currentTime) nextNoteAt = audio.currentTime + 0.05;
     while (nextNoteAt < audio.currentTime + 0.15) {
-      if (musicStep % 16 === 0) currentTrack = TRACKS[game.track()] || TRACKS.gang;
+      if (musicStep % 16 === 0) currentTrack = TRACKS[name] || TRACKS.gang;
       const m = currentTrack;
       const step = 60 / (112 + lv * 6) / 2 / m.tempo;
-      const n = m.lead[musicStep % 32];
+      const n = m.lead[musicStep % m.lead.length];
       if (n) {
         tone(midiToHz(n), nextNoteAt, step * (m.ring || 1.6), m.wave, m.vol || 0.02);
         if (m.harm) tone(midiToHz(n - 4), nextNoteAt, step * 1.4, 'triangle', 0.012);
@@ -152,12 +184,18 @@ export function musicTick() {
         }
       } else if (musicStep % 4 === 0) {
         tone(
-          midiToHz(m.bass[(musicStep >> 2) % 8]),
+          midiToHz(m.bass[(musicStep >> 2) % m.bass.length]),
           nextNoteAt,
           step * (m.soft ? 6 : 3.5),
           'triangle',
-          m.soft ? 0.045 : 0.06,
+          m.low || (m.soft ? 0.045 : 0.06),
         );
+      }
+      // Akkord auf der Eins und verschoben nach der Zwei, wie bei einer Bossa Nova
+      if (m.chords && (musicStep % 8 === 0 || musicStep % 8 === 3)) {
+        for (const k of m.chords[(musicStep >> 3) % m.chords.length]) {
+          tone(midiToHz(k), nextNoteAt, step * 4, 'sine', 0.005);
+        }
       }
       if (m.hat && musicStep % 2 === 1) tone(5200, nextNoteAt, 0.025, 'square', 0.005);
       if (m.glass && musicStep % 8 === 6) {

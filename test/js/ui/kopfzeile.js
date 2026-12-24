@@ -2,6 +2,7 @@
 // Welche Knöpfe man sieht, regelt css/style.css über data-top (wahl, start, pause, spiel) und die Klasse "fenster".
 import { $ } from '../kern/dom.js';
 import { games, mode } from '../kern/zustand.js';
+import { crateOpen } from '../kiste/ablauf.js';
 import { showModes } from './auswahl.js';
 import { closeDuel } from './duellfenster.js';
 import { INFO_WINDOWS, closeInfo } from './infofenster.js';
@@ -32,6 +33,13 @@ function place() {
   if (isOpen('duW')) return 'start';
   if (!isOpen('ov')) return 'spiel';
   return games[mode].paused() ? 'pause' : 'start';
+}
+
+// Musik zu dem, was gerade zu sehen ist: jedes Spiel hat seine eigene, im Menü läuft eine ruhige, in der Pause keine
+export function trackNow() {
+  if (document.hidden || !$('intro').hidden || crateOpen()) return '';
+  if (games[mode].playing()) return games[mode].track();
+  return ['wahl', 'start'].includes(place()) ? 'menu' : '';
 }
 
 let shown = '';

@@ -50,7 +50,7 @@ export function endRound({ title, text = '', pts, detail, coins, goal, record })
   showOverlay(title, lines.join(' ').trim(), 'Nochmal', true);
   $('endPts').querySelector('b').textContent = pts;
   $('endPts').querySelector('span').textContent = `${detail} · ${coins} Rp`;
-  $('endPts').hidden = $('homeB').hidden = false;
+  $('endPts').hidden = false;
   if (qual) offerEntry();
   // am Rundenende steht die Rangliste vor der Figur
   $('menu').before($('figB'));
@@ -78,7 +78,7 @@ export function showOverlay(t, p, btn, pick) {
   hideName();
   showCountries(btn !== 'Weiter');
   // nur am Rundenende, siehe endRound
-  $('share').hidden = $('homeB').hidden = $('endPts').hidden = true;
+  $('share').hidden = $('endPts').hidden = true;
   $('duB').hidden = btn === 'Weiter' || !games[mode].canDuel?.();
   $('quit').hidden = $('duStop').hidden = true;
   showEndRank(-1);

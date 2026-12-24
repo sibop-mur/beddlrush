@@ -60,7 +60,6 @@ function bindMenu() {
     else showModes();
   });
   onTap('back', goBack);
-  onTap('homeB', showModes);
   onClick('newsLink', showNews);
   onTap('newsOk', closeNews);
   document.querySelectorAll('#mgrid .mode[data-m]').forEach(b =>
@@ -217,6 +216,8 @@ export function bindInput() {
   bindTouch();
   bindDrag();
   bindKeys();
+  // Menümusik: der erste Tipp irgendwo schaltet den Ton frei. Ist sie aus, stört das Menü keine andere Musik auf dem Handy
+  addEventListener('pointerup', () => musicOn && unlockAudio());
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) pause();
   });
