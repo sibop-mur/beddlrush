@@ -16,12 +16,13 @@ export const roomView = () => view;
 let match = {}; // Ablauf der Partie: begin, receive, stop (siehe partie.js)
 export const setMatch = m => (match = m);
 
+// leer, wenn jemand keinen Namen hat: Dann heisst er im Warteraum «Jemand» und in der Partie wie seine Figur
 const cleanName = n => {
   const name = String(n ?? '')
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, 12);
-  return !name || isRude(name) ? 'Gegenüber' : name;
+  return isRude(name) ? '' : name;
 };
 const cleanChar = c => (Object.hasOwn(CHARS, c) ? c : 'nuss');
 const now = () => Date.now();
@@ -167,7 +168,9 @@ function greet(d, from) {
     line.heard = now();
   }
   net.problem = '';
-  net.foe = { c: 'nuss', l: {}, w: cleanCart(), ...(known ? net.foe : null), id: from, n: cleanName(d.n) };
+  const before = known ? net.foe : null;
+  const n = cleanName(d.n) || before?.n || 'Jemand';
+  net.foe = { c: 'nuss', l: {}, w: cleanCart(), ...before, id: from, n };
   view.lobby?.();
   startWhenReady();
 }
@@ -183,7 +186,8 @@ function goneFor(reason) {
 const HANDLERS = {
   bereit(d) {
     net.foe ||= { id: net.line.partner };
-    Object.assign(net.foe, { n: cleanName(d.n), c: cleanChar(d.c), l: cleanLook(d.l), w: cleanCart(d.w) });
+    const c = cleanChar(d.c);
+    Object.assign(net.foe, { n: cleanName(d.n) || CHARS[c].n, c, l: cleanLook(d.l), w: cleanCart(d.w) });
     net.ready[1] = true;
     view.lobby?.();
     startWhenReady();
