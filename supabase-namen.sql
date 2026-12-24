@@ -1,4 +1,4 @@
--- BeddlRush 3.4: Namen prüfen und ändern.
+-- BeddlRush 4.0: Namen prüfen und ändern.
 -- In Supabase unter "SQL Editor" einfügen und auf "Run" klicken.
 -- Voraussetzung: supabase.sql, supabase-konten.sql und supabase-duell.sql wurden schon einmal ausgeführt.
 -- Das Skript kann gefahrlos mehrmals ausgeführt werden. Bestehende Einträge bleiben erhalten.
@@ -51,12 +51,14 @@ begin
     n := lower(normalize(p_n, nfkd));
     n := regexp_replace(replace(n, 'ß', 'ss'), '[1!|]', one, 'g');
     n := translate(n, '034578@$€', 'oeastbase');
+    n := regexp_replace(n, '[-._,:;''*+/&~=]', ' ', 'g'); -- trennt Wörter
     n := regexp_replace(n, '[^a-z ]', '', 'g');
     if replace(n, ' ', '') = any (array['admin', 'administrator', 'moderator', 'support', 'system', 'beddlrush', 'anonym', 'gegenuber']) then
       return false;
     end if;
     if replace(n, ' ', '') ~ parts_re
-       or replace(n, ' ', '') ~ ('^(' || words_re || ')$')
+       -- zusammengesetzt, falls der Name zerstückelt ist (s e x). Ein Vorname mit Initiale wie Anna L ist in Ordnung
+       or (n !~ '[a-z]{3} +[a-z] *$' and replace(n, ' ', '') ~ ('^(' || words_re || ')$'))
        or n ~ ('(^| )(' || words_re || ')( |$)') then
       return false;
     end if;

@@ -21,13 +21,14 @@ const PARTS = new RegExp(anyOf(RUDE_PARTS));
 const WORDS = new RegExp(`^(?:${anyOf(RUDE_WORDS)})$`);
 
 const LEET = { 0: 'o', 3: 'e', 4: 'a', 5: 's', 7: 't', 8: 'b', '@': 'a', $: 's', '€': 'e', ß: 'ss' };
-// nur Buchstaben, ohne Akzente; die 1 kann ein i oder ein l sein
+// nur Buchstaben, ohne Akzente; die 1 kann ein i oder ein l sein. Bindestrich, Punkt und Ähnliches trennen Wörter
 const plain = (txt, one) =>
   txt
     .normalize('NFKD')
     .toLowerCase()
     .replace(/[1!|]/g, one)
     .replace(/[034578@$€ß]/g, z => LEET[z])
+    .replace(/[-._,:;'*+/&~=]/g, ' ')
     .replace(/[^a-z ]/g, '');
 
 export function isRude(name) {
@@ -35,7 +36,9 @@ export function isRude(name) {
   return ['i', 'l'].some(one => {
     const words = plain(String(name), one);
     const joined = words.replace(/ /g, '');
-    return PARTS.test(joined) || [joined, ...words.split(' ')].some(w => WORDS.test(w));
+    // zusammengesetzt prüfen, falls der Name zerstückelt ist (s e x). Ein Vorname mit Initiale wie Anna L ist in Ordnung
+    const initial = /[a-z]{3} +[a-z] *$/.test(words);
+    return PARTS.test(joined) || (!initial && WORDS.test(joined)) || words.split(' ').some(w => WORDS.test(w));
   });
 }
 
