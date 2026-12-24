@@ -864,6 +864,12 @@ function moveWorld(dt, roll) {
   champ.f[1].x = rollAt(champ);
 }
 
+// beide am Boden: wer mehr übrig hatte, steht noch. So gibt es immer genau ein Ergebnis
+export function breakTie() {
+  const [a, b] = champ.f;
+  if (a.hp <= 0 && b.hp <= 0) (a.hp >= b.hp ? a : b).hp = 1;
+}
+
 export function startKo() {
   champ.phase = 'ko';
   champ.ko = 0;
@@ -1054,8 +1060,12 @@ const PHASES = {
     settle(champ.blocks, dt);
     champ.wait -= dt;
     if (champ.wait > 0) return;
-    if (champ.net) champ.net.calm();
-    else if (champ.f.some(f => f.hp <= 0)) startKo();
+    if (champ.net) {
+      champ.net.calm();
+      return;
+    }
+    breakTie();
+    if (champ.f.some(f => f.hp <= 0)) startKo();
     else nextTurn();
   },
   ko(dt) {
@@ -1132,6 +1142,7 @@ const drag = {
 };
 
 function champKey(e) {
+  if (champ.net?.menuOpen) return; // die Tasten gehören dem Menü
   if ((champ.phase === 'start' || champ.phase === 'durchsage') && (e.key === ' ' || e.key === 'Enter')) {
     e.preventDefault();
     if (!e.repeat) skipCard();
@@ -1143,6 +1154,8 @@ function champKey(e) {
     return;
   }
   if (champ.phase !== 'aim') return;
+  // ein Knopf, der gerade ausgewählt ist, soll gedrückt werden
+  if ((e.key === ' ' || e.key === 'Enter') && e.target?.closest?.('button')) return;
   if ('1234'.includes(e.key)) {
     chooseItem(e.key - 1);
     return;

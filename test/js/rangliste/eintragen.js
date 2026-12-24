@@ -16,11 +16,16 @@ export function savedName() {
 // Wer sich schon einmal eingetragen hat, wird wiedererkannt und muss den Namen nicht mehr eingeben
 export const knownName = () => (Object.values(localTops).some(t => t.list.length) ? savedName() : '');
 
+// Claude lädt die Seite nach einer Änderung neu und stellt Bandgumper samt Schlussfenster wieder her:
+// dieselbe Runde darf dann nicht nochmals in die Rangliste
+export const alreadyEntered = () => mode === 'band' && !!band.entered;
+
 export function enterResult(n) {
   const res = games[mode].result();
   const entry = { n, s: res.s, c: band.char, d: Date.now() };
   store(NAME, n);
   addTop({ ...entry, b: res.b });
+  if (mode === 'band') band.entered = true;
   saveOnline({ ...entry, b: res.onlineB ?? res.b });
   renderTop();
 }

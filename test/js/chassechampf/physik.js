@@ -176,7 +176,8 @@ export function trace(champ, shot, delay = 0, max = 4) {
   const steps = Math.round(max / STEP);
   for (let k = 1; k <= steps; k++) {
     const t = delay + k * STEP;
-    if (s.by === 0) foe.x = rollAt(champ, k * STEP);
+    // der Rolli fährt nur, solange die Spielerin oder der Spieler am Zug ist
+    if (s.by === 0) foe.x = rollAt(champ, champ.turn === 0 ? k * STEP : 0);
     const hit = advance(s, foe, blocks, beltAt(champ, t));
     if (!hit) continue;
     if (kind.pierce && hit.what === 'block') {

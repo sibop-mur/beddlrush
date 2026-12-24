@@ -23,6 +23,7 @@ import {
   startFight,
   beginTurn,
   nextTurn,
+  breakTie,
   startKo,
   throwItem,
   caught,
@@ -151,7 +152,8 @@ function foeLeft() {
 
 // nach dem Duell mit demselben Link auf jemand Neues warten
 export function backToLobby() {
-  Object.assign(net, { state: 'warteraum', problem: '', loser: -1, ready: [false, false] });
+  // ist schon jemand Neues da und bereit, gilt das weiterhin: gemeldet wird es nur einmal
+  Object.assign(net, { state: 'warteraum', problem: '', loser: -1, ready: [false, net.ready[1]] });
   net.line.quick(hello());
   view.lobby?.();
 }
@@ -439,9 +441,8 @@ const gameHooks = {
       net.wait();
       return;
     }
-    const [a, b] = champ.f;
-    if (a.hp <= 0 && b.hp <= 0) (a.hp >= b.hp ? a : b).hp = 1; // beide am Boden: wer mehr übrig hatte, steht noch
-    myTurn(a.hp <= 0 || b.hp <= 0 ? startKo : nextTurn);
+    breakTie();
+    myTurn(champ.f.some(f => f.hp <= 0) ? startKo : nextTurn);
   },
 
   wait() {

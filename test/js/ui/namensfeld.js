@@ -1,7 +1,7 @@
 // Rundenende: Name eingeben oder anzeigen, unter welchem Namen automatisch eingetragen wurde
 import { $, focusSoon } from '../kern/dom.js';
 import { nameProblem } from '../rangliste/namen.js';
-import { enterResult, knownName, renameResult, savedName } from '../rangliste/eintragen.js';
+import { alreadyEntered, enterResult, knownName, renameResult, savedName } from '../rangliste/eintragen.js';
 
 let editing = false; // Name eines schon gespeicherten Eintrags ändern
 
@@ -32,6 +32,7 @@ function askName() {
 
 // nach einer Runde, die für die Rangliste reicht
 export function offerEntry() {
+  if (alreadyEntered()) return;
   const n = knownName();
   if (!n) {
     askName();

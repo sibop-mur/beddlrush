@@ -56,6 +56,8 @@ export function setRows(list, g) {
 // Sie bleiben auch nach dem Schliessen erhalten und werden beim nächsten Besuch nachgeholt.
 const PENDING = 'beddlrush-offen';
 const pending = loadJSON(PENDING, {});
+// Was noch wartet, zählt schon als eigener Rekord: ein schlechterer Score darf es nicht ersetzen
+for (const m in pending) if (boards[m]) boards[m].mine = +pending[m].s || 0;
 const RETRY = 32000; // die Datenbank nimmt pro Spieler alle 30 Sekunden einen Eintrag an
 const MAX_TRIES = 4;
 
@@ -79,11 +81,9 @@ export function saveOnline(entry) {
 
 // Name in der gemeinsamen Rangliste ändern
 export async function renameOnline(n) {
-  const m = mode;
-  const g = boards[m];
-  if (!g.on || !g.write) return;
-  if (pending[m]) setPending(m, { ...pending[m], n });
-  if (!g.rename) return;
+  const g = currentBoard();
+  for (const m in pending) setPending(m, { ...pending[m], n }); // auch was noch wartet, in allen Spielen
+  if (!g.on || !g.write || !g.rename) return;
   const ok = await g.rename(n).catch(() => false);
   if (!ok) g.saved = 'In der gemeinsamen Rangliste erscheint der neue Name mit deinem nächsten Rekord.';
   renderTop();

@@ -49,6 +49,7 @@ function showLobby() {
   opened = Date.now();
   shown = '';
   $('duPick').append($('pick'), $('pickN'));
+  $('pick').hidden = $('pickN').hidden = false; // die Pause blendet sie aus
   $('duL').hidden = false;
   $('duR').hidden = $('duAgain').hidden = $('duLobby').hidden = true;
   $('duCopy').textContent = 'Link kopieren';

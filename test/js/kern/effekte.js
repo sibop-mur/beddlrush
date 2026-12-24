@@ -23,7 +23,7 @@ export function updateConfetti(dt) {
     c.vy += 700 * dt;
     c.x += c.vx * dt;
     c.y += c.vy * dt;
-    c.vx *= 0.99;
+    c.vx *= 0.99 ** (dt * 60);
     c.r += c.vr * dt;
     c.age += dt;
   }
