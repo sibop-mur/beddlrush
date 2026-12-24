@@ -67,6 +67,12 @@ export function radialGradient(c, x, y, r0, r1, st, x1 = x, y1 = y) {
   return g;
 }
 
+// Breite eines Textes in dieser Schriftgrösse
+export function textWidth(s, size) {
+  ctx.font = '800 100px "Baloo 2",sans-serif';
+  return (ctx.measureText(s).width * size) / 100;
+}
+
 export function drawText(s, x, y, size, col, stroke, align = 'center') {
   ctx.font = `800 ${Math.round(size)}px "Baloo 2",sans-serif`;
   ctx.textAlign = align;

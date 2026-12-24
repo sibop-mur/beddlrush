@@ -1,10 +1,10 @@
 // Kopfzeile: links der Weg zurück, rechts Shop und Musik. Während einer Runde stehen dort Punkte und Pause.
-// Welche Knöpfe man sieht, regelt css/style.css über data-top (wahl, start, pause, spiel) und die Klasse "fenster".
+// Welche Knöpfe man sieht, regelt css/style.css über data-top (wahl, start, pause, spiel, battle) und die Klasse "fenster".
 import { $ } from '../kern/dom.js';
 import { games, mode } from '../kern/zustand.js';
 import { crateOpen } from '../kiste/ablauf.js';
 import { showModes } from './auswahl.js';
-import { closeDuel } from './duellfenster.js';
+import { closeRoom, closeMatchMenu } from './battlefenster.js';
 import { INFO_WINDOWS, closeInfo } from './infofenster.js';
 import { closeNews } from './neuigkeiten.js';
 import { closeShop } from './shopfenster.js';
@@ -18,7 +18,8 @@ export const CLOSE = {
   shop: closeShop,
   shareW: closeShareWindow,
   ...Object.fromEntries(INFO_WINDOWS.map(id => [id, () => closeInfo(id)])),
-  duW: closeDuel,
+  baM: closeMatchMenu,
+  baW: closeRoom,
 };
 const openWindow = () => Object.keys(CLOSE).find(isOpen);
 
@@ -30,7 +31,8 @@ export function goBack() {
 
 function place() {
   if (isOpen('modes')) return 'wahl';
-  if (isOpen('duW')) return 'start';
+  if (isOpen('baW')) return 'start';
+  if (mode === 'battle') return 'battle';
   if (!isOpen('ov')) return 'spiel';
   return games[mode].paused() ? 'pause' : 'start';
 }

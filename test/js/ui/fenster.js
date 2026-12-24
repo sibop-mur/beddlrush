@@ -79,8 +79,7 @@ export function showOverlay(t, p, btn, pick) {
   showCountries(btn !== 'Weiter');
   // nur am Rundenende, siehe endRound
   $('share').hidden = $('endPts').hidden = true;
-  $('duB').hidden = btn === 'Weiter' || !games[mode].canDuel?.();
-  $('quit').hidden = $('duStop').hidden = true;
+  $('quit').hidden = true;
   showBest(-1);
   showRoundStamps(null);
   $('goRow').before($('figB'));

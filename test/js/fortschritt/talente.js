@@ -1,6 +1,6 @@
 // Was jede Figur besonders macht: Eigenschaft im Bandgumper und Wägelirase, Stimme und Spur beim Springen.
-// Im Chassechampf haben die Figuren ihre eigenen Eigenschaften (TRAITS), die Namen sind dieselben.
-import { band } from '../kern/zustand.js';
+// Im BeddlBattle sind die Eigenschaften aus, damit es für beide gleich ist.
+import { band, mode } from '../kern/zustand.js';
 import { SPUR } from '../zeichnen/spur.js';
 import { profile } from './profil.js';
 
@@ -102,7 +102,7 @@ export const TALENTS = {
 export const TWIN_COIN = 5; // Chriesi: so oft zählt ein Rappen doppelt
 export const talentOf = k => TALENTS[k] || TALENTS.nuss;
 export const talentNote = (k, mode) => `${talentOf(k).n}. ${talentOf(k)[mode]}`;
-export const playsAs = k => band.char === k;
+export const playsAs = k => band.char === k && mode !== 'battle';
 
 export const EGG_COINS = { band: 10, wagen: 50 }; // Goldigs Eili: so viele Rappen für ein Schutzschild
 

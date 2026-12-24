@@ -506,6 +506,7 @@ export function drawBand() {
     drawBelt(b, i, y);
   }
   drawEffects();
+  band.extras?.();
   drawPlayer();
   if (band.phase === 'play' && band.p.i === 0 && band.p.jt < 0) {
     drawText(

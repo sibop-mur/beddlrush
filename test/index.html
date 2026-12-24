@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#14213d">
 <title>BeddlRush Test</title>
-<meta name="claude:search" content="BeddlRush ist eine Sammlung endloser Supermarkt-Spiele fürs iPhone mit Spielauswahl. Bandgumper: als Erdnüssli, Mandarinli oder freischaltbare Figur per Tippen über Kassenbänder springen, nur auf freien Stellen landen, Rappen und Power-ups sammeln, Combos und Freezes. Wägelirase: im Einkaufswagen durch Ladengänge rasen, mit Wischen ausweichen, springen und ducken, Regalen, Wägeli, Kartons, Milchpfützen und Aktions-Schildern ausweichen. Priis-Duell: raten, welches von zwei Supermarkt-Produkten teurer ist. Chassechampf: Produkte mit der Steinschleuder über die Kasse auf Computergegner werfen, ihre Würfe fangen und zurückschicken. Musik, Ladenwelten und gemeinsame Ranglisten.">
+<meta name="claude:search" content="BeddlRush ist eine Sammlung endloser Supermarkt-Spiele fürs iPhone mit Spielauswahl. Bandgumper: als Erdnüssli, Mandarinli oder freischaltbare Figur per Tippen über Kassenbänder springen, nur auf freien Stellen landen, Rappen und Power-ups sammeln, Combos und Freezes. Wägelirase: im Einkaufswagen durch Ladengänge rasen, mit Wischen ausweichen, springen und ducken, Regalen, Wägeli, Kartons, Milchpfützen und Aktions-Schildern ausweichen. Priis-Duell: raten, welches von zwei Supermarkt-Produkten teurer ist. BeddlBattle: sechs Mini-Spiele live zu zweit per Link oder Code, das Glücksrad wählt aus, wer zuerst drei Runden gewinnt, gewinnt die Partie. Musik, Ladenwelten und gemeinsame Ranglisten.">
 <!-- Vorschau, wenn jemand den Link verschickt (WhatsApp usw.); das Bild braucht die ganze Adresse -->
 <meta name="description" content="Hüpf über Kassenbänder, ras mit dem Wägeli durch den Laden und fordere deine Freunde heraus. Gratis, ohne Installation.">
 <meta property="og:type" content="website">
@@ -53,11 +53,13 @@
 <link rel="modulepreload" href="js/rangliste/supabase.js">
 <link rel="modulepreload" href="js/rangliste/verbinden.js">
 <link rel="modulepreload" href="js/zeichnen/artikel.js">
+<link rel="modulepreload" href="js/zeichnen/buehne.js">
 <link rel="modulepreload" href="js/zeichnen/chleber.js">
 <link rel="modulepreload" href="js/zeichnen/wagenseite.js">
 <link rel="modulepreload" href="js/waegelirase/modelle.js">
 <link rel="modulepreload" href="js/waegelirase/wirkung.js">
 <link rel="modulepreload" href="js/zeichnen/powerups.js">
+<link rel="modulepreload" href="js/zeichnen/einkauf.js">
 <link rel="modulepreload" href="js/zeichnen/figuren.js">
 <link rel="modulepreload" href="js/zeichnen/formen.js">
 <link rel="modulepreload" href="js/zeichnen/kistenfiguren.js">
@@ -91,19 +93,24 @@
 <link rel="modulepreload" href="js/priisduell/laender.js">
 <link rel="modulepreload" href="js/priisduell/packungen.js">
 <link rel="modulepreload" href="js/priisduell/spiel.js">
-<link rel="modulepreload" href="js/chassechampf/bild.js">
-<link rel="modulepreload" href="js/chassechampf/buehne.js">
-<link rel="modulepreload" href="js/chassechampf/computer.js">
-<link rel="modulepreload" href="js/chassechampf/duell.js">
-<link rel="modulepreload" href="js/chassechampf/durchsagen.js">
-<link rel="modulepreload" href="js/chassechampf/karte.js">
-<link rel="modulepreload" href="js/chassechampf/leitung.js">
-<link rel="modulepreload" href="js/chassechampf/physik.js">
-<link rel="modulepreload" href="js/chassechampf/regeln.js">
-<link rel="modulepreload" href="js/chassechampf/spiegel.js">
-<link rel="modulepreload" href="js/chassechampf/spiel.js">
-<link rel="modulepreload" href="js/chassechampf/stimmung.js">
-<link rel="modulepreload" href="js/chassechampf/ware.js">
+<link rel="modulepreload" href="js/battle/bandrennen.js">
+<link rel="modulepreload" href="js/battle/bild.js">
+<link rel="modulepreload" href="js/battle/bilanz.js">
+<link rel="modulepreload" href="js/battle/fangen.js">
+<link rel="modulepreload" href="js/battle/gemein.js">
+<link rel="modulepreload" href="js/battle/leitung.js">
+<link rel="modulepreload" href="js/battle/muesterli.js">
+<link rel="modulepreload" href="js/battle/partie.js">
+<link rel="modulepreload" href="js/battle/priis.js">
+<link rel="modulepreload" href="js/battle/rad.js">
+<link rel="modulepreload" href="js/battle/raum.js">
+<link rel="modulepreload" href="js/battle/requisiten.js">
+<link rel="modulepreload" href="js/battle/runde.js">
+<link rel="modulepreload" href="js/battle/spiel.js">
+<link rel="modulepreload" href="js/battle/spiele.js">
+<link rel="modulepreload" href="js/battle/szenen.js">
+<link rel="modulepreload" href="js/battle/wagenrennen.js">
+<link rel="modulepreload" href="js/battle/wcpapier.js">
 <link rel="modulepreload" href="js/kiste/ablauf.js">
 <link rel="modulepreload" href="js/kiste/auftritt.js">
 <link rel="modulepreload" href="js/kiste/bild.js">
@@ -113,7 +120,7 @@
 <link rel="modulepreload" href="js/intro/ablauf.js">
 <link rel="modulepreload" href="js/intro/bild.js">
 <link rel="modulepreload" href="js/ui/auswahl.js">
-<link rel="modulepreload" href="js/ui/duellfenster.js">
+<link rel="modulepreload" href="js/ui/battlefenster.js">
 <link rel="modulepreload" href="js/ui/eingabe.js">
 <link rel="modulepreload" href="js/ui/fenster.js">
 <link rel="modulepreload" href="js/ui/figurenwahl.js">
@@ -164,32 +171,6 @@
       <p class="dnote" id="dNote"></p>
       <div id="dBan" hidden></div>
     </div>
-    <div id="champ" hidden>
-      <div class="chtop">
-        <div class="chf" id="chL"><div><b></b><em role="img"></em><span></span></div><u><i></i></u></div>
-        <div id="chT" aria-hidden="true"></div>
-        <div class="chf" id="chR"><div><b></b><em role="img"></em><span></span></div><u><i></i></u></div>
-      </div>
-      <div id="chPack" aria-hidden="true" hidden><span><canvas></canvas><em></em></span><span><canvas></canvas><em></em></span><span><canvas></canvas><em></em></span></div>
-      <p id="chEv" aria-live="polite"></p>
-      <p id="chLost" role="status" hidden>Verbindung stockt …</p>
-      <div id="chCard" role="status" hidden>
-        <p id="chCardK"></p>
-        <ol id="chLad" aria-hidden="true"></ol>
-        <b id="chCardN"></b>
-        <p id="chCardI"></p>
-      </div>
-      <div class="chbot">
-        <div id="chSay" role="group" aria-label="Spruch rufen" hidden></div>
-        <p id="chInfo" aria-live="polite"></p>
-        <div id="chHand" role="group" aria-label="Produkt wählen">
-          <button type="button"><canvas aria-hidden="true"></canvas><em></em><span></span></button>
-          <button type="button"><canvas aria-hidden="true"></canvas><em></em><span></span></button>
-          <button type="button"><canvas aria-hidden="true"></canvas><em></em><span></span></button>
-          <button type="button" class="sp"><canvas aria-hidden="true"></canvas><span></span></button>
-        </div>
-      </div>
-    </div>
     <div id="modes" hidden>
       <div class="card">
         <h2>Beddl<span>Rush</span></h2>
@@ -198,18 +179,27 @@
           <button class="mode" data-m="band" type="button"><canvas aria-hidden="true"></canvas><b>Bandgumper</b><small data-text="Hüpf über die Kassenbänder">Hüpf über die Kassenbänder</small></button>
           <button class="mode" data-m="wagen" type="button"><canvas aria-hidden="true"></canvas><b>Wägelirase</b><small data-text="Rase im Wägeli durch die Gänge">Rase im Wägeli durch die Gänge</small></button>
           <button class="mode" data-m="duell" type="button"><canvas aria-hidden="true"></canvas><b>Priis-Duell</b><small data-text="Was ist teurer?">Was ist teurer?</small></button>
-          <button class="mode" data-m="kampf" type="button"><canvas aria-hidden="true"></canvas><b>Chassechampf</b><small data-text="Wirf den Gegner ins Wägeli">Wirf den Gegner ins Wägeli</small></button>
+          <button class="mode" data-m="battle" type="button"><canvas aria-hidden="true"></canvas><b>BeddlBattle</b><small data-text="Du gegen einen Freund, live">Du gegen einen Freund, live</small></button>
         </div>
         <div id="extra">
           <button id="maC" type="button"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#7c4d20" d="M4 11h24v17H4z"/><path fill="#ffe08a" d="M7 12h18v15H7z"/><path fill="#d99b55" stroke="#7c4d20" stroke-width="1.2" d="M4 11.500h24v4H4zM4 17.500h24v4H4zM4 23.500h24v4H4zM3 6.500h26v4H3z"/><path fill="#b9793a" stroke="#7c4d20" stroke-width="1.2" d="M4 11.500h4v16H4zM24 11.500h4v16h-4z"/></svg><span></span></button>
-          <button id="newsLink" type="button">Neu in 4.3</button>
+          <button id="newsLink" type="button">Neu in 5.0</button>
         </div>
       </div>
     </div>
     <div id="news" role="dialog" aria-modal="true" aria-labelledby="newsT" hidden>
       <div class="card">
-        <h2 id="newsT">Was ist neu <span class="ver">4.3</span></h2>
-        <h3>Rangliste immer im Blick</h3>
+        <h2 id="newsT">Was ist neu <span class="ver">5.0</span></h2>
+        <h3>Neues Spiel: BeddlBattle</h3>
+        <ul>
+          <li><b>Du gegen einen Freund</b>, live übers Handy: Link schicken oder Code durchgeben, ein Konto braucht es nicht</li>
+          <li>Das <b>Glücksrad</b> lost sechs Mini-Spiele aus: Wägelirase, Bandgumper, Priis-Duell, <b>Fangen</b>, <b>Müsterli</b> und <b>WC-Papier</b></li>
+          <li>Ab der zweiten Runde gibt es oft eine <b>Sonderregel</b>, im Finale läuft alles schneller</li>
+          <li>In den Rennen verschickst du <b>Gemeinheiten</b>: Joghurt, einen Karton oder „Licht aus“</li>
+          <li>Wer zuerst <b>drei Runden</b> gewinnt, gewinnt. Dein Handy merkt sich, wie es zwischen euch steht</li>
+          <li>Der Chassechampf macht dafür Platz</li>
+        </ul>
+        <h3>Version 4.3: Rangliste immer im Blick</h3>
         <ul>
           <li>Die <b>besten 3</b> stehen jetzt in jedem Fenster eines Spiels, antippen zeigt die ganze Rangliste</li>
           <li>Der <b>Porschti</b> ist neu ein weinroter Turbo mit Dach, Heckflügel und Sportfelgen</li>
@@ -245,18 +235,7 @@
           <li><b>Märkli-Karte:</b> In jedem Spiel gibt es Märkli. 10 davon sind eine <b>Kiste</b> mit Rappen, Shop-Sachen oder einer Figur</li>
           <li>Neue Figuren warten in der <b>goldenen Kiste</b>, sobald du ihr Ziel schaffst</li>
           <li><b>Nur in der Kiste:</b> Gipfeli, Fonduechäsli, Chili und Goldigs Eili, dazu Sprungspuren, Chläber fürs Wägeli und mehr</li>
-          <li>Jede Figur hat jetzt auch im Bandgumper und Wägelirase eine eigene <b>Eigenschaft</b></li>
-        </ul>
-        <h3>Neues Spiel: Chassechampf</h3>
-        <ul>
-          <li>Ziehen, zielen, loslassen: Wirf <b>Einkäufe</b> über die Kasse, bis der Gegner im Wägeli landet</li>
-          <li><b>Retour an Absender:</b> Tipp im richtigen Moment, fang den Wurf und schick ihn schneller zurück</li>
-          <li><b>Gutscheine</b> schweben über der Kasse: Wirf genau hindurch für „2 für 1“, „XXL“ und mehr</li>
-          <li><b>Ablaufdatum:</b> Am letzten Tag macht ein Produkt am meisten Schaden, danach platzt es in deiner Hand</li>
-          <li><b>Durchsagen</b> ändern die Regeln: Stromausfall, Durchzug, Happy Hour und mehr</li>
-          <li>Jede Figur hat eine eigene <b>Eigenschaft</b> und <b>Spezialattacke</b></li>
-          <li><b>Duell gegen Freunde:</b> Link schicken oder kurzen Code durchgeben, dann werft ihr euch die Einkäufe live um die Ohren</li>
-          <li>Kämpf dich mit 2 Herzen vom <b>Lehrling</b> über den <b>Filialleiter</b> bis zum <b>Chef</b> hoch!</li>
+          <li>Jede Figur hat im Bandgumper und Wägelirase eine eigene <b>Eigenschaft</b></li>
         </ul>
         <h3>Shop und Aufgeräumtes</h3>
         <ul>
@@ -422,40 +401,60 @@
         <button class="ok" type="button">Alles klar</button>
       </div>
     </div>
-    <div id="duW" class="info" role="dialog" aria-modal="true" aria-labelledby="duT" hidden>
+    <div id="baW" class="info" role="dialog" aria-modal="true" aria-labelledby="baT" hidden>
       <div class="card">
-        <h2 id="duT">Duell gegen Freunde</h2>
-        <p id="duP" role="status"></p>
-        <div id="duL">
-          <div id="duLink">
-            <p id="duCodeL">Dein Code</p>
-            <p id="duCode" class="notranslate" translate="no"></p>
-            <button id="duShare" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d="M12 14.500V3.200M7.800 7 12 2.800 16.200 7M8.500 10.500H6.200A1.700 1.700 0 0 0 4.500 12.200v7.100A1.700 1.700 0 0 0 6.200 21h11.600a1.700 1.700 0 0 0 1.700-1.700v-7.100a1.700 1.700 0 0 0-1.700-1.700h-2.300"/></svg>Link schicken</button>
-            <button id="duCopy" class="mini" type="button">Link kopieren</button>
+        <h2 id="baT">BeddlBattle</h2>
+        <p id="baP" role="status"></p>
+        <p id="baB"></p>
+        <div id="baL">
+          <div id="baLink">
+            <p id="baCodeL">Dein Code</p>
+            <p id="baCode" class="notranslate" translate="no"></p>
+            <button id="baShare" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d="M12 14.500V3.200M7.800 7 12 2.800 16.200 7M8.500 10.500H6.200A1.700 1.700 0 0 0 4.500 12.200v7.100A1.700 1.700 0 0 0 6.200 21h11.600a1.700 1.700 0 0 0 1.700-1.700v-7.100a1.700 1.700 0 0 0-1.700-1.700h-2.300"/></svg>Link schicken</button>
+            <button id="baCopy" class="mini" type="button">Link kopieren</button>
           </div>
-          <form id="duJoin" hidden>
-            <label for="duIn">Hast du einen Code bekommen?</label>
+          <form id="baJoin" hidden>
+            <label for="baIn">Hast du einen Code bekommen?</label>
             <div>
-              <input id="duIn" placeholder="Code" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go">
+              <input id="baIn" placeholder="Code" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go">
               <button disabled>Beitreten</button>
             </div>
           </form>
-          <div id="duMe">
-            <input id="duN" maxlength="12" placeholder="Dein Name" autocomplete="nickname" aria-label="Dein Name">
-            <div id="duPick"></div>
+          <div id="baMe">
+            <input id="baN" maxlength="12" placeholder="Dein Name" autocomplete="nickname" aria-label="Dein Name">
+            <div id="baPick"></div>
           </div>
-          <button id="duGo" type="button" hidden>Bereit!</button>
+          <button id="baGo" type="button" hidden>Bereit!</button>
         </div>
-        <div id="duR" hidden>
+        <div id="baR" hidden>
           <div>
             <b>Kassenzettel</b>
-            <table id="duTab"></table>
-            <p id="duRal"></p>
+            <table id="baTab"></table>
+            <p id="baRal"></p>
           </div>
         </div>
-        <button id="duAgain" type="button" hidden>Revanche!</button>
-        <button id="duLobby" type="button" hidden>Nochmal einladen</button>
-        <button id="duX" class="mini" type="button">Abbrechen</button>
+        <button id="baAgain" type="button" hidden>Revanche!</button>
+        <button id="baLobby" type="button" hidden>Nochmal einladen</button>
+        <button id="baH" class="mini" type="button">Anleitung</button>
+        <button id="baX" class="mini" type="button">Abbrechen</button>
+      </div>
+    </div>
+    <div id="baK" class="info" role="dialog" aria-modal="true" aria-labelledby="baKT" hidden>
+      <div class="card">
+        <h2 id="baKT"></h2>
+        <p id="baKG"></p>
+        <p id="baKR"><b id="baKN"></b><span id="baKI"></span></p>
+        <ul id="baKL"></ul>
+        <button id="baKB" type="button">Bereit!</button>
+        <p id="baKS" role="status"></p>
+      </div>
+    </div>
+    <div id="baM" class="info" role="dialog" aria-modal="true" aria-labelledby="baMT" hidden>
+      <div class="card">
+        <h2 id="baMT">Kurz weg?</h2>
+        <p id="baMP"></p>
+        <button id="baMOk" type="button">Weiter</button>
+        <button id="baMX" class="mini" type="button">Aufgeben</button>
       </div>
     </div>
     <div id="figW" class="info" role="dialog" aria-modal="true" aria-labelledby="figT" hidden>
@@ -494,9 +493,7 @@
           <button id="go">Los geht's</button>
           <button id="share" type="button" aria-label="Score teilen" title="Score teilen" hidden><canvas aria-hidden="true"></canvas></button>
         </div>
-        <button id="duB" class="mini" type="button" hidden>Duell gegen Freunde</button>
         <button id="quit" class="mini" type="button" hidden>Spiel verlassen</button>
-        <button id="duStop" class="mini" type="button" hidden>Duell aufgeben</button>
         <div id="menu">
           <button id="helpB" class="ib" type="button"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12.5" fill="#2fb36d"/><path fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" d="M12.2 12.600a3.9 3.9 0 1 1 5.6 3.500c-1.3.7-1.8 1.3-1.8 2.7"/><circle cx="16" cy="23" r="2" fill="#fff"/></svg><span>Anleitung</span></button>
         </div>

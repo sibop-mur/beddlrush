@@ -6,8 +6,8 @@ import { drawSideCart } from '../zeichnen/wagenseite.js';
 import { circle, poly, roundRect, linearGradient, drawTextOn } from '../zeichnen/formen.js';
 import { drawChar } from '../zeichnen/figuren.js';
 import { paintDetective } from '../waegelirase/detektiv.js';
-import { paintStage, drawCart } from '../chassechampf/buehne.js';
-import { drawWare } from '../chassechampf/ware.js';
+import { paintStage, drawCart } from '../zeichnen/buehne.js';
+import { drawWare } from '../zeichnen/einkauf.js';
 
 // Ablauf in Sekunden
 const DOORS = [0.3, 0.9]; // Türen gehen auf
@@ -49,7 +49,7 @@ function drawShop(c, w, h, v, k) {
     shop.height = Math.round(h * k);
     const g = shop.getContext('2d');
     g.scale(k, k);
-    paintStage(g, w, h, v, false);
+    paintStage(g, w, h, v);
   }
   c.drawImage(shop, 0, 0, w, h);
 }

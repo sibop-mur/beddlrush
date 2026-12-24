@@ -7,7 +7,6 @@ import { profile, saveProfile } from '../fortschritt/profil.js';
 import { TALENTS } from '../fortschritt/talente.js';
 import { CARD_SIZE } from '../fortschritt/maerkli.js';
 import { MAX_SHIELDS } from '../fortschritt/shop.js';
-import { TRAITS } from '../chassechampf/regeln.js';
 import { setChar, buildPick } from '../ui/figurenwahl.js';
 import { ARRIVE, BUILD_UP, HOLD, INNER_HOP, INNER_TIME, drawScene, slotY, viewFor } from './bild.js';
 import { ENTRANCES } from './auftritt.js';
@@ -162,7 +161,6 @@ function describe({ type, k, slot, it, n, level }) {
       [
         ['Bandgumper', t.band],
         ['Wägelirase', t.wagen],
-        ['Chassechampf', TRAITS[k].info],
       ],
     ];
   }

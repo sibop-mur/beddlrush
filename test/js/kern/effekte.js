@@ -2,7 +2,7 @@
 import { REDUCED_MOTION } from './dom.js';
 import { randomOf } from './helfer.js';
 import { ctx, U, W, H, dpr } from './leinwand.js';
-import { drawText } from '../zeichnen/formen.js';
+import { drawText, textWidth } from '../zeichnen/formen.js';
 import { drawBit } from '../zeichnen/spur.js';
 import { drawPop } from '../zeichnen/powerups.js';
 
@@ -62,7 +62,9 @@ export function drawBanner(y) {
   ctx.translate(W / 2, y);
   ctx.scale(pop, pop);
   ctx.lineWidth = 6;
-  drawText(banner.txt, 0, 0, U * 0.62, '#ff8c1a', '#14213d');
+  // lange Texte werden kleiner, damit sie ins Bild passen
+  const size = Math.min(U * 0.62, (W - 24) / textWidth(banner.txt, 1));
+  drawText(banner.txt, 0, 0, size, '#ff8c1a', '#14213d');
   ctx.restore();
   ctx.globalAlpha = 1;
 }

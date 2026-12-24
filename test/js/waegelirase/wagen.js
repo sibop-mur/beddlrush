@@ -45,8 +45,8 @@ function drawMesh(c, { lw, steel }, A, B, C, D, nx, ny) {
   c.stroke();
 }
 
-function drawCartShadow(c, X, Y, G) {
-  const sh = project(X, G, 0);
+function drawCartShadow(c, X, Y, G, Z) {
+  const sh = project(X, G, Z);
   const k = 1 / (1 + (Y - G) * 0.7);
   if (sh) {
     c.fillStyle = 'rgba(0,0,0,.24)';
@@ -56,14 +56,14 @@ function drawCartShadow(c, X, Y, G) {
 }
 
 // Beim Unfall kippt das Wägeli zur Seite, beim Stolpern wackelt es
-function tiltCart(c, st, dead, dt, X, Y) {
+function tiltCart(c, st, dead, dt, X, Y, Z) {
   if (dead) {
-    const pv = project(X, Y, 0.45);
+    const pv = project(X, Y, Z + 0.45);
     c.translate(pv[0], pv[1]);
     c.rotate((X >= 0 ? -1 : 1) * 0.22 * dt);
     c.translate(-pv[0], -pv[1]);
   } else if (st.wob > 0) {
-    const pv = project(X, Y, 0);
+    const pv = project(X, Y, Z);
     c.translate(pv[0], pv[1]);
     c.rotate((Math.sin(st.t * 38) * 0.1 * st.wob) / 0.5);
     c.translate(-pv[0], -pv[1]);
@@ -116,13 +116,13 @@ function drawPassenger(c, { st, p, s0, char }) {
   c.save();
   c.translate(q[0], q[1]);
   c.scale(0.4 * s0, 0.4 * s0 * (1 - 0.12 * dk));
-  drawChar(c, char, false);
+  drawChar(c, char, false, st.look);
   c.restore();
 }
 
 // Hinterwand (nah) mit Schild
 function drawBackWall(c, cart) {
-  const { p, lw, colors, front, back, steel, sign } = cart;
+  const { p, lw, colors, front, back, steel, sign, stick } = cart;
   drawMesh(c, cart, ...back, 9, 5);
   const pl = p(-0.27, 0.76, -0.46);
   const pr = p(0.27, 0.48, -0.46);
@@ -135,7 +135,7 @@ function drawBackWall(c, cart) {
   const mx = (pl[0] + pr[0]) / 2;
   const my = (pl[1] + pr[1]) / 2;
   const h = pr[1] - pl[1];
-  if (profile.stick) drawChleber(c, profile.stick, mx, my, h * 0.6);
+  if (stick) drawChleber(c, stick, mx, my, h * 0.6);
   else drawSignText(c, sign, mx, my, h * 0.42, (pr[0] - pl[0]) * 0.8, '#fff');
   c.strokeStyle = steel.rim;
   c.lineWidth = lw(0.03);
@@ -239,34 +239,36 @@ function drawHands(c, { p, lw, grab }) {
 }
 
 // Figur fliegt beim Unfall heraus
-function drawThrownFigure(c, { dt, X, Y, char }) {
-  const q = project(X, Y + 1 + 2.2 * dt - 1.4 * dt * dt, -0.08 + dt * 2.6);
+function drawThrownFigure(c, { st, dt, X, Y, Z, char }) {
+  const q = project(X, Y + 1 + 2.2 * dt - 1.4 * dt * dt, Z - 0.08 + dt * 2.6);
   if (q) {
     c.save();
     c.translate(q[0], q[1]);
     c.rotate(dt * 5);
     const s = 0.4 * q[2];
     c.scale(s, s);
-    drawChar(c, char, true);
+    drawChar(c, char, true, st.look);
     c.restore();
   }
 }
 
+// Eigenes Wägeli, oder in einem Rennen das von jemand anderem: st.other = { item, stick }, st.look = Outfit, st.z = Meter voraus
 export function drawCart(c, st) {
+  const { other, z: Z = 0 } = st;
   const dead = !!st.dead;
   const dt = dead ? Math.min(1, st.deadT / 0.8) : 0;
   const X = st.x;
   const Y = st.y;
   const G = st.gnd || 0;
   const lift = st.feder > 0 && !dead ? 0.13 : 0;
-  const item = myCart();
+  const item = other ? other.item : myCart();
   const model = MODELS[item.m] || {};
   const hover = model.hover ? model.hover + 0.03 * Math.sin(st.t * 3) : 0;
   const bob = (st.phase === 'play' && !hover ? Math.sin(st.t * 18) * 0.012 : 0) + lift + hover;
-  const p = (dx, dy, dz) => project(X + dx, Y + dy + bob, dz);
-  drawCartShadow(c, X, Y, G);
+  const p = (dx, dy, dz) => project(X + dx, Y + dy + bob, dz + Z);
+  drawCartShadow(c, X, Y, G, Z);
   c.save();
-  tiltCart(c, st, dead, dt, X, Y);
+  tiltCart(c, st, dead, dt, X, Y, Z);
   const s0 = p(0, 0, 0)[2];
   const lw = v => Math.max(1, v * s0);
   const char = st.char || band.char;
@@ -282,6 +284,7 @@ export function drawCart(c, st) {
     s0,
     X,
     Y,
+    Z,
     dt,
     bob,
     front,
@@ -290,11 +293,12 @@ export function drawCart(c, st) {
     t: st.t,
     lift,
     floor: G + 0.02,
-    ground: project(X, G, 0),
+    ground: project(X, G, Z),
     colors: item.c,
     grab: 0.27,
     mount: [0.44, 1.02, -0.5],
     sign: 'BR',
+    stick: other ? other.stick : profile.stick,
     ...model,
     steel: model.steel || STEEL,
   };
@@ -314,9 +318,9 @@ export function drawCart(c, st) {
     drawWheel(c, p(0.36, 0.08, -0.42), 0.08);
     model.after?.(c, cart);
   }
-  drawArms(c, cart);
+  if (!other) drawArms(c, cart);
   drawHandle(c, cart);
-  drawHands(c, cart);
+  if (!other) drawHands(c, cart);
   c.restore();
   if (dead) drawThrownFigure(c, cart);
   else drawAbove(c, cart);

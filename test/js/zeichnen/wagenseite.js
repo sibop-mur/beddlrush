@@ -1,7 +1,7 @@
 // Das eigene Wägeli von der Seite: im Shop, im Intro und in der Kiste
 // Es fährt nach rechts, der Boden ist bei 0. front = der Teil vor der Figur
 import { profile } from '../fortschritt/profil.js';
-import { drawCart } from '../chassechampf/buehne.js';
+import { drawCart } from './buehne.js';
 import { circle, drawSignText, ellipse, glow, linearGradient, poly, roundPoly, roundRect } from './formen.js';
 import { drawChleber } from './chleber.js';
 import { shade } from '../kern/farben.js';

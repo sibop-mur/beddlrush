@@ -24,12 +24,13 @@ import {
   newBandState,
   beltAt,
   beltSpeed,
+  freeRanges,
 } from './baender.js';
 import { THEMES } from './welten.js';
 import { drawBand, beltY } from './bild.js';
 import { endRound, showPause } from '../ui/fenster.js';
 
-function bandText(txt, col, x, y) {
+export function bandText(txt, col, x, y) {
   band.fx.push({ kind: 'txt', txt, col, x, y, age: 0 });
 }
 
@@ -168,6 +169,15 @@ function earnFreeze(p) {
   }
 }
 
+// Kassenpiepser, auf dem Boden ein dumpfer Tritt
+function landSound(b) {
+  if (b.floor) beep(200, 0.07, 'sine', 0.08);
+  else {
+    beep(1850, 0.06, 'square', 0.03);
+    setTimeout(() => beep(1850, 0.05, 'square', 0.02), 70);
+  }
+}
+
 function land() {
   const p = band.p;
   p.i++;
@@ -179,6 +189,11 @@ function land() {
     const l = mod(it.p + b.off, BELT_LEN) - BELT_PAD;
     if (p.x + PLAYER_R * 0.8 > l && p.x - PLAYER_R * 0.8 < l + it.w) hit = k;
   });
+  if (band.race) {
+    if (hit >= 0) dieBand('hit');
+    else landSound(b);
+    return;
+  }
   if (hit >= 0) {
     if (band.ram) {
       band.ram = false;
@@ -207,12 +222,7 @@ function land() {
       dieBand('hit');
       return;
     }
-  } else if (b.floor) {
-    beep(200, 0.07, 'sine', 0.08);
-  } else {
-    beep(1850, 0.06, 'square', 0.03);
-    setTimeout(() => beep(1850, 0.05, 'square', 0.02), 70);
-  }
+  } else landSound(b);
   if (b.pk) collectPickups(p, b);
   band.combo++;
   band.comboT = comboTime();
@@ -264,6 +274,20 @@ function getUp() {
   bandText('Ab jetzt halbe Punkte', '#4d7a1f', BELT_W / 2, p.i + 0.9);
   arpeggio([392, 523, 659, 784], 70, 0.06);
   bandHud();
+}
+
+const RACE_FALL = 3; // im Rennen zu zweit kostet ein Fehler so viele Bänder
+
+function fallBack() {
+  const p = band.p;
+  p.i = Math.max(0, p.i - RACE_FALL);
+  const mid = BELT_W / 2;
+  // freie Stelle möglichst nahe bei der Mitte
+  const spots = freeRanges(beltAt(p.i)).map(([a, b]) => (b - a < 0.9 ? (a + b) / 2 : clamp(mid, a + 0.4, b - 0.4)));
+  p.x = spots.sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid))[0] ?? mid;
+  band.phase = 'play';
+  band.dead = '';
+  beep(300, 0.15, 'triangle', 0.05, 600);
 }
 
 const bands = n => `${n} ${n === 1 ? 'Band' : 'Bänder'}`;
@@ -359,7 +383,7 @@ function updateBand(dt) {
       }
     }
     const z = Math.floor(p.i / ZONE_BELTS);
-    if (z !== band.zone) {
+    if (z !== band.zone && !band.race) {
       band.zone = z;
       showBanner(z % 4 === 0 ? 'Zurück im Laden' : THEMES[z % 4].n);
       arpeggio([523, 659, 784], 90, 0.04);
@@ -367,12 +391,14 @@ function updateBand(dt) {
   } else if (band.phase === 'dead') {
     if (band.dead === 'fall') p.x += beltSpeed(beltAt(p.i)) * dt;
     band.deadT += dt;
-    if (band.core && band.deadT > 0.8) getUp();
+    if (band.race) {
+      if (band.deadT > 0.9) fallBack();
+    } else if (band.core && band.deadT > 0.8) getUp();
     else if (band.deadT > 1) bandOver();
   }
   const target = (p.i + (p.jt >= 0 ? p.jt : 0)) * PITCH;
   band.cam += (target - band.cam) * Math.min(1, dt * 7);
-  const tz = Math.max(0, (band.cam / PITCH - 1) / ZONE_BELTS);
+  const tz = band.race ? band.theme : Math.max(0, (band.cam / PITCH - 1) / ZONE_BELTS);
   band.themeF += (Math.floor(tz) - band.themeF) * Math.min(1, dt * 2.5);
 }
 

@@ -250,11 +250,13 @@ header {
   min-height: 67px; /* immer gleich hoch, sonst springt das Spielfeld */
   padding: 8px 12px;
 }
-/* data-top: wahl, start, pause oder spiel, dazu .fenster (siehe js/ui/kopfzeile.js) */
+/* data-top: wahl, start, pause, spiel oder battle, dazu .fenster (siehe js/ui/kopfzeile.js) */
 header:not([data-top='start'], .fenster) #back,
 header:is([data-top='start'], .fenster) h1,
 header:is([data-top='wahl'], [data-top='start']) :is(.stat, #pause),
-header:is([data-top='pause'], [data-top='spiel'], .fenster) #shopB,
+header[data-top='battle'] .stat,
+header:is([data-top='pause'], [data-top='spiel'], [data-top='battle'], .fenster) #shopB,
+header.fenster[data-top='battle'] #pause,
 header[data-top='pause'] #pause,
 header[data-top='spiel'] #music {
   display: none;
@@ -464,7 +466,7 @@ canvas#c {
   text-align: left;
   cursor: pointer;
 }
-#duPick #figB {
+#baPick #figB {
   margin-top: 0;
 }
 #figB canvas {
@@ -879,7 +881,7 @@ canvas#c {
     animation: none;
   }
 }
-#duShare svg {
+#baShare svg {
   width: 24px;
   height: 24px;
   margin: -4px 8px -4px -4px;
@@ -1415,10 +1417,12 @@ ol li canvas {
 #shopOk,
 #shOk,
 .info .ok,
-#duShare,
-#duGo,
-#duAgain,
-#duLobby,
+#baShare,
+#baGo,
+#baAgain,
+#baLobby,
+#baKB,
+#baMOk,
 #chYes {
   display: block;
   margin: 16px auto 0;
@@ -1852,209 +1856,19 @@ ol li canvas {
   .dc.in,
   .dc.shift,
   .dc.lose,
-  #dBan,
-  #chCard {
+  #dBan {
     animation: none;
   }
 }
 
-/* Chassechampf: Energie oben, Produkte unten; dazwischen gehört alles der Leinwand */
-#champ {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  pointer-events: none;
-  color: #fff;
+/* BeddlBattle: Warteraum, Karte vor der Runde und Kassenzettel */
+#helpW {
+  z-index: 4; /* geht auch über dem Warteraum auf */
 }
-#champ[hidden],
-#chCard[hidden] {
-  display: none;
-}
-#champ.blur {
-  filter: blur(4px);
-}
-.chtop {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 8px 10px;
-}
-.chf {
-  flex: 1;
-  background: rgba(20, 33, 61, 0.92);
-  border: 3px solid transparent;
-  border-radius: 14px;
-  padding: 3px 10px 8px;
-  transition: border-color 0.2s;
-}
-.chf.on {
-  border-color: var(--org);
-}
-.chf div {
-  display: flex;
-  justify-content: space-between;
-  gap: 6px;
-  font-size: 15px;
-  line-height: 1.4;
-  white-space: nowrap;
-}
-.chf b {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.chf span {
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-}
-.chf u {
-  display: block;
-  height: 10px;
-  border-radius: 5px;
-  background: #3a4866;
-  overflow: hidden;
-}
-.chf i {
-  display: block;
-  height: 100%;
-  border-radius: 5px;
-  background: #4cc76a;
-  transition: width 0.35s;
-}
-.chf i.low {
-  background: #ff5a4f;
-}
-.chf em {
-  flex: 1;
-  color: #ff6b78;
-  font-style: normal;
-  letter-spacing: 1px;
-}
-.chf em.stars {
-  color: #ffd23f;
-}
-#chR u {
-  transform: scaleX(-1);
-}
-#chT {
-  width: 48px;
-  height: 48px;
-  flex: none;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: #fff;
-  color: var(--navy);
-  font-size: 25px;
-  font-weight: 800;
-  line-height: 1;
-}
-#chT:empty {
-  background: rgba(255, 255, 255, 0.35);
-}
-#chT.warn {
-  background: #e63946;
-  color: #fff;
-}
-/* laufende Durchsage, liegt über dem Schauplatz und braucht keinen Platz */
-#chEv {
-  position: absolute;
-  top: 70px;
-  left: 50%;
-  transform: translateX(-50%);
-  margin: 0;
-  padding: 2px 14px;
-  border-radius: 14px;
-  background: #ffd23f;
-  color: var(--navy);
-  font-size: 15px;
-  font-weight: 800;
-  line-height: 1.4;
-  white-space: nowrap;
-}
-#chEv:empty {
-  display: none;
-}
-/* Duell: Produkte des Gegenübers und Verbindung */
-#chPack {
-  position: absolute;
-  top: 66px;
-  right: 10px;
-  display: flex;
-  gap: 3px;
-}
-#chPack span {
-  position: relative;
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
-  background: rgba(255, 255, 255, 0.92);
-}
-#chPack canvas {
-  width: 34px;
-  height: 34px;
-}
-#chPack em {
-  position: absolute;
-  right: -2px;
-  bottom: -5px;
-  min-width: 17px;
-  border-radius: 9px;
-  background: var(--navy);
-  color: #fff;
-  font-size: 12px;
-  font-style: normal;
-  font-weight: 800;
-  line-height: 17px;
-  text-align: center;
-}
-#chPack em.last {
-  background: #e63946;
-}
-#chPack em:empty,
-#chPack[hidden],
-#chSay[hidden],
-#chLost[hidden] {
-  display: none;
-}
-#chLost {
-  position: absolute;
-  top: 108px;
-  left: 50%;
-  transform: translateX(-50%);
-  margin: 0;
-  padding: 4px 16px;
-  border-radius: 16px;
-  background: #e63946;
-  font-weight: 800;
-  white-space: nowrap;
-}
-#chSay {
-  display: flex;
-  justify-content: center;
-  gap: 5px;
-  margin-bottom: 4px;
-  pointer-events: auto;
-}
-#chSay button {
-  min-height: 40px;
-  padding: 0 clamp(6px, 2vw, 14px);
-  border: 0;
-  border-radius: 20px;
-  background: #fff;
-  color: var(--navy);
-  font:
-    700 clamp(12.5px, 3.5vw, 15px) 'Baloo 2',
-    sans-serif;
-  white-space: nowrap;
-  cursor: pointer;
-}
-/* Duell: Warteraum und Kassenzettel */
-#duW #duP {
+#baW #baP {
   margin: 0 0 12px;
 }
-#duN {
+#baN {
   width: 100%;
   min-height: 48px;
   margin-bottom: 12px;
@@ -2066,19 +1880,19 @@ ol li canvas {
     600 17px 'Baloo 2',
     sans-serif;
 }
-#duMe[inert] {
+#baMe[inert] {
   opacity: 0.55;
 }
-#duLink {
+#baLink {
   margin-bottom: 14px;
 }
-#duCodeL {
+#baCodeL {
   margin: 0;
   font-size: 14px;
   font-weight: 700;
   color: #5b6475;
 }
-#duCode {
+#baCode {
   display: inline-block;
   margin: 2px 0 0;
   padding: 2px 10px 2px 20px;
@@ -2092,23 +1906,23 @@ ol li canvas {
   user-select: text;
   -webkit-user-select: text;
 }
-#duJoin {
+#baJoin {
   margin-bottom: 14px;
   padding: 10px 12px 12px;
   border-radius: 14px;
   background: #f1f3f8;
 }
-#duJoin label {
+#baJoin label {
   display: block;
   margin-bottom: 6px;
   font-size: 15px;
   font-weight: 700;
 }
-#duJoin div {
+#baJoin div {
   display: flex;
   gap: 8px;
 }
-#duIn {
+#baIn {
   flex: 1;
   min-width: 0;
   min-height: 46px;
@@ -2122,12 +1936,12 @@ ol li canvas {
   letter-spacing: 4px;
   text-transform: uppercase;
 }
-#duIn::placeholder {
+#baIn::placeholder {
   font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
 }
-#duJoin button {
+#baJoin button {
   min-height: 46px;
   padding: 0 16px;
   border: 0;
@@ -2139,36 +1953,36 @@ ol li canvas {
     sans-serif;
   cursor: pointer;
 }
-#duJoin button:disabled {
+#baJoin button:disabled {
   opacity: 0.45;
   cursor: default;
 }
-#duW .mini {
+#baW .mini {
   margin: 14px 4px 0;
 }
-#duW [hidden],
-#duB[hidden],
-#quit[hidden],
-#duStop[hidden] {
+#baW [hidden],
+#quit[hidden] {
   display: none;
 }
-#duB {
+#baB {
+  margin: -4px 0 12px;
+  color: #b34d00;
+  font-weight: 700;
+}
+#baB:empty {
+  display: none;
+}
+#quit {
   margin-top: 6px;
   min-height: 44px;
-  border-color: var(--org);
 }
-#quit,
-#duStop {
-  margin-top: 6px;
-  min-height: 44px;
-}
-#duR {
+#baR {
   width: min(280px, 100%);
   margin: 4px auto 18px;
   filter: drop-shadow(0 2px 4px rgba(20, 33, 61, 0.4));
 }
 /* gezackter Rand oben und unten, wie abgerissen */
-#duR > div {
+#baR > div {
   --z: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / 12px 51% repeat-x;
   padding: 16px 16px 18px;
   background: #fffdf4;
@@ -2177,7 +1991,7 @@ ol li canvas {
   -webkit-mask: var(--z), var(--u);
   mask: var(--z), var(--u);
 }
-#duTab {
+#baTab {
   width: 100%;
   margin: 4px 0 8px;
   border-collapse: collapse;
@@ -2185,230 +1999,88 @@ ol li canvas {
   font-size: 15px;
   font-variant-numeric: tabular-nums;
 }
-#duTab th,
-#duTab td {
-  padding: 2px 0;
+#baTab th,
+#baTab td {
+  padding: 2px 0 2px 8px;
   overflow: hidden;
   font-weight: 500;
   text-align: right;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
-#duTab th:first-child {
-  width: 54%;
+#baTab th:first-child {
+  width: 42%;
+  padding-left: 0;
   text-align: left;
 }
-#duTab .head th {
+#baTab .mine td:nth-child(2),
+#baTab .theirs td:nth-child(3) {
+  font-weight: 800;
+}
+#baTab .head th {
   border-bottom: 1px dashed #9aa0ad;
   font-weight: 700;
 }
-#duTab .total th,
-#duTab .total td {
+#baTab .total th,
+#baTab .total td {
   border-top: 1px dashed #9aa0ad;
   font-size: 19px;
   font-weight: 800;
 }
-#duRal {
+#baRal {
   margin: 0;
   font-size: 14px;
 }
-#chCard {
-  align-self: center;
-  width: min(330px, calc(100% - 24px));
-  margin: 0 auto auto;
-  padding: 10px 14px 12px;
-  border: 3px solid var(--org);
-  border-radius: 20px;
-  background: rgba(20, 33, 61, 0.95);
-  text-align: center;
-  animation: chcard 0.25s ease-out;
+/* Karte vor der Runde */
+#baK {
+  background: rgba(20, 33, 61, 0.45);
 }
-@keyframes chcard {
-  from {
-    transform: scale(0.8);
-    opacity: 0;
-  }
+#baKG {
+  margin: 0 0 12px;
+  font-size: 18px;
+  font-weight: 700;
 }
-#chCard p {
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.3;
-}
-#chCard #chCardK {
-  color: #ffb35c;
-  font-weight: 800;
-}
-#chCard b {
-  display: block;
-  font-size: 26px;
-  line-height: 1.2;
-}
-#chLad {
-  display: flex;
-  justify-content: center;
-  gap: 4px;
-  margin: 4px 0;
-  padding: 0;
-  list-style: none;
-}
-#chLad li {
-  display: block;
-  flex: 0 1 74px;
-  min-width: 0;
-  padding: 3px 0 0;
-  background: none;
-  opacity: 0.6;
-}
-#chLad li.now,
-#chLad li:only-child {
-  opacity: 1;
-}
-#chLad canvas {
-  display: block;
-  width: 46px;
-  height: 46px;
-  margin: 0 auto;
-  border-radius: 50%;
-  background: #33415f;
-}
-#chLad li.now canvas {
-  background: #ffe9cf;
-  box-shadow: 0 0 0 3px var(--org);
-}
-#chLad li.done canvas {
-  background: #2f8a4e;
-}
-#chLad li:only-child canvas {
-  width: 58px;
-  height: 58px;
-  background: none;
-}
-#chLad small {
-  display: block;
-  margin-top: 4px;
-  font-size: 11px;
-  line-height: 1.2;
-  text-align: center;
-}
-@media (max-height: 520px) {
-  #chCard {
-    padding: 5px 12px 6px;
-  }
-  #chCard b {
-    font-size: 20px;
-  }
-  #chCard p {
-    font-size: 13px;
-  }
-  #chLad canvas,
-  #chLad li:only-child canvas {
-    width: 34px;
-    height: 34px;
-  }
-}
-.chbot {
-  padding: 0 8px 8px;
-}
-#chInfo {
-  margin: 0 auto 6px;
-  width: fit-content;
-  max-width: 100%;
-  padding: 3px 12px;
-  border-radius: 14px;
-  background: rgba(20, 33, 61, 0.92);
-  font-size: 15px;
-  line-height: 1.3;
-  text-align: center;
-}
-#chInfo:empty {
-  visibility: hidden;
-}
-#chHand {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
-  pointer-events: auto;
-}
-#chHand button {
-  position: relative;
-  overflow: hidden;
+#baKR {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  padding: 4px 2px 3px;
-  border: 3px solid #cfd5e0;
+  margin: 0 0 12px;
+  padding: 8px 14px 9px;
   border-radius: 14px;
-  background: #fff;
-  color: var(--navy);
-  font:
-    700 clamp(11px, 3.4vw, 13px)/1.15 'Baloo 2',
-    sans-serif;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-#chHand button[aria-pressed='true'] {
-  border-color: var(--org);
-  background: #ffe9cf;
-}
-#chHand.off button {
-  opacity: 0.6;
-}
-#chHand canvas {
-  position: relative;
-  width: 46px;
-  height: 46px;
-}
-#chHand span {
-  position: relative;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-/* Ablaufdatum */
-#chHand em {
-  position: absolute;
-  top: 0;
-  right: 0;
-  padding: 1px 6px 0;
-  border-radius: 0 0 0 9px;
-  background: #e7eaf0;
-  color: #4a5570;
-  font-size: 10.5px;
-  font-style: normal;
-  line-height: 1.5;
-}
-#chHand em.last {
-  background: #ff6a00;
+  background: #1f6fd1;
   color: #fff;
+  font-size: 16px;
+  line-height: 1.3;
 }
-#chHand em.bad {
-  background: #6f8f1f;
-  color: #fff;
+#baKR[hidden] {
+  display: none;
 }
-#chHand .sale::after {
-  content: '50%';
-  position: absolute;
-  top: 18px;
-  left: 2px;
-  display: grid;
-  place-items: center;
-  width: 29px;
-  height: 29px;
-  border: 2px solid #fff;
-  border-radius: 50%;
-  background: #ff6a00;
-  color: #fff;
-  font-size: 11px;
-  transform: rotate(-12deg);
+#baKR b {
+  font-size: 20px;
 }
-/* Spezialattacke füllt sich von unten */
-#chHand .sp::before {
-  content: '';
-  position: absolute;
-  inset: auto 0 0;
-  height: var(--load, 0%);
-  background: #ffd23f;
+#baKL {
+  margin: 0 0 4px;
+  padding: 0;
+  list-style: none;
+  font-size: 17px;
 }
-#chHand .sp:disabled canvas {
-  opacity: 0.55;
+#baKL li {
+  padding: 6px 0;
+  border-top: 1px solid #e6e9f0;
+}
+#baKL li:first-child {
+  border-top: 0;
+}
+#baKB:disabled {
+  background: #1f9d55;
+  box-shadow: 0 4px 0 #13703b;
+  cursor: default;
+}
+#baKS {
+  min-height: 24px;
+  margin: 12px 0 0;
+  font-weight: 700;
+  color: #5b6475;
+}
+#baMX {
+  margin-top: 14px;
 }

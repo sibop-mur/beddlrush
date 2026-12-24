@@ -1,7 +1,6 @@
 // Wägelirase: die besonderen Wägeli von hinten (Autos, Badewanne, UFO …)
 // far malt alles hinter der Figur, near alles davor. grab: wie weit aussen die Hände greifen
 import { mod } from '../kern/helfer.js';
-import { profile } from '../fortschritt/profil.js';
 import {
   circle,
   ellipse,
@@ -85,9 +84,9 @@ function lamp(c, x, y, rx, ry, col = '#ff2d3d') {
 }
 
 // Nummernschild, oder der Chläber, wenn einer aufgeklebt ist
-function plate(c, y, txt, { w = 0.36, h = 0.13, bg = '#f7f8fa', ink = '#14213d' } = {}) {
-  if (profile.stick) {
-    drawChleber(c, profile.stick, 0, y, 0.125);
+function plate(c, { stick }, y, txt, { w = 0.36, h = 0.13, bg = '#f7f8fa', ink = '#14213d' } = {}) {
+  if (stick) {
+    drawChleber(c, stick, 0, y, 0.125);
     return;
   }
   c.fillStyle = 'rgba(0,0,0,.35)';
@@ -412,7 +411,7 @@ const porschti = car({
       ]),
     );
   },
-  tail(c) {
+  tail(c, cart) {
     // durchgehendes rotes Leuchtband mit dem Schriftzug
     c.save();
     c.translate(0, -0.66);
@@ -440,7 +439,7 @@ const porschti = car({
     c.moveTo(-0.5, -0.755);
     c.lineTo(0.5, -0.755);
     c.stroke();
-    plate(c, -0.49, 'BR 911');
+    plate(c, cart, -0.49, 'BR 911');
     c.fillStyle = '#1b1d23';
     roundRect(c, -0.5, -0.33, 1, 0.12, 0.05);
     c.fill();
@@ -488,7 +487,7 @@ const rapperari = car({
     c.fillStyle = '#ffd54a';
     circle(c, 0, -0.68, 0.07);
     drawSignText(c, 'R', 0, -0.68, 0.07, 0.1, '#8a5a00');
-    plate(c, -0.5, 'RAPPERARI', { w: 0.46, bg: '#ffd23f' });
+    plate(c, cart, -0.5, 'RAPPERARI', { w: 0.46, bg: '#ffd23f' });
     c.fillStyle = '#1d1013';
     roundRect(c, -0.44, -0.41, 0.88, 0.16, 0.03);
     c.fill();
@@ -544,7 +543,7 @@ const lambo = car({
     });
     c.stroke();
     drawSignText(c, 'BR', 0, -0.655, 0.07, 0.2, '#e4ff4a');
-    plate(c, -0.49, 'GRÜEZI', { bg: '#15171c', ink: '#e4ff4a' });
+    plate(c, cart, -0.49, 'GRÜEZI', { bg: '#15171c', ink: '#e4ff4a' });
     c.fillStyle = '#15171c';
     poly(c, [
       [-0.46, -0.4],
@@ -564,7 +563,7 @@ const taxi = car({
   form: 'kante',
   col: ['#ffd640', '#f0ac00'],
   hood: (c, cart) => stripes(c, cart, 'kante', [0], 0.05, '#23262d'),
-  tail(c) {
+  tail(c, cart) {
     checks(c, -0.53, -0.67, 1.06, 0.1, 12, '#23262d', '#ffffff');
     both(s => lamp(c, s * 0.43, -0.78, 0.06, 0.055));
     // leuchtendes Dachschild
@@ -576,7 +575,7 @@ const taxi = car({
     roundRect(c, -0.2, -0.85, 0.4, 0.13, 0.035);
     c.fill();
     drawSignText(c, 'TAXI', 0, -0.785, 0.085, 0.32, '#23262d');
-    plate(c, -0.49, 'BR 222');
+    plate(c, cart, -0.49, 'BR 222');
     c.fillStyle = '#3a3f4a';
     roundRect(c, -0.53, -0.31, 1.06, 0.09, 0.03);
     c.fill();
@@ -589,7 +588,7 @@ const poschti = car({
   col: ['#ffde33', '#f5b800'],
   wheel: 0.19,
   hood: (c, cart) => stripes(c, cart, 'kante', [-0.44, 0.44], 0.03, '#d6202e'),
-  tail(c) {
+  tail(c, cart) {
     // Heckscheibe und roter Streifen wie bei einem Bus
     c.fillStyle = '#2f4a5e';
     roundRect(c, -0.42, -0.88, 0.84, 0.12, 0.035);
@@ -609,7 +608,7 @@ const poschti = car({
       lamp(c, s * 0.46, -0.49, 0.035, 0.035, '#ffb02e');
     });
     drawSignText(c, 'POSCHTI', 0, -0.62, 0.075, 0.56, '#23262d');
-    plate(c, -0.495, 'BR 1291');
+    plate(c, cart, -0.495, 'BR 1291');
     c.fillStyle = '#3a3f4a';
     roundRect(c, -0.53, -0.28, 1.06, 0.08, 0.03);
     c.fill();
@@ -641,7 +640,7 @@ const blaulicht = car({
     checks(c, -0.53, -0.84, 1.06, 0.11, 10, '#1c4fc4', '#ff7a1a');
     drawSignText(c, 'POLIZEI', 0, -0.645, 0.085, 0.6, '#1c3f94');
     both(s => lamp(c, s * 0.44, -0.645, 0.05, 0.05, blink(cart.t, -s) ? '#4d92ff' : '#ff2d3d'));
-    plate(c, -0.5, 'BR 117');
+    plate(c, cart, -0.5, 'BR 117');
     c.fillStyle = '#3a3f4a';
     roundRect(c, -0.53, -0.3, 1.06, 0.09, 0.03);
     c.fill();
@@ -755,7 +754,7 @@ const formel = {
         0.05,
       );
       c.fill();
-      plate(c, -0.52, 'FORMEL EIS', { w: 0.44, h: 0.12 });
+      plate(c, cart, -0.52, 'FORMEL EIS', { w: 0.44, h: 0.12 });
       // Rücklicht wie im Regenrennen
       const on = Math.sin(cart.t * 14) > 0;
       if (on) glow(c, 0, -0.385, 0.16, '#ff2d3d', 0.8);
@@ -893,7 +892,7 @@ const wanne = {
       c.strokeStyle = 'rgba(120,150,175,.45)';
       c.lineWidth = 0.012;
       c.stroke();
-      plate(c, -0.55, 'BLUBB', { bg: '#2f9fe0', ink: '#ffffff' });
+      plate(c, cart, -0.55, 'BLUBB', { bg: '#2f9fe0', ink: '#ffffff' });
       c.strokeStyle = 'rgba(255,255,255,.9)';
       c.lineWidth = 0.03;
       c.beginPath();
@@ -998,7 +997,7 @@ const traktor = {
         [-0.105, -0.62],
       ]);
       c.fill();
-      plate(c, -0.495, 'MUUH 1');
+      plate(c, cart, -0.495, 'MUUH 1');
       c.fillStyle = '#ffd23f';
       c.fillRect(-0.05, -0.27, 0.1, 0.09);
     });
@@ -1061,7 +1060,7 @@ const ufo = {
   },
   near(c, cart) {
     this.lamps(c, cart, true);
-    upright(c, cart, -0.52, () => plate(c, -0.53, 'BR 51', { w: 0.3, h: 0.11, bg: '#1d2440', ink: '#5affc3' }));
+    upright(c, cart, -0.52, () => plate(c, cart, -0.53, 'BR 51', { w: 0.3, h: 0.11, bg: '#1d2440', ink: '#5affc3' }));
     // Glaskuppel
     const q = cart.p(0, 0.62, 0);
     const r = q[2];

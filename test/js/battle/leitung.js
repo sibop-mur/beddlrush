@@ -120,7 +120,7 @@ export function openLine(code, on) {
           }
         } else if (m.event === 'phx_error' || m.event === 'phx_close') w.close();
       } catch (err) {
-        console.warn('Duell: Nachricht nicht verstanden', err);
+        console.warn('BeddlBattle: Nachricht nicht verstanden', err);
       }
     };
     w.onclose = () => {

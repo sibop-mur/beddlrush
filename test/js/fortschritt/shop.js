@@ -137,4 +137,9 @@ export function shopGoal() {
     : `Noch ${items[0].p - w} Rp bis: ${items[0].n}`;
 }
 
-export const myCart = () => SHOP.cart.find(x => x.k === profile.cart) || SHOP.cart[0];
+const cartOf = k => SHOP.cart.find(x => x.k === k) || SHOP.cart[0];
+export const myCart = () => cartOf(profile.cart);
+
+// Wägeli samt Chläber, wie es zum anderen Handy geht und wie es dort ankommt
+export const packCart = () => ({ k: myCart().k, s: profile.stick || '' });
+export const cleanCart = w => ({ item: cartOf(w?.k), stick: SHOP.stick.find(x => x.k === w?.s)?.k || '' });

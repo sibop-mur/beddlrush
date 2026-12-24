@@ -28,9 +28,8 @@ const newBoard = () => ({
   refresh: null,
 });
 
-// Jedes Spiel hat eine eigene Tabelle. Bei Claude gibt es nur jene vom Bandgumper,
-// Chassechampf hat vorerst nur die Liste auf dem Gerät.
-export const boards = { band: newBoard(), wagen: newBoard(), duell: newBoard(), kampf: newBoard() };
+// Jedes Spiel hat eine eigene Tabelle, bei Claude gibt es nur jene vom Bandgumper. BeddlBattle hat keine Rangliste.
+export const boards = { band: newBoard(), wagen: newBoard(), duell: newBoard() };
 export const currentBoard = () => boards[mode];
 
 export const cleanRow = (id, x) => ({

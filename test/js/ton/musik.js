@@ -80,8 +80,8 @@ const TRACKS = {
     tempo: 0.92,
     hat: 1,
   },
-  // Chassechampf: treibender Kampf-Beat
-  kampf: {
+  // BeddlBattle: treibender Beat
+  battle: {
     lead: [
       69, 0, 69, 72, 0, 69, 76, 0, 74, 0, 72, 74, 0, 72, 69, 0, 65, 0, 65, 69, 0, 65, 72, 0, 71, 0, 67, 71, 0, 74, 76,
       0,

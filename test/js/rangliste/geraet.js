@@ -9,7 +9,7 @@ export function clearLastEntry() {
   lastEntry = -1;
 }
 
-// Ranglisten auf diesem Gerät, je Spiel die besten 10: {n: Name, s: Punkte, b: Bänder/Meter/Antworten/Siege, c: Figur, d: Zeitpunkt}
+// Ranglisten auf diesem Gerät, je Spiel die besten 10: {n: Name, s: Punkte, b: Bänder/Meter/Antworten, c: Figur, d: Zeitpunkt}
 export const localTops = {
   band: {
     key: 'beddlrush-top',
@@ -17,7 +17,6 @@ export const localTops = {
   },
   wagen: { key: 'beddlrush-top-wagen', list: loadJSON('beddlrush-top-wagen', []) },
   duell: { key: 'beddlrush-top-duell', list: loadJSON('beddlrush-top-duell', []) },
-  kampf: { key: 'beddlrush-top-kampf', list: loadJSON('beddlrush-top-kampf', []) },
 };
 
 // Name des letzten Eintrags ändern

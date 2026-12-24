@@ -1,7 +1,7 @@
 // Startpunkt: Spiele anmelden, Spielstand laden, Bildschleife
 import { $ } from './kern/dom.js';
 import { load } from './kern/speicher.js';
-import { mode, band, setBand, games } from './kern/zustand.js';
+import { mode, band, setBand, setBattle, games } from './kern/zustand.js';
 import { resize, watchSize, watchQuality } from './kern/leinwand.js';
 import { musicOn, musicTick, setMusic } from './ton/musik.js';
 import { isUnlocked } from './fortschritt/profil.js';
@@ -10,13 +10,13 @@ import { continueBelts, newBandState } from './bandgumper/baender.js';
 import { bandOver, bandGame, bandHud } from './bandgumper/spiel.js';
 import { runGame } from './waegelirase/spiel.js';
 import { duelGame } from './priisduell/spiel.js';
-import { champGame } from './chassechampf/spiel.js';
+import { battleGame } from './battle/spiel.js';
 import { playIntro, closeIntro, introCovers } from './intro/ablauf.js';
 import { crateOpen } from './kiste/ablauf.js';
 import { NEWS_VERSION, showNews } from './ui/neuigkeiten.js';
 import { drawModePreviews } from './ui/vorschau.js';
 import { setModeUI, showModes } from './ui/auswahl.js';
-import { openInvite } from './ui/duellfenster.js';
+import { openInvite } from './ui/battlefenster.js';
 import { openChallenge, watchGoal } from './ui/forderung.js';
 import { buildPick, setChar } from './ui/figurenwahl.js';
 import { pause, bindInput } from './ui/eingabe.js';
@@ -40,6 +40,7 @@ function loop(t) {
 
 function boot(data) {
   setBand(newBandState('nuss'));
+  setBattle({ phase: 'menu' });
   if (data && data.S && data.S.p && data.S.belts && data.S.belts.length) {
     const keep = data.S;
     setBand(Object.assign(newBandState(keep.char), keep));
@@ -81,7 +82,7 @@ function boot(data) {
   } else closeIntro();
 }
 
-Object.assign(games, { band: bandGame, wagen: runGame, duell: duelGame, kampf: champGame });
+Object.assign(games, { band: bandGame, wagen: runGame, duell: duelGame, battle: battleGame });
 bindInput();
 watchSize();
 setInterval(() => musicTick(trackNow()), 40);
