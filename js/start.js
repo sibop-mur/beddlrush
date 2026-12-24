@@ -16,6 +16,7 @@ import { NEWS_VERSION, showNews } from './ui/neuigkeiten.js';
 import { drawModePreviews } from './ui/vorschau.js';
 import { setModeUI, showModes } from './ui/auswahl.js';
 import { openInvite } from './ui/duellfenster.js';
+import { openChallenge, watchGoal } from './ui/forderung.js';
 import { buildPick, setChar } from './ui/figurenwahl.js';
 import { pause, bindInput } from './ui/eingabe.js';
 
@@ -28,6 +29,7 @@ function loop(t) {
   if (!introCovers()) {
     const g = games[mode];
     g.update(dt);
+    watchGoal();
     g.draw();
   }
   requestAnimationFrame(loop);
@@ -63,9 +65,9 @@ function boot(data) {
   connectBoards();
   if (band.phase === 'menu') {
     showModes();
-    const invited = openInvite();
+    const invited = openInvite() || openChallenge();
     if (!invited && load('beddlrush-news') !== NEWS_VERSION) showNews();
-    // wer über einen Duell-Link kommt oder schon mittendrin war, will gleich weiter
+    // wer über einen Link von Freunden kommt oder schon mittendrin war, will gleich weiter
     if (invited || data?.S) closeIntro();
     else playIntro();
     if (document.fonts && document.fonts.ready) {

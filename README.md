@@ -19,7 +19,8 @@ Aufs iPhone als App: Link in Safari öffnen → Teilen → Zum Home-Bildschirm.
 - Priis-Duell: 154 Produkte mit Richtpreisen, 5 Stufen, Serien und 3 Herzen (Richtpreise, keine offiziellen Preise eines Ladens)
 - Rappen-Shop mit Anprobe: Hüte, Kleider, Brillen, Bärte, Schmuck, Häute, Wägeli-Farben und Start-Schild
 - Freischaltbare Figuren: Baumnüssli, Zitröneli, Rüebli, Chriesi, Brokkoli, Avocädeli, Kassezetteli
-- Score nach der Runde als Bild teilen
+- Score nach der Runde als Bild teilen, mit „Schlag mich“-Link direkt ins richtige Spiel
+- Wägelirase: Schilder zeigen, wie weit die anderen aus der Rangliste gekommen sind
 - Musik, Soundeffekte, Konfetti bei neuem Rekord
 - Rangliste pro Gerät und Spiel, optional gemeinsam für alle über Supabase (anonyme Spielerkonten)
 - Installierbar als App (PWA) mit Offline-Modus, Grafik passt sich automatisch ans Gerät an
@@ -31,7 +32,7 @@ Aufs iPhone als App: Link in Safari öffnen → Teilen → Zum Home-Bildschirm.
 | `index.html` | Die Seite mit allen Fenstern und Knöpfen |
 | `css/style.css` | Aussehen der Seite |
 | `js/` | Das Spiel, aufgeteilt in kleine Dateien (Übersicht unten) |
-| `config.js` | Supabase-Zugang für die gemeinsame Rangliste und die Duelle gegen Freunde (optional). `ohneRangliste: true` lässt nur die Duelle zu, `introImmer: true` zeigt das Intro bei jedem Öffnen (beides für Testseiten) |
+| `config.js` | Supabase-Zugang für die gemeinsame Rangliste und die Duelle gegen Freunde (optional). `ohneRangliste: true` lässt nur die Duelle zu, `probeSchilder` zeigt Beispiel-Namen im Wägelirase, `introImmer: true` zeigt das Intro bei jedem Öffnen (beides für Testseiten) |
 | `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png` | App-Name und App-Icon |
 | `sw.js` | Offline-Modus |
 | `produkte.js` | Produktliste mit Richtpreisen fürs Priis-Duell |

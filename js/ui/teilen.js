@@ -3,8 +3,9 @@ import { $, focusSoon } from '../kern/dom.js';
 import { band, mode, games } from '../kern/zustand.js';
 import { circle, roundRect, drawSignText } from '../zeichnen/formen.js';
 import { drawChar } from '../zeichnen/figuren.js';
+import { savedName } from '../rangliste/eintragen.js';
+import { challengeText } from './forderung.js';
 
-const GAME_URL = 'https://sibop-mur.github.io/beddlrush/';
 const SIZE = 1080;
 const COLORS = {
   band: ['#ffb35c', '#ff8c1a'],
@@ -13,7 +14,7 @@ const COLORS = {
   kampf: ['#ff9d8a', '#e2483d'],
 };
 
-let card = null; // { text, blob: Promise } zur letzten Runde
+let card = null; // { round, m: Spiel, blob: Promise } zur letzten Runde
 let imageUrl = '';
 
 function drawCard({ pts, detail, record, char }) {
@@ -73,7 +74,8 @@ export function prepareShare(result) {
   if (!(result.pts > 0)) return;
   const round = { ...result, char: band.char };
   card = {
-    text: `Ich habe im ${games[mode].name} ${result.pts} Punkte geholt (${result.detail}). Schaffst du mehr? ${GAME_URL}`,
+    round,
+    m: mode,
     blob: new Promise(done => {
       try {
         drawCard(round).toBlob(done, 'image/png');
@@ -86,7 +88,8 @@ export function prepareShare(result) {
 
 export async function shareScore() {
   if (!card) return;
-  const { text, blob } = card;
+  const { round, m, blob } = card;
+  const text = challengeText(round, m, savedName()); // der Name kommt oft erst nach der Runde
   const image = await blob;
   try {
     if (navigator.share) {

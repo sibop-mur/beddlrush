@@ -8,6 +8,7 @@ import { drawPickup } from '../zeichnen/muenzen.js';
 import { LANE_W, VIEW_FAR, AISLE_HALF, POWERUPS } from './regeln.js';
 import { STAGES, segmentAt, stageAt } from './welten.js';
 import { camera, setCamera, project } from './kamera.js';
+import { drawNameSign } from './namensschilder.js';
 import { drawSurroundings, drawGate, drawRecordLine, drawAisleSign } from './umgebung.js';
 import { drawObstacle, drawCloud } from './hindernisse.js';
 import { drawCoin, drawPowerup } from './sammeln.js';
@@ -63,6 +64,10 @@ export function renderRun(c, w, h, st, cartY, horY, zoom, camMax, dz = 0) {
     const z = st.recD - st.dist;
     if (z > camera.n + 0.4 && z < VIEW_FAR) list.push([z, 5, st.recD, z, z > 0.15]);
   }
+  for (const s of st.signs) {
+    const z = s.b - st.dist;
+    if (z > 0.6 && z < VIEW_FAR) list.push([z, 7, s, z, true]);
+  }
   list.sort((a, b) => b[0] - a[0]);
   const one = e => {
     if (e[1] === 0) drawObstacle(c, e[2], e[3]);
@@ -71,6 +76,7 @@ export function renderRun(c, w, h, st, cartY, horY, zoom, camMax, dz = 0) {
     else if (e[1] === 3) drawAisleSign(c, e[2], e[3]);
     else if (e[1] === 4) drawGate(c, e[2], e[3]);
     else if (e[1] === 5) drawRecordLine(c, e[2], e[3]);
+    else if (e[1] === 7) drawNameSign(c, e[2], e[3]);
     else drawCloud(c, e[2], e[3], st.t);
   };
   for (const e of list) if (e[4]) one(e);

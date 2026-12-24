@@ -16,6 +16,7 @@ import { showModes, pickMode } from './auswahl.js';
 import { openShop, closeShop, renderShop } from './shopfenster.js';
 import { INFO_WINDOWS, openInfo, closeInfo } from './infofenster.js';
 import { bindDuelWindow, closeDuel } from './duellfenster.js';
+import { openChallenge } from './forderung.js';
 import { shareScore, copyShareText, closeShareWindow } from './teilen.js';
 
 export function pause() {
@@ -90,6 +91,7 @@ function bindInfo() {
 
 function bindShare() {
   onClick('share', shareScore);
+  addEventListener('hashchange', openChallenge);
   onClick('shCopy', copyShareText);
   onClick('shOk', closeShareWindow);
 }
