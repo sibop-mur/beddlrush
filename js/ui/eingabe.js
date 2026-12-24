@@ -15,6 +15,7 @@ import { showNews, closeNews } from './neuigkeiten.js';
 import { showModes, pickMode } from './auswahl.js';
 import { openShop, closeShop, renderShop } from './shopfenster.js';
 import { INFO_WINDOWS, openInfo, closeInfo } from './infofenster.js';
+import { bindStamps } from './maerklikarte.js';
 import { bindCountries } from './laenderwahl.js';
 import { bindDuelWindow, closeDuel } from './duellfenster.js';
 import { openChallenge } from './forderung.js';
@@ -207,6 +208,7 @@ export function bindInput() {
   bindShop();
   bindInfo();
   bindCountries();
+  bindStamps();
   bindShare();
   onTap('chYes', () => endChance(true));
   onTap('chNo', () => endChance(false));

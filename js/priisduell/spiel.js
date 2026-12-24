@@ -5,7 +5,7 @@ import { band, duel, setDuel } from '../kern/zustand.js';
 import { ctx, W, H, dpr } from '../kern/leinwand.js';
 import { clearConfetti, updateConfetti, drawConfetti, confetti } from '../kern/effekte.js';
 import { unlockAudio, beep, arpeggio } from '../ton/ton.js';
-import { profile, saveProfile, openChars } from '../fortschritt/profil.js';
+import { profile, saveProfile } from '../fortschritt/profil.js';
 import { roundRect } from '../zeichnen/formen.js';
 import { drawChar } from '../zeichnen/figuren.js';
 import { LEVELS, levelAt, pickRival } from './auswahl.js';
@@ -42,7 +42,6 @@ function newDuelState() {
     prev: '',
     recBase: 0,
     recHit: false,
-    unl0: [],
   };
 }
 
@@ -101,7 +100,6 @@ function startDuel() {
   setDuel(newDuelState());
   duel.phase = 'play';
   duel.recBase = profile.bestDuel || 0;
-  duel.unl0 = openChars();
   const { products, note } = country();
   $('dNote').textContent = note;
   const mid = products.filter(p => p.p >= 2 && p.p <= 12);
@@ -235,7 +233,6 @@ function duelOver(all) {
     title: all ? 'Alles ausverkauft!' : duel.hearts > 0 ? 'Feierabend!' : 'Keine Herzen mehr!',
     pts: duel.pts,
     detail: rightAnswers(duel.n),
-    before: duel.unl0,
     record,
     text:
       (all ? 'Du hast alle Produkte geschafft! ' : '') +

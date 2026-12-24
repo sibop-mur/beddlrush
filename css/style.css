@@ -110,6 +110,139 @@ main {
   opacity: 0;
   transition: opacity 0.18s;
 }
+/* Harass auspacken: liegt über allem */
+#haW {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  max-width: 560px;
+  margin: 0 auto;
+  background: #090e22;
+  touch-action: none;
+  overflow: hidden;
+}
+#haW[hidden],
+#haP[hidden],
+#haW button[hidden],
+#maR[hidden],
+#maTest[hidden],
+.hago[hidden] {
+  display: none;
+}
+#haW canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#haP {
+  position: absolute;
+  inset: var(--slot, 60%) 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px calc(12px + env(safe-area-inset-bottom));
+  overflow: auto;
+}
+/* der Zettel schiebt sich aus dem Schlitz */
+.hasl {
+  flex: none;
+  width: 284px;
+  max-width: 100%;
+  overflow: hidden;
+  padding-bottom: 7px;
+}
+#haZ {
+  position: relative;
+  background: #fffdf6;
+  color: var(--navy);
+  padding: 9px 14px 8px;
+  text-align: center;
+  animation: haZettel 0.75s steps(12) both 0.25s;
+}
+#haZ::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 7px;
+  background: conic-gradient(from 135deg at top, #fffdf6 90deg, transparent 0) 0 0 / 14px 7px;
+}
+@keyframes haZettel {
+  from {
+    transform: translateY(-105%);
+  }
+}
+#haN {
+  display: block;
+  font-size: 27px;
+  line-height: 1.05;
+  font-weight: 800;
+}
+#haI {
+  margin: 1px 0 5px;
+  font-size: 15px;
+  line-height: 1.2;
+  font-weight: 700;
+  color: #b04e00;
+}
+#haD {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 3px 10px;
+  margin: 0;
+  padding-top: 6px;
+  border-top: 2px dashed #b9c0cc;
+  font-size: 12.5px;
+  line-height: 1.2;
+  text-align: left;
+}
+#haD dt {
+  font-weight: 700;
+}
+#haD dd {
+  margin: 0;
+}
+.habt {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+.habt,
+#haX {
+  animation: haKnopf 0.3s both 0.95s;
+}
+@keyframes haKnopf {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.habt button {
+  min-height: 46px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--navy);
+  font:
+    800 17px 'Baloo 2',
+    sans-serif;
+  cursor: pointer;
+}
+.habt button:disabled {
+  background: #2fb36d;
+  color: #fff;
+}
+#haOk {
+  background: var(--org);
+}
+#haX {
+  flex: none;
+  margin: 0;
+  background: none;
+  border-color: rgba(255, 255, 255, 0.35);
+  color: #fff;
+}
 header {
   display: flex;
   align-items: center;
@@ -337,6 +470,166 @@ canvas#c {
   flex: none;
   border-radius: 3px;
   box-shadow: 0 0 0 1px rgba(20, 33, 61, 0.12);
+}
+/* quer gehaltenes Handy: Knöpfe neben dem Zettel */
+@media (max-height: 480px) {
+  #haP {
+    flex-direction: row;
+    justify-content: center;
+    align-items: flex-start;
+  }
+  .habt {
+    flex-direction: column;
+    margin-top: 10px;
+  }
+  #haX {
+    margin-top: 14px;
+  }
+}
+/* Märkli-Karte */
+.mks {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 4px;
+  width: 100%;
+}
+.mks i {
+  aspect-ratio: 1;
+  border: 2px dashed #cfd4e0;
+  border-radius: 5px;
+  background: #fff;
+}
+.mks i.on {
+  border: 0;
+  background:
+    radial-gradient(circle at 50% 50%, #fffdf6 0 24%, transparent 26%),
+    radial-gradient(circle at 50% 50%, #e63946 0 50%, #ff8c1a 52%);
+}
+.mks i.neu {
+  animation: maKleben 0.3s both;
+}
+@keyframes maKleben {
+  from {
+    opacity: 0;
+    transform: scale(2.4) rotate(-25deg);
+  }
+}
+#maR {
+  display: block;
+  width: 100%;
+  margin: 0 0 10px;
+  padding: 8px 10px 5px;
+  border: 2px solid #ffe0bd;
+  border-radius: 12px;
+  background: #fff7ec;
+  color: var(--navy);
+  cursor: pointer;
+}
+#maR small {
+  display: block;
+  margin-top: 4px;
+  font:
+    700 14px/1.25 'Baloo 2',
+    sans-serif;
+}
+.hago {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 54px;
+  margin: 0 0 12px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 16px;
+  background: linear-gradient(#9a5cf0, #6b2fc7);
+  box-shadow: 0 4px 0 #4a1c93;
+  color: #fff;
+  font:
+    800 19px 'Baloo 2',
+    sans-serif;
+  cursor: pointer;
+}
+.hago.gold {
+  background: linear-gradient(#ffe07a, #f2b705);
+  box-shadow: 0 4px 0 #b98500;
+  color: var(--navy);
+}
+.hago svg {
+  width: 32px;
+  height: 32px;
+  animation: haRuckeln 1.6s infinite;
+}
+@keyframes haRuckeln {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  68%,
+  84% {
+    transform: rotate(-9deg) scale(1.08);
+  }
+  76%,
+  92% {
+    transform: rotate(9deg) scale(1.08);
+  }
+}
+#maC {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  margin: 12px auto 0;
+  padding: 0 16px 0 10px;
+  border: 2px solid #ffe0bd;
+  border-radius: 999px;
+  background: #fff7ec;
+  color: var(--navy);
+  font:
+    700 15px 'Baloo 2',
+    sans-serif;
+  cursor: pointer;
+}
+#maC svg {
+  width: 26px;
+  height: 26px;
+}
+#maC.voll {
+  border-color: #6b2fc7;
+  background: #7b3bdb;
+  color: #fff;
+}
+#maC.voll svg {
+  animation: haRuckeln 1.6s infinite;
+}
+#maW .mks {
+  margin: 8px 0 14px;
+}
+#maL {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+#maTest {
+  margin: 12px 0;
+  padding: 8px;
+  border: 2px dashed #9cc7fb;
+  border-radius: 12px;
+}
+#maTest b {
+  display: block;
+}
+@media (prefers-reduced-motion: reduce) {
+  #haZ,
+  .habt,
+  #haX,
+  .mks i.neu,
+  .hago svg,
+  #maC.voll svg {
+    animation: none;
+  }
 }
 #menu {
   display: grid;

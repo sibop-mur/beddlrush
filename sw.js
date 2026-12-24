@@ -1,6 +1,6 @@
 // BeddlRush Offline-Modus: Spieldateien zwischenspeichern, Rangliste immer live laden.
 // Neue Datei im Spiel? Unten und in index.html eintragen. Bei jeder Änderung die Versionsnummer erhöhen.
-const CACHE = 'beddlrush-v20';
+const CACHE = 'beddlrush-v21';
 const FILES = [
   './',
   'index.html',
@@ -27,6 +27,8 @@ const FILES = [
   'js/ton/ton.js',
   'js/fortschritt/profil.js',
   'js/fortschritt/shop.js',
+  'js/fortschritt/maerkli.js',
+  'js/fortschritt/talente.js',
   'js/rangliste/anzeige.js',
   'js/rangliste/claude.js',
   'js/rangliste/eintragen.js',
@@ -79,6 +81,12 @@ const FILES = [
   'js/chassechampf/spiel.js',
   'js/chassechampf/stimmung.js',
   'js/chassechampf/ware.js',
+  'js/harass/ablauf.js',
+  'js/harass/auftritt.js',
+  'js/harass/bild.js',
+  'js/harass/inhalt.js',
+  'js/harass/kiste.js',
+  'js/harass/klang.js',
   'js/intro/ablauf.js',
   'js/intro/bild.js',
   'js/ui/auswahl.js',
@@ -89,6 +97,7 @@ const FILES = [
   'js/ui/forderung.js',
   'js/ui/infofenster.js',
   'js/ui/laenderwahl.js',
+  'js/ui/maerklikarte.js',
   'js/ui/namensfeld.js',
   'js/ui/neuigkeiten.js',
   'js/ui/shopfenster.js',

@@ -1,8 +1,10 @@
 // Figur wählen
 import { $ } from '../kern/dom.js';
 import { band, games, mode } from '../kern/zustand.js';
-import { CHARS, isUnlocked } from '../fortschritt/profil.js';
+import { CHARS, isUnlocked, waitingChars } from '../fortschritt/profil.js';
 import { drawCharIcon } from '../zeichnen/figuren.js';
+
+const howTo = k => (waitingChars().includes(k) ? 'wartet im goldenen Harass' : CHARS[k].req);
 
 // Zeile unter den Figuren: Name, bei gesperrten auch, wie man sie bekommt, sonst was sie in diesem Spiel besonders kann
 function showCharName(k) {
@@ -11,7 +13,7 @@ function showCharName(k) {
   b.textContent = CHARS[k].n;
   el.textContent = '';
   el.append(b);
-  const note = isUnlocked(k) ? games[mode]?.charNote?.(k) : CHARS[k].req;
+  const note = isUnlocked(k) ? games[mode]?.charNote?.(k) : howTo(k);
   if (note) el.append(': ' + note);
 }
 
@@ -25,7 +27,7 @@ export function buildPick() {
     b.type = 'button';
     b.className = ok ? 'pc' : 'pc locked';
     b.dataset.c = k;
-    b.setAttribute('aria-label', ok ? ch.n : `${ch.n}, gesperrt: ${ch.req}`);
+    b.setAttribute('aria-label', ok ? ch.n : `${ch.n}, gesperrt: ${howTo(k)}`);
     b.setAttribute('aria-pressed', !!band && band.char === k);
     const c = document.createElement('canvas');
     c.width = c.height = 104;

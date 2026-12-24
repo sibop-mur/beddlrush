@@ -5,7 +5,7 @@ import { band, champ, setChamp } from '../kern/zustand.js';
 import { W, H } from '../kern/leinwand.js';
 import { clearFx, updateFx, showBanner, confetti, shakeBy } from '../kern/effekte.js';
 import { audio, unlockAudio, beep, arpeggio, noiseHit } from '../ton/ton.js';
-import { CHARS, profile, saveProfile, openChars } from '../fortschritt/profil.js';
+import { CHARS, profile, saveProfile } from '../fortschritt/profil.js';
 import { myLook } from '../fortschritt/shop.js';
 import { endRound, showPause } from '../ui/fenster.js';
 import {
@@ -215,7 +215,6 @@ export function newChampState() {
     last: [], // Spur des letzten eigenen Wurfs
     fx: [],
     texts: [],
-    unl0: [],
     // nur im Duell gegen Freunde (siehe duell.js)
     net: null, // Verbindung zum anderen Handy
     zug: 0, // Nummer des Wurfs
@@ -527,7 +526,6 @@ function skipCard() {
 // Spielfeld zeigen und Zähler auf Anfang
 export function openField(state) {
   setChamp(state);
-  champ.unl0 = openChars();
   clearFx();
   $('ov').hidden = true;
   $('champ').hidden = false;
@@ -942,7 +940,6 @@ function champOver(left) {
     title: left ? 'Feierabend!' : 'Ab ins Wägeli!',
     pts: champ.pts,
     detail: wins(champ.wins),
-    before: champ.unl0,
     record,
     text: `${left ? '' : `Der ${champ.f[1].rival.n} hat dich weggeräumt. `}Du hast ${champ.pts} Punkte geholt (${wins(champ.wins)}, ${champ.coins} Rp).`,
     goal:

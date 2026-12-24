@@ -18,7 +18,8 @@ Aufs iPhone als App: Link in Safari öffnen → Teilen → Zum Home-Bildschirm.
 - Wägelirase: Ladendetektiv, Rampen, Rekord-Linie, Rappen-Regen, Zweite Chance und Power-ups (Magnet, Schutzschild, x2, Sprungfedern, Rakete, Mystery-Box)
 - Priis-Duell: 154 Schweizer oder 200 deutsche Produkte (Flagge im Startfenster), 5 Stufen, Serien und 3 Herzen (keine offiziellen Preise eines Ladens)
 - Rappen-Shop mit Anprobe: Hüte, Kleider, Brillen, Bärte, Schmuck, Häute, Wägeli-Farben und Start-Schild
-- Freischaltbare Figuren: Baumnüssli, Zitröneli, Rüebli, Chriesi, Brokkoli, Avocädeli, Kassezetteli
+- Freischaltbare Figuren: Baumnüssli, Zitröneli, Rüebli, Chriesi, Brokkoli, Avocädeli, Kassezetteli. Jede hat eine eigene Eigenschaft
+- Märkli-Karte: In jedem Spiel gibt es Märkli, 10 davon sind ein Harass mit Rappen, Shop-Sachen oder einer Figur. Freigespielte Figuren kommen im goldenen Harass
 - Score nach der Runde als Bild teilen, mit „Schlag mich“-Link direkt ins richtige Spiel
 - Wägelirase: Schilder zeigen, wie weit die anderen aus der Rangliste gekommen sind
 - Musik, Soundeffekte, Konfetti bei neuem Rekord
@@ -32,7 +33,7 @@ Aufs iPhone als App: Link in Safari öffnen → Teilen → Zum Home-Bildschirm.
 | `index.html` | Die Seite mit allen Fenstern und Knöpfen |
 | `css/style.css` | Aussehen der Seite |
 | `js/` | Das Spiel, aufgeteilt in kleine Dateien (Übersicht unten) |
-| `config.js` | Supabase-Zugang für die gemeinsame Rangliste und die Duelle gegen Freunde (optional). `ohneRangliste: true` lässt nur die Duelle zu, `probeSchilder` zeigt Beispiel-Namen im Wägelirase, `introImmer: true` zeigt das Intro bei jedem Öffnen (beides für Testseiten) |
+| `config.js` | Supabase-Zugang für die gemeinsame Rangliste und die Duelle gegen Freunde (optional). `ohneRangliste: true` lässt nur die Duelle zu, `probeSchilder` zeigt Beispiel-Namen im Wägelirase, `introImmer: true` zeigt das Intro bei jedem Öffnen, `probeHarass: true` gibt Harasse zum Ausprobieren (alles für Testseiten) |
 | `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png` | App-Name und App-Icon |
 | `sw.js` | Offline-Modus |
 | `produkte.js` | Schweizer Produktliste mit Richtpreisen fürs Priis-Duell |
@@ -52,13 +53,14 @@ Ohne Build-Schritt: Der Browser lädt die Dateien direkt als JavaScript-Module, 
 |---|---|
 | `kern/` | Spielstand, Leinwand, Gerätespeicher, Effekte und kleine Hilfen |
 | `ton/` | Soundeffekte und Musik |
-| `fortschritt/` | Rekorde, Rappen, Figuren und Shop |
+| `fortschritt/` | Rekorde, Rappen, Figuren mit Eigenschaften, Märkli-Karte und Shop |
 | `rangliste/` | Ranglisten auf dem Gerät und gemeinsam (Supabase) |
 | `zeichnen/` | Figuren, Outfits, Artikel, Rappen, Power-ups und Grundformen |
 | `bandgumper/` | Bandgumper: Bänder, Ladenwelten, Ablauf, Bild |
 | `waegelirase/` | Wägelirase: Regeln, Themenbereiche, Strecke, Ablauf, Bild |
 | `priisduell/` | Priis-Duell: Länder mit Preisen (`laender.js`), Produktwahl, Ablauf, Packungen |
 | `chassechampf/` | Chassechampf: Regeln, Flugbahn, Computergegner, Durchsagen, Bild, Duell gegen Freunde (`leitung.js`, `duell.js`, `spiegel.js`) |
+| `harass/` | Harass auspacken: Inhalt mit Chancen, Ablauf, Kiste, Auftritte der Figuren, Geräusche |
 | `intro/` | Kurzes Intro beim ersten Öffnen am Tag, mit einem Tipp zu überspringen |
 | `ui/` | Fenster, Menüs und Eingabe |
 

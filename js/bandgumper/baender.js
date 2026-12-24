@@ -1,11 +1,13 @@
 // Bandgumper: Bänder erzeugen und bewegen
 import { randomOf, mod, clamp } from '../kern/helfer.js';
 import { band } from '../kern/zustand.js';
+import { playsAs } from '../fortschritt/talente.js';
 import { clearRecent, pickType } from '../zeichnen/artikel.js';
 
 // so lange (s) darf man für eine Combo warten, ab so vielen Sprüngen zählt sie
-export const COMBO_TIME = 1;
+const COMBO_TIME = 1;
 export const COMBO_MIN = 4;
+export const comboTime = () => (playsAs('zitr') ? 1.35 : COMBO_TIME);
 
 // Masse in Bandhöhen: sichtbare Breite, Abstand der Bänder, Radius der Figur, Rand ausserhalb des Bildes, ganze Länge
 export const BELT_W = 7;
@@ -15,13 +17,20 @@ export const BELT_PAD = 3;
 export const BELT_LEN = BELT_W + 2 * BELT_PAD;
 
 // Sprungdauer (s), alle so viele Bänder kommt eine neue Ladenwelt
-export const JUMP_TIME = 0.3;
+const JUMP_TIME = 0.3;
+export const jumpTime = () => (playsAs('mand') ? 0.24 : JUMP_TIME);
 export const ZONE_BELTS = 25;
+
+// Dauer der Hilfen (s)
+const BOOST_TIME = { lupe: 6, uhr: 5, magnet: 8 };
+export const boostTime = t => BOOST_TIME[t] * (playsAs('brok') ? 1.4 : 1);
+export const shieldHits = () => (playsAs('nuss') ? 2 : 1);
 
 // Bänder erzeugen
 let genNext = 0;
 let genDir = 1;
 let genPrevSpecial = false;
+let lucky = false; // Rüebli findet mehr Power-ups
 
 function makeBelt(i) {
   if (i >= genNext) {
@@ -61,7 +70,7 @@ function makeBelt(i) {
     if (gap < 1.1 || pk.length >= 2) return;
     const r = Math.random();
     const at = mod(end + gap / 2, BELT_LEN);
-    if (i >= 5 && r < 0.07) pk.push({ p: at, t: randomOf(['lupe', 'uhr', 'magnet', 'schild']) });
+    if (i >= 5 && r < (lucky ? 0.11 : 0.07)) pk.push({ p: at, t: randomOf(['lupe', 'uhr', 'magnet', 'schild']) });
     else if (r < 0.38) pk.push({ p: at, t: 'coin' });
   });
   return { i, sp, off: Math.random() * BELT_LEN, items, pk, kind, ph: Math.random() * 10 };
@@ -75,6 +84,7 @@ export function continueBelts() {
 }
 
 export function newBandState(char) {
+  lucky = char === 'rueb';
   genNext = 0;
   genPrevSpecial = false;
   clearRecent();
@@ -92,7 +102,10 @@ export function newBandState(char) {
     lupe: 0,
     slow: 0,
     magnet: 0,
-    shield: false,
+    shield: 0, // so oft rettet das Schild noch
+    ram: char === 'baum', // räumt den ersten Artikel weg
+    core: char === 'avo', // steht einmal wieder auf
+    half: false, // danach gibt es halbe Punkte
     belts: [makeBelt(0)],
     p: { i: 0, x: BELT_W / 2, jt: -1 },
     cam: 0,
@@ -104,7 +117,6 @@ export function newBandState(char) {
     themeF: 0,
     rec: false,
     recBase: 0,
-    unl0: [],
   };
 }
 

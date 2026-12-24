@@ -9,7 +9,9 @@ import { drawItem, drawDivider } from '../zeichnen/artikel.js';
 import { drawPickup } from '../zeichnen/muenzen.js';
 import { drawChar } from '../zeichnen/figuren.js';
 import {
-  COMBO_TIME,
+  comboTime,
+  boostTime,
+  shieldHits,
   COMBO_MIN,
   BELT_W,
   PITCH,
@@ -94,7 +96,7 @@ function drawFigure(type, dead, frozen, R) {
   }
 }
 
-const beltY = i => H * 0.72 - (i * PITCH - band.cam) * U;
+export const beltY = i => H * 0.72 - (i * PITCH - band.cam) * U;
 
 // Theke rund ums Band, im Weihnachts-Thema mit Lichterkette
 function drawCounter(b, y, kd) {
@@ -365,10 +367,10 @@ function drawAtmosphere() {
 function drawActivePowerups() {
   let hx = 10;
   for (const [t, v, max] of [
-    ['lupe', band.lupe, 6],
-    ['uhr', band.slow, 5],
-    ['magnet', band.magnet, 8],
-    ['schild', band.shield ? 1 : 0, 1],
+    ['lupe', band.lupe, boostTime('lupe')],
+    ['uhr', band.slow, boostTime('uhr')],
+    ['magnet', band.magnet, boostTime('magnet')],
+    ['schild', band.shield, shieldHits()],
   ]) {
     if (v <= 0) continue;
     ctx.fillStyle = 'rgba(255,255,255,.88)';
@@ -418,7 +420,7 @@ function drawCombo(px, py, sc) {
   ctx.fillStyle = 'rgba(20,33,61,.25)';
   ctx.fillRect(px - bw / 2, by + U * 0.22, bw, 5);
   ctx.fillStyle = '#ff8c1a';
-  ctx.fillRect(px - bw / 2, by + U * 0.22, bw * Math.max(0, band.comboT / COMBO_TIME), 5);
+  ctx.fillRect(px - bw / 2, by + U * 0.22, bw * Math.max(0, band.comboT / comboTime()), 5);
 }
 
 // Figur mit Schatten, Ringen, Flamme und Combo

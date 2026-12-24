@@ -12,6 +12,7 @@ import { runGame } from './waegelirase/spiel.js';
 import { duelGame } from './priisduell/spiel.js';
 import { champGame } from './chassechampf/spiel.js';
 import { playIntro, closeIntro, introCovers } from './intro/ablauf.js';
+import { crateOpen } from './harass/ablauf.js';
 import { NEWS_VERSION, showNews } from './ui/neuigkeiten.js';
 import { drawModePreviews } from './ui/vorschau.js';
 import { setModeUI, showModes } from './ui/auswahl.js';
@@ -26,7 +27,7 @@ function loop(t) {
   watchQuality((t - lastFrame) / 1000);
   const dt = Math.min(0.05, (t - lastFrame) / 1000 || 0);
   lastFrame = t;
-  if (!introCovers()) {
+  if (!introCovers() && !crateOpen()) {
     const g = games[mode];
     g.update(dt);
     watchGoal();

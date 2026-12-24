@@ -89,6 +89,23 @@ export function confetti() {
   }
 }
 
+// Kleine Spur beim Springen: n Teilchen in den Farben der Figur, x/y in CSS-Pixeln
+export function burst(x, y, cols, n = 7) {
+  if (REDUCED_MOTION) return;
+  for (let k = 0; k < n; k++) {
+    confettiBits.push({
+      x,
+      y,
+      vx: (Math.random() - 0.5) * 260,
+      vy: -40 - Math.random() * 190,
+      r: Math.random() * 6,
+      vr: (Math.random() - 0.5) * 14,
+      c: randomOf(cols),
+      age: 1.5, // so sind sie schon nach knapp einer Sekunde weg
+    });
+  }
+}
+
 export function showBanner(t) {
   banner = { txt: t, age: 0 };
 }

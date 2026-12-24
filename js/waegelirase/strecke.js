@@ -12,7 +12,7 @@ import {
   RAMP_LEN,
   FLY_H,
   POWERUPS,
-  POWERUP_CHANCE,
+  powerupChance,
   CLOUD_GAP,
 } from './regeln.js';
 import { STAGES, stageAt } from './welten.js';
@@ -164,7 +164,7 @@ function addRow(z, lv) {
     run.lastCloud = z;
     run.clouds.push({ z, l: randomOf(free), ph: Math.random() * 6 });
   }
-  if (free.length && run.dist > 120 && Math.random() < (S === STAGES.drogerie ? 0.14 : POWERUP_CHANCE)) {
+  if (free.length && run.dist > 120 && Math.random() < powerupChance() * (S === STAGES.drogerie ? 1.4 : 1)) {
     run.pks.push({
       z: z + maxLen + 3,
       l: randomOf(free),
