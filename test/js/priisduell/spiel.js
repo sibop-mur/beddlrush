@@ -377,6 +377,7 @@ export const duelGame = {
       answer(k);
     }
   },
+  banner: showDuelBanner,
   track: () => 'duell',
   musicLevel: () => levelAt(duel.n) * 2,
   result: () => ({ s: duel.pts, b: duel.n }),

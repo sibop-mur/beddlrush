@@ -10,6 +10,7 @@ import { buildPick } from './figurenwahl.js';
 import { hideName, offerEntry } from './namensfeld.js';
 import { shopLabel } from './shopfenster.js';
 import { prepareShare } from './teilen.js';
+import { showGoal } from './forderung.js';
 
 function renderRoundGoals(rec, win) {
   const g = shopGoal();
@@ -47,7 +48,7 @@ export function endRound({ title, text, pts, detail, before = [], goal, record }
   $('menu').after($('pick'), $('pickN'));
   showEndRank(pts);
   renderRoundGoals(goal, record);
-  prepareShare({ pts, detail, record });
+  prepareShare({ pts, detail, record, won: showGoal(pts) });
 }
 
 export function showPause(text) {
@@ -60,6 +61,8 @@ export function showOverlay(t, p, btn, pick) {
   renderGoals([]);
   $('ovT').textContent = t;
   $('ovP').textContent = p;
+  if (btn === 'Weiter') $('goal').hidden = true;
+  else showGoal();
   $('go').textContent = btn;
   $('pick').hidden = $('pickN').hidden = !pick;
   hideName();

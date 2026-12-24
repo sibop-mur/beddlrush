@@ -782,6 +782,21 @@ ol li canvas {
 #prog[hidden] {
   display: none;
 }
+#goal {
+  background: #eaf3ff;
+  border: 2px solid #9cc7fb;
+  border-radius: 12px;
+  margin: 0 0 10px;
+  padding: 7px 10px;
+  color: #14213d;
+  font:
+    800 16px/1.25 'Baloo 2',
+    sans-serif;
+}
+#goal.win {
+  background: #fff9db;
+  border-color: #ffd23f;
+}
 #prog div {
   background: #fff7ec;
   border: 2px solid #ffe0bd;

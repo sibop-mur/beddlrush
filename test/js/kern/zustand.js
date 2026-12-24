@@ -31,6 +31,6 @@ export function setChamp(v) {
 
 // Jedes Spiel trägt sich in start.js hier ein. Es braucht: name, intro, help, before/after (Text um die mittlere Zahl oben),
 // reset, start, update(dt), draw, pause, resume, playing, paused, key(e), result (s = Punkte, b = Bänder/Meter/Antworten/Siege),
-// track und musicLevel (Musik). Freiwillig: tap, swipes + swipe(l/r/u/d), drag (down/move mit x, y, up, cancel), toast(text), available, watchFps, showsFreeze,
+// track und musicLevel (Musik). Freiwillig: tap, swipes + swipe(l/r/u/d), drag (down/move mit x, y, up, cancel), toast(text), banner(text) = Meldung gross zeigen, available, watchFps, showsFreeze,
 // charNote(figur) = was diese Figur im Spiel besonders kann.
 export const games = {};

@@ -21,6 +21,7 @@ import {
   POWERUPS,
   newRunState,
 } from './regeln.js';
+import { nameSigns } from './namensschilder.js';
 import { STAGES, segmentAt, stageAt } from './welten.js';
 import { drawRun } from './bild.js';
 import { extendTrack, addAirCoins } from './strecke.js';
@@ -43,6 +44,7 @@ function startRun() {
     profile.bestWDist = Math.max(0, ...localTops.wagen.list.map(e => e.b || 0));
   }
   run.recD = profile.bestWDist || 0;
+  run.signs = nameSigns(run.recD);
   if (profile.startShield > 0) {
     profile.startShield--;
     saveProfile();
@@ -419,6 +421,12 @@ function checkDistance() {
     showBanner('Neuer Rekord!');
     arpeggio([784, 988, 1175, 1568], 90, 0.06);
   }
+  const sign = run.signs[run.signNr];
+  if (sign && run.dist > sign.b) {
+    run.signNr++;
+    runText(`${sign.n} überholt!`, '#1f6fd1');
+    arpeggio([784, 1047], 80, 0.05);
+  }
 }
 
 function dropRainCoins(dt) {
@@ -743,7 +751,12 @@ export const runGame = {
     ],
     [
       'Punkte',
-      ['Jeder Meter 1 Punkt, jeder Rappen 5', '35 Rappen am Stück: Rappen-Regen', 'Gelbes Banner: dein Rekord'],
+      [
+        'Jeder Meter 1 Punkt, jeder Rappen 5',
+        '35 Rappen am Stück: Rappen-Regen',
+        'Gelbes Banner: dein Rekord',
+        'Weisses Schild: So weit kam jemand aus der Rangliste',
+      ],
     ],
     [
       'Power-ups',

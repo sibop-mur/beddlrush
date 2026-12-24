@@ -152,6 +152,8 @@ export function newRunState() {
     stI: 0,
     recD: 0,
     recHit: false,
+    signs: [], // Namensschilder der anderen, vom nächsten zum fernsten
+    signNr: 0, // das nächste davon
     tkD: 50,
     lastBox: 0,
     lastCloud: 0,

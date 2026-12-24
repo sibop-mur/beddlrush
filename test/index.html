@@ -52,6 +52,7 @@
 <link rel="modulepreload" href="js/waegelirase/detektiv.js">
 <link rel="modulepreload" href="js/waegelirase/hindernisse.js">
 <link rel="modulepreload" href="js/waegelirase/kamera.js">
+<link rel="modulepreload" href="js/waegelirase/namensschilder.js">
 <link rel="modulepreload" href="js/waegelirase/regeln.js">
 <link rel="modulepreload" href="js/waegelirase/sammeln.js">
 <link rel="modulepreload" href="js/waegelirase/spiel.js">
@@ -86,6 +87,7 @@
 <link rel="modulepreload" href="js/ui/eingabe.js">
 <link rel="modulepreload" href="js/ui/fenster.js">
 <link rel="modulepreload" href="js/ui/figurenwahl.js">
+<link rel="modulepreload" href="js/ui/forderung.js">
 <link rel="modulepreload" href="js/ui/infofenster.js">
 <link rel="modulepreload" href="js/ui/namensfeld.js">
 <link rel="modulepreload" href="js/ui/neuigkeiten.js">
@@ -179,7 +181,9 @@
           <li>In der Drogerie hängen weniger Parfumwolken in der Luft</li>
           <li>Die Rangliste kennt dich jetzt: Neue Rekorde werden <b>automatisch eingetragen</b></li>
           <li>In der Pause kannst du jedes <b>Spiel verlassen</b>, deine Punkte zählen trotzdem</li>
-          <li>Die Tagesaufgaben sind weg, der Score lässt sich über das <b>Teilen-Symbol</b> verschicken</li>
+          <li><b>Schlag mich:</b> Verschick deinen Score über das Teilen-Symbol. Der Link führt direkt ins Spiel und zeigt, was zu schlagen ist</li>
+          <li>Im Wägelirase hängt jetzt ein <b>Schild</b> dort, wo der beste Lauf der anderen geendet hat</li>
+          <li>Die Tagesaufgaben sind weg</li>
         </ul>
         <h3>Version 3.3</h3>
         <ul>
@@ -353,6 +357,7 @@
       <div class="card">
         <h2 id="ovT">BeddlRush</h2>
         <p id="ovP" class="ovp">Hüpf vom Boden über die Kassenbänder und lande nur auf freien Stellen. Fahr nicht übers Bandende hinaus!</p>
+        <p id="goal" role="status" hidden></p>
         <div id="prog" hidden></div>
         <form id="nameF" hidden><input id="name" maxlength="12" placeholder="Dein Name" autocomplete="nickname" aria-label="Dein Name" aria-describedby="nameH"><button>Eintragen</button></form>
         <p id="nameH" aria-live="polite" hidden></p>
