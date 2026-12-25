@@ -19,7 +19,11 @@ const GOAL = 5;
 const LOCK = 1; // s Pause nach einem falschen Tipp
 const RESULT = 1.7; // s, so lange sieht man, wer schneller war
 const HINT = 8; // s, danach wackelt das gesuchte Produkt
-const SPEED = { '': 0.62, name: 0.5, turbo: 1.35 }; // Felder pro s
+const SPEED = { '': 0.62, blur: 0.55, turbo: 1.35 }; // Felder pro s
+// Verschwommen: So oft ist das Bild am Anfang halbiert, und nach so vielen Sekunden ist es scharf
+const BLUR = 4.6;
+const SHARP = 9;
+const SOFT_EDGE = 0.12; // so viel Rand bekommt das verschwommene Bild, damit es nicht abgeschnitten aussieht
 
 let s = null;
 
@@ -28,14 +32,14 @@ const products = () => COUNTRIES[battle.plan.land].products;
 // ---------- Auslosen (Gastgeber) ----------
 
 // Zwei Produkte, die man auf dem Band verwechseln könnte, kommen nie zusammen vor
-const looks = ({ f, m }, rule) => (rule === 'name' ? m[1] : [f, m[1], m[3]].join());
+const looks = ({ f, m }) => [f, m[1], m[3]].join();
 
-function plan({ rule }) {
+function plan() {
   const { products: all } = COUNTRIES[countryKey];
   const some = new Map();
   while (some.size < ITEMS) {
     const p = randomOf(all);
-    const key = looks(p, rule);
+    const key = looks(p);
     if (!some.has(key)) some.set(key, all.indexOf(p));
   }
   const items = [...some.values()];
@@ -68,6 +72,7 @@ function start() {
     move: 0, // so weit sind die Bänder gelaufen (Felder)
     over: false,
     sprites: null,
+    soft: null,
   };
 }
 
@@ -184,21 +189,66 @@ function eachItem(see) {
   }
 }
 
+function newPicture(px) {
+  const c = document.createElement('canvas').getContext('2d');
+  c.canvas.width = c.canvas.height = px;
+  return c;
+}
+
 // Alle Produkte einmal als Bild, das spart beim Zeichnen viel Zeit
 function spriteOf(k) {
   const px = Math.round(Math.max(layout().size, 96) * dpr);
   if (s.sprites?.px !== px) s.sprites = { px };
   if (!s.sprites[k]) {
-    const cv = document.createElement('canvas');
-    cv.width = cv.height = px;
-    const c = cv.getContext('2d');
+    const c = newPicture(px);
     c.translate(px / 2, px / 2);
     c.scale(px, px);
     const p = products()[battle.plan.items[k] % products().length];
     drawPack(c, p.f, p.c || '#ff8c1a', p);
-    s.sprites[k] = cv;
+    s.sprites[k] = c.canvas;
   }
   return s.sprites[k];
+}
+
+// Dasselbe Bild auf Weiss, n-mal halbiert und wieder vergrössert. So wird es weich, auch in Safari ohne Weichzeichner
+function soften(img, n) {
+  const full = 256;
+  const edge = full * SOFT_EDGE;
+  const c = newPicture(full);
+  c.fillStyle = '#ffffff';
+  c.fillRect(0, 0, full, full);
+  c.drawImage(img, edge, edge, full - 2 * edge, full - 2 * edge);
+  let last = c.canvas;
+  for (let k = 1; k < 2 * n + 1; k++) {
+    const px = full >> (k <= n ? k : 2 * n - k);
+    const next = newPicture(px);
+    next.drawImage(last, 0, 0, px, px);
+    last = next.canvas;
+  }
+  return last;
+}
+
+function softOf(k, n) {
+  if (s.soft?.k !== k) s.soft = { k };
+  return (s.soft[n] ||= soften(spriteOf(k), n));
+}
+
+// Bild des gesuchten Produkts, Mitte bei (x, y). Verschwommen wird es langsam scharf
+function drawPicture(x, y, size) {
+  const k = task();
+  const u = battle.rule === 'blur' && s.state !== 'punkt' ? (clock() - s.from) / SHARP : 1;
+  if (u >= 1) {
+    ctx.drawImage(spriteOf(k), x - size / 2, y - size / 2, size, size);
+    return;
+  }
+  const blur = BLUR * (1 - u);
+  const n = Math.ceil(blur);
+  const all = size / (1 - 2 * SOFT_EDGE);
+  ctx.drawImage(softOf(k, n), x - all / 2, y - all / 2, all, all);
+  // das nächstschärfere Bild kommt langsam darüber
+  ctx.globalAlpha = n - blur;
+  ctx.drawImage(softOf(k, n - 1), x - all / 2, y - all / 2, all, all);
+  ctx.globalAlpha = 1;
 }
 
 const drawHall = newBackdrop();
@@ -317,6 +367,7 @@ function drawCard() {
   ctx.fillStyle = closed ? NAVY : '#ffffff';
   roundRect(ctx, -w / 2, -h / 2, w, h, 18);
   ctx.fill();
+  ctx.clip(); // das verschwommene Bild ragt sonst über den Rand
   if (closed) {
     // kurz bevor sie aufgeht, zittert das Fragezeichen
     const nervous = s.wait < 0.6 && !REDUCED_MOTION ? Math.sin(battle.t * 45) * 0.08 : 0;
@@ -329,22 +380,18 @@ function drawCard() {
     return;
   }
   const p = products()[battle.plan.items[task()] % products().length];
-  const only = battle.rule === 'name' && s.state !== 'punkt';
-  const pic = wide ? Math.min(w * 0.82, h * 0.5) : h * 0.92;
-  if (!only) {
-    const [px, py] = wide ? [0, -h * 0.02] : [-w / 2 + pic / 2 + 10, 0];
-    ctx.drawImage(spriteOf(task()), px - pic / 2, py - pic / 2, pic, pic);
-  }
-  const mid = wide || only ? 0 : pic / 2 + 4;
-  const room = (wide || only ? w : w - pic) - 26;
-  drawTag(
-    mid,
-    wide ? -h / 2 + 22 : only ? -h * 0.24 : -h * 0.22,
-    s.lock > 0 && s.state === 'sucht' ? 'FALSCH!' : 'GESUCHT',
-  );
   const name = p.m?.[1] || p.n;
-  if (wide) wrapText(name, 0, only ? 0 : h * 0.35, only ? 26 : 19, room, NAVY, 1.1);
-  else fitText(name, mid, h * (only ? 0.16 : 0.18), only ? 38 : 27, room, NAVY);
+  if (wide) {
+    drawPicture(0, -h * 0.02, Math.min(w * 0.82, h * 0.5));
+    drawTag(0, -h / 2 + 22);
+    wrapText(name, 0, h * 0.35, 19, w - 26, NAVY, 1.1);
+  } else {
+    const pic = h * 0.92;
+    const mid = pic / 2 + 4;
+    drawPicture(-w / 2 + pic / 2 + 10, 0, pic);
+    drawTag(mid, -h * 0.22);
+    fitText(name, mid, h * 0.18, 27, w - pic - 26, NAVY);
+  }
   ctx.restore();
 }
 
@@ -386,9 +433,9 @@ function draw() {
 export const schnaeppli = {
   name: 'Schnäppli',
   goal: 'Wer findet das Produkt schneller?',
-  how: ['Oben steht, was gesucht ist', 'Tipp es auf dem Band an', 'Falsch getippt? Kurze Pause'],
+  how: ['Oben siehst du, was gesucht ist', 'Tipp es auf dem Band an', 'Falsch getippt? Kurze Pause'],
   rules: {
-    name: { n: 'Nur der Name', t: 'Auf der Karte steht nur, wie das Produkt heisst' },
+    blur: { n: 'Verschwommen', t: 'Das gesuchte Bild wird erst langsam scharf' },
     turbo: { n: 'Turbo-Band', t: 'Die Bänder laufen doppelt so schnell' },
   },
   icon(c) {

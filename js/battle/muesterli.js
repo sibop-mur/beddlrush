@@ -538,7 +538,6 @@ function draw() {
 
 export const muesterli = {
   name: 'Müsterli',
-  label: 'Müsterli',
   goal: 'Wer steckt zuerst 50 Käsewürfel ein?',
   how: ['Halten: naschen, loslassen: einstecken', 'Schaut der Detektiv, lass sofort los', '«Psst!» verrät den anderen'],
   rules: {

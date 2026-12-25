@@ -402,7 +402,6 @@ function draw() {
 
 export const wcpapier = {
   name: 'WC-Papier',
-  label: 'WC-Papier',
   goal: 'Wer zieht zuerst 2 Päckli zu sich?',
   how: ['Tippe so schnell du kannst auf Grün', 'Rot kostet dich zwei Züge', 'Grün und Rot tauschen die Seite'],
   rules: {

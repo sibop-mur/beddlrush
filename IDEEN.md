@@ -30,4 +30,5 @@ Noch anzuschauen:
 
 - Wochenrangliste und Tages-Challenge
 - Abzeichen und Treueprämie
-- BeddlBattle: weitere Mini-Spiele, zufälligen Gegner suchen, mehr als zwei Leute, Turnier
+- BeddlBattle: zufälligen Gegner suchen, mehr als zwei Leute, Turnier
+- BeddlBattle, weitere Mini-Spiele: **Stinkkäse** (Berühren gibt ihn weiter, wer hat ihn, wenn es klingelt?) und **Tomatenschlacht** (aufstehen, werfen, wieder ducken)

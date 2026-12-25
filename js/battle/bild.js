@@ -8,6 +8,7 @@ import { profile } from '../fortschritt/profil.js';
 import { ellipse, roundRect, drawText, drawTextOn, textWidth } from '../zeichnen/formen.js';
 import { drawChar, drawCharIcon } from '../zeichnen/figuren.js';
 import { paintStage } from '../zeichnen/buehne.js';
+import { SEAT, drawSideCart } from '../zeichnen/wagenseite.js';
 import { drawPaper } from './requisiten.js';
 
 export const NAVY = '#14213d';
@@ -17,6 +18,7 @@ export const PINK = '#e0448f';
 export const GOLD = '#ffd23f';
 export const TOP = 64; // so hoch ist der Punktestand samt Rand
 export const isWide = () => W > H * 1.3; // Handy quer gehalten: Dinge kommen nebeneinander statt untereinander
+export const newsY = part => Math.max(H * part, TOP + 54); // Meldungen in den Rennen, immer unter der Rennleiste
 
 // 0 = ich, 1 = das Gegenüber
 export const nameOf = i => (i ? battle.foe.n : 'Du');
@@ -31,7 +33,7 @@ export function fitText(txt, x, y, size, maxW, col, { stroke = '', align = 'cent
 }
 
 // Text mit Umbruch, y = Mitte der ersten Zeile. Gibt die Anzahl Zeilen zurück
-export function wrapText(txt, x, y, size, maxW, col, leading = 1.2) {
+function splitText(txt, size, maxW) {
   const lines = [''];
   for (const word of txt.split(' ')) {
     const last = lines[lines.length - 1];
@@ -39,6 +41,11 @@ export function wrapText(txt, x, y, size, maxW, col, leading = 1.2) {
     if (last && textWidth(longer, size) > maxW) lines.push(word);
     else lines[lines.length - 1] = longer;
   }
+  return lines;
+}
+
+export function wrapText(txt, x, y, size, maxW, col, leading = 1.2) {
+  const lines = splitText(txt, size, maxW);
   lines.forEach((line, i) => drawText(line, x, y + i * size * leading, size, col));
   return lines.length;
 }
@@ -70,6 +77,27 @@ export function drawFigure(i, x, y, s, { turn = 0, sx = 1, sy = 1, sad = false, 
   ctx.rotate(turn);
   ctx.scale(s * sx, s * sy);
   drawChar(ctx, charOf(i), sad, lookOf(i));
+  ctx.restore();
+}
+
+// Figur im eigenen Wägeli von der Seite. (x, y) = Boden, dir -1 = fährt nach links, tilt kippt alles, lean nur die Figur.
+// hold zeichnet etwas zwischen Figur und Korbrand (gleiche Einheiten, x zeigt in Fahrtrichtung)
+export function drawRider(i, x, y, s, { dir = 1, tilt = 0, lean = 0, sad = false, turn = 0, hold } = {}) {
+  const { item, stick } = cartOfPlayer(i);
+  const how = { turn, stick, t: battle.t, mirror: dir < 0 };
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(dir * s, s);
+  ctx.rotate(tilt);
+  drawSideCart(ctx, item, false, how);
+  ctx.save();
+  ctx.translate(-0.05, -1.62 - (SEAT[charOf(i)] || 0));
+  ctx.rotate(lean);
+  ctx.scale(dir * 0.76, 0.76);
+  drawChar(ctx, charOf(i), sad, lookOf(i));
+  ctx.restore();
+  hold?.();
+  drawSideCart(ctx, item, true, how);
   ctx.restore();
 }
 
@@ -157,6 +185,27 @@ export function drawScore() {
   drawText(battle.final ? 'Finale' : `Runde ${battle.nr}`, W / 2, y + 26, 17, '#ffb35c');
 }
 
+// Spiele, die in mehreren Durchgängen auf Punkte gehen: Köpfe und so viele Punkte, wie es braucht
+export function drawPoints(points, goal, y = TOP + 19, x = W / 2) {
+  const gap = goal > 3 ? 13 : 17;
+  const w = 2 * (goal * gap + 44);
+  ctx.fillStyle = 'rgba(255,255,255,.95)';
+  roundRect(ctx, x - w / 2, y - 17, w, 34, 17);
+  ctx.fill();
+  for (const i of [0, 1]) {
+    const dir = i ? 1 : -1;
+    ctx.drawImage(iconOf(i), x + dir * (w / 2 - 17) - 15, y - 15, 30, 30);
+    for (let n = 0; n < goal; n++) {
+      ctx.fillStyle = n < points[i] ? (i ? RED : GREEN) : '#cbd3df';
+      ctx.beginPath();
+      ctx.arc(x + dir * (w / 2 - 42 - n * gap), y, goal > 3 ? 5 : 6.5, 0, 7);
+      ctx.fill();
+    }
+  }
+  ctx.fillStyle = '#cbd3df';
+  ctx.fillRect(x - 1, y - 9, 2, 18);
+}
+
 // Rennen: wie weit sind beide? u von 0 bis 1, goal = Beschriftung am Ziel
 export function drawRaceBar(mine, theirs, goal) {
   const tag = textWidth(goal, 14) + 18;
@@ -211,6 +260,25 @@ export function drawPill(txt, y, { x = W / 2, size = 16, col = '#ffffff', bg = '
   roundRect(ctx, x - w / 2, y - size, w, size * 2, size);
   ctx.fill();
   fitText(txt, x, y + 1, size, w - 22, col);
+}
+
+// Balken für die restliche Zeit: u läuft von 1 bis 0
+export function drawTimeBar(x, y, w, u, { h = 5, bg = 'rgba(255,255,255,.3)' } = {}) {
+  ctx.fillStyle = bg;
+  roundRect(ctx, x - w / 2, y, w, h, h / 2);
+  ctx.fill();
+  ctx.fillStyle = GOLD;
+  roundRect(ctx, x - w / 2, y, Math.max(h, w * clamp(u, 0, 1)), h, h / 2);
+  ctx.fill();
+}
+
+// dasselbe wie drawPill auf mehreren Zeilen, y = oben
+export function drawNote(txt, x, y, w, size = 15) {
+  const lines = splitText(txt, size, w - 22);
+  ctx.fillStyle = 'rgba(20,33,61,.86)';
+  roundRect(ctx, x - w / 2, y, w, lines.length * size * 1.25 + 14, 14);
+  ctx.fill();
+  lines.forEach((line, i) => drawText(line, x, y + 8 + (i + 0.55) * size * 1.25, size, '#ffffff'));
 }
 
 // Name über der Figur des Gegenübers

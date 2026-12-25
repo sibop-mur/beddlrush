@@ -18,6 +18,7 @@ import {
   drawRibbon,
   drawRider,
   drawShop,
+  drawTimeBar,
   inside,
   isWide,
   nameOf,
@@ -27,7 +28,7 @@ import { drawBang, drawSpeedLines } from './requisiten.js';
 import { asPoints, decide, isHost, send } from './runde.js';
 
 const GOAL = { '': 3, kopf: 5, hast: 3 };
-const TIME = { '': 6, kopf: 6, hast: 2.6 }; // s zum Wählen
+const TIME = { '': 8, kopf: 8, hast: 5 }; // s zum Wählen, sind beide bereit, geht es sofort los
 const RIDE = 1.1; // s bis zum Zusammenstoss
 const SHOW = 1.7;
 const HEIGHTS = [-2.15, -0.95]; // Oben (Kopf) und unten (Korb), in Einheiten der Figur
@@ -73,7 +74,7 @@ function update(dt) {
   for (const i of [0, 1]) s.aim[i] = clamp(s.aim[i] + (isShown(i) ? dt : -dt) * 5, 0, 1);
   if (battle.phase !== 'spiel') return;
   if (s.state === 'waehlt') {
-    s.left -= dt;
+    s.left -= dt / battle.speed; // überlegen darf man auch im schnelleren Finale gleich lang
     // Zeit um: Was fehlt, entscheidet der Zufall
     if (s.left <= 0) for (const k of [0, 1]) if (s.picks[0][k] < 0) pick(k, Math.random() < 0.5 ? 0 : 1);
     if (s.news[s.nr]) s.picks[1] = s.news[s.nr];
@@ -365,6 +366,7 @@ function drawNews() {
       const beat = 1 + 0.15 * Math.max(0, 1 - (n - s.left) / 0.2);
       const big = isWide() ? Math.min(32, 1.6 * u) : 32; // quer steht es zwischen den Namen
       drawText(n > 3 ? 'Wähl geheim!' : `Noch ${n} …`, W / 2, y, n > 3 ? big : 1.2 * big * beat, '#ffffff', NAVY);
+      drawTimeBar(W / 2, y + 0.8 * big, 5 * big, s.left / TIME[battle.rule], { h: 0.3 * big, bg: NAVY });
     }
   }
   if (s.state !== 'kracht') return;
@@ -395,7 +397,7 @@ export const ritter = {
   how: ['Wähl geheim: Baguette oben oder unten?', 'Und wohin mit dem Deckel?', 'Treffer, wo kein Deckel ist'],
   rules: {
     kopf: { n: 'Kopfnuss', t: 'Treffer oben zählen doppelt, 5 Punkte gewinnen' },
-    hast: { n: 'Keine Zeit', t: 'Du hast nur zweieinhalb Sekunden zum Wählen' },
+    hast: { n: 'Keine Zeit', t: 'Du hast nur fünf Sekunden zum Wählen' },
   },
   icon(c) {
     for (const a of [-0.75, 0.75 - Math.PI]) {

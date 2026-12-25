@@ -1,45 +1,49 @@
 // BeddlBattle: Glücksrad. Es dreht sich und bleibt beim ausgelosten Spiel stehen, gespielte Spiele sind grau.
 import { REDUCED_MOTION } from '../kern/dom.js';
-import { clamp } from '../kern/helfer.js';
+import { clamp, mod } from '../kern/helfer.js';
 import { battle } from '../kern/zustand.js';
 import { ctx, W, H, dpr } from '../kern/leinwand.js';
 import { arpeggio, beep } from '../ton/ton.js';
-import { circle, poly, radialGradient, roundRect, drawText, drawTextOn } from '../zeichnen/formen.js';
-import { NAVY, TOP, fitText, isWide } from './bild.js';
+import { circle, poly, radialGradient, roundRect, drawText } from '../zeichnen/formen.js';
+import { GREEN, NAVY, RED, TOP, drawRibbon, fitText, isWide } from './bild.js';
 import { drawRays } from './requisiten.js';
 import { GAMES } from './spiele.js';
 
 const KEYS = Object.keys(GAMES);
 const COLORS = ['#ff8c1a', '#1f6fd1', '#ffffff', '#e2483d', '#ffd23f', '#1f9d55'];
 const PART = (2 * Math.PI) / KEYS.length;
-const SPIN = 2.5; // s, danach steht das Rad
-const TURNS = 4;
+const SPIN = 2.3; // s, danach steht das Rad
+const TURNS = 3;
 
 const ease = u => 1 - (1 - u) ** 3;
 const time = () => (battle.phase === 'rad' ? battle.t : SPIN + 1); // hinter der Karte steht es still
+const chosen = () => (battle.phase === 'veto' ? battle.refused : battle); // auf dieses Spiel zeigt es
 let ticked = 0;
 
 // Winkel des Rads: am Schluss steht das Spiel oben beim Zeiger, nicht immer genau in der Mitte
 function angle() {
   const off = Math.sin(battle.nr * 7.3) * PART * 0.32;
-  const end = -KEYS.indexOf(battle.key) * PART + off;
+  const end = -KEYS.indexOf(chosen().key) * PART + off;
   const u = REDUCED_MOTION ? 1 : clamp(time() / SPIN, 0, 1);
   return end - (1 - ease(u)) * TURNS * 2 * Math.PI;
 }
 
+// Spiel, das gerade unter dem Zeiger durchläuft
+const passing = () => GAMES[KEYS[mod(Math.round(-angle() / PART), KEYS.length)]];
+
 // Klicken des Zeigers und der Gong am Schluss
 export function wheelSound(dt) {
-  const at = battle.t < dt ? NaN : Math.floor(angle() / (PART / 2));
+  const at = battle.t < dt ? NaN : Math.floor(angle() / PART + 0.5);
   if (battle.t < SPIN && at !== ticked && !Number.isNaN(at)) beep(1500, 0.02, 'square', 0.03);
   ticked = at;
   if (battle.t >= SPIN && battle.t - dt < SPIN) arpeggio([659, 880, 1319], 70, 0.06);
 }
 
-// Ein Sechstel des Rads. used: dieses Spiel war schon dran
+// Ein Feld des Rads. used: dieses Spiel war schon dran
 function drawPart(c, k, r, used) {
   const game = GAMES[KEYS[k]];
   const mid = -Math.PI / 2 + k * PART;
-  c.fillStyle = used ? '#c3cad6' : COLORS[k];
+  c.fillStyle = used ? '#c3cad6' : COLORS[k % COLORS.length];
   c.beginPath();
   c.moveTo(0, 0);
   c.arc(0, 0, r, mid - PART / 2, mid + PART / 2);
@@ -50,21 +54,17 @@ function drawPart(c, k, r, used) {
   c.save();
   c.rotate(mid + Math.PI / 2);
   c.globalAlpha = used ? 0.35 : 1;
-  c.save();
-  c.translate(0, -r * 0.54);
-  c.scale(r / 160, r / 160);
+  c.translate(0, -r * 0.755);
+  c.scale(r / 180, r / 180);
   game.icon(c);
-  c.restore();
-  const dark = used || COLORS[k] === '#ffffff' || COLORS[k] === '#ffd23f';
-  drawTextOn(c, game.label, 0, -r * 0.84, r * 0.14, dark ? NAVY : '#ffffff');
   c.restore();
 }
 
-// Alle sechs Teile einmal als Bild, danach dreht sich nur noch das Bild
+// Alle Felder einmal als Bild, danach dreht sich nur noch das Bild
 let disc = null;
 let discKey = '';
 function drawDisc(r) {
-  const used = KEYS.map(k => k !== battle.key && battle.played.includes(k));
+  const used = KEYS.map(k => k !== chosen().key && battle.played.includes(k));
   const half = r + 2;
   const px = Math.ceil(2 * half * dpr);
   const key = [px, ...used].join();
@@ -149,6 +149,30 @@ export function drawWheel() {
   ctx.restore();
   ctx.restore();
   drawChoice(sign, stands);
+  if (battle.phase === 'veto') drawVeto(sign, y);
+}
+
+// Jemand will dieses Spiel nicht: Stempel auf die Tafel
+function drawVeto({ x, y, w, h }, wheelY) {
+  const { by } = battle.refused;
+  const u = REDUCED_MOTION ? 1 : clamp(battle.t / 0.2, 0, 1);
+  ctx.save();
+  ctx.translate(x + w / 2, y + h / 2);
+  ctx.rotate(-0.11);
+  ctx.scale(2.4 - 1.4 * ease(u), 2.4 - 1.4 * ease(u));
+  ctx.globalAlpha = u;
+  ctx.fillStyle = 'rgba(255,255,255,.88)';
+  roundRect(ctx, -92, -31, 184, 62, 12);
+  ctx.fill();
+  ctx.strokeStyle = RED;
+  ctx.lineWidth = 6;
+  ctx.stroke();
+  drawText('VETO!', 0, 3, 46, RED);
+  ctx.restore();
+  drawRibbon(by ? `${battle.foe.n} will ein anderes Spiel!` : 'Dein Veto: anderes Spiel!', wheelY, by ? RED : GREEN, {
+    size: 25,
+    age: battle.t,
+  });
 }
 
 // Tafel zum Rad: welches Spiel es ist und ob eine Sonderregel gilt
@@ -162,19 +186,15 @@ function drawChoice({ x, y, w, h }, stands) {
   roundRect(ctx, x, y, w, h, 20);
   ctx.fill();
   ctx.restore();
-  const game = GAMES[battle.key];
+  const game = GAMES[chosen().key];
   if (!stands) {
-    fitText(
-      battle.final ? 'Finale! Alles läuft schneller' : `Runde ${battle.nr}`,
-      mid,
-      y + h / 2 + 2,
-      27,
-      w - 30,
-      NAVY,
-    );
+    // die Namen laufen mit dem Rad durch
+    const small = battle.final ? 'Finale! Alles läuft schneller' : `Runde ${battle.nr}`;
+    fitText(small, mid, y + 25, 19, w - 30, battle.final ? '#e2483d' : '#5b6475');
+    fitText(passing().name, mid, y + 60, 29, w - 30, '#9aa4b5');
     return;
   }
-  const rule = game.rules[battle.rule];
+  const rule = game.rules[chosen().rule];
   const pop = 1 + 0.12 * Math.max(0, 1 - (time() - SPIN) / 0.25);
   fitText(game.name, mid, y + (rule ? 29 : h / 2 + 2), 31 * pop, w - 24, NAVY);
   if (!rule) return;

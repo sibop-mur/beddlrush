@@ -7,9 +7,11 @@ Vier Supermarkt-Spiele fürs iPhone, direkt im Browser. Spiel als Erdnüssli, Ma
 - **Bandgumper:** Spring per Tippen über die Kassenbänder und lande nur auf freien Stellen.
 - **Wägelirase:** Sitz im Einkaufswagen und rase durch die Gänge. Wisch zum Ausweichen, Springen und Ducken.
 - **Priis-Duell:** Zwei Produkte, ein Preis. Tipp auf das teurere.
-- **BeddlBattle:** Du gegen einen Freund, live von Handy zu Handy. Das Glücksrad lost Mini-Spiele aus, drei Siege gewinnen.
+- **BeddlBattle:** Du gegen einen Freund, live von Handy zu Handy. Das Glücksrad lost aus zwölf Mini-Spielen aus, drei Siege gewinnen.
 
 **Spielen:** https://sibop-mur.github.io/beddlrush/
+
+**Alle Mini-Spiele mit Bildern:** [SPIELE.md](SPIELE.md)
 
 Aufs iPhone als App: Link in Safari öffnen → Teilen → Zum Home-Bildschirm.
 
@@ -22,8 +24,8 @@ Aufs iPhone als App: Link in Safari öffnen → Teilen → Zum Home-Bildschirm.
 - Wägelirase: Überraschungen ab 1500 m (Ladenschluss, Ausverkauf, frisch geputzter Boden). Ab 2500 m wird es bis 6000 m langsam schneller und dichter, dafür zählt jeder Meter doppelt
 - Wägelirase: Ladendetektiv, Rampen, Rekord-Linie, Rappen-Regen, Zweite Chance und Power-ups (Magnet, Schutzschild, x2, Sprungfedern, Rakete, Mystery-Box)
 - Priis-Duell: 154 Schweizer oder 200 deutsche Produkte (Flagge im Startfenster), 5 Stufen, Serien und 3 Herzen (keine offiziellen Preise eines Ladens)
-- BeddlBattle: Link schicken oder fünfstelligen Code durchgeben, ein Konto braucht es nicht. Sechs Mini-Spiele (Wägelirase, Bandgumper, Priis-Duell, Fangen, Müsterli, WC-Papier), keines kommt zweimal
-- BeddlBattle: ab der zweiten Runde oft eine Sonderregel, bei 2:2 ein schnelleres Finale, Gemeinheiten für das andere Handy (Joghurt, Licht aus, Karton), Kassenzettel, Revanche und eine Bilanz gegen jeden Namen
+- BeddlBattle: Link schicken oder fünfstelligen Code durchgeben, ein Konto braucht es nicht. Zwölf Mini-Spiele (Wägelirase, Bandgumper, Priis-Duell, Fangen, Müsterli, WC-Papier, Putschauto, Päärli, Schnäppli, Baguette-Ritter, Undercover, Taschenlampe), keines kommt zweimal. Einmal pro Partie darf jede Person ein Spiel ablehnen (Veto)
+- BeddlBattle: ab der zweiten Runde oft eine Sonderregel, bei 2:2 ein schnelleres Finale, Gemeinheiten für das andere Handy (Joghurt, Licht aus, Karton, Seifenboden, Grosseinkauf), Windschatten für die Person hinten, Kassenzettel, Revanche und eine Bilanz gegen jeden Namen
 - Rappen-Shop mit Anprobe: Hüte, Kleider, Brillen, Bärte, Schmuck, Häute, Wägeli (vom Taxi bis zur Badewanne, jedes mit eigener Hupe) und Start-Schild
 - Freischaltbare Figuren: Baumnüssli, Zitröneli, Rüebli, Chriesi, Brokkoli, Avocädeli, Kassezetteli. Dazu vier, die nur in der Kiste stecken: Gipfeli, Fonduechäsli, Chili, Goldigs Eili. Jede hat eine eigene Eigenschaft
 - Märkli-Karte: In jedem Spiel gibt es Märkli, 10 davon sind eine Kiste mit Rappen, Shop-Sachen oder einer Figur. Freigespielte Figuren kommen in der goldenen Kiste, Sprungspuren, Chläber und einige Outfits gibt es nur dort
@@ -52,6 +54,7 @@ Aufs iPhone als App: Link in Safari öffnen → Teilen → Zum Home-Bildschirm.
 | `supabase-namen.sql` | Prüft Namen auch in der Datenbank und erlaubt, den eigenen Namen zu ändern (nach `supabase-duell.sql` ausführen) |
 | `fonts/` | Schrift Baloo 2 mit Lizenz (SIL Open Font License) |
 | `ANLEITUNG.md` | Kurzanleitung |
+| `SPIELE.md`, `doku/` | Übersicht aller Spiele mit Bildern, Strafen und Änderungen. Bei jeder Änderung an einem Spiel nachführen |
 | `IDEEN.md` | Ideen, die noch nicht beschlossen sind |
 | `test/` | Testseite: dasselbe Spiel mit Hilfen zum Ausprobieren und ohne gemeinsame Rangliste |
 
@@ -69,7 +72,7 @@ Ohne Build-Schritt: Der Browser lädt die Dateien direkt als JavaScript-Module, 
 | `bandgumper/` | Bandgumper: Bänder, Ladenwelten, Ablauf, Bild |
 | `waegelirase/` | Wägelirase: Regeln, Themenbereiche, Strecke, Ablauf, Bild |
 | `priisduell/` | Priis-Duell: Länder mit Preisen (`laender.js`), Produktwahl, Ablauf, Packungen |
-| `battle/` | BeddlBattle: Leitung von Handy zu Handy (`leitung.js`), Warteraum (`raum.js`), Ablauf einer Partie (`partie.js`) und je eine Datei pro Mini-Spiel. Ein neues Mini-Spiel wird in `spiele.js` angemeldet |
+| `battle/` | BeddlBattle: Leitung von Handy zu Handy (`leitung.js`), Warteraum (`raum.js`), Ablauf einer Partie (`partie.js`) und je eine Datei pro Mini-Spiel. Gemeinsames: Spielfeld von oben mit Steuerkreis (`arena.js`), Laden von oben (`laden.js`), Gemeinheiten und Pannen (`gemein.js`, `pannen.js`). Ein neues Mini-Spiel wird in `spiele.js` angemeldet |
 | `kiste/` | Kiste auspacken: Inhalt mit Chancen, Ablauf, Kiste, Auftritte der Figuren, Geräusche |
 | `intro/` | Kurzes Intro beim ersten Öffnen am Tag, mit einem Tipp zu überspringen |
 | `ui/` | Spielauswahl, Kopfzeile, Fenster und Eingabe |

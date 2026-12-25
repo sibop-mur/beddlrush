@@ -9,7 +9,7 @@ import { arpeggio, beep, noiseHit, audio } from '../ton/ton.js';
 import { circle, drawText } from '../zeichnen/formen.js';
 import { drawWare } from '../zeichnen/einkauf.js';
 import { GOLD, PINK, TOP, drawFigure, drawPill, drawRibbon, drawShop, fitText, nameOf, shopView } from './bild.js';
-import { decide, isHost, round2, send } from './runde.js';
+import { asPoints, decide, isHost, round2, send } from './runde.js';
 
 const POINTS = 3;
 const FLIGHT = 1.05; // s, der erste Wurf
@@ -268,7 +268,6 @@ function draw() {
 
 export const fangen = {
   name: 'Fangen',
-  label: 'Fangen',
   goal: 'Wer holt zuerst 3 Punkte?',
   how: [
     'Tippen, wenn der Ring auf den Kreis passt',
@@ -296,7 +295,7 @@ export const fangen = {
   waiting: () => (s.state === 'flug' && !toMe() && s.t > s.T + 2.5) || (s.state === 'pause' && s.wait < -2.5),
   compare: () => 0,
   nothing: { n: 0 },
-  describe: d => `${d.n} ${d.n === 1 ? 'Punkt' : 'Punkte'}`,
+  describe: asPoints,
   brief: d => d.n,
   track: () => 'battle',
   musicLevel: () => Math.min(8, 2 + s.hits),

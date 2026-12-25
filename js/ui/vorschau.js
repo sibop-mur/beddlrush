@@ -144,7 +144,8 @@ function previewDuel(c, w, h) {
   drawTextOn(c, 'VS', w / 2, h * 0.5 + 1, h * 0.12, '#ffffff');
 }
 
-// Glücksrad in der Mitte, die eigene Figur gegen eine andere
+// Glücksrad in der Mitte, die eigene Figur gegen eine andere. So klein haben nur sechs der Spiele Platz
+const ON_WHEEL = ['wagen', 'putsch', 'paerli', 'ritter', 'undercover', 'lampe'];
 function previewBattle(c, w, h) {
   const x = w / 2;
   const y = h * 0.5;
@@ -155,7 +156,7 @@ function previewBattle(c, w, h) {
   c.fillStyle = '#14213d';
   circle(c, x, y, r + h * 0.045);
   const cols = ['#ff8c1a', '#1f6fd1', '#ffffff', '#e2483d', '#ffd23f', '#1f9d55'];
-  Object.values(GAMES).forEach((g, k) => {
+  ON_WHEEL.forEach((key, k) => {
     const mid = -Math.PI / 2 + (k * Math.PI) / 3;
     c.fillStyle = cols[k];
     c.beginPath();
@@ -165,7 +166,7 @@ function previewBattle(c, w, h) {
     c.save();
     c.translate(x + Math.cos(mid) * r * 0.64, y + Math.sin(mid) * r * 0.64);
     c.scale(r / 118, r / 118);
-    g.icon(c);
+    GAMES[key].icon(c);
     c.restore();
   });
   c.fillStyle = '#14213d';

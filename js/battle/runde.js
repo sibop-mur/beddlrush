@@ -12,7 +12,7 @@ export function clock() {
 // dasselbe in Spielzeit: im Finale läuft alles schneller
 export const gameTime = () => clock() * battle.speed;
 
-const pack = d => ({ t: 'spiel', nr: battle.nr, d });
+const pack = d => ({ t: 'spiel', z: battle.draw, d });
 export const send = d => net?.line.send(pack(d)); // kommt sicher an
 export const quick = d => net?.line.quick(pack(d)); // darf verloren gehen
 
@@ -33,4 +33,5 @@ export function compareRace(a, b) {
 
 // mit Hundertsteln, damit man auch ein knappes Rennen versteht
 export const seconds = s => `${s.toFixed(2).replace('.', ',')} s`;
+export const asPoints = ({ n }) => `${n} ${n === 1 ? 'Punkt' : 'Punkte'}`;
 export const round2 = v => Math.round(v * 100) / 100;

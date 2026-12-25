@@ -22,7 +22,7 @@ import {
   nameOf,
   wrapText,
 } from './bild.js';
-import { decide, isHost, report, reported, round2, seconds, send } from './runde.js';
+import { asPoints, decide, isHost, report, reported, round2, seconds, send } from './runde.js';
 
 const PAIRS = 7;
 const PAIR_TIME = 7; // s, danach zählt das Paar als falsch
@@ -425,7 +425,6 @@ const KEYS = { ArrowLeft: 0, a: 0, 1: 0, ArrowRight: 1, d: 1, 2: 1 };
 
 export const priis = {
   name: 'Priis-Duell',
-  label: 'Priis',
   goal: 'Wer kennt die Preise besser?',
   how: ['Sieben Paare: Tipp auf das teurere Produkt', 'Mehr Richtige gewinnt', 'Bei Gleichstand zählt die Zeit'],
   rules: {
@@ -469,7 +468,7 @@ export const priis = {
   compare: (a, b) => b.n - a.n || a.at - b.at,
   nothing: { n: 0, at: 99 },
   describe(d) {
-    if (d.at === undefined) return `${d.n} ${d.n === 1 ? 'Punkt' : 'Punkte'}`;
+    if (d.at === undefined) return asPoints(d);
     return `${d.n} von ${PAIRS}${d.at < 99 ? ` · ${seconds(d.at)}` : ''}`;
   },
   brief: d => (d.at === undefined ? d.n : `${d.n}/${PAIRS}`),

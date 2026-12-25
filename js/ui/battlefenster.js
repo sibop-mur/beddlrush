@@ -4,7 +4,7 @@ import { load, store } from '../kern/speicher.js';
 import { band, battle, games, mode } from '../kern/zustand.js';
 import { lineAvailable, onlyCodeChars } from '../battle/leitung.js';
 import { balance } from '../battle/bilanz.js';
-import { TIMES, game, setPrepared } from '../battle/partie.js';
+import { game, refuse, setPrepared } from '../battle/partie.js';
 import {
   CODE_LENGTH,
   backToLobby,
@@ -94,7 +94,7 @@ function lobbyState() {
     if (role === 'h') {
       const text = foe
         ? `${foe.n} ist kurz weg. Lass diese Seite offen.`
-        : 'Sechs Mini-Spiele zu zweit, drei Siege gewinnen. Schick den Link oder gib den Code durch und lass diese Seite offen.';
+        : 'Zwölf Mini-Spiele zu zweit, drei Siege gewinnen. Schick den Link oder gib den Code durch und lass diese Seite offen.';
       return [name, text, false];
     }
     const late = Date.now() - opened > 5000;
@@ -152,7 +152,7 @@ const myName = () => {
 };
 
 const inviteText = () =>
-  `Traust du dich? BeddlBattle, du gegen mich: sechs Mini-Spiele, drei Siege gewinnen. Tipp auf den Link oder gib im Spiel den Code ${bigCode()} ein: ${PAGE}#duell=${net.code}`;
+  `Traust du dich? BeddlBattle, du gegen mich: zwölf Mini-Spiele, drei Siege gewinnen. Tipp auf den Link oder gib im Spiel den Code ${bigCode()} ein: ${PAGE}#duell=${net.code}`;
 
 async function shareInvite() {
   rename(myName());
@@ -259,11 +259,17 @@ function showCard(open) {
       $('baKL').append(li);
     }
   }
-  const left = Math.max(1, Math.ceil(TIMES.karte - battle.t));
+  const left = Math.max(1, Math.ceil(battle.reading - battle.t));
   const { n } = battle.foe;
-  setText('baKB', me ? 'Bereit ✓' : `Bereit! (${left})`);
-  $('baKB').disabled = me;
-  setText('baKS', battle.away ? `${n} ist kurz weg …` : me ? `Warte auf ${n} …` : other ? `${n} ist bereit` : ' ');
+  const { asked } = battle;
+  setText('baKB', me ? 'Bereit ✓' : asked ? 'Bereit!' : `Bereit! (${left})`);
+  $('baKB').disabled = me || asked;
+  $('baKB').classList.toggle('done', me);
+  show('baVeto', battle.veto[0] && !me);
+  $('baVeto').disabled = asked;
+  let status = me ? `Warte auf ${n} …` : other ? `${n} ist bereit` : ' ';
+  if (asked) status = 'Neues Spiel kommt …';
+  setText('baKS', battle.away ? `${n} ist kurz weg …` : status);
   if ($('baK').hidden) {
     show('baK', true);
     $('baK').scrollTop = 0;
@@ -383,11 +389,12 @@ export function bindRoom() {
   onClick('baX', closeRoom);
   onClick('baH', () => openInfo('helpW'));
   onClick('baKB', setPrepared);
+  onClick('baVeto', refuse);
   onClick('baMOk', closeMatchMenu);
   onClick('baMX', closeRoom);
   $('baN').addEventListener('change', () => net && rename(myName()));
   setInterval(renderLobby, 1000);
-  setInterval(() => battle.phase === 'karte' && showCard(true), 500);
+  setInterval(() => battle.phase === 'karte' && battle.t > 0.4 && showCard(true), 500);
   setInterval(knock, 4000);
   addEventListener('hashchange', openInvite);
 }

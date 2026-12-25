@@ -10,7 +10,7 @@ import { circle, ellipse, poly, roundRect, textWidth } from '../zeichnen/formen.
 import { LANE_W } from '../waegelirase/regeln.js';
 import { project } from '../waegelirase/kamera.js';
 import { runText } from '../waegelirase/spiel.js';
-import { RED, drawPill, isWide, newsY } from './bild.js';
+import { RED, drawPill, drawTimeBar, isWide, newsY } from './bild.js';
 import { drawStar } from './requisiten.js';
 
 const TIME = { rad: 4.2, seife: 5, einkauf: 5.5 }; // s
@@ -349,13 +349,7 @@ export function drawTrouble() {
   const y = isWide() ? H - 32 : newsY(0.22) + 38;
   const size = Math.min(16, (W - 60) / textWidth(txt, 1));
   drawPill(txt, y, { size });
-  const w = textWidth(txt, size) * 0.9;
-  ctx.fillStyle = 'rgba(255,255,255,.3)';
-  roundRect(ctx, W / 2 - w / 2, y + size + 4, w, 5, 2.5);
-  ctx.fill();
-  ctx.fillStyle = '#ffd23f';
-  roundRect(ctx, W / 2 - w / 2, y + size + 4, Math.max(5, w * clamp(now.left / TIME[now.k], 0, 1)), 5, 2.5);
-  ctx.fill();
+  drawTimeBar(W / 2, y + size + 4, textWidth(txt, size) * 0.9, now.left / TIME[now.k]);
 }
 
 // kleines Zeichen neben dem Namen des Gegenübers

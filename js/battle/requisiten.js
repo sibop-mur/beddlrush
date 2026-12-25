@@ -258,6 +258,48 @@ export function drawDrop(c, x, y, r) {
   c.fill();
 }
 
+// Zackenstern, z. B. für einen Knall. inner = wie tief die Zacken sind
+export function drawStar(c, x, y, r, n, col, inner = 0.55, turn = 0) {
+  c.fillStyle = col;
+  poly(
+    c,
+    Array.from({ length: 2 * n }, (_, k) => {
+      const q = (k % 2 ? inner : 1) * r;
+      const a = turn + (k * Math.PI) / n;
+      return [x + Math.cos(a) * q, y + Math.sin(a) * q];
+    }),
+  );
+  c.fill();
+}
+
+// Knall wie im Comic, u von 0 bis 1 = so weit ist er schon
+export function drawBang(c, x, y, r, u) {
+  const size = r * (0.55 + 0.45 * Math.min(1, u * 4));
+  c.globalAlpha = Math.min(1, (1 - u) * 2.5);
+  drawStar(c, x, y, size, 11, '#ff8c1a', 0.58, 0.1);
+  drawStar(c, x, y, size * 0.76, 11, '#ffd23f', 0.56, 0.25);
+  drawStar(c, x, y, size * 0.45, 9, '#ffffff', 0.55, 0.1);
+  c.globalAlpha = 1;
+}
+
+// Streifen hinter etwas, das schnell nach a (Winkel) unterwegs ist
+export function drawSpeedLines(c, x, y, len, n, col, gap = 13, a = 0) {
+  c.save();
+  c.translate(x, y);
+  c.rotate(a);
+  c.strokeStyle = col;
+  c.lineCap = 'round';
+  c.lineWidth = gap * 0.3;
+  c.beginPath();
+  for (let k = 0; k < n; k++) {
+    const q = (k % 2) * gap * 0.8;
+    c.moveTo(-q, (k - (n - 1) / 2) * gap);
+    c.lineTo(-q - len * (k % 2 ? 0.7 : 1), (k - (n - 1) / 2) * gap);
+  }
+  c.stroke();
+  c.restore();
+}
+
 // Säckli mit einer Gemeinheit: freches Gesicht auf einer rosa Einkaufstasche, etwa 1 Einheit hoch, Mitte 0/0
 export function drawBag(c, t) {
   c.save();

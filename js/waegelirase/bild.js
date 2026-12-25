@@ -303,6 +303,6 @@ export function drawRun() {
     drawText('← → ausweichen · ↑ springen · ↓ ducken', W / 2, H * 0.55, Math.min(16, (W - 60) / 21), '#fff');
     ctx.globalAlpha = 1;
   }
-  drawBanner(H * 0.22);
+  if (!run.race) drawBanner(H * 0.22); // im BeddlBattle steht oben noch der Punktestand, dort zeichnet es das Rennen
   drawConfetti();
 }

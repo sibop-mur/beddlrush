@@ -262,7 +262,17 @@ export function drawPill(txt, y, { x = W / 2, size = 16, col = '#ffffff', bg = '
   fitText(txt, x, y + 1, size, w - 22, col);
 }
 
-// dasselbe auf mehreren Zeilen, y = oben
+// Balken für die restliche Zeit: u läuft von 1 bis 0
+export function drawTimeBar(x, y, w, u, { h = 5, bg = 'rgba(255,255,255,.3)' } = {}) {
+  ctx.fillStyle = bg;
+  roundRect(ctx, x - w / 2, y, w, h, h / 2);
+  ctx.fill();
+  ctx.fillStyle = GOLD;
+  roundRect(ctx, x - w / 2, y, Math.max(h, w * clamp(u, 0, 1)), h, h / 2);
+  ctx.fill();
+}
+
+// dasselbe wie drawPill auf mehreren Zeilen, y = oben
 export function drawNote(txt, x, y, w, size = 15) {
   const lines = splitText(txt, size, w - 22);
   ctx.fillStyle = 'rgba(20,33,61,.86)';

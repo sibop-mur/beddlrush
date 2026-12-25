@@ -19,7 +19,7 @@ import {
 } from '../bandgumper/baender.js';
 import { beltY } from '../bandgumper/bild.js';
 import { bandGame } from '../bandgumper/spiel.js';
-import { TOP, charOf, drawFigure, drawNameTag, drawPill, drawRaceBar } from './bild.js';
+import { TOP, charOf, drawFigure, drawNameTag, drawPill, drawRaceBar, newsY } from './bild.js';
 import { drawDark, drawSplats, resetNasty, sendNasty, takeNasty, updateNasty, wipe } from './gemein.js';
 import { drawBag } from './requisiten.js';
 import { clock, compareRace, quick, report, reported, round2, seconds } from './runde.js';
@@ -230,13 +230,12 @@ function drawExtras() {
 function draw() {
   bandGame.draw();
   drawDark(band.p.x * U, beltY(band.p.i), U * 3);
-  drawSplats(H * 0.28);
+  drawSplats(newsY(0.28));
   drawRaceBar(band.p.i / GOAL, foe.i / GOAL, `Band ${GOAL}`);
 }
 
 export const bandrennen = {
   name: 'Bandgumper',
-  label: 'Band',
   goal: 'Wer ist zuerst auf Band 25?',
   how: [
     'Tippen: aufs nächste Band springen',

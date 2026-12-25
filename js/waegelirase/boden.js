@@ -179,10 +179,11 @@ function drawShine(c, st, spans, zN) {
   for (const [a, b] of spans) floorQuad(c, -AISLE_HALF, AISLE_HALF, 0, a, b, g);
 }
 
-// Frisch geputzt: nasser Glanz, Wischspuren und Seifenblasen auf dem Abschnitt der Überraschung
+// Frisch geputzt oder Seifenboden: nasser Glanz, Wischspuren und Seifenblasen auf diesem Abschnitt
 function drawWet(c, st, zN) {
-  const { ev, dist: d } = st;
-  if (ev?.k !== 'putz') return;
+  const { dist: d } = st;
+  const ev = st.ev?.k === 'putz' ? st.ev : st.soap;
+  if (!ev) return;
   const a = Math.max(ev.s - d, zN);
   const b = Math.min(ev.e - d, VIEW_FAR);
   if (b <= a) return;
