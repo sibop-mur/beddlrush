@@ -416,6 +416,7 @@ export const ritter = {
   receive,
   down,
   waiting: () => s.state === 'waehlt' && chosen(0) && s.left < -1.5,
+  peek: () => ({ s, buttons }),
   compare: () => 0,
   nothing: { n: 0 },
   describe: asPoints,

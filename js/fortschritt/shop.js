@@ -108,9 +108,7 @@ export const SHOP = {
   ],
 };
 
-export const START_SHIELD_PRICE = 30;
-export const MAX_SHIELDS = 5;
-export const CHANCE_PRICE = 50;
+export const MAX_SHIELDS = 5; // so viele Start-Schilder aus Kisten und Mystery-Boxen passen in den Vorrat
 
 // 9999 -> 9'999
 export const rappen = n => String(n).replace(/\B(?=(\d{3})+$)/g, "'");

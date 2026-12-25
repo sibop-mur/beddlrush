@@ -268,6 +268,7 @@ export const bandrennen = {
   tap: () => bandGame.tap(),
   key: e => bandGame.key(e),
   move: (x, y) => wipe(x, y),
+  peek: () => ({ bags }),
   compare: compareRace,
   nothing: { time: 0, n: 0 },
   describe: d => (d.time ? seconds(d.time) : `Band ${d.n}`),

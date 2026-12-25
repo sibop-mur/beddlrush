@@ -428,6 +428,7 @@ export const wcpapier = {
     if (!e.repeat) pull(i);
   },
   waiting: () => s.state === 'zieht' && s.heard > 2.5,
+  peek: () => ({ s }),
   compare: () => 0,
   nothing: { n: 0 },
   describe: d => `${d.n} Päckli`,

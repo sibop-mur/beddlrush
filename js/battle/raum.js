@@ -5,7 +5,7 @@ import { cleanCart, cleanLook, myLook, packCart } from '../fortschritt/shop.js';
 import { isRude } from '../rangliste/namen.js';
 import { openLine, randomCode } from './leitung.js';
 
-const VERSION = 5; // bei Änderungen am Ablauf erhöhen, damit nicht verschiedene Versionen gegeneinander spielen
+const VERSION = 7; // bei Änderungen am Ablauf erhöhen, damit nicht verschiedene Versionen gegeneinander spielen
 
 export let net = null; // offener Raum samt Partie
 
@@ -30,10 +30,12 @@ const now = () => Date.now();
 // Ist das Gegenüber im Warteraum gerade da?
 export const present = () => !!net?.foe && now() - net.line.heard < 10000;
 
-// role: 'h' hat eingeladen, 'g' hat den Link geöffnet oder den Code eingetippt
-export function openRoom(role, code, name) {
+// role: 'h' hat eingeladen, 'g' hat den Link geöffnet oder den Code eingetippt.
+// Für den Einzeltest (js/einzeltest): only = nur dieses Spiel { key, rule, final }, connect = andere Leitung als über Supabase
+export function openRoom(role, code, name, { only = null, connect = openLine } = {}) {
   leaveRoom();
   net = {
+    only,
     role,
     code,
     name: cleanName(name),
@@ -44,7 +46,7 @@ export function openRoom(role, code, name) {
     ready: [false, false],
     problem: '',
   };
-  net.line = openLine(code, {
+  net.line = connect(code, {
     message: (d, from) => net && receive(d, from),
     open() {
       net.line.quick(hello());
@@ -84,7 +86,7 @@ function startWhenReady() {
   startMatch();
 }
 
-function startMatch() {
+export function startMatch() {
   net.state = 'spiel';
   net.ready = [false, false];
   view.start?.();

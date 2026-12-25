@@ -1,6 +1,6 @@
 // BeddlBattle: Laden von oben, für Undercover und Taschenlampe. Regale stehen im Weg, beim Gehen und fürs Licht.
 import { shade } from '../kern/farben.js';
-import { clamp, hash } from '../kern/helfer.js';
+import { clamp, hash, mod } from '../kern/helfer.js';
 import { linearGradient, poly, roundRect, drawTextOn } from '../zeichnen/formen.js';
 import { drawItem } from '../zeichnen/artikel.js';
 import { drawGoods, goodsSize } from '../waegelirase/ware.js';
@@ -120,6 +120,26 @@ export function reach(blocks, x, y, a, max) {
     if (to > 0 && from < to && from < far) far = Math.max(0, from);
   }
   return far;
+}
+
+// Alles, was man von (x, y) aus sieht, als Liste von Eckpunkten: knapp neben jeder Regalecke ein Blick, dazu rundherum einige.
+// into = so weit reicht der Blick noch ins Regal hinein, damit man seine Vorderseite sieht
+export function sight(blocks, x, y, max, into = 0) {
+  const views = Array.from({ length: 24 }, (_, q) => (q / 24) * 2 * Math.PI);
+  for (const [bx, by, w, h] of blocks) {
+    for (const px of [bx, bx + w]) {
+      for (const py of [by, by + h]) {
+        const a = mod(Math.atan2(py - y, px - x), 2 * Math.PI);
+        views.push(a - 0.002, a + 0.002);
+      }
+    }
+  }
+  return views
+    .sort((a, b) => a - b)
+    .map(a => {
+      const d = reach(blocks, x, y, a, max) + into;
+      return [x + Math.cos(a) * d, y + Math.sin(a) * d];
+    });
 }
 
 export const lengthOf = path => path.slice(1).reduce((n, p, i) => n + dist(path[i], p), 0);

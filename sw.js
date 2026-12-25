@@ -1,6 +1,6 @@
 // BeddlRush Offline-Modus: Spieldateien zwischenspeichern, Rangliste immer live laden.
 // Neue Datei im Spiel? Unten und in index.html eintragen. Bei jeder Änderung die Versionsnummer erhöhen.
-const CACHE = 'beddlrush-v27';
+const CACHE = 'beddlrush-v28';
 const FILES = [
   './',
   'index.html',
@@ -27,6 +27,7 @@ const FILES = [
   'js/ton/hupe.js',
   'js/ton/menumusik.js',
   'js/ton/ton.js',
+  'js/ton/wecker.js',
   'js/fortschritt/profil.js',
   'js/fortschritt/shop.js',
   'js/fortschritt/maerkli.js',
@@ -81,11 +82,18 @@ const FILES = [
   'js/priisduell/packungen.js',
   'js/priisduell/spiel.js',
   'js/battle/arena.js',
+  'js/battle/aufgaben.js',
   'js/battle/bandrennen.js',
+  'js/battle/beat.js',
   'js/battle/bilanz.js',
   'js/battle/bild.js',
+  'js/battle/bitzeli.js',
+  'js/battle/blitz.js',
   'js/battle/fangen.js',
   'js/battle/gemein.js',
+  'js/battle/hockey.js',
+  'js/battle/karren.js',
+  'js/battle/kasse.js',
   'js/battle/laden.js',
   'js/battle/leitung.js',
   'js/battle/muesterli.js',
@@ -102,8 +110,12 @@ const FILES = [
   'js/battle/schnaeppli.js',
   'js/battle/spiel.js',
   'js/battle/spiele.js',
+  'js/battle/stichprobe.js',
   'js/battle/szenen.js',
   'js/battle/taschenlampe.js',
+  'js/battle/theke.js',
+  'js/battle/turm.js',
+  'js/battle/turmteile.js',
   'js/battle/undercover.js',
   'js/battle/wagenrennen.js',
   'js/battle/wcpapier.js',

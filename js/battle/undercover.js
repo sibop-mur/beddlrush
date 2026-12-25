@@ -1,7 +1,7 @@
 // BeddlBattle: Undercover. Im Laden sehen alle genau gleich aus, zwei davon sind die Spieler. Hol dir unauffällig drei Sachen
 // und geh zur Kasse, oder finde heraus, wer der andere ist. Die übrigen Kunden laufen auf beiden Handys nach demselben Plan.
 import { REDUCED_MOTION, buzz } from '../kern/dom.js';
-import { clamp, hash, randomOf } from '../kern/helfer.js';
+import { clamp, hash, pickSome, randomOf } from '../kern/helfer.js';
 import { battle } from '../kern/zustand.js';
 import { ctx, W, H, dpr } from '../kern/leinwand.js';
 import { confetti, shakeBy } from '../kern/effekte.js';
@@ -92,11 +92,6 @@ const COLORS = ['#e2483d', '#1f6fd1', '#1f9d55', '#ff8c1a', '#8f4fe0', '#e0448f'
 let s = null;
 
 // ---------- Auslosen (Gastgeber) ----------
-
-const pickSome = (list, n) => {
-  const rest = [...list];
-  return Array.from({ length: n }, () => rest.splice(Math.floor(Math.random() * rest.length), 1)[0]);
-};
 
 function plan({ rule }) {
   return {
@@ -697,6 +692,7 @@ export const undercover = {
   draw,
   receive,
   down,
+  peek: () => ({ s, buttonBox, zoneOf, goal, dealAt }),
   compare: () => 0,
   nothing: { n: 0 },
   describe: d => (d.x ? 'aufgeflogen' : d.z ? 'alles bezahlt' : `${d.n} von ${NEED} Sachen`),

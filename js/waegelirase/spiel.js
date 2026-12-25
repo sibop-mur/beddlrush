@@ -8,7 +8,7 @@ import { audio, uiii, beep, arpeggio, noiseHit, whistle } from '../ton/ton.js';
 import { honk } from '../ton/hupe.js';
 import { profile, saveProfile, wallet, spend } from '../fortschritt/profil.js';
 import { EGG_COINS, TWIN_COIN, jumpLook, playsAs, talentNote, talentOf } from '../fortschritt/talente.js';
-import { SHOP, CHANCE_PRICE, MAX_SHIELDS, myCart } from '../fortschritt/shop.js';
+import { SHOP, MAX_SHIELDS, myCart, rappen } from '../fortschritt/shop.js';
 import { localTops } from '../rangliste/geraet.js';
 import {
   LANE_W,
@@ -19,6 +19,7 @@ import {
   obstacleX,
   ROOF_H,
   FLY_H,
+  chancePrice,
   chaseTime,
   POWERUPS,
   powerupTime,
@@ -77,11 +78,13 @@ function startRun() {
   runHud();
 }
 
-// Zweite Chance: einmal pro Runde für 50 Rp weiterfahren (5 Sekunden Bedenkzeit)
+// Zweite Chance: einmal pro Runde mit Rappen weiterfahren (5 Sekunden Bedenkzeit)
 function offerChance() {
   run.phase = 'chance';
   run.chT = 5;
-  $('chW').textContent = wallet();
+  $('chM').textContent = Math.floor(run.dist);
+  $('chP').textContent = rappen(chancePrice(run.dist));
+  $('chW').textContent = rappen(wallet());
   $('chBar').style.width = '100%';
   $('chance').hidden = false;
   focusSoon('chYes', 30, { preventScroll: true });
@@ -90,7 +93,7 @@ function offerChance() {
 export function endChance(yes) {
   if (!run || run.phase !== 'chance') return;
   $('chance').hidden = true;
-  if (!yes || !spend(CHANCE_PRICE)) {
+  if (!yes || !spend(chancePrice(run.dist))) {
     runOver();
     return;
   }
@@ -261,6 +264,7 @@ function runOver() {
   const m = Math.floor(run.dist);
   const best = run.recD;
   const record = m > best;
+  const missing = run.dead && !run.used2 ? chancePrice(m) - wallet() : 0;
   profile.bestRunCoins = Math.max(profile.bestRunCoins || 0, run.coins);
   profile.bestWDist = Math.max(profile.bestWDist || 0, m);
   saveProfile();
@@ -269,6 +273,7 @@ function runOver() {
     pts: run.pts,
     detail: `${m} Meter`,
     coins: run.coins,
+    money: missing > 0 ? `Für die zweite Chance fehlten dir ${rappen(missing)} Rp` : undefined,
     record,
     goal: !best
       ? m >= 50
@@ -415,7 +420,7 @@ function updateCrash(dt) {
   moveDetective(dt);
   if (run.deadT <= 1.3) return;
   if (run.core) getUp();
-  else if (!run.used2 && wallet() >= CHANCE_PRICE) offerChance();
+  else if (!run.used2 && wallet() >= chancePrice(run.dist)) offerChance();
   else runOver();
 }
 
@@ -905,7 +910,13 @@ export const runGame = {
         'Frisch geputzt: Der Boden ist rutschig',
       ],
     ],
-    ['Nach einem Unfall', ['Einmal pro Runde kannst du für 50 Rp weiterfahren']],
+    [
+      'Nach einem Unfall',
+      [
+        'Einmal pro Runde kannst du mit Rappen weiterfahren',
+        'Je weiter du bist, desto teurer: 15 Rp pro 100 m, mindestens 50 Rp',
+      ],
+    ],
   ],
   best: () => (profile.bestWDist ? `${profile.bestWDist} m` : ''),
   before: '',

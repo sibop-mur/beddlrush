@@ -26,6 +26,16 @@ Noch anzuschauen:
 - Fährt es sich auch anders? Im Universum zum Beispiel höher springen, unter Wasser weicher lenken.
 - Bleibt man dort, oder geht es nach einer Weile zurück in den Laden?
 
+## BeddlBattle: geparkte Mini-Spiele
+
+- **Putzete** (zwei Putzmaschinen, wer in 35 Sekunden mehr Boden putzt): war auf der Testseite, aber zu langweilig. Das fertige Spiel liegt im Verlauf des Projekts unter `test/js/battle/putzete.js` (Stand `8e5ebf8`) und lässt sich von dort zurückholen.
+
+## BeddlBattle: Ideen für die Taschenlampe
+
+- **Nachtwächter gegen Dieb**: Nur eine Person hat die Lampe, die andere klaut im Dunkeln drei Sachen. Dann wird getauscht
+- **Blitzlicht**: Alles ist stockdunkel. Ein Blitz zeigt kurz alles, verrät aber auch, wo man steht. Nur drei Blitze pro Person
+- **Buh!**: Niemand hat Licht. Das Herz klopft schneller, je näher man sich ist. Wer im richtigen Moment «Buh!» drückt, gewinnt
+
 ## Allgemein
 
 - Wochenrangliste und Tages-Challenge

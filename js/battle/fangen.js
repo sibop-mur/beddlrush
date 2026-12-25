@@ -293,6 +293,7 @@ export const fangen = {
   },
   // geworfen und lange keine Antwort
   waiting: () => (s.state === 'flug' && !toMe() && s.t > s.T + 2.5) || (s.state === 'pause' && s.wait < -2.5),
+  peek: () => ({ s }),
   compare: () => 0,
   nothing: { n: 0 },
   describe: asPoints,

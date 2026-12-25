@@ -2,7 +2,7 @@
 // Zwei Karten zeigen den Detektiv, der beendet den Zug. Wer an der Reihe ist, schickt jede Karte, beide Handys rechnen
 // daraus denselben Stand.
 import { REDUCED_MOTION, buzz } from '../kern/dom.js';
-import { clamp, hash } from '../kern/helfer.js';
+import { clamp, hash, pickSome } from '../kern/helfer.js';
 import { battle } from '../kern/zustand.js';
 import { ctx, W, H } from '../kern/leinwand.js';
 import { burst, shakeBy } from '../kern/effekte.js';
@@ -30,18 +30,10 @@ let s = null;
 
 // ---------- Auslosen (Gastgeber) ----------
 
-function shuffle(a) {
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-
 function plan() {
-  const some = shuffle(Object.keys(CHARS)).slice(0, PAIRS);
+  const some = pickSome(Object.keys(CHARS), PAIRS);
   return {
-    cards: shuffle([...some, ...some, COP, COP]),
+    cards: pickSome([...some, ...some, COP, COP]),
     first: Math.random() < 0.5, // fängt der Gastgeber an?
     seed: Math.floor(Math.random() * 1e6),
   };
@@ -442,6 +434,7 @@ export const paerli = {
   receive,
   down,
   waiting: () => s.state === 'frei' && s.who === 1 && s.left < -1.5,
+  peek: () => ({ s, placeOf }),
   compare: () => 0,
   nothing: { n: 0 },
   describe: d => `${d.n} Päärli`,

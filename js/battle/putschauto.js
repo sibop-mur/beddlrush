@@ -7,8 +7,8 @@ import { battle } from '../kern/zustand.js';
 import { ctx, W, H } from '../kern/leinwand.js';
 import { burst, shakeBy } from '../kern/effekte.js';
 import { arpeggio, audio, beep, noiseHit } from '../ton/ton.js';
-import { circle, ellipse, linearGradient, poly, drawTextOn } from '../zeichnen/formen.js';
-import { GREEN, NAVY, RED, drawNameTag, drawRibbon, drawRider, nameOf } from './bild.js';
+import { circle, ellipse, linearGradient, poly } from '../zeichnen/formen.js';
+import { GREEN, RED, drawNameTag, drawRibbon, drawRider, nameOf } from './bild.js';
 import {
   FIELD,
   STICK,
@@ -25,7 +25,20 @@ import {
   steer,
   tell,
 } from './arena.js';
-import { drawBang, drawSpeedLines } from './requisiten.js';
+import {
+  banging,
+  bump,
+  crash,
+  dazed,
+  drawCartAt,
+  drawCrash,
+  drive,
+  follow,
+  newBang,
+  newCart as cartAt,
+  smooth,
+} from './karren.js';
+import { drawBang } from './requisiten.js';
 import { asPoints, clock, decide, isHost, round2, send } from './runde.js';
 
 const POINTS = 2;
@@ -33,9 +46,6 @@ const ROUNDS = 5; // so viele Schollen lost der Gastgeber aus
 // Einheiten pro s² und wie stark es bremst
 const ACCEL = { '': 430, glatt: 330, duenn: 430 };
 const DRAG = { '': 1.5, glatt: 0.75, duenn: 1.5 };
-const R = 23; // halbe Breite eines Wägelis
-const KICK = 1.18; // so viel vom Schwung geht beim Putsch auf den anderen über
-const STUN = 0.42; // s, so lange lenkt man nach einem Putsch kaum
 const READY = 1; // s vor jeder weiteren Scholle
 const SPLASH = 2; // s nach einem Punkt
 const TIE = 0.2; // s, so knapp hintereinander heisst beide gleichzeitig
@@ -146,21 +156,8 @@ function newCart(i) {
   // links und rechts wechseln ab
   const left = (i === 0) === isHost() ? battle.plan.first : 1 - battle.plan.first;
   const side = (left + s.nr) % 2 ? 1 : -1;
-  return {
-    x: MID[0] + side * 96,
-    y: MID[1],
-    vx: 0,
-    vy: 0,
-    ix: 0,
-    iy: 0,
-    dir: -side,
-    roll: 0,
-    stun: 0,
-    off: 0, // so lange schon neben dem Eis
-    down: -1, // Sekunden seit dem Sturz
-    ex: 0, // Abstand zwischen gezeichnetem und gerechnetem Ort, geht schnell gegen null
-    ey: 0,
-  };
+  // off: so lange schon neben dem Eis, down: Sekunden seit dem Sturz
+  return { ...cartAt(MID[0] + side * 96, MID[1], -side), off: 0, down: -1 };
 }
 
 function newFloe(nr) {
@@ -171,7 +168,7 @@ function newFloe(nr) {
   s.carts = [newCart(0), newCart(1)];
   s.fell = [0, 0];
   s.fellT = 0;
-  s.bumpT = 9;
+  s.bang = newBang();
   s.cracked = 0;
   s.gone = 0;
 }
@@ -182,7 +179,6 @@ function start() {
     wait: 0,
     points: [0, 0],
     last: -1, // wer den letzten Punkt holte, 2 = beide gleichzeitig hinuntergefallen
-    bang: { t: 9, x: 0, y: 0, r: 0 },
     over: false,
   };
   newFloe(0);
@@ -194,59 +190,14 @@ function go() {
   s.state = 'faehrt';
 }
 
-function drive(c, dt) {
-  c.stun = Math.max(0, c.stun - dt);
-  const push = ACCEL[battle.rule] * (c.stun > 0 ? 0.25 : 1);
-  const drag = Math.exp(-DRAG[battle.rule] * dt);
-  c.vx = (c.vx + c.ix * push * dt) * drag;
-  c.vy = (c.vy + c.iy * push * dt) * drag;
-  c.x += c.vx * dt;
-  c.y += c.vy * dt;
-  c.roll += (Math.hypot(c.vx, c.vy) * dt) / 4;
-  if (Math.abs(c.ix) > 0.25) c.dir = Math.sign(c.ix);
-}
-
-// Zwei gleich schwere Wägeli tauschen beim Putsch ihren Schwung, dazu gibt es etwas obendrauf
-function bump(a, b) {
-  const [dx, dy] = [b.x - a.x, b.y - a.y];
-  const d = Math.hypot(dx, dy) || 1;
-  if (d >= 2 * R) return 0;
-  const [nx, ny] = [dx / d, dy / d];
-  const over = (2 * R - d) / 2;
-  a.x -= nx * over;
-  a.y -= ny * over;
-  b.x += nx * over;
-  b.y += ny * over;
-  const va = a.vx * nx + a.vy * ny;
-  const vb = b.vx * nx + b.vy * ny;
-  if (va - vb <= 0) return 0;
-  const toA = Math.min(vb, 0) * KICK - 45;
-  const toB = Math.max(va, 0) * KICK + 45;
-  a.vx += (toA - va) * nx;
-  a.vy += (toA - va) * ny;
-  b.vx += (toB - vb) * nx;
-  b.vy += (toB - vb) * ny;
-  return va - vb;
-}
-
-function showBang(x, y, power) {
-  const strong = clamp(power / 330, 0.25, 1);
-  s.bumpT = 0;
-  s.bang = { t: 0, x, y, r: 26 + 40 * strong, loud: strong > 0.55 };
-  shakeBy(0.4 * strong);
-  buzz(20 + 60 * strong);
-  beep(170 - 50 * strong, 0.16 + 0.1 * strong, 'square', 0.05 + 0.04 * strong, 60);
-  if (audio) noiseHit(audio.currentTime + 0.005, 1400, 0.08, 0.1 * strong, 'bandpass');
-}
+const move = (c, dt) => drive(c, dt, ACCEL[battle.rule], DRAG[battle.rule]);
 
 function update(dt) {
   const [me, foe] = s.carts;
   s.bang.t += dt;
-  s.bumpT += dt;
   for (const c of s.carts) {
     if (c.down >= 0) c.down += dt;
-    c.ex *= Math.exp(-11 * dt);
-    c.ey *= Math.exp(-11 * dt);
+    smooth(c, dt);
   }
   if (s.state === 'bereit') {
     s.wait -= dt;
@@ -280,16 +231,14 @@ function update(dt) {
 }
 
 function step(me, foe, dt) {
-  for (const c of [me, foe]) if (c.down < 0) drive(c, dt);
+  for (const c of [me, foe]) if (c.down < 0) move(c, dt);
   if (me.down >= 0 || foe.down >= 0) return;
   const power = bump(me, foe);
-  if (!power) return;
-  if (s.bumpT > 0.2) {
-    showBang((me.x + foe.x) / 2, (me.y + foe.y) / 2, power);
-    me.stun = foe.stun = STUN * clamp(power / 260, 0.2, 1);
-    // hat das andere Handy den Putsch nicht gesehen, übernimmt es diesen Schwung
-    send({ b: [s.nr, round2(foe.vx), round2(foe.vy), Math.round(power)] });
-  }
+  if (!power || s.bang.t <= 0.2) return;
+  crash(s.bang, me, foe, power);
+  me.stun = foe.stun = dazed(power);
+  // hat das andere Handy den Putsch nicht gesehen, übernimmt es diesen Schwung
+  send({ b: [s.nr, round2(foe.vx), round2(foe.vy), Math.round(power)] });
 }
 
 // Es knackt, bevor ein Stück bricht
@@ -366,20 +315,14 @@ function receive({ o, z, b, f, p }) {
     return;
   }
   if (b) {
-    if (+b[0] !== s.nr || s.bumpT < 0.35 || me.down >= 0) return;
+    if (+b[0] !== s.nr || s.bang.t < 0.35 || me.down >= 0) return;
     [me.vx, me.vy] = [+b[1] || 0, +b[2] || 0];
-    me.stun = STUN * clamp(b[3] / 260, 0.2, 1);
-    showBang((me.x + foe.x) / 2, (me.y + foe.y) / 2, +b[3] || 0);
+    me.stun = dazed(b[3]);
+    crash(s.bang, me, foe, +b[3] || 0);
     return;
   }
   if (!o || !hear(z) || +o[0] !== s.nr || foe.down >= 0) return;
-  // dort war es vor kurzem: mit derselben Rechnung bis jetzt weiterfahren
-  const [ox, oy] = [foe.x + foe.ex, foe.y + foe.ey];
-  const [, x, y, vx, vy, ix, iy] = o.map(Number);
-  Object.assign(foe, { x, y, vx, vy, ix, iy });
-  if (s.state === 'faehrt') for (let t = lag() * battle.speed; t > 0; t -= 0.02) drive(foe, Math.min(t, 0.02));
-  foe.ex = clamp(ox - foe.x, -60, 60);
-  foe.ey = clamp(oy - foe.y, -60, 60);
+  follow(foe, o.slice(1).map(Number), s.state === 'faehrt' ? move : () => {});
 }
 
 // ---------- Zeichnen ----------
@@ -510,27 +453,11 @@ function drawLoose() {
 
 function drawCartOf(i) {
   const c = s.carts[i];
-  const [x, y] = [c.x + c.ex, c.y + c.ey];
-  const size = 25;
-  const wob = c.stun > 0 && !REDUCED_MOTION ? Math.sin(c.stun * 34) * 0.16 : 0;
-  const lean = clamp(-c.vx * c.dir * 0.0012, -0.3, 0.3);
-  const look = { dir: c.dir, turn: c.roll * 0.35, sad: c.stun > 0.12 || c.off > 0 || c.down >= 0 };
   if (c.down < 0) {
-    // unter dem eigenen Wägeli leuchtet ein Ring
-    if (!i) {
-      ctx.strokeStyle = GREEN;
-      ctx.lineWidth = 3;
-      ellipse(ctx, x, y + 2, 36, 13);
-      ctx.stroke();
-    }
-    const fast = Math.hypot(c.vx, c.vy);
-    if (fast > 190) {
-      const a = Math.atan2(c.vy, c.vx);
-      drawSpeedLines(ctx, x - Math.cos(a) * 32, y - 18 - Math.sin(a) * 20, fast * 0.09, 3, '#ffffff', 13, a);
-    }
-    drawRider(i, x, y, size, { ...look, tilt: wob, lean });
+    drawCartAt(i, c, 25, { sad: c.off > 0 });
     return;
   }
+  const [x, y] = [c.x + c.ex, c.y + c.ey];
   // versinkt in den Erbsli
   const u = clamp(c.down / 1.1, 0, 1);
   if (u < 1) {
@@ -539,7 +466,7 @@ function drawCartOf(i) {
     ctx.rect(x - 90, y - 200, 180, 206);
     ctx.clip();
     const hop = Math.sin(Math.min(1, c.down / 0.3) * Math.PI) * 26;
-    drawRider(i, x, y - hop + u * u * 92, size, { ...look, tilt: c.dir * u * 0.9 });
+    drawRider(i, x, y - hop + u * u * 92, 25, { dir: c.dir, turn: c.roll * 0.35, sad: true, tilt: c.dir * u * 0.9 });
     ctx.restore();
   }
   for (let k = 0; k < 9; k++) {
@@ -564,18 +491,8 @@ function draw() {
     const order = s.carts[0].y > s.carts[1].y ? [1, 0] : [0, 1];
     // wer im Erbsli-Meer liegt, liegt hinter der Scholle oder davor, nie darauf
     for (const i of order) drawCartOf(i);
-    const { bang } = s;
-    if (bang.t >= 0.45 || !bang.loud) drawTags();
-    if (bang.t < 0.45) {
-      drawBang(ctx, bang.x, bang.y - 24, bang.r, bang.t / 0.45);
-      if (bang.loud) {
-        ctx.save();
-        ctx.translate(bang.x, bang.y - 84);
-        ctx.rotate(-0.1);
-        drawTextOn(ctx, 'Putsch!', 0, 0, 34, '#ffffff', NAVY);
-        ctx.restore();
-      }
-    }
+    if (!banging(s.bang) || !s.bang.loud) drawTags();
+    drawCrash(s.bang);
   });
   drawHud(s.points, POINTS, hint());
   drawNews();
@@ -627,6 +544,7 @@ export const putschauto = {
   receive,
   ...STICK,
   waiting: () => silence() > 2.5,
+  peek: () => ({ s, TILES, broken, tileAt }),
   compare: () => 0,
   nothing: { n: 0 },
   describe: asPoints,

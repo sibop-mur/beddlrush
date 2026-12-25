@@ -4,7 +4,7 @@ import { ctx, W, H, dpr } from '../kern/leinwand.js';
 import { drawConfetti, updateFx } from '../kern/effekte.js';
 import { totalWins } from './bilanz.js';
 import { RED, drawPill, drawScore } from './bild.js';
-import { TIMES, WINS, game, openReceipt, updateMatch } from './partie.js';
+import { WINS, game, openReceipt, updateMatch } from './partie.js';
 import { net, roomView } from './raum.js';
 import { drawSunny, drawWheel, wheelSound } from './rad.js';
 import { drawCountdown, drawEnd, drawGo, drawRoundResult } from './szenen.js';
@@ -55,13 +55,13 @@ const wins = n => `${n} ${n === 1 ? 'Sieg' : 'Siege'}`;
 
 export const battleGame = {
   name: 'BeddlBattle',
-  intro: 'Zwölf Mini-Spiele gegen Freunde, live übers Handy.',
+  intro: 'Neunzehn Mini-Spiele gegen Freunde, live übers Handy.',
   help: [
     [
       'So geht es',
       [
         'Schick den Link oder den Code. Die andere Person braucht kein Konto',
-        'Das Glücksrad lost jede Runde eines der zwölf Spiele aus',
+        'Das Glücksrad lost jede Runde eines der neunzehn Spiele aus',
         'Veto: Einmal pro Partie darf jede Person ein Spiel ablehnen, dann dreht das Rad nochmals',
         `Wer zuerst ${WINS} Runden gewinnt, gewinnt die Partie`,
         'Ab Runde 2 gibt es oft eine Sonderregel, im Finale läuft alles schneller',
@@ -75,6 +75,7 @@ export const battleGame = {
         'Sie schicken der anderen Person Joghurt, einen Karton oder machen das Licht aus',
         'In der Wägelirase gibt es auch Seifenboden (man rutscht eine Spur zu weit) und Grosseinkauf (lenkt schwer, springt kaum)',
         'Im Müsterli verrätst du die andere Person mit «Psst!» dem Detektiv',
+        'Im Kassen-Beat fliegt ihr ein Joghurt vors Gesicht, wenn dir eine lange Serie gelingt',
       ],
     ],
     [
@@ -133,5 +134,5 @@ export const battleGame = {
   },
   keyUp: e => onField() && game().keyUp?.(e),
   track: () => (onField() && game().track?.()) || 'battle',
-  musicLevel: () => (onField() && game().musicLevel?.()) || (battle.phase === 'ende' ? TIMES.ende : 2),
+  musicLevel: () => (onField() && game().musicLevel?.()) || (battle.phase === 'ende' ? 4 : 2),
 };

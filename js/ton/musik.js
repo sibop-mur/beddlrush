@@ -3,6 +3,7 @@ import { $ } from '../kern/dom.js';
 import { load, store } from '../kern/speicher.js';
 import { mode, games } from '../kern/zustand.js';
 import { audio, tone, noiseHit } from './ton.js';
+import { awake } from './wecker.js';
 import { MENU } from './menumusik.js';
 
 export let musicOn = load('beddlrush-music') !== '0';
@@ -93,6 +94,8 @@ const TRACKS = {
     hat: 1,
     clap: 1,
   },
+  // Kassen-Beat: Dieses Spiel macht seine Musik selber, damit sie genau zur Ware passt. Alles andere hört sofort auf
+  beat: { tempo: 1, now: true, play() {} },
   // Bayram: Hicaz-Tonleiter (D Es Fis G A B C) mit Darbuka-Rhythmus
   bayram: {
     lead: [
@@ -155,7 +158,7 @@ function playStep(m, i, t, step) {
 // plant alle 40 ms die nächsten Töne ein, name = was gerade laufen soll
 export function musicTick(name) {
   try {
-    if (!audio || !musicOn || !name || audio.state !== 'running') {
+    if (!musicOn || !name || !awake()) {
       nextNoteAt = 0;
       return;
     }
@@ -167,10 +170,11 @@ export function musicTick(name) {
       place = now;
     }
     const lv = now === 'menu' ? 0 : games[mode].musicLevel();
-    // etwas Vorrat, damit auf dem Handy kein Ton zu spät kommt und abgehackt beginnt
-    if (nextNoteAt < audio.currentTime + 0.02) nextNoteAt = audio.currentTime + 0.05;
+    // etwas Vorrat, damit auf dem Handy kein Ton zu spät kommt und abgehackt beginnt. Ein neuer Ton zählt wieder ab 0
+    const ahead = nextNoteAt - audio.currentTime;
+    if (!(ahead > 0.02 && ahead < 2)) nextNoteAt = audio.currentTime + 0.05;
     while (nextNoteAt < audio.currentTime + 0.25) {
-      if (musicStep % 16 === 0) currentTrack = TRACKS[name] || TRACKS.gang;
+      if (musicStep % 16 === 0 || TRACKS[name]?.now) currentTrack = TRACKS[name] || TRACKS.gang;
       const m = currentTrack;
       const step = 60 / (112 + lv * 6) / 2 / m.tempo;
       const at = nextNoteAt + (musicStep % 2 ? step * (m.swing || 0) : 0);

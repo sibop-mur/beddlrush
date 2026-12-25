@@ -167,9 +167,9 @@ export const STICK = {
 export function drawStick(col = 'rgba(20,33,61,.34)') {
   const on = finger !== null;
   if (!on && used) return;
-  // vor dem ersten Ziehen zeigt eine Hand, wie es geht
+  // vor dem ersten Ziehen zeigt eine Hand, wie es geht: unten in der Mitte, quer rechts neben dem Feld
   const a = battle.t * 2.2;
-  const [x, y] = on ? base : [W / 2, H - 74];
+  const [x, y] = on ? base : [isWide() ? W - fieldView().x / 2 : W / 2, H - 74];
   const [kx, ky] = on ? [steer.x, steer.y] : [Math.cos(a) * 0.7, Math.sin(a) * 0.7];
   ctx.fillStyle = col;
   circle(ctx, x, y, REACH);
@@ -201,10 +201,11 @@ export const lag = () => link.lag;
 // So lange hat man nichts mehr gehört (s)
 export const silence = () => clock() - link.at;
 
-// o = Zahlen über mich. Geht verloren, was unterwegs hängen bleibt: Die nächste Meldung kommt gleich
-export function tell(o, dt) {
+// o = Zahlen über mich. Geht verloren, was unterwegs hängen bleibt: Die nächste Meldung kommt gleich.
+// now = es ist gerade etwas passiert, das der andere sofort sehen soll
+export function tell(o, dt, now = false) {
   link.t += dt;
-  const turned = Math.hypot(steer.x - link.sx, steer.y - link.sy) > 0.3;
+  const turned = now || Math.hypot(steer.x - link.sx, steer.y - link.sy) > 0.3;
   if (link.t < (turned ? SOONEST : EVERY)) return;
   Object.assign(link, { t: 0, sx: steer.x, sy: steer.y });
   // dazu die eigene Uhr und die des anderen, so weit man sie kennt: Daraus ergibt sich, wie lange Meldungen brauchen

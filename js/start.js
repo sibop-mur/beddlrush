@@ -102,3 +102,6 @@ try {
 // Claude lädt die Seite nach einer Änderung neu: Spielstand mitgeben und danach weiterspielen
 window.claude?.hot?.snapshot?.(() => ({ S: band, name: $('name').value }));
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+
+// Nur auf der Testseite: Auswahl, mit der man jedes Mini-Spiel einzeln starten kann
+if (window.BEDDL_CONFIG?.einzeltest) import('./einzeltest/start.js');

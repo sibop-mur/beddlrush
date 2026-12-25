@@ -465,6 +465,7 @@ export const priis = {
   },
   waiting: () => s.guess && s.t > GUESS_TIME + 2 && !s.tips[1][s.i],
   patience: PAIRS * (PAIR_TIME + SHOW_TIME), // so lange kann das Gegenüber noch brauchen
+  peek: () => ({ s }),
   compare: (a, b) => b.n - a.n || a.at - b.at,
   nothing: { n: 0, at: 99 },
   describe(d) {

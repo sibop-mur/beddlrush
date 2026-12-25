@@ -1,23 +1,8 @@
 // Soundeffekte, alle direkt im Browser erzeugt
 
-export let audio = null;
+import { audio, speaker } from './wecker.js';
 
-export function unlockAudio() {
-  try {
-    if (navigator.audioSession) navigator.audioSession.type = 'playback';
-  } catch (e) {}
-  try {
-    if (!audio) {
-      audio = new (window.AudioContext || window.webkitAudioContext)();
-      const b = audio.createBuffer(1, 1, 22050);
-      const s = audio.createBufferSource();
-      s.buffer = b;
-      s.connect(audio.destination);
-      s.start(0);
-    }
-    if (audio.state !== 'running') audio.resume();
-  } catch (e) {}
-}
+export { audio, unlockAudio, freshAudio } from './wecker.js';
 
 // Lautstärkeregler, der stumm beginnt. Ohne das spielt Safari den ersten Moment eines geplanten Tons
 // manchmal in voller Lautstärke, das knackt.
@@ -59,7 +44,7 @@ export function uiii(pitch = 1) {
     out.gain.linearRampToValueAtTime(0.3, t + 0.054);
     out.gain.linearRampToValueAtTime(0.255, t + UIII_TIME * 0.72);
     out.gain.exponentialRampToValueAtTime(0.0003, end);
-    out.connect(audio.destination);
+    out.connect(speaker);
 
     const voice = audio.createOscillator();
     voice.type = 'sawtooth';
@@ -117,7 +102,7 @@ export function beep(f, d = 0.08, type = 'square', v = 0.05, f2) {
     if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
     g.gain.setValueAtTime(v, t);
     g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-    o.connect(g).connect(audio.destination);
+    o.connect(g).connect(speaker);
     o.start();
     o.stop(t + d);
   } catch (e) {}
@@ -134,7 +119,7 @@ export function tone(f, t, d, type, v) {
   g.gain.setValueAtTime(0, t);
   g.gain.linearRampToValueAtTime(v, t + 0.01);
   g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-  o.connect(g).connect(audio.destination);
+  o.connect(g).connect(speaker);
   o.start(t);
   o.stop(t + d + 0.02);
 }
@@ -155,7 +140,7 @@ export function noiseHit(t, freq, d, v, type = 'highpass') {
   f.frequency.value = freq;
   g.gain.setValueAtTime(v, t);
   g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-  n.connect(f).connect(g).connect(audio.destination);
+  n.connect(f).connect(g).connect(speaker);
   n.start(t);
   n.stop(t + d + 0.02);
 }
@@ -182,7 +167,7 @@ export function whistle() {
       g.gain.linearRampToValueAtTime(0.07, t + a + 0.015);
       g.gain.setValueAtTime(0.07, t + a + d - 0.03);
       g.gain.linearRampToValueAtTime(0.0001, t + a + d);
-      o.connect(g).connect(audio.destination);
+      o.connect(g).connect(speaker);
       o.start(t + a);
       lf.start(t + a);
       o.stop(t + a + d + 0.02);

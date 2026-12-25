@@ -12,6 +12,9 @@ import { GAMES } from './spiele.js';
 const KEYS = Object.keys(GAMES);
 const COLORS = ['#ff8c1a', '#1f6fd1', '#ffffff', '#e2483d', '#ffd23f', '#1f9d55'];
 const PART = (2 * Math.PI) / KEYS.length;
+// Das letzte Feld liegt neben dem ersten und soll nicht gleich gefärbt sein
+const colorOf = k => COLORS[k && k === KEYS.length - 1 && k % COLORS.length === 0 ? 2 : k % COLORS.length];
+const OUT = 0.79; // so weit aussen sitzen die Bilder
 const SPIN = 2.3; // s, danach steht das Rad
 const TURNS = 3;
 
@@ -43,7 +46,7 @@ export function wheelSound(dt) {
 function drawPart(c, k, r, used) {
   const game = GAMES[KEYS[k]];
   const mid = -Math.PI / 2 + k * PART;
-  c.fillStyle = used ? '#c3cad6' : COLORS[k % COLORS.length];
+  c.fillStyle = used ? '#c3cad6' : colorOf(k);
   c.beginPath();
   c.moveTo(0, 0);
   c.arc(0, 0, r, mid - PART / 2, mid + PART / 2);
@@ -54,8 +57,10 @@ function drawPart(c, k, r, used) {
   c.save();
   c.rotate(mid + Math.PI / 2);
   c.globalAlpha = used ? 0.35 : 1;
-  c.translate(0, -r * 0.755);
-  c.scale(r / 180, r / 180);
+  c.translate(0, -r * OUT);
+  // Die Bilder sind etwa 60 breit und sollen nebeneinander Platz haben
+  const size = Math.min(r / 180, (PART * r * OUT) / 62);
+  c.scale(size, size);
   game.icon(c);
   c.restore();
 }
@@ -175,9 +180,8 @@ function drawVeto({ x, y, w, h }, wheelY) {
   });
 }
 
-// Tafel zum Rad: welches Spiel es ist und ob eine Sonderregel gilt
+// Tafel zum Rad: welches Spiel es ist und ob eine Sonderregel gilt. Auf dem Rad sind die Bilder klein, hier steht es gross
 function drawChoice({ x, y, w, h }, stands) {
-  const mid = x + w / 2;
   ctx.save();
   ctx.shadowColor = 'rgba(90,50,0,.3)';
   ctx.shadowBlur = 14;
@@ -186,20 +190,28 @@ function drawChoice({ x, y, w, h }, stands) {
   roundRect(ctx, x, y, w, h, 20);
   ctx.fill();
   ctx.restore();
-  const game = GAMES[chosen().key];
+  // Bis das Rad steht, laufen Bild und Name mit
+  const game = stands ? GAMES[chosen().key] : passing();
+  const pop = stands ? 1 + 0.12 * Math.max(0, 1 - (time() - SPIN) / 0.25) : 1;
+  ctx.save();
+  ctx.globalAlpha *= stands ? 1 : 0.4;
+  ctx.translate(x + 47, y + h / 2);
+  ctx.scale(1.1 * pop, 1.1 * pop);
+  game.icon(ctx);
+  ctx.restore();
+  const room = w - 104;
+  const mid = x + 88 + room / 2;
   if (!stands) {
-    // die Namen laufen mit dem Rad durch
     const small = battle.final ? 'Finale! Alles läuft schneller' : `Runde ${battle.nr}`;
-    fitText(small, mid, y + 25, 19, w - 30, battle.final ? '#e2483d' : '#5b6475');
-    fitText(passing().name, mid, y + 60, 29, w - 30, '#9aa4b5');
+    fitText(small, mid, y + 25, 19, room, battle.final ? '#e2483d' : '#5b6475');
+    fitText(game.name, mid, y + 60, 29, room, '#9aa4b5');
     return;
   }
   const rule = game.rules[chosen().rule];
-  const pop = 1 + 0.12 * Math.max(0, 1 - (time() - SPIN) / 0.25);
-  fitText(game.name, mid, y + (rule ? 29 : h / 2 + 2), 31 * pop, w - 24, NAVY);
+  fitText(game.name, mid, y + (rule ? 29 : h / 2 + 2), 31 * pop, room, NAVY);
   if (!rule) return;
   ctx.fillStyle = '#1f6fd1';
-  roundRect(ctx, x + w * 0.09, y + 52, w * 0.82, 29, 15);
+  roundRect(ctx, x + 88, y + 52, room, 29, 15);
   ctx.fill();
-  fitText(rule.n, mid, y + 68, 18, w * 0.76, '#ffffff');
+  fitText(rule.n, mid, y + 68, 18, room - 16, '#ffffff');
 }

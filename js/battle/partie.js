@@ -34,6 +34,7 @@ const newMatch = () => ({
   wins: [0, 0],
   played: [],
   rounds: [], // { key, rule, won, mine, theirs }
+  solo: false, // Einzeltest: nur eine Runde, ohne Rad, Veto, Märkli und Bilanz
   me: net.me,
   foe: { ...net.foe },
   key: '',
@@ -80,28 +81,47 @@ function pickGame() {
   return key;
 }
 
+function draw(nr) {
+  const key = pickGame();
+  const rule = nr > 1 && Math.random() < RULE_CHANCE ? randomOf(Object.keys(GAMES[key].rules)) : '';
+  return { key, rule, final: nr === 2 * WINS - 1 };
+}
+
 // by = wer das letzte Spiel abgelehnt hat (0 = Gastgeber, 1 = Gast), sonst kommt die nächste Runde
 function nextRound(by = -1) {
   const nr = battle.nr + (by < 0 ? 1 : 0);
-  const key = pickGame();
-  const final = nr === 2 * WINS - 1;
-  const rule = nr > 1 && Math.random() < RULE_CHANCE ? randomOf(Object.keys(GAMES[key].rules)) : '';
-  const round = { t: 'runde', z: battle.draw + 1, nr, key, rule, final, by, veto: battle.veto };
+  const solo = !!net.only;
+  const { key, rule, final } = net.only || draw(nr);
+  const round = {
+    t: 'runde',
+    z: battle.draw + 1,
+    nr,
+    key,
+    rule,
+    final,
+    by,
+    veto: solo ? [false, false] : battle.veto,
+    solo,
+  };
   round.plan = GAMES[key].plan({ rule });
   net.line.send(round);
   openRound(round);
 }
 
-function openRound({ z, nr, key, rule, final, plan, by, veto }) {
+function openRound({ z, nr, key, rule, final, plan, by, veto, solo }) {
   clearFx();
   roomView().card?.(false);
   if (by >= 0) {
     battle.refused = { key: battle.key, rule: battle.rule, by: isHost() ? by : 1 - by };
     markPlayed();
   }
-  Object.assign(battle, { draw: z, nr, key, rule, final, plan, speed: final ? FINAL_SPEED : 1 });
+  Object.assign(battle, { draw: z, nr, key, rule, final, plan, solo: !!solo, speed: final ? FINAL_SPEED : 1 });
   Object.assign(battle, { ready: [false, false], mine: null, theirs: null, clock: 0, asked: false });
   battle.veto = isHost() ? veto : [veto[1], veto[0]];
+  if (battle.solo) {
+    explain();
+    return;
+  }
   if (by >= 0) beep(150, 0.5, 'sawtooth', 0.06, 85);
   enter(by >= 0 ? 'veto' : 'rad');
 }
@@ -220,6 +240,11 @@ function endMatch(reason) {
   if (reason === 'weg') net?.line.send({ t: 'schluss' });
   battle.reason = reason;
   battle.won = reason === 'aufgegeben' || mine > theirs;
+  if (battle.solo) {
+    enter('ende');
+    openReceipt();
+    return;
+  }
   // 1 Märkli pro gewonnene Runde und 1 für den Sieg, der muss aber erspielt sein
   const victory = battle.won && reason !== 'weg' && battle.rounds.length > 1 ? 1 : 0;
   battle.stamps = mine + victory;
@@ -247,7 +272,7 @@ function stop(reason) {
     if (running) endMatch(reason);
     return;
   }
-  if (running && battle.rounds.length) addResult(battle.foe.n, false);
+  if (running && battle.rounds.length && !battle.solo) addResult(battle.foe.n, false);
   roomView().card?.(false);
   roomView().menu?.(false);
   clearFx();
@@ -305,7 +330,7 @@ const TICK = {
   spiel: settle,
   fazit() {
     if (battle.t < TIMES.fazit) return;
-    if (Math.max(...battle.wins) >= WINS) endMatch('fertig');
+    if (battle.solo || Math.max(...battle.wins) >= WINS) endMatch('fertig');
     else if (isHost()) nextRound();
   },
   ende: () => battle.t >= TIMES.ende && openReceipt(),

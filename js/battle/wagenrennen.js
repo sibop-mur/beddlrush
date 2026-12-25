@@ -373,6 +373,7 @@ export const wagenrennen = {
   tap: () => runGame.tap(),
   key: e => runGame.key(e, swipe),
   move: (x, y) => wipe(x, y),
+  peek: () => ({ bags }),
   compare: compareRace,
   nothing: { time: 0, n: 0 },
   describe: d => (d.time ? seconds(d.time) : `${d.n} m`),
