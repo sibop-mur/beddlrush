@@ -1,6 +1,6 @@
 // BeddlBattle: Putzete. Beide fahren mit der Putzmaschine über den dreckigen Boden, jede Spur färbt ihn in der eigenen Farbe.
 // Wer am Schluss mehr Boden sauber hat, gewinnt. Übermalen ist erlaubt, und ab und zu steht ein Kessel mit einer Riesenbürste da.
-// Beide Handys rechnen mit. Am Schluss schickt der Gastgeber seinen ganzen Boden, damit beide dasselbe zählen.
+// Jedes Handy zählt für sich. Die andere Spur kennt es nur ungefähr, darum gilt am Schluss die Mitte aus beiden Zählungen.
 import { REDUCED_MOTION } from '../kern/dom.js';
 import { clamp, hash, pickSome } from '../kern/helfer.js';
 import { battle } from '../kern/zustand.js';
@@ -22,10 +22,11 @@ const BRUSH = 25; // so breit putzt man, Mitte bis Rand
 const WIDE = 41; // mit der Riesenbürste
 const BOOST = 5; // s, so lange hält sie
 const COUNT = 1.7; // s, so lange wird am Schluss gezählt
+const WAIT = 4; // s, so lange wartet man auf die andere Zählung
 const GRIP = { push: 440, drag: 2.3 };
 const SOAP = { push: 330, drag: 1.05 };
 
-// Feld aus Kästchen: 0 = dreckig, 1 = Gastgeber, 2 = Gast
+// Feld aus Kästchen: 0 = dreckig, 1 = von mir geputzt, 2 = vom Gegenüber
 const CELL = 10;
 const FLOOR = [0, 80, FIELD.w, 600];
 const COLS = (FLOOR[2] - FLOOR[0]) / CELL;
@@ -57,10 +58,6 @@ const PAINT = [
 
 let s = null;
 
-// Farbe eines Kästchens aus meiner Sicht: 0 = ich, 1 = das Gegenüber
-const sideOf = v => ((v === 1) === isHost() ? 0 : 1);
-const valueOf = i => ((i === 0) === isHost() ? 1 : 2);
-
 // ---------- Ablauf ----------
 
 function plan() {
@@ -79,9 +76,10 @@ function start() {
     [336, 156, -1],
   ];
   s = {
-    state: 'putzt', // putzt, wartet (auf die Zählung), zaehlt
+    state: 'putzt', // putzt, wartet (auf die andere Zählung), zaehlt
     cells: new Uint8Array(COLS * ROWS),
     n: [0, 0], // geputzte Kästchen: ich, das Gegenüber
+    theirs: null, // was das andere Handy gezählt hat: zuerst sich, dann mich
     boost: [0, 0],
     pots: battle.plan.pots.map(([t, x, y]) => ({ t, x, y, by: -1, at: 0 })),
     last: [null, null], // dort war die Bürste zuletzt
@@ -105,9 +103,10 @@ const brushOf = i => (battle.rule === 'riesig' || s.boost[i] > 0 ? WIDE : BRUSH)
 
 function update(dt) {
   const playing = battle.phase === 'spiel' && s.state === 'putzt';
-  if (battle.phase === 'spiel' && s.state === 'zaehlt') {
+  if (battle.phase === 'spiel' && !playing) {
     s.t += dt;
-    if (s.t > COUNT + 0.5 && isHost()) finish();
+    if (s.state === 'wartet' && (s.theirs || s.t > WAIT)) countUp();
+    else if (s.state === 'zaehlt' && s.t > COUNT + 0.5 && isHost()) finish();
   }
   s.pair.update(dt, playing);
   for (const b of s.bits) b.age += dt;
@@ -126,23 +125,23 @@ function update(dt) {
   if (left() <= 0) {
     s.state = 'wartet';
     whistle();
-    if (isHost()) {
-      send({ f: packFloor() });
-      countUp();
-    }
+    send({ f: s.n });
   }
 }
 
 // ---------- Putzen ----------
 
-// Spur vom letzten Ort bis hierher: Kästchen zählen und den Boden malen
+// Spur vom letzten Ort bis hierher: Kästchen zählen und den Boden malen.
+// Wo beide gleichzeitig putzen, zählt es für die Person, die näher dran ist
 function clean(i) {
   const c = s.pair.carts[i];
   const to = [c.x + c.ex, c.y + c.ey];
   const from = s.last[i] || to;
   s.last[i] = to;
   const r = brushOf(i);
-  const me = valueOf(i);
+  const me = i + 1;
+  const foe = s.pair.carts[1 - i];
+  const theirs = brushOf(1 - i);
   const [dx, dy] = [to[0] - from[0], to[1] - from[1]];
   const len = dx * dx + dy * dy;
   const lo = [Math.min(from[0], to[0]) - r, Math.min(from[1], to[1]) - r];
@@ -157,8 +156,13 @@ function clean(i) {
       if (!OPEN[n] || s.cells[n] === me) continue;
       const [x, y] = middle(n);
       const u = len ? clamp(((x - from[0]) * dx + (y - from[1]) * dy) / len, 0, 1) : 0;
-      if (Math.hypot(x - from[0] - dx * u, y - from[1] - dy * u) > r) continue;
-      if (s.cells[n]) s.n[1 - i]--;
+      const d = Math.hypot(x - from[0] - dx * u, y - from[1] - dy * u);
+      if (d > r) continue;
+      if (s.cells[n]) {
+        const away = Math.hypot(x - foe.x - foe.ex, y - foe.y - foe.ey);
+        if (away < Math.min(d, theirs)) continue;
+        s.n[1 - i]--;
+      }
       s.cells[n] = me;
       s.n[i]++;
     }
@@ -195,28 +199,8 @@ function grab(p, i) {
 
 // ---------- Zählen ----------
 
-// Vier Kästchen in einem Zeichen, damit der ganze Boden in eine Nachricht passt
-function packFloor() {
-  let txt = '';
-  for (let n = 0; n < s.cells.length; n += 4) {
-    let v = 0;
-    for (let k = 3; k >= 0; k--) v = v * 3 + (s.cells[n + k] || 0);
-    txt += String.fromCharCode(35 + v);
-  }
-  return txt;
-}
-
-function unpackFloor(txt) {
-  s.n = [0, 0];
-  for (let n = 0; n < s.cells.length; n++) {
-    const v = Math.max(0, txt.charCodeAt(n >> 2) - 35 || 0);
-    s.cells[n] = OPEN[n] ? Math.floor(v / 3 ** (n % 4)) % 3 : 0;
-    if (s.cells[n]) s.n[sideOf(s.cells[n])]++;
-  }
-  s.layer = null; // neu malen
-}
-
 function countUp() {
+  if (s.theirs) s.n = [0, 1].map(i => Math.round((s.n[i] + s.theirs[1 - i]) / 2));
   s.state = 'zaehlt';
   s.t = 0;
 }
@@ -229,11 +213,8 @@ function finish() {
 }
 
 function receive(d) {
-  if (d.f) {
-    if (s.state === 'zaehlt') return;
-    unpackFloor(String(d.f));
-    countUp();
-  } else if (d.e) {
+  if (d.f) s.theirs = [0, 1].map(i => clamp(+d.f[i] || 0, 0, TOTAL));
+  else if (d.e) {
     const p = s.pots[d.e[0]];
     if (!p || p.by === 1) return;
     if (p.by === 0) {
@@ -261,7 +242,7 @@ function newLayer() {
   const c = picture(paintDirt);
   const clean = PAINT.map(p => c.createPattern(picture(q => paintClean(q, p.tiles)).canvas, 'no-repeat'));
   s.layer = { key, c, clean };
-  // nach dem Drehen des Handys oder beim Zählen: alles, was schon sauber ist
+  // nach dem Drehen des Handys: alles, was schon sauber ist
   c.setTransform(1, 0, 0, 1, 0, 0);
   const { k, x, y } = fieldView();
   c.beginPath();
@@ -276,7 +257,7 @@ function newLayer() {
     c.fillStyle = clean[i];
     c.beginPath();
     s.cells.forEach((v, n) => {
-      if (!v || sideOf(v) !== i) return;
+      if (v !== i + 1) return;
       const [mx, my] = middle(n).map((p, q) => (p * k + [x, y][q]) * dpr);
       c.moveTo(mx + 8 * k * dpr, my);
       c.arc(mx, my, 8 * k * dpr, 0, 7);
@@ -365,7 +346,7 @@ function paintTrail(i, from, to, r) {
   for (const q of [-1, 1]) {
     const [nx, ny] = [(-dy / d) * q, (dx / d) * q];
     const out = cellAt(to[0] + nx * (r + 7), to[1] + ny * (r + 7));
-    if (out < 0 || out === valueOf(i)) continue;
+    if (out < 0 || out === i + 1) continue;
     const size = 3 + Math.random() * 5;
     const [fx, fy] = px([to[0] + nx * r + Math.random() * 4 - 2, to[1] + ny * r + Math.random() * 4 - 2]);
     c.fillStyle = '#ffffff';
@@ -676,7 +657,7 @@ export const putzete = {
     if (audio) noiseHit(audio.currentTime + 0.01, 500, 0.2, 0.1, 'lowpass');
   },
   ...STICK,
-  peek: () => ({ s, OPEN, COLS, middle, valueOf, SHELVES, room: ROOM }),
+  peek: () => ({ s, OPEN, COLS, middle, SHELVES, room: ROOM }),
   waiting: () => silence() > 2.5,
   compare: (a, b) => b.n - a.n,
   nothing: { n: 0 },

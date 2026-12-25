@@ -638,18 +638,17 @@ const PLAYERS = {
     if (m.drag >= 1) touch.up(3);
   },
 
-  putz({ s, OPEN, COLS, middle, valueOf, SHELVES, room }, dt) {
+  putz({ s, OPEN, COLS, middle, SHELVES, room }, dt) {
     if (s.state !== 'putzt') return letGo();
-    const [me] = s.pair.carts;
+    const [me, foe] = s.pair.carts;
     m.floor ??= newFloor(SHELVES, room, 25);
-    const mine = valueOf(0);
     // Wie viel gäbe es rund um einen Ort zu putzen?
     const worth = (x, y) => {
       let n = 0;
       for (let dy = -30; dy <= 30; dy += 10) {
         for (let dx = -30; dx <= 30; dx += 10) {
           const i = cellAt(x + dx, y + dy);
-          if (i >= 0 && OPEN[i] && s.cells[i] !== mine) n += s.cells[i] ? 1.5 : 1;
+          if (i >= 0 && OPEN[i] && s.cells[i] !== 1) n += s.cells[i] ? 1.5 : 1;
         }
       }
       return n;
@@ -659,11 +658,21 @@ const PLAYERS = {
       const [q, r] = [Math.round((x - x0) / 10), Math.round((y - y0) / 10)];
       return q < 0 || r < 0 || q >= COLS || r * COLS + q >= OPEN.length ? -1 : r * COLS + q;
     };
+    // Kommt er nicht vom Fleck, weil ihm jemand im Weg steht? Dann putzt er auf der anderen Seite weiter
+    m.watch = (m.watch ?? 0) - dt;
+    let stuck = false;
+    if (m.watch <= 0) {
+      stuck = !!m.was && Math.hypot(me.x - m.was[0], me.y - m.was[1]) < 30;
+      Object.assign(m, { watch: 0.5, was: [me.x, me.y] });
+    }
+    const onward = ([x, y]) => (x - me.x) * (foe.x - me.x) + (y - me.y) * (foe.y - me.y) > 0;
     m.fresh = (m.fresh ?? 0) - dt;
     const near = m.to && Math.hypot(m.to[0] - me.x, m.to[1] - me.y) < 24;
-    if (!m.to || near || m.fresh < 0) {
-      const pot = s.pots.find(p => p.by < 0 && gameTime() > p.t + 0.5);
-      const tries = Array.from({ length: Math.round(6 + 16 * skill) }, () => [rand(26, 364), rand(90, 570)]);
+    if (!m.to || near || stuck || m.fresh < 0) {
+      const pot = !stuck && s.pots.find(p => p.by < 0 && gameTime() > p.t + 0.5);
+      const all = Array.from({ length: Math.round(6 + 16 * skill) }, () => [rand(26, 364), rand(90, 570)]);
+      const back = all.filter(p => !onward(p));
+      const tries = stuck && back.length ? back : all;
       const rate = ([x, y]) => {
         const d = Math.hypot(x - me.x - me.vx * 0.3, y - me.y - me.vy * 0.3);
         const half = worth((x + me.x) / 2, (y + me.y) / 2);
