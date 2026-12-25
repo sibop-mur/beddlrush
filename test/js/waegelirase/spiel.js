@@ -230,7 +230,7 @@ function swipe(d) {
     beep(520, 0.06, 'triangle', 0.04, 880);
   } else if (d === 'u') {
     if (run.rakete <= 0 && run.y <= run.gnd + 0.001) {
-      run.vy = run.feder > 0 ? 11.5 : 8.2;
+      run.vy = run.feder > 0 ? 11.5 : run.heavy > 0 ? 7.3 : 8.2;
       springWave();
       run.y += 0.001;
       run.duck = 0;
@@ -404,7 +404,7 @@ function moveCameraIn(dt) {
   run.cam += ((near ? 1 : 0) - run.cam) * Math.min(1, dt * (near ? 1.7 : 2.4));
 }
 
-const RACE_CRASH_TIME = 1.1; // s, im Rennen zu zweit geht es nach einem Unfall gleich weiter
+const RACE_CRASH_TIME = 0.9; // s, im Rennen zu zweit geht es nach einem Unfall gleich weiter
 
 function updateCrash(dt) {
   run.deadT += dt;
@@ -440,6 +440,7 @@ const COUNTDOWNS = [
   'rain',
   'sneeze',
   'lightsOff',
+  'heavy',
 ];
 
 const pointFactor = () => (run.x2 > 0 ? 2 : 1) * (run.tired ? 0.25 : 1);
@@ -540,13 +541,15 @@ function updateWeather(dt, stage) {
 
 // Spurwechsel: in der Kühlecke und auf nassem Boden schlittert das Wägeli nach
 function steer(dt, stage) {
-  const target = (run.lane - 1) * LANE_W;
-  if (stage === 'kuehl' || eventAt(run, run.dist) === 'putz') {
+  const target = (run.lane - 1) * LANE_W + run.drift;
+  const wet = eventAt(run, run.dist) === 'putz' || (run.soap && run.dist > run.soap.s && run.dist < run.soap.e);
+  if (stage === 'kuehl' || wet) {
     const [pull, grip] = playsAs('mand') ? [110, 10.5] : [70, 7.5];
     run.vx += ((target - run.x) * pull - run.vx * grip) * dt;
     run.x += run.vx * dt;
   } else {
-    run.x += (target - run.x) * Math.min(1, dt * (playsAs('mand') ? 26 : 15));
+    const quick = (playsAs('mand') ? 26 : 15) * (run.heavy > 0 ? 0.34 : 1);
+    run.x += (target - run.x) * Math.min(1, dt * quick);
     run.vx = 0;
   }
   run.camX += (run.x * 0.55 - run.camX) * Math.min(1, dt * 6);
@@ -928,11 +931,12 @@ export const runGame = {
   },
   tap: () => swipe('u'),
   swipe,
-  key(e) {
+  // go: was mit der Richtung geschieht, im Rennen zu zweit reden die Pannen mit
+  key(e, go = swipe) {
     const k = RUN_KEYS[e.key];
     if (k && run && run.phase === 'play') {
       e.preventDefault();
-      swipe(k);
+      go(k);
     }
   },
   toast(txt) {

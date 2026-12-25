@@ -212,6 +212,10 @@ export function newRunState() {
     clouds: [],
     sneeze: 0,
     pflaster: 0,
+    // Pannen im Rennen zu zweit, siehe battle/pannen.js
+    drift: 0, // so weit zieht es zur Seite
+    heavy: 0, // so lange lenkt es noch schwer und springt kaum
+    soap: null, // Seifenboden von s bis e
     stamps: 0,
     vx: 0,
     dark: 0,

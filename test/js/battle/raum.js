@@ -5,7 +5,7 @@ import { cleanCart, cleanLook, myLook, packCart } from '../fortschritt/shop.js';
 import { isRude } from '../rangliste/namen.js';
 import { openLine, randomCode } from './leitung.js';
 
-const VERSION = 3; // bei Änderungen am Ablauf erhöhen, damit nicht verschiedene Versionen gegeneinander spielen
+const VERSION = 4; // bei Änderungen am Ablauf erhöhen, damit nicht verschiedene Versionen gegeneinander spielen
 
 export let net = null; // offener Raum samt Partie
 

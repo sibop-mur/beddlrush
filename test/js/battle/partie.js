@@ -1,5 +1,6 @@
 // BeddlBattle: Ablauf einer Partie. Glücksrad, Erklärung, 3-2-1, Spiel, Ergebnis, bis jemand drei Runden gewonnen hat.
 // Der Gastgeber schickt jede Runde fertig ausgelost (Spiel, Sonderregel, Strecke), damit beide Handys genau dasselbe zeigen.
+// Gefällt jemandem das Spiel nicht, gibt es ein Veto pro Person und Partie: Dann dreht das Rad nochmals.
 // Jedes Handy meldet sein eigenes Ergebnis, der Gastgeber vergleicht und gibt bekannt, wer gewonnen hat.
 import { randomOf } from '../kern/helfer.js';
 import { battle, setBattle } from '../kern/zustand.js';
@@ -21,14 +22,15 @@ const PATIENCE = 5; // s, die der Gastgeber auf das Ergebnis des anderen wartet,
 const AWAY_PATIENCE = 12; // s, höchstens so lange, wenn das Gegenüber gerade in einer anderen App ist
 
 // Dauer der Abschnitte in Sekunden
-export const TIMES = { rad: 3.8, karte: 12, los: 2.4, fazit: 3.4, ende: 4 };
+export const TIMES = { veto: 1.7, rad: 3.4, karte: 12, kurz: 4, los: 2.1, fazit: 2.8, ende: 4 };
 
 export const game = () => GAMES[battle.key];
 
 const newMatch = () => ({
-  phase: 'rad', // rad, karte, los, spiel, fazit, ende; menu = keine Partie
+  phase: 'rad', // veto, rad, karte, los, spiel, fazit, ende; menu = keine Partie
   t: 0, // Sekunden in diesem Abschnitt
   nr: 0,
+  draw: 0, // wie oft schon ausgelost wurde, jede Meldung gehört zu einer Auslosung
   wins: [0, 0],
   played: [],
   rounds: [], // { key, rule, won, mine, theirs }
@@ -40,6 +42,10 @@ const newMatch = () => ({
   speed: 1,
   plan: null,
   ready: [false, false],
+  reading: 0, // so lange bleibt die Erklärung offen
+  veto: [true, true], // wer noch ein Spiel ablehnen darf: ich, das Gegenüber
+  asked: false, // Veto ist beim Gastgeber angemeldet
+  refused: null, // { key, rule, by } das zuletzt abgelehnte Spiel
   mine: null, // gemeldete Ergebnisse dieser Runde
   theirs: null,
   t0: 0, // Zeitpunkt des eigenen «Los!»
@@ -53,7 +59,7 @@ const newMatch = () => ({
   shown: false, // Kassenzettel ist offen
 });
 
-const say = d => net?.line.send({ nr: battle.nr, ...d });
+const say = d => net?.line.send({ z: battle.draw, ...d });
 
 function enter(phase) {
   battle.phase = phase;
@@ -62,35 +68,82 @@ function enter(phase) {
 
 // ---------- Runde auslosen und erklären ----------
 
-function nextRound() {
-  const key = randomOf(Object.keys(GAMES).filter(k => !battle.played.includes(k)));
-  const nr = battle.nr + 1;
+const drawn = {}; // so oft kam jedes Spiel schon, seit die Seite offen ist
+const known = new Set(); // diese Erklärungen hat man schon gelesen
+
+// Alle Spiele kommen einmal, bevor sich eines wiederholt, auch über mehrere Partien
+function pickGame() {
+  const open = Object.keys(GAMES).filter(k => !battle.played.includes(k));
+  const least = Math.min(...open.map(k => drawn[k] || 0));
+  const key = randomOf(open.filter(k => (drawn[k] || 0) === least));
+  drawn[key] = least + 1;
+  return key;
+}
+
+// by = wer das letzte Spiel abgelehnt hat (0 = Gastgeber, 1 = Gast), sonst kommt die nächste Runde
+function nextRound(by = -1) {
+  const nr = battle.nr + (by < 0 ? 1 : 0);
+  const key = pickGame();
   const final = nr === 2 * WINS - 1;
   const rule = nr > 1 && Math.random() < RULE_CHANCE ? randomOf(Object.keys(GAMES[key].rules)) : '';
-  const round = { t: 'runde', nr, key, rule, final, plan: GAMES[key].plan({ rule }) };
+  const round = { t: 'runde', z: battle.draw + 1, nr, key, rule, final, by, veto: battle.veto };
+  round.plan = GAMES[key].plan({ rule });
   net.line.send(round);
   openRound(round);
 }
 
-function openRound({ nr, key, rule, final, plan }) {
+function openRound({ z, nr, key, rule, final, plan, by, veto }) {
   clearFx();
-  Object.assign(battle, { nr, key, rule, final, plan, speed: final ? FINAL_SPEED : 1 });
-  Object.assign(battle, { ready: [false, false], mine: null, theirs: null, clock: 0 });
-  enter('rad');
+  roomView().card?.(false);
+  if (by >= 0) {
+    battle.refused = { key: battle.key, rule: battle.rule, by: isHost() ? by : 1 - by };
+    markPlayed();
+  }
+  Object.assign(battle, { draw: z, nr, key, rule, final, plan, speed: final ? FINAL_SPEED : 1 });
+  Object.assign(battle, { ready: [false, false], mine: null, theirs: null, clock: 0, asked: false });
+  battle.veto = isHost() ? veto : [veto[1], veto[0]];
+  if (by >= 0) beep(150, 0.5, 'sawtooth', 0.06, 85);
+  enter(by >= 0 ? 'veto' : 'rad');
 }
 
+function markPlayed() {
+  if (!battle.played.includes(battle.key)) battle.played.push(battle.key);
+}
+
+// Die Erklärung kommt nur beim ersten Mal in voller Länge. Wer sie kennt und kein Veto mehr hat, ist gleich bereit
 function explain() {
-  battle.played.push(battle.key);
+  markPlayed();
   enter('karte');
-  roomView().card?.(true);
+  const card = battle.key + battle.rule;
+  battle.reading = !known.has(card) ? TIMES.karte : battle.veto[0] ? TIMES.kurz : 0;
+  if (battle.reading) roomView().card?.(true);
+  else setPrepared();
+  known.add(battle.key).add(card);
+}
+
+// «Anderes Spiel»: Der Gastgeber lost neu aus. Melden sich beide gleichzeitig, braucht nur einer sein Veto
+export function refuse() {
+  if (battle?.phase !== 'karte' || battle.ready[0] || battle.asked || !battle.veto[0]) return;
+  if (isHost()) redraw(0);
+  else {
+    battle.asked = true;
+    say({ t: 'veto' });
+    roomView().card?.(true);
+  }
+}
+
+function redraw(by) {
+  markPlayed();
+  battle.veto[by] = false;
+  nextRound(by);
 }
 
 // Erklärung gelesen: Sind beide so weit, gibt der Gastgeber den Start frei
 export function setPrepared() {
-  if (battle?.phase !== 'karte' || battle.ready[0]) return;
+  if (battle?.phase !== 'karte' || battle.ready[0] || battle.asked) return;
   battle.ready[0] = true;
   say({ t: 'parat' });
-  roomView().card?.(true);
+  if (battle.t > 0) roomView().card?.(true);
   release();
 }
 
@@ -207,9 +260,10 @@ const HANDLERS = {
   runde: d => isHost() || !GAMES[d.key] || openRound(d),
   parat() {
     battle.ready[1] = true;
-    if (battle.phase === 'karte') roomView().card?.(true);
+    if (battle.phase === 'karte' && !battle.ready[0]) roomView().card?.(true);
     release();
   },
+  veto: () => isHost() && battle.veto[1] && ['rad', 'karte'].includes(battle.phase) && redraw(1),
   los: () => battle.phase === 'karte' && countDown(),
   fertig({ d }) {
     battle.theirs = d;
@@ -219,7 +273,7 @@ const HANDLERS = {
   resultat(d) {
     if (battle.rounds.length >= battle.nr) return;
     // war so lange in einer anderen App, dass die Runde ohne dieses Handy gelaufen ist
-    if (battle.phase === 'rad' || battle.phase === 'karte') countDown();
+    if (['veto', 'rad', 'karte'].includes(battle.phase)) countDown();
     showResult(d.won, d.mine, d.theirs);
   },
   spiel: ({ d }) => ['los', 'spiel'].includes(battle.phase) && game().receive?.(d),
@@ -227,7 +281,7 @@ const HANDLERS = {
 };
 
 function receive(d) {
-  if (d.t !== 'runde' && d.nr !== battle.nr) return;
+  if (d.t !== 'runde' && d.z !== battle.draw) return;
   try {
     HANDLERS[d.t]?.(d);
   } catch (e) {
@@ -238,8 +292,9 @@ function receive(d) {
 // ---------- In jedem Bild ----------
 
 const TICK = {
+  veto: () => battle.t >= TIMES.veto && enter('rad'),
   rad: () => battle.t >= TIMES.rad && explain(),
-  karte: () => battle.t >= TIMES.karte && setPrepared(),
+  karte: () => battle.t >= battle.reading && setPrepared(),
   los() {
     const step = TIMES.los / 3;
     if (Math.floor(battle.t / step) !== Math.floor((battle.t - battle.dt) / step) || battle.t === battle.dt) {
@@ -258,7 +313,7 @@ const TICK = {
 
 // Ohne das andere Handy geht es gerade nicht weiter
 const waiting = () =>
-  (battle.phase === 'karte' && battle.ready[0]) ||
+  (battle.phase === 'karte' && (battle.ready[0] || battle.asked)) ||
   (battle.phase === 'spiel' && (!!battle.mine || !!game().waiting?.())) ||
   (battle.phase === 'fazit' && battle.t > TIMES.fazit);
 
@@ -280,7 +335,7 @@ export function updateMatch(dt) {
 
 // kurz in einer anderen App: Das Gegenüber soll wissen, warum nichts kommt
 document.addEventListener('visibilitychange', () => {
-  if (net?.state === 'spiel') net.line.quick({ t: 'kurz', nr: battle.nr, weg: document.hidden });
+  if (net?.state === 'spiel') net.line.quick({ t: 'kurz', z: battle.draw, weg: document.hidden });
 });
 
 setMatch({

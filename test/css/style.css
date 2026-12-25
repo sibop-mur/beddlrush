@@ -2003,7 +2003,7 @@ ol li canvas {
   white-space: nowrap;
 }
 #baTab th:first-child {
-  width: 42%;
+  width: 46%;
   padding-left: 0;
   text-align: left;
 }
@@ -2065,15 +2065,86 @@ ol li canvas {
   border-top: 0;
 }
 #baKB:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+#baKB.done {
+  opacity: 1;
   background: #1f9d55;
   box-shadow: 0 4px 0 #13703b;
+}
+#baVeto {
+  display: block;
+  margin: 16px auto 0;
+  padding: 6px 20px 7px;
+  border: 2px solid #e63946;
+  border-radius: 14px;
+  background: #fff;
+  color: #c81e2c;
+  font:
+    800 16px/1.2 'Baloo 2',
+    sans-serif;
+  cursor: pointer;
+}
+#baVeto[hidden] {
+  display: none;
+}
+#baVeto:disabled {
+  opacity: 0.5;
   cursor: default;
+}
+#baVeto small {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: #5b6475;
 }
 #baKS {
   min-height: 24px;
   margin: 12px 0 0;
   font-weight: 700;
   color: #5b6475;
+}
+/* Handy im Querformat: links, worum es geht, rechts die Erklärung, unten beide Knöpfe nebeneinander */
+@media (max-height: 450px) and (min-width: 540px) {
+  #baK .card {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    column-gap: 18px;
+    max-width: 520px;
+    padding: 12px 18px 8px;
+  }
+  #baKT,
+  #baKS {
+    grid-column: 1 / -1;
+  }
+  #baKG,
+  #baKR {
+    margin: 4px 0;
+  }
+  #baKR {
+    grid-area: 3 / 1;
+  }
+  #baKL {
+    grid-area: 2 / 2 / span 2;
+    font-size: 15px;
+    line-height: 1.3;
+  }
+  #baKB,
+  #baVeto {
+    grid-area: 4 / 1;
+    margin-top: 10px;
+  }
+  #baVeto {
+    grid-column: 2;
+  }
+  #baK .card:has(#baVeto[hidden]) #baKB {
+    grid-column: 1 / -1;
+  }
+  #baKS {
+    margin-top: 6px;
+  }
 }
 #baMX {
   margin-top: 14px;

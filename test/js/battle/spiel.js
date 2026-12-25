@@ -55,13 +55,14 @@ const wins = n => `${n} ${n === 1 ? 'Sieg' : 'Siege'}`;
 
 export const battleGame = {
   name: 'BeddlBattle',
-  intro: 'Sechs Mini-Spiele gegen Freunde, live übers Handy.',
+  intro: 'Zwölf Mini-Spiele gegen Freunde, live übers Handy.',
   help: [
     [
       'So geht es',
       [
         'Schick den Link oder den Code. Die andere Person braucht kein Konto',
-        'Das Glücksrad lost jede Runde eines der sechs Spiele aus',
+        'Das Glücksrad lost jede Runde eines der zwölf Spiele aus',
+        'Veto: Einmal pro Partie darf jede Person ein Spiel ablehnen, dann dreht das Rad nochmals',
         `Wer zuerst ${WINS} Runden gewinnt, gewinnt die Partie`,
         'Ab Runde 2 gibt es oft eine Sonderregel, im Finale läuft alles schneller',
       ],
@@ -72,8 +73,16 @@ export const battleGame = {
       [
         'In der Wägelirase und im Bandgumper liegen rosa Säckli',
         'Sie schicken der anderen Person Joghurt, einen Karton oder machen das Licht aus',
-        'Wer hinten liegt, findet mehr davon',
-        'Im Müsterli verrätst du sie mit «Psst!» dem Detektiv',
+        'In der Wägelirase gibt es auch Seifenboden (man rutscht eine Spur zu weit) und Grosseinkauf (lenkt schwer, springt kaum)',
+        'Im Müsterli verrätst du die andere Person mit «Psst!» dem Detektiv',
+      ],
+    ],
+    [
+      'Wägelirase zu zweit',
+      [
+        'Nach einem Unfall klemmt kurz ein Rad und zieht zur Seite: Lenk dagegen',
+        'Auf dem Seifenboden sofort zurücklenken, dann bleibst du in der Spur',
+        'Wer hinten liegt, findet mehr Säckli und fährt im Windschatten schneller',
       ],
     ],
     [

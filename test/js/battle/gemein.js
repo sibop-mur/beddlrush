@@ -1,4 +1,5 @@
-// BeddlBattle: Gemeinheiten. Wer im Rennen ein Säckli holt, schickt dem anderen sofort Joghurt, Dunkelheit oder einen Karton.
+// BeddlBattle: Gemeinheiten. Wer im Rennen ein Säckli holt, schickt dem anderen sofort Joghurt, Dunkelheit, einen Karton
+// oder im Wägelirase eine Panne beim Lenken (siehe pannen.js).
 import { REDUCED_MOTION, buzz } from '../kern/dom.js';
 import { clamp, randomOf } from '../kern/helfer.js';
 import { battle } from '../kern/zustand.js';
@@ -15,6 +16,8 @@ export const NASTY = {
   joghurt: { n: 'Joghurt' },
   licht: { n: 'Licht aus' },
   karton: { n: 'Karton' },
+  seife: { n: 'Seifenboden' },
+  einkauf: { n: 'Grosseinkauf' },
 };
 
 let splats = [];
@@ -85,9 +88,8 @@ export function updateNasty(dt) {
   shade += ((dark > 0 ? 1 : 0) - shade) * Math.min(1, dt * 7);
 }
 
-// bannerY: Dort steht, von wem der Joghurt kommt. Das soll er nicht selber zudecken
+// Joghurt auf dem Bildschirm und darüber die Meldung, von wem er kommt
 export function drawSplats(bannerY) {
-  if (!splats.length) return;
   for (const s of splats) {
     if (s.age < 0) continue;
     const pop = REDUCED_MOTION ? 1 : Math.min(1, s.age / 0.12);

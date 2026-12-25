@@ -2,9 +2,24 @@
 // Es fährt nach rechts, der Boden ist bei 0. front = der Teil vor der Figur
 import { profile } from '../fortschritt/profil.js';
 import { drawCart } from './buehne.js';
-import { circle, drawSignText, ellipse, glow, linearGradient, poly, roundPoly, roundRect } from './formen.js';
-import { drawChleber } from './chleber.js';
+import * as F from './formen.js';
+import * as K from './chleber.js';
 import { shade } from '../kern/farben.js';
+
+const { circle, ellipse, glow, linearGradient, poly, roundPoly, roundRect } = F;
+
+// Nach links fahrende Wägeli werden gespiegelt gezeichnet, ihre Schrift und die Chläber sollen aber lesbar bleiben
+let mirrored = false;
+function readable(c, x, draw) {
+  c.save();
+  c.translate(x, 0);
+  if (mirrored) c.scale(-1, 1);
+  draw();
+  c.restore();
+}
+const drawSignText = (c, txt, x, y, capH, maxW, col) =>
+  readable(c, x, () => F.drawSignText(c, txt, 0, y, capH, maxW, col));
+const drawChleber = (c, k, x, y, r) => readable(c, x, () => K.drawChleber(c, k, 0, y, r));
 
 // Schild auf dem normalen Wägeli
 function basketPlate(c, [light, dark], stick, txt = 'BR') {
@@ -919,9 +934,13 @@ const SIDES = {
   },
 };
 
-// turn: Drehung der Räder, t: Zeit für alles, was blinkt oder raucht
-export function drawSideCart(c, item, front, { turn = 0, t = 0, stick = profile.stick } = {}) {
+// Figuren mit dem Gesicht weit unten sitzen höher, sonst verdeckt der Korbrand den Mund
+export const SEAT = { mand: 0.2, baum: 0.18, zitr: 0.24, chri: 0.26, brok: 0.42, gipf: 0.1, fond: 0.4, eili: 0.18 };
+
+// turn: Drehung der Räder, t: Zeit für alles, was blinkt oder raucht, mirror: die Zeichenfläche ist gespiegelt
+export function drawSideCart(c, item, front, { turn = 0, t = 0, stick = profile.stick, mirror = false } = {}) {
   const side = SIDES[item.m];
+  mirrored = mirror;
   c.save();
   c.lineCap = 'round';
   c.lineJoin = 'round';
@@ -931,4 +950,5 @@ export function drawSideCart(c, item, front, { turn = 0, t = 0, stick = profile.
     if (front) basketPlate(c, item.c, stick);
   }
   c.restore();
+  mirrored = false;
 }

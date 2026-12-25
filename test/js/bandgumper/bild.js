@@ -521,6 +521,6 @@ export function drawBand() {
   drawPops();
   drawActivePowerups();
   // Banner und Konfetti
-  drawBanner(H * 0.28);
+  if (!band.race) drawBanner(H * 0.28); // im BeddlBattle zeichnet es das Rennen
   drawConfetti();
 }

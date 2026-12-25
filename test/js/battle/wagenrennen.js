@@ -14,8 +14,19 @@ import { STAGES } from '../waegelirase/welten.js';
 import { project, floorQuad } from '../waegelirase/kamera.js';
 import { drawCart } from '../waegelirase/wagen.js';
 import { runGame, runText } from '../waegelirase/spiel.js';
-import { TOP, drawNameTag, drawRaceBar } from './bild.js';
+import { TOP, drawNameTag, drawRaceBar, isWide, newsY } from './bild.js';
 import { drawSplats, resetNasty, sendNasty, takeNasty, updateNasty, wipe, dark } from './gemein.js';
+import {
+  KINDS,
+  breakWheel,
+  drawTrouble,
+  drawTroubleIcon,
+  resetTrouble,
+  steerTrouble,
+  takeTrouble,
+  troubleNr,
+  updateTrouble,
+} from './pannen.js';
 import { drawBag } from './requisiten.js';
 import { clock, compareRace, quick, report, reported, round2, seconds } from './runde.js';
 
@@ -25,10 +36,14 @@ const MAX_TIME = 70; // s, danach gewinnt, wer weiter ist
 const TELL_EVERY = 0.3; // s zwischen zwei Meldungen, wo man gerade ist
 const COIN_PACE = 0.0025; // so viel schneller macht ein Rappen
 const MAX_BOOST = 0.1;
+// Windschatten: Wer hinten liegt, fährt bis zu so viel schneller. So ist nach einem Fehler noch nichts verloren
+const MAX_WIND = 0.08;
+const WIND_GAP = 20; // m Rückstand für den vollen Windschatten
 const STAGE_POOL = ['gang', 'bayram', 'drogerie', 'xmas', 'aktion'];
 const BAGS = 7; // Säckli auf der Strecke, jedes zweite sieht nur, wer hinten liegt
 
-let foe = null; // das andere Wägeli: { dist, goal, v, lane, vy, st }
+let foe = null; // das andere Wägeli: { dist, goal, v, lane, vy, st, trouble }
+let wind = 0;
 let bags = [];
 let tellT = 0;
 let told = '';
@@ -76,9 +91,12 @@ function plan({ rule }) {
 }
 
 function planBags(obs, rule) {
-  const kinds = rule === 'nacht' ? ['joghurt', 'karton'] : ['joghurt', 'licht', 'karton'];
+  // nachts ist es schon dunkel, auf frisch geputztem Boden schon rutschig
+  const kinds = ['joghurt', 'seife', 'karton', 'einkauf', 'licht'].filter(
+    k => !(k === 'licht' && rule === 'nacht') && !(k === 'seife' && rule === 'putz'),
+  );
   const free = (z, l) => !obs.some(o => (o.l === l || o.wide) && z > o.z - 5 && z < o.z + o.len + 3);
-  const first = Math.floor(Math.random() * 3);
+  const first = Math.floor(Math.random() * kinds.length);
   const list = [];
   for (let i = 0; i < BAGS; i++) {
     const at = 70 + i * 74;
@@ -112,11 +130,12 @@ function start({ stage, obs, cns, clouds, bags: spots }, rule) {
     look: battle.foe.l,
     other: battle.foe.w,
   });
-  foe = { z: 0, dist: 0, goal: 0, v: 0, vy: 0, st, draw: drawFoe };
+  foe = { z: 0, dist: 0, goal: 0, v: 0, vy: 0, st, trouble: 0, draw: drawFoe };
   run.extras = [{ z: LENGTH, flat: true, draw: drawFinish }, foe, ...bags];
-  tellT = limit = 0;
+  tellT = limit = wind = 0;
   told = '';
   resetNasty();
+  resetTrouble();
 }
 
 function go() {
@@ -132,12 +151,16 @@ function finish(time) {
 }
 
 function update(dt) {
-  // Anfahren am Start und nach einem Unfall, Rappen geben etwas Schub
+  // Anfahren am Start und nach einem Unfall, Rappen und Windschatten geben etwas Schub
   const roll = run.grace > 1 ? (2.2 - run.grace) / 1.2 : run.t / 1.1;
-  run.pace = (0.35 + 0.65 * clamp(roll, 0, 1)) * (1 + boost());
+  const lee = MAX_WIND * clamp((foe.dist - run.dist) / WIND_GAP, 0, 1);
+  wind += (lee - wind) * Math.min(1, dt * 3);
+  run.pace = (0.35 + 0.65 * clamp(roll, 0, 1)) * (1 + boost() + wind);
   const crashed = run.phase === 'dead';
   runGame.update(dt);
   if (!crashed && run.phase === 'dead') run.coins = Math.floor(run.coins / 2);
+  if (crashed && run.phase === 'play') breakWheel();
+  updateTrouble(dt);
   updateNasty(dt);
   updateFoe(dt);
   if (battle.phase !== 'spiel' || reported()) return;
@@ -182,24 +205,24 @@ function dropBox() {
 function tellFoe(now, dt = 0) {
   tellT -= dt;
   const jump = run.vy > 0;
-  const state = [run.lane, +jump, +(run.phase === 'dead'), +(run.duck > 0)].join();
+  const seen = [+jump, +(run.phase === 'dead'), +(run.duck > 0), troubleNr()];
+  const state = [run.lane, ...seen].join();
   if (!now && tellT > 0 && state === told) return;
   tellT = TELL_EVERY;
   told = state;
-  quick({
-    o: [round2(run.dist), run.lane, round2(run.v), round2(run.gnd), +jump, +(run.phase === 'dead'), +(run.duck > 0)],
-  });
+  quick({ o: [round2(run.dist), run.lane, round2(run.v), round2(run.gnd), ...seen] });
 }
 
 function receive({ o, g }) {
-  if (g) {
+  if (KINDS.includes(g)) takeTrouble(g);
+  else if (g) {
     takeNasty(g, dropBox);
     if (g === 'licht') run.lightsOff = dark;
   }
   if (!o) return;
-  const [dist, lane, v, gnd, jump, dead, duck] = o.map(Number);
+  const [dist, lane, v, gnd, jump, dead, duck, trouble] = o.map(Number);
   const { st } = foe;
-  Object.assign(foe, { goal: dist, v: dead ? 0 : v });
+  Object.assign(foe, { goal: dist, v: dead ? 0 : v, trouble });
   if (jump && st.y <= st.gnd + 0.05) foe.vy = 8.2;
   Object.assign(st, { lane, gnd, duck: duck ? 0.5 : 0 });
   if (dead && !st.dead) Object.assign(st, { dead: 'x', deadT: 0, phase: 'dead' });
@@ -219,6 +242,7 @@ function updateFoe(dt) {
   if (st.y === st.gnd) foe.vy = 0;
   st.duck = Math.max(0, st.duck - dt);
   st.dk += ((st.duck > 0 ? 1 : 0) - st.dk) * Math.min(1, dt * 22);
+  st.wob = foe.trouble ? 0.3 : 0;
 }
 
 function drawFoe(c, zr) {
@@ -226,7 +250,10 @@ function drawFoe(c, zr) {
   foe.st.z = zr;
   drawCart(c, foe.st);
   const p = project(foe.st.x, foe.st.y + 2.15, zr);
-  if (p) drawNameTag(c, battle.foe.n, p[0], p[1], clamp(p[2] * 0.3, 10, 20));
+  if (!p) return;
+  const size = clamp(p[2] * 0.3, 10, 20);
+  drawNameTag(c, battle.foe.n, p[0], p[1], size);
+  if (foe.trouble) drawTroubleIcon(c, foe.trouble, p[0], p[1] - size * 1.9, size * 0.95);
 }
 
 // ---------- Zeichnen ----------
@@ -274,24 +301,48 @@ function drawFinish(c, zr) {
 
 function draw() {
   runGame.draw();
+  if (battle.phase === 'spiel') drawTrouble();
   drawRaceBar(run.dist / LENGTH, foe.dist / LENGTH, 'Kasse');
-  // Rappen machen schneller
-  const y = TOP + 52;
+  // Rappen und Windschatten machen schneller. Auf kleinen Bildschirmen steht das unter den Meldungen, quer unten links
+  const news = newsY(0.22);
+  const wide = isWide();
+  let y = news - TOP - 52 < 32 ? news + 82 : TOP + 52;
+  if (wide) y = H - 24;
+  drawSpeed(12, y, `+${Math.round(boost() * 100)} %`, 92, () => drawPickup(ctx, 'coin', run.t * 3));
+  if (wind > 0.02) drawSpeed(wide ? 12 : 110, wide ? y - 34 : y, 'Windschatten', 146, drawBreeze);
+  drawSplats(news);
+}
+
+function drawSpeed(x, y, txt, w, icon) {
   ctx.fillStyle = 'rgba(20,33,61,.8)';
-  roundRect(ctx, 12, y - 14, 92, 28, 14);
+  roundRect(ctx, x, y - 14, w, 28, 14);
   ctx.fill();
   ctx.save();
-  ctx.translate(28, y);
+  ctx.translate(x + 16, y);
   ctx.scale(26, 26);
-  drawPickup(ctx, 'coin', run.t * 3);
+  icon();
   ctx.restore();
-  drawText(`+${Math.round(boost() * 100)} %`, 70, y + 1, 16, '#ffffff');
-  drawSplats(H * 0.22);
+  drawText(txt, x + 30 + (w - 38) / 2, y + 1, 16, '#ffffff');
 }
+
+// drei Striche, die nach hinten wehen
+function drawBreeze() {
+  ctx.strokeStyle = '#9be7ff';
+  ctx.lineWidth = 0.1;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  for (const [k, dy] of [-0.2, 0, 0.2].entries()) {
+    const u = 0.1 * Math.sin(run.t * 9 + k * 2);
+    ctx.moveTo(-0.34 + u, dy);
+    ctx.lineTo(0.14 + u + 0.12 * (k % 2), dy);
+  }
+  ctx.stroke();
+}
+
+const swipe = dir => steerTrouble(dir, runGame.swipe);
 
 export const wagenrennen = {
   name: 'Wägelirase',
-  label: 'Wägeli',
   goal: 'Wer ist zuerst an der Kasse?',
   how: ['Wischen: ausweichen, springen, ducken', 'Rappen machen dich schneller', 'Säckli holen und den anderen ärgern'],
   rules: {
@@ -318,9 +369,9 @@ export const wagenrennen = {
   receive,
   foeDone: d => (limit = d.time),
   over: () => (run.phase = 'over'),
-  swipe: dir => runGame.swipe(dir),
+  swipe,
   tap: () => runGame.tap(),
-  key: e => runGame.key(e),
+  key: e => runGame.key(e, swipe),
   move: (x, y) => wipe(x, y),
   compare: compareRace,
   nothing: { time: 0, n: 0 },

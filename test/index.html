@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#14213d">
 <title>BeddlRush Test</title>
-<meta name="claude:search" content="BeddlRush ist eine Sammlung endloser Supermarkt-Spiele fürs iPhone mit Spielauswahl. Bandgumper: als Erdnüssli, Mandarinli oder freischaltbare Figur per Tippen über Kassenbänder springen, nur auf freien Stellen landen, Rappen und Power-ups sammeln, Combos und Freezes. Wägelirase: im Einkaufswagen durch Ladengänge rasen, mit Wischen ausweichen, springen und ducken, Regalen, Wägeli, Kartons, Milchpfützen und Aktions-Schildern ausweichen. Priis-Duell: raten, welches von zwei Supermarkt-Produkten teurer ist. BeddlBattle: sechs Mini-Spiele live zu zweit per Link oder Code, das Glücksrad wählt aus, wer zuerst drei Runden gewinnt, gewinnt die Partie. Musik, Ladenwelten und gemeinsame Ranglisten.">
+<meta name="claude:search" content="BeddlRush ist eine Sammlung endloser Supermarkt-Spiele fürs iPhone mit Spielauswahl. Bandgumper: als Erdnüssli, Mandarinli oder freischaltbare Figur per Tippen über Kassenbänder springen, nur auf freien Stellen landen, Rappen und Power-ups sammeln, Combos und Freezes. Wägelirase: im Einkaufswagen durch Ladengänge rasen, mit Wischen ausweichen, springen und ducken, Regalen, Wägeli, Kartons, Milchpfützen und Aktions-Schildern ausweichen. Priis-Duell: raten, welches von zwei Supermarkt-Produkten teurer ist. BeddlBattle: zwölf Mini-Spiele live zu zweit per Link oder Code, das Glücksrad wählt aus, wer zuerst drei Runden gewinnt, gewinnt die Partie. Musik, Ladenwelten und gemeinsame Ranglisten.">
 <!-- Vorschau, wenn jemand den Link verschickt (WhatsApp usw.); das Bild braucht die ganze Adresse -->
 <meta name="description" content="Hüpf über Kassenbänder, ras mit dem Wägeli durch den Laden und fordere deine Freunde heraus. Gratis, ohne Installation.">
 <meta property="og:type" content="website">
@@ -93,22 +93,31 @@
 <link rel="modulepreload" href="js/priisduell/laender.js">
 <link rel="modulepreload" href="js/priisduell/packungen.js">
 <link rel="modulepreload" href="js/priisduell/spiel.js">
+<link rel="modulepreload" href="js/battle/arena.js">
 <link rel="modulepreload" href="js/battle/bandrennen.js">
-<link rel="modulepreload" href="js/battle/bild.js">
 <link rel="modulepreload" href="js/battle/bilanz.js">
+<link rel="modulepreload" href="js/battle/bild.js">
 <link rel="modulepreload" href="js/battle/fangen.js">
 <link rel="modulepreload" href="js/battle/gemein.js">
+<link rel="modulepreload" href="js/battle/laden.js">
 <link rel="modulepreload" href="js/battle/leitung.js">
 <link rel="modulepreload" href="js/battle/muesterli.js">
+<link rel="modulepreload" href="js/battle/paerli.js">
+<link rel="modulepreload" href="js/battle/pannen.js">
 <link rel="modulepreload" href="js/battle/partie.js">
 <link rel="modulepreload" href="js/battle/priis.js">
+<link rel="modulepreload" href="js/battle/putschauto.js">
 <link rel="modulepreload" href="js/battle/rad.js">
 <link rel="modulepreload" href="js/battle/raum.js">
 <link rel="modulepreload" href="js/battle/requisiten.js">
+<link rel="modulepreload" href="js/battle/ritter.js">
 <link rel="modulepreload" href="js/battle/runde.js">
+<link rel="modulepreload" href="js/battle/schnaeppli.js">
 <link rel="modulepreload" href="js/battle/spiel.js">
 <link rel="modulepreload" href="js/battle/spiele.js">
 <link rel="modulepreload" href="js/battle/szenen.js">
+<link rel="modulepreload" href="js/battle/taschenlampe.js">
+<link rel="modulepreload" href="js/battle/undercover.js">
 <link rel="modulepreload" href="js/battle/wagenrennen.js">
 <link rel="modulepreload" href="js/battle/wcpapier.js">
 <link rel="modulepreload" href="js/kiste/ablauf.js">
@@ -183,21 +192,21 @@
         </div>
         <div id="extra">
           <button id="maC" type="button"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#7c4d20" d="M4 11h24v17H4z"/><path fill="#ffe08a" d="M7 12h18v15H7z"/><path fill="#d99b55" stroke="#7c4d20" stroke-width="1.2" d="M4 11.500h24v4H4zM4 17.500h24v4H4zM4 23.500h24v4H4zM3 6.500h26v4H3z"/><path fill="#b9793a" stroke="#7c4d20" stroke-width="1.2" d="M4 11.500h4v16H4zM24 11.500h4v16h-4z"/></svg><span></span></button>
-          <button id="newsLink" type="button">Neu in 5.0</button>
+          <button id="newsLink" type="button">Neu in 5.1</button>
         </div>
       </div>
     </div>
     <div id="news" role="dialog" aria-modal="true" aria-labelledby="newsT" hidden>
       <div class="card">
-        <h2 id="newsT">Was ist neu <span class="ver">5.0</span></h2>
-        <h3>Neues Spiel: BeddlBattle</h3>
+        <h2 id="newsT">Was ist neu <span class="ver">5.1</span></h2>
+        <h3>BeddlBattle: jetzt zwölf Mini-Spiele</h3>
         <ul>
-          <li><b>Du gegen einen Freund</b>, live übers Handy: Link schicken oder Code durchgeben, ein Konto braucht es nicht</li>
-          <li>Das <b>Glücksrad</b> lost sechs Mini-Spiele aus: Wägelirase, Bandgumper, Priis-Duell, <b>Fangen</b>, <b>Müsterli</b> und <b>WC-Papier</b></li>
-          <li>Ab der zweiten Runde gibt es oft eine <b>Sonderregel</b>, im Finale läuft alles schneller</li>
-          <li>In den Rennen verschickst du <b>Gemeinheiten</b>: Joghurt, einen Karton oder „Licht aus“</li>
-          <li>Wer zuerst <b>drei Runden</b> gewinnt, gewinnt. Dein Handy merkt sich, wie es zwischen euch steht</li>
-          <li>Der Chassechampf macht dafür Platz</li>
+          <li><b>Putschauto</b>: Schubs den anderen von der Eisscholle, bevor sie zerbricht</li>
+          <li><b>Undercover</b>: Alle im Laden sehen gleich aus. Wer fliegt zuerst auf?</li>
+          <li><b>Taschenlampe</b>: Stromausfall! Finde den anderen im Dunkeln</li>
+          <li><b>Baguette-Ritter</b>, <b>Päärli</b> und <b>Schnäppli</b>: zustechen, merken, schnell sein</li>
+          <li><b>Veto</b>: Einmal pro Partie darfst du ein Spiel ablehnen</li>
+          <li>Wägelirase zu zweit: Das Rad klemmt, der Boden ist voll Seife, der Korb voll Wasser. Wer hinten liegt, holt im <b>Windschatten</b> wieder auf</li>
         </ul>
         <button id="newsOk" type="button">Alles klar</button>
       </div>
@@ -312,6 +321,7 @@
         <p id="baKR"><b id="baKN"></b><span id="baKI"></span></p>
         <ul id="baKL"></ul>
         <button id="baKB" type="button">Bereit!</button>
+        <button id="baVeto" type="button">Veto: anderes Spiel<small>geht nur 1× pro Partie</small></button>
         <p id="baKS" role="status"></p>
       </div>
     </div>
