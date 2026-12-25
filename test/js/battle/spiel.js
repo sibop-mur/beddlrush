@@ -4,7 +4,7 @@ import { ctx, W, H, dpr } from '../kern/leinwand.js';
 import { drawConfetti, updateFx } from '../kern/effekte.js';
 import { totalWins } from './bilanz.js';
 import { RED, drawPill, drawScore } from './bild.js';
-import { TIMES, WINS, game, openReceipt, updateMatch } from './partie.js';
+import { WINS, game, openReceipt, updateMatch } from './partie.js';
 import { net, roomView } from './raum.js';
 import { drawSunny, drawWheel, wheelSound } from './rad.js';
 import { drawCountdown, drawEnd, drawGo, drawRoundResult } from './szenen.js';
@@ -134,5 +134,5 @@ export const battleGame = {
   },
   keyUp: e => onField() && game().keyUp?.(e),
   track: () => (onField() && game().track?.()) || 'battle',
-  musicLevel: () => (onField() && game().musicLevel?.()) || (battle.phase === 'ende' ? TIMES.ende : 2),
+  musicLevel: () => (onField() && game().musicLevel?.()) || (battle.phase === 'ende' ? 4 : 2),
 };
