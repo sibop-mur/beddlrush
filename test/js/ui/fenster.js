@@ -15,10 +15,9 @@ import { showGoal } from './forderung.js';
 import { showCountries } from './laenderwahl.js';
 import { refreshCrates, showRoundStamps } from './maerklikarte.js';
 
-function renderRoundGoals(rec, win) {
-  const g = shopGoal();
+function renderRoundGoals(rec, win, money) {
   const L = rec ? [[rec, win]] : [];
-  if (g) L.push([g, g.startsWith('Im Shop')]);
+  if (money) L.push([money, money.startsWith('Im Shop')]);
   renderGoals(L);
 }
 
@@ -34,8 +33,9 @@ function renderGoals(lines) {
   el.hidden = !lines.length;
 }
 
-// Rundenende in jedem Spiel: neue Figuren, Rangliste und das nächste Ziel anzeigen (detail: wie weit man kam)
-export function endRound({ title, text = '', pts, detail, coins, goal, record }) {
+// Rundenende in jedem Spiel: neue Figuren, Rangliste und das nächste Ziel anzeigen
+// detail: wie weit man kam, money: Zeile zu den Rappen, sonst das nächste Ziel im Shop
+export function endRound({ title, text = '', pts, detail, coins, goal, record, money = shopGoal() }) {
   const { b } = games[mode].result();
   const stamps = earnStamps(mode, b, { record, char: band.char });
   const qual = qualifies(pts);
@@ -55,7 +55,7 @@ export function endRound({ title, text = '', pts, detail, coins, goal, record })
   // am Rundenende steht die Rangliste vor der Figur
   $('menu').before($('figB'));
   showBest(pts);
-  renderRoundGoals(goal, record);
+  renderRoundGoals(goal, record, money);
   refreshCrates();
   showRoundStamps(stamps);
   prepareShare({ pts, detail, record, won: showGoal(pts) });

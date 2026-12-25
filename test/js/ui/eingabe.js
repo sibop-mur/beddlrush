@@ -1,10 +1,8 @@
 // Knöpfe, Tasten und Wischen
 import { $, stage } from '../kern/dom.js';
 import { mode, games } from '../kern/zustand.js';
-import { unlockAudio, freshAudio, arpeggio } from '../ton/ton.js';
+import { unlockAudio, freshAudio } from '../ton/ton.js';
 import { musicOn, setMusic } from '../ton/musik.js';
-import { profile, saveProfile, spend } from '../fortschritt/profil.js';
-import { START_SHIELD_PRICE, MAX_SHIELDS } from '../fortschritt/shop.js';
 import { clearLastEntry } from '../rangliste/geraet.js';
 import { setView } from '../rangliste/anzeige.js';
 import { endChance } from '../waegelirase/spiel.js';
@@ -14,7 +12,7 @@ import { bindName } from './namensfeld.js';
 import { showNews, closeNews } from './neuigkeiten.js';
 import { CLOSE, goBack } from './kopfzeile.js';
 import { showModes, pickMode } from './auswahl.js';
-import { openShop, closeShop, renderShop } from './shopfenster.js';
+import { openShop, closeShop } from './shopfenster.js';
 import { INFO_WINDOWS, openInfo, closeInfo } from './infofenster.js';
 import { bindStamps } from './maerklikarte.js';
 import { bindCountries } from './laenderwahl.js';
@@ -76,14 +74,6 @@ function bindMenu() {
 function bindShop() {
   onTap('shopB', openShop);
   onTap('shopOk', closeShop);
-  onClick('sShB', () => {
-    if (profile.startShield < MAX_SHIELDS && spend(START_SHIELD_PRICE)) {
-      profile.startShield++;
-      saveProfile();
-      arpeggio([523, 784, 1047], 70);
-    }
-    renderShop();
-  });
 }
 
 function bindInfo() {

@@ -5,10 +5,9 @@ import { confetti } from '../kern/effekte.js';
 import { arpeggio } from '../ton/ton.js';
 import { honk } from '../ton/hupe.js';
 import { CHARS, profile, saveProfile, wallet, spend } from '../fortschritt/profil.js';
-import { SHOP, START_SHIELD_PRICE, MAX_SHIELDS, rappen, owns, myLook, myCart } from '../fortschritt/shop.js';
+import { SHOP, rappen, owns, myLook, myCart } from '../fortschritt/shop.js';
 import { talentOf } from '../fortschritt/talente.js';
 import { drawTextOn } from '../zeichnen/formen.js';
-import { drawBadge } from '../zeichnen/powerups.js';
 import { drawChar } from '../zeichnen/figuren.js';
 import { BODY } from '../zeichnen/outfit.js';
 import { drawChleber } from '../zeichnen/chleber.js';
@@ -228,7 +227,7 @@ function renderTabs() {
   }
 }
 
-export function renderShop() {
+function renderShop() {
   $('wal').textContent = rappen(wallet());
   shopLabel();
   renderTry();
@@ -237,14 +236,4 @@ export function renderShop() {
   const at = [...$('sGrid').children].indexOf(document.activeElement);
   $('sGrid').replaceChildren(...SHOP[tab].map(shopItem));
   $('sGrid').children[at]?.focus({ preventScroll: true });
-  const c = $('sShC').getContext('2d');
-  c.setTransform(1, 0, 0, 1, 0, 0);
-  c.clearRect(0, 0, 88, 88);
-  c.translate(44, 44);
-  c.scale(150, 150);
-  drawBadge(c, 'schild');
-  $('sShN').textContent = profile.startShield
-    ? `Du hast ${profile.startShield}. Wird beim nächsten Start automatisch eingesetzt.`
-    : 'Startest du mit Schild, rettet er dich in den ersten 10 Sekunden.';
-  $('sShB').disabled = profile.startShield >= MAX_SHIELDS || wallet() < START_SHIELD_PRICE;
 }

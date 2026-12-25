@@ -1216,9 +1216,6 @@ ol li canvas {
   background: var(--navy);
   color: #fff;
 }
-#shop .sx {
-  margin-top: 12px;
-}
 .si .no {
   color: #a3482f;
 }
@@ -1266,46 +1263,6 @@ ol li canvas {
 }
 .si.arm small {
   color: #1f9d55;
-}
-.sx {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  text-align: left;
-  border: 3px solid #e3e6ee;
-  border-radius: 16px;
-  background: #f6f7fb;
-  padding: 8px 10px;
-}
-.sx canvas {
-  width: 44px;
-  height: 44px;
-  flex: none;
-}
-.sx div {
-  flex: 1;
-  font:
-    600 14px/1.25 'Baloo 2',
-    sans-serif;
-}
-.sx b {
-  font-weight: 800;
-}
-.sx button {
-  min-height: 40px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--org);
-  color: #fff;
-  font:
-    800 15px 'Baloo 2',
-    sans-serif;
-  cursor: pointer;
-}
-.sx button:disabled {
-  background: #c5cad5;
-  cursor: default;
 }
 #chance .card {
   max-width: 340px;

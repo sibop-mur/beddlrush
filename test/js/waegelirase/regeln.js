@@ -29,6 +29,9 @@ export function rowTime(d) {
   return Math.max(0.62, (0.95 + Math.random() * 0.55) * f);
 }
 
+// Zweite Chance: pro volle 100 m etwa so viel, wie man auf 100 m einsammelt, am Anfang mindestens 50 Rp
+export const chancePrice = d => Math.max(50, 15 * Math.floor(d / 100));
+
 // Text am Rundenende, je nach Hindernis
 export const DEATH_TEXTS = {
   regal: 'Ins Regal gekracht!',
