@@ -1,5 +1,7 @@
-// BeddlBattle: Stichprobe. Beide stehen an der Selbstbedienungskasse und «vergessen» vielleicht, etwas zu scannen.
+// BeddlBattle: Stichprobe. Beide stehen an der Selbstbedienungskasse und schmuggeln vielleicht etwas durch.
 // Danach sieht jede Person nur den Sack der anderen und wie viel die Kasse gezählt hat: durchwinken oder nachschauen?
+// Alles rechnet in Franken: Wer durchkommt, spart den Preis. Wer erwischt wird, zahlt ihn der anderen Person.
+// Nachschauen kann man nur zweimal in vier Einkäufen. Sonst könnte man es einfach jedes Mal tun, und Schmuggeln lohnte sich nie.
 // Was gepackt ist, kommt sofort beim anderen Handy an, gezeigt wird es erst, wenn beide entschieden haben.
 import { REDUCED_MOTION, buzz } from '../kern/dom.js';
 import { clamp, pickSome } from '../kern/helfer.js';
@@ -7,10 +9,20 @@ import { battle } from '../kern/zustand.js';
 import { ctx, W, H } from '../kern/leinwand.js';
 import { burst, shakeBy } from '../kern/effekte.js';
 import { arpeggio, audio, beep, noiseHit } from '../ton/ton.js';
-import { circle, ellipse, drawSignText, drawText, drawTextOn, linearGradient, roundRect } from '../zeichnen/formen.js';
+import {
+  circle,
+  ellipse,
+  drawSignText,
+  drawText,
+  drawTextOn,
+  linearGradient,
+  roundRect,
+  textWidth,
+} from '../zeichnen/formen.js';
 import { drawItem } from '../zeichnen/artikel.js';
 import {
   BLUE,
+  GOLD,
   GREEN,
   NAVY,
   RED,
@@ -18,44 +30,45 @@ import {
   drawButton,
   drawFigure,
   drawPill,
-  drawPoints,
   drawRibbon,
   drawShop,
   drawTimeBar,
+  fitText,
+  iconOf,
   inside,
   isWide,
   nameOf,
 } from './bild.js';
 import { drawDrop, drawNote, drawSpeech, drawStar } from './requisiten.js';
-import { asPoints, decide, isHost, send } from './runde.js';
+import { decide, isHost, send } from './runde.js';
 
-const GOAL = { '': 5, gross: 8, hast: 5, sack: 5 };
+const PURSE = 20; // Franken am Anfang
+const CHECKS = 2; // Stichproben pro Person
+const RUNS = 4; // Einkäufe, beim letzten kostet alles doppelt
+const EXTRA = 4; // so viele kommen höchstens dazu, wenn es am Schluss unentschieden steht
 const LOAD = { '': [3, 6], gross: [5, 8], hast: [3, 6], sack: [3, 6] }; // so viele Sachen hat man
-const MOST = { '': 3, gross: 5, hast: 3, sack: 3 }; // so viele darf man höchstens vergessen
 const PACK = { '': 10, gross: 13, hast: 5, sack: 10 }; // s zum Packen
 const CHECK = { '': 9, gross: 9, hast: 4.5, sack: 9 }; // s zum Entscheiden
-const ALARM = 2; // Punkte für die ehrliche Person, wenn jemand vergeblich nachschaut
 const SHOW = 2.6; // s pro Sack beim Auflösen
 const OPEN = 0.55; // s, dann ist er offen
-const COUNT = 1.35; // s, dann gibt es Punkte
-const DOUBLE = 4; // ab diesem Durchgang (von 0 an gezählt) gibt es doppelte Punkte
-const RUNS = 10; // so viele Durchgänge höchstens
+const COUNT = 1.35; // s, dann wird bezahlt
 
-// So viel Platz braucht eine Sache im Sack
-const BULK = {
-  apfel: 1,
-  banane: 1,
-  joghurt: 1,
-  schoggi: 1,
-  kaese: 2,
-  kaffee: 2,
-  milch: 2,
-  ruebli: 2,
-  brot: 3,
-  eier: 3,
-  wasser: 3,
-  wc: 3,
+// Preis in Franken und Platz im Sack: Was klein und teuer ist, fällt am wenigsten auf
+const GOODS = {
+  apfel: [1, 1],
+  banane: [1, 1],
+  joghurt: [2, 1],
+  schoggi: [3, 1],
+  kaese: [7, 2],
+  kaffee: [9, 2],
+  milch: [2, 2],
+  ruebli: [3, 2],
+  brot: [4, 3],
+  eier: [5, 3],
+  wasser: [3, 3],
+  wc: [8, 3],
 };
+const bulkOf = type => GOODS[type][1];
 
 // Damit kann man die andere Person verunsichern, während sie noch überlegt: Knopf und Spruch
 const LINES = [
@@ -70,8 +83,8 @@ let s = null;
 
 function plan({ rule }) {
   const [few, many] = LOAD[rule];
-  const load = () => pickSome(Object.keys(BULK), few + Math.floor(Math.random() * (many - few + 1)));
-  return { bags: Array.from({ length: RUNS }, () => [load(), load()]) };
+  const load = () => pickSome(Object.keys(GOODS), few + Math.floor(Math.random() * (many - few + 1)));
+  return { bags: Array.from({ length: RUNS + EXTRA }, () => [load(), load()]) };
 }
 
 const newRun = nr => ({
@@ -79,7 +92,7 @@ const newRun = nr => ({
   state: 'packt', // packt, prueft, zeigt
   t: 0, // seit Beginn dieses Zustands
   left: PACK[battle.rule],
-  masks: [0, 0], // was vergessen ging, je Person: ein Bit pro Sache
+  masks: [0, 0], // was geschmuggelt wird, je Person: ein Bit pro Sache
   packed: false,
   picks: [-1, -1], // 0 = durchwinken, 1 = nachschauen
   owner: 1, // wessen Sack gerade aufgeht: zuerst der andere
@@ -88,15 +101,18 @@ const newRun = nr => ({
 });
 
 function start() {
-  s = { points: [0, 0], news: { w: {}, c: {} }, ...newRun(0) };
+  s = { purse: [PURSE, PURSE], checks: [CHECKS, CHECKS], news: { w: {}, c: {} }, ...newRun(0) };
 }
 
 const itemsOf = i => battle.plan.bags[s.nr][(i === 0) === isHost() ? 0 : 1];
-const forgotten = (i, k) => (s.masks[i] >> k) & 1;
-const missing = i => itemsOf(i).filter((_, k) => forgotten(i, k)).length;
-const goal = () => GOAL[battle.rule];
-// Sind beide immer ehrlich, ist nach dem letzten Durchgang trotzdem Schluss
-const isOver = () => (Math.max(...s.points) >= goal() && s.points[0] !== s.points[1]) || s.nr >= RUNS - 1;
+const smuggled = (i, k) => (s.masks[i] >> k) & 1;
+const hidden = i => itemsOf(i).filter((_, k) => smuggled(i, k));
+const isLast = () => s.nr >= RUNS - 1;
+const priceOf = type => GOODS[type][0] * (isLast() ? 2 : 1);
+const loot = i => hidden(i).reduce((sum, type) => sum + priceOf(type), 0);
+const isOver = () => (isLast() && s.purse[0] !== s.purse[1]) || s.nr >= RUNS + EXTRA - 1;
+// 12 → «12 Fr.», mit einem richtigen Minus davor, wenn jemand Schulden hat
+const money = n => `${n < 0 ? '−' : ''}${Math.abs(n)} Fr.`;
 
 function set(state) {
   s.state = state;
@@ -122,10 +138,12 @@ function update(dt) {
     set('prueft');
     s.left = CHECK[battle.rule];
   } else if (s.state === 'prueft') {
-    if (s.left <= 0) judge(0);
+    // Wer keine Stichprobe mehr hat, muss durchwinken
+    if (s.left <= 0 || (!s.checks[0] && s.t > 1.3)) judge(0);
     const theirs = s.news.c[s.nr];
     if (s.picks[0] < 0 || theirs === undefined) return;
     s.picks[1] = theirs;
+    s.checks = s.checks.map((n, i) => n - s.picks[i]);
     set('zeigt');
     rustle();
   } else reveal();
@@ -140,8 +158,8 @@ function pack() {
 
 function judge(v) {
   if (s.picks[0] >= 0) return;
-  s.picks[0] = v;
-  send({ c: [s.nr, v] });
+  s.picks[0] = v && s.checks[0] ? 1 : 0;
+  send({ c: [s.nr, s.picks[0]] });
   beep(v ? 330 : 620, 0.12, v ? 'square' : 'triangle', 0.06);
 }
 
@@ -149,36 +167,41 @@ function rustle() {
   if (audio) for (const q of [0, 0.09, 0.2]) noiseHit(audio.currentTime + q + 0.01, 3200, 0.07, 0.07, 'highpass');
 }
 
-// Was bringt der Sack von i? who = wer die Punkte bekommt
+// Was bringt der Sack von i? n = Franken, change = so ändern sich die beiden Portemonnaies
 function outcome(i) {
-  const n = missing(i);
+  const n = loot(i);
   const checked = s.picks[1 - i] === 1;
-  const times = s.nr >= DOUBLE ? 2 : 1;
-  if (!n) return { who: i, n: checked ? ALARM * times : 0, checked };
-  return { who: checked ? 1 - i : i, n: n * times, checked };
+  const change = [0, 0];
+  change[i] = checked ? -n : n;
+  if (checked) change[1 - i] = n;
+  return { n, checked, change };
 }
 
 function reveal() {
   if (s.t >= COUNT && !s.counted) {
     s.counted = true;
-    const { who, n } = outcome(s.owner);
-    s.points[who] += n;
-    if (!n) beep(520, 0.15, 'triangle', 0.06);
-    else if (who) {
+    const { n, checked, change } = outcome(s.owner);
+    s.purse = s.purse.map((sum, i) => sum + change[i]);
+    const lucky = change[0] > change[1];
+    if (!n) beep(checked ? 180 : 520, checked ? 0.3 : 0.15, checked ? 'sawtooth' : 'triangle', 0.06);
+    else if (!lucky) {
       beep(230, 0.35, 'sawtooth', 0.06, 110);
       buzz(90);
       shakeBy(0.25);
     } else arpeggio([784, 988, 1319], 65, 0.06);
     const { x, y } = seat();
-    if (n) burst(x, y, ['#2fb36d', '#3a86ff', '#e0559a'], 6 + 4 * n, 'noetli');
+    if (n) burst(x, y, ['#2fb36d', '#3a86ff', '#e0559a'], Math.min(34, 6 + n), 'noetli');
   }
   if (s.t < SHOW) return;
   if (s.owner) {
     Object.assign(s, { owner: 0, counted: false, t: 0 });
     rustle();
-  } else if (!isOver()) Object.assign(s, newRun(s.nr + 1));
-  else if (isHost()) {
-    const [a, b] = s.points;
+  } else if (!isOver()) {
+    Object.assign(s, newRun(s.nr + 1));
+    // Verlängerung: Für jeden weiteren Einkauf haben beide wieder eine Stichprobe
+    if (s.nr >= RUNS) s.checks = [1, 1];
+  } else if (isHost()) {
+    const [a, b] = s.purse;
     decide(a === b ? Math.random() < 0.5 : a > b, { n: a }, { n: b });
   }
 }
@@ -203,17 +226,13 @@ function down(x, y) {
     if (inside(readyButton(), x, y)) return pack();
     const k = hit(cards());
     if (k < 0) return;
-    if (!forgotten(0, k) && missing(0) >= MOST[battle.rule]) {
-      beep(200, 0.12, 'square', 0.05);
-      return;
-    }
     s.masks[0] ^= 1 << k;
-    // gescannt piepst, vergessen raschelt nur
-    if (!forgotten(0, k)) beep(1250, 0.09, 'square', 0.05);
+    // gescannt piepst, geschmuggelt raschelt nur
+    if (!smuggled(0, k)) beep(1250, 0.09, 'square', 0.05);
     else if (audio) noiseHit(audio.currentTime + 0.005, 2600, 0.09, 0.08, 'highpass');
   } else if (s.state === 'prueft') {
     const k = hit(s.picks[0] < 0 ? choices() : lines());
-    if (k < 0) return;
+    if (k < 0 || (s.picks[0] < 0 && !s.checks[0])) return;
     if (s.picks[0] < 0) judge(k);
     else if (!s.said[0] || s.said[0].t > 0.8) {
       speak(0, k);
@@ -230,7 +249,7 @@ function layout() {
     const gy = H - 44;
     return {
       gy,
-      k: Math.min((gy - TOP) / 250, W / 720),
+      k: Math.min((gy - TOP - 42) / 228, W / 720), // darüber steht das Geld
       x: W * 0.26,
       px: W * 0.52,
       py: TOP + 6,
@@ -240,7 +259,7 @@ function layout() {
   }
   const ph = clamp(H * 0.35, 186, 270);
   const pw = Math.min(W - 20, 440);
-  const gy = H - ph - 66;
+  const gy = H - ph - 90; // darunter hat noch die Tafel über den Karten Platz
   return { gy, k: Math.min(W / 390, (gy - TOP - 40) / 270), x: W / 2, px: (W - pw) / 2, py: H - ph - 10, pw, ph };
 }
 
@@ -278,7 +297,7 @@ function readyButton() {
 function choices() {
   const { px, py, pw, ph } = layout();
   if (isWide()) return grid(2, 1, { x: px, y: py + 52, w: pw, h: ph - 66 }, 16);
-  return grid(2, 2, { x: px, y: py + 34, w: pw, h: Math.min(72, ph - 90) }, 10);
+  return grid(2, 2, { x: px, y: py + 34, w: pw, h: Math.min(104, ph - 78) }, 10);
 }
 
 function lines() {
@@ -294,8 +313,8 @@ function drawSack(c, x, y, fill, { size = 1, open = 0, mark = '?' } = {}) {
   c.save();
   c.translate(x, y);
   c.scale(size, size);
-  const w = 74 + 30 * fill;
-  const h = 74 + 46 * fill;
+  const w = 62 + 42 * fill;
+  const h = 58 + 78 * fill;
   const out = 7 * fill; // so stark wölbt er sich
   c.fillStyle = 'rgba(20,33,61,.2)';
   ellipse(c, 0, 2, w * 0.62, 9);
@@ -339,7 +358,7 @@ function drawSack(c, x, y, fill, { size = 1, open = 0, mark = '?' } = {}) {
 // 0 = drei kleine Sachen, 1 = sechs grosse
 function fillOf(i) {
   if (battle.rule === 'sack') return 0.75;
-  const bulk = itemsOf(i).reduce((sum, type) => sum + BULK[type], 0);
+  const bulk = itemsOf(i).reduce((sum, type) => sum + bulkOf(type), 0);
   const most = battle.rule === 'gross' ? 20 : 15;
   return clamp((bulk - 3) / (most - 3), 0, 1);
 }
@@ -382,8 +401,7 @@ function drawScene(i) {
   drawShop(view);
   const { x, gy, k } = view;
   const showing = s.state === 'zeigt';
-  const { who, n } = outcome(i);
-  const sad = showing && s.counted && n > 0 && who !== i;
+  const sad = showing && s.counted && outcome(i).change[i] < 0;
   const u = showing ? clamp((s.t - 0.2) / (OPEN - 0.2), 0, 1) : 0;
   const shiver = showing && s.t < OPEN && !REDUCED_MOTION ? Math.sin(s.t * 60) * 0.05 : 0;
   const bob = REDUCED_MOTION ? 0 : Math.sin(battle.t * 2.4) * 2;
@@ -392,7 +410,7 @@ function drawScene(i) {
   ctx.scale(k, k);
   ctx.save();
   ctx.translate(126, 0);
-  drawTerminal(itemsOf(i).length - missing(i));
+  drawTerminal(itemsOf(i).length - hidden(i).length);
   ctx.restore();
   drawFigure(i, -86, -92 + bob, 72, { sad, shadow: -8, turn: sad ? 0.08 : 0 });
   if (!showing) {
@@ -419,7 +437,7 @@ function drawContents(i) {
   items.forEach((type, q) => {
     const u = clamp((s.t - OPEN - q * 0.07) / 0.3, 0, 1);
     if (u <= 0) return;
-    const bad = forgotten(i, q);
+    const bad = smuggled(i, q);
     const [x1, y1] = [(q - (items.length - 1) / 2) * gap, -250 + (q % 2) * 16];
     const x = 18 + (x1 - 18) * u;
     const y = -110 + (y1 + 110) * u - Math.sin(u * Math.PI) * 34;
@@ -437,10 +455,10 @@ function drawContents(i) {
     if (mark > 0) {
       drawTextOn(
         ctx,
-        bad ? 'vergessen' : '✓',
+        bad ? `${priceOf(type)}.–` : '✓',
         x,
         y + 34,
-        bad ? 11 : 15,
+        bad ? 17 : 15,
         bad ? '#ffffff' : GREEN,
         bad ? RED : '#ffffff',
       );
@@ -458,7 +476,7 @@ function drawWords(i) {
   ctx.save();
   ctx.translate(x, gy + 34 * k);
   ctx.scale(k * pop, k * pop);
-  drawSpeech(ctx, txt, -52, -306, 21, -72, -170);
+  drawSpeech(ctx, txt, -52, isWide() ? -226 : -306, 21, -72, -170);
   ctx.restore();
 }
 
@@ -467,7 +485,7 @@ function drawCards() {
   const done = s.packed;
   if (done) ctx.globalAlpha = 0.55;
   cards().forEach((b, k) => {
-    const bad = forgotten(0, k);
+    const bad = smuggled(0, k);
     ctx.fillStyle = bad ? '#8d1420' : '#0f5a31';
     roundRect(ctx, b.x, b.y + 4, b.w, b.h, 14);
     ctx.fill();
@@ -481,7 +499,7 @@ function drawCards() {
     ctx.fillStyle = bad ? RED : GREEN;
     ctx.fillRect(b.x, b.y + b.h - strip, b.w, strip);
     ctx.restore();
-    const txt = bad ? 'vergessen' : 'gescannt';
+    const txt = bad ? 'geschmuggelt' : 'gescannt';
     drawSignText(ctx, txt, b.x + b.w / 2, b.y + b.h - strip / 2, strip * 0.5, b.w - 10, '#ffffff');
     const size = Math.min(b.w * 0.8, (b.h - strip) * 1.18);
     ctx.save();
@@ -489,11 +507,24 @@ function drawCards() {
     ctx.scale(size, size);
     drawItem(ctx, items[k]);
     ctx.restore();
+    drawPrice(b, priceOf(items[k]));
   });
   ctx.globalAlpha = 1;
   const b = readyButton();
+  const n = loot(0);
   if (done) drawPill(`${nameOf(1)} packt noch …`, b.y + b.h / 2, { x: b.x + b.w / 2, size: 17 });
-  else drawButton(b, 'Fertig gepackt', '#ff8c1a', '#a85200', { size: 21 });
+  else if (n) drawButton(b, `${n} Franken schmuggeln`, RED, '#8d1420', { size: 20 });
+  else drawButton(b, 'Alles bezahlen', GREEN, '#13683a', { size: 20 });
+}
+
+// Preisschild oben rechts auf der Karte
+function drawPrice({ x, y, w }, n) {
+  const txt = `${n}.–`;
+  const wide = textWidth(txt, 14) + 11;
+  ctx.fillStyle = GOLD;
+  roundRect(ctx, x + w - wide - 4, y + 4, wide, 19, 6);
+  ctx.fill();
+  drawTextOn(ctx, txt, x + w - 4 - wide / 2, y + 14.5, 14, NAVY);
 }
 
 // Zeitbalken und Text darüber
@@ -506,30 +537,104 @@ function drawAsk(txt, total) {
   if (total) drawTimeBar(x, y + 22, Math.min(pw * 0.7, 260), s.left / total, { h: 6, bg: 'rgba(20,33,61,.3)' });
 }
 
+// Lupe = eine Stichprobe, (x, y) = Mitte des Glases. Verbrauchte sind blass
+function drawLens(x, y, r, full, ink = NAVY) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.globalAlpha = full ? 1 : 0.3;
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = ink;
+  ctx.lineWidth = r * 0.55;
+  ctx.beginPath();
+  ctx.moveTo(r * 0.8, r * 0.8);
+  ctx.lineTo(r * 1.45, r * 1.45);
+  ctx.stroke();
+  ctx.fillStyle = full ? '#9fd8ff' : '#ffffff';
+  circle(ctx, 0, 0, r);
+  ctx.lineWidth = r * 0.36;
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, 7);
+  ctx.stroke();
+  ctx.restore();
+}
+
+// Oben: Portemonnaie und übrige Stichproben von beiden. Kurz nach dem Zahlen steht darunter, was sich geändert hat
+function drawPurses(y, x) {
+  const half = Math.min(142, W / 2 - 10);
+  ctx.fillStyle = 'rgba(255,255,255,.95)';
+  roundRect(ctx, x - half, y - 17, 2 * half, 34, 17);
+  ctx.fill();
+  const { change } = outcome(s.owner);
+  for (const i of [0, 1]) {
+    const dir = i ? 1 : -1;
+    ctx.drawImage(iconOf(i), x + dir * (half - 17) - 15, y - 15, 30, 30);
+    drawText(money(s.purse[i]), x + dir * (half - 67), y + 1, 17, s.purse[i] < 0 ? RED : NAVY);
+    // Dass mein Sack kontrolliert wird, erfahre ich erst, wenn er an der Reihe ist
+    const left = s.checks[i] + (i && s.state === 'zeigt' && s.owner ? s.picks[1] : 0);
+    for (let k = 0; k < CHECKS; k++) drawLens(x + dir * (13 + k * 18) - 1, y - 2, 6, k < left);
+    if (!s.counted || !change[i] || isWide()) continue;
+    const up = REDUCED_MOTION ? 0 : 9 * Math.max(0, 1 - (s.t - COUNT) / 0.25);
+    const txt = `${change[i] > 0 ? '+' : ''}${money(change[i])}`;
+    drawText(txt, x + dir * (half - 67), y + 33 + up, 20, change[i] > 0 ? GREEN : RED, '#ffffff');
+  }
+  ctx.fillStyle = '#cbd3df';
+  ctx.fillRect(x - 1, y - 9, 2, 18);
+}
+
+// Knopf mit Titel und einer Zeile, die sagt, was dann passiert
+function drawChoice(b, title, line, col, edge) {
+  drawButton(b, '', col, edge);
+  const [x, size] = [b.x + b.w / 2, Math.min(23, b.w / 7.2)];
+  fitText(title, x, b.y + b.h * 0.34, size, b.w - 16, '#ffffff');
+  fitText(line, x, b.y + b.h * 0.34 + size * 1.25, size * 0.62, b.w - 16, '#ffffff');
+}
+
 function drawChoices() {
-  if (s.picks[0] < 0) {
-    drawAsk(`Glaubst du ${nameOf(1)}?`, CHECK[battle.rule]);
-    const [go, look] = choices();
-    const size = Math.min(23, go.w / 7.2);
-    drawButton(go, 'Durchwinken', GREEN, '#13683a', { size });
-    drawButton(look, 'Stichprobe!', RED, '#8d1420', { size });
+  const foe = nameOf(1);
+  if (s.picks[0] >= 0) {
+    drawAsk(`${foe} überlegt noch …`, 0);
+    lines().forEach((b, k) =>
+      drawButton(b, LINES[k][0], '#ffffff', '#8a93a5', { size: Math.min(18, b.w / 6), ink: NAVY }),
+    );
     return;
   }
-  drawAsk(`${nameOf(1)} überlegt noch …`, 0);
-  lines().forEach((b, k) =>
-    drawButton(b, LINES[k][0], '#ffffff', '#8a93a5', { size: Math.min(18, b.w / 6), ink: NAVY }),
-  );
+  const n = s.checks[0];
+  if (n) drawAsk(`Glaubst du ${foe}?`, CHECK[battle.rule]);
+  else drawAsk('Du hast keine Stichprobe mehr!', 0);
+  const [go, look] = choices();
+  drawChoice(go, 'Durchwinken', `Dann kommt ${foe} davon`, GREEN, '#13683a');
+  if (n) drawChoice(look, 'Stichprobe!', `Erwischt: ${foe} zahlt dir`, RED, '#8d1420');
+  else drawChoice(look, 'Stichprobe!', 'Aufgebraucht', '#a9b2c1', '#7f899a');
+  // Lupen unter dem Text, auf einem flachen Knopf rechts davon
+  const [lx, ly] = isWide()
+    ? [look.x + look.w - 34, look.y + look.h * 0.34 - 2]
+    : [look.x + look.w / 2 - 2, look.y + look.h * 0.8 - 1];
+  for (let k = 0; k < CHECKS; k++) drawLens(lx + (k - (CHECKS - 1) / 2) * 24, ly, 7, k < n, '#ffffff');
+  // Tipp für den Anfang, wenn darunter Platz ist
+  const y = go.y + go.h + 32;
+  if (!s.nr && !isWide() && battle.rule !== 'sack' && y < H - 14) {
+    drawPill('Grosser Sack, wenig gescannt? Verdächtig!', y, { size: 14 });
+  }
 }
 
 // Auflösung: Was ist mit dem Sack von i?
 function verdict(i) {
-  const { who, n, checked } = outcome(i);
+  const { n, checked } = outcome(i);
   const foe = nameOf(1);
-  if (!n) return [i ? `${foe} hat alles bezahlt` : 'Durchgewunken', BLUE];
-  const col = who ? RED : GREEN;
-  if (!missing(i)) return [who ? `Falscher Alarm! +${n} für ${foe}` : `Falscher Alarm! +${n} für dich`, col];
-  if (i) return [checked ? `Erwischt! +${n} für dich` : `Reingefallen! +${n} für ${foe}`, col];
-  return [checked ? `Aufgeflogen! +${n} für ${foe}` : `Nichts gemerkt! +${n} für dich`, col];
+  const sum = money(n);
+  if (n && checked) return ['Erwischt!', i ? `${foe} zahlt dir ${sum}` : `Du zahlst ${foe} ${sum}`, i ? GREEN : RED];
+  if (n) return i ? ['Reingefallen!', `${foe} spart ${sum}`, RED] : ['Nichts gemerkt!', `Du sparst ${sum}`, GREEN];
+  if (checked) return ['Falscher Alarm!', i ? 'Stichprobe vergeudet' : `${foe} hat eine weniger`, i ? RED : GREEN];
+  return ['Durchgewunken', i ? `${foe} hat alles bezahlt` : 'Du hast alles bezahlt', BLUE];
+}
+
+// Was gilt bei diesem Einkauf?
+function packHint() {
+  const free = !s.checks[1]; // niemand kann mehr nachschauen
+  if (s.nr >= RUNS) return 'Gleichstand: Noch ein Einkauf!';
+  if (isLast()) return free ? 'Letzter Einkauf: doppelt und freie Fahrt!' : 'Letzter Einkauf: Alles kostet doppelt!';
+  if (free) return `Freie Fahrt: ${nameOf(1)} hat keine Stichprobe mehr`;
+  return `Einkauf ${s.nr + 1} von ${RUNS}: ${s.nr ? 'Was schmuggelst du?' : 'Antippen = schmuggeln'}`;
 }
 
 function draw() {
@@ -539,21 +644,16 @@ function draw() {
   // Beim Packen sieht man sich selbst: genau so, wie es gleich die andere Person sieht
   const who = state === 'packt' ? 0 : state === 'zeigt' ? s.owner : 1;
   drawScene(who);
-  drawPoints(s.points, goal(), TOP + (wide ? 22 : 19), wide ? x : W / 2);
+  drawPurses(TOP + (wide ? 22 : 19), wide ? x : W / 2);
   if (state === 'packt') {
-    if (!s.packed) {
-      const n = missing(0);
-      const hint = s.nr === DOUBLE ? 'Ab jetzt zählt alles doppelt!' : 'Antippen = nicht scannen';
-      drawAskAbove(n ? `${n} vergessen: So sieht es ${nameOf(1)}` : hint);
-    }
+    if (!s.packed) drawAskAbove(packHint());
     drawCards();
   } else if (state === 'prueft') {
     drawWords(1);
     drawChoices();
   } else {
     const at = wide ? py + ph / 2 : py + ph * 0.42;
-    const [txt, col] = verdict(s.owner);
-    if (s.counted) drawResult(txt, col, at, { x: px + pw / 2, w: pw });
+    if (s.counted) drawResult(verdict(s.owner), px + pw / 2, at - 14, Math.min(31, pw / 11));
     else drawText(s.owner ? `Der Sack von ${nameOf(1)} …` : 'Und dein Sack …', px + pw / 2, at, 24, '#ffffff', NAVY);
   }
 }
@@ -570,27 +670,22 @@ function drawAskAbove(txt) {
   }
 }
 
-function drawResult(txt, col, y, { x, w }) {
-  if (!isWide()) {
-    drawRibbon(txt, y, col, { size: 25, age: s.t - COUNT });
-    return;
-  }
-  ctx.save();
-  ctx.translate(x - W / 2, 0);
-  drawRibbon(txt, y, col, { size: Math.min(25, w / 13), age: s.t - COUNT });
-  ctx.restore();
+// Ergebnis: gross, was passiert ist, darunter, was es kostet oder bringt
+function drawResult([title, detail, col], x, y, size) {
+  drawRibbon(title, y, col, { x, size, age: s.t - COUNT });
+  if (s.t > COUNT + 0.15) drawPill(detail, y + size * 1.62, { x, size: size * 0.62 });
 }
 
 export const stichprobe = {
   name: 'Stichprobe',
-  goal: 'Wer blufft besser an der Kasse?',
+  goal: 'Wer hat nach vier Einkäufen mehr Geld?',
   how: [
-    'Tipp an, was du zu scannen «vergisst»: 1 Punkt pro Sache',
-    'Dann der Sack der anderen Person: durchwinken oder nachschauen?',
-    `Erwischt: Die Punkte gehören dir. Falscher Alarm: ${ALARM} für die andere Person`,
+    'Tipp an, was du schmuggelst. Kommst du durch, sparst du den Preis',
+    'Dann der Sack der anderen Person: durchwinken oder Stichprobe? Du hast nur zwei!',
+    'Wer erwischt wird, zahlt der anderen Person den Preis',
   ],
   rules: {
-    gross: { n: 'Grosseinkauf', t: 'Volle Säcke, bis zu 5 Sachen vergessen, 8 Punkte gewinnen' },
+    gross: { n: 'Grosseinkauf', t: 'Volle Säcke: Es geht um viel mehr Geld' },
     sack: { n: 'Riesensack', t: 'Alle Säcke sind gleich gross: Man sieht nicht, wie viel drin ist' },
     hast: { n: 'Schlange hinter dir', t: 'Nur 5 Sekunden zum Packen und zum Entscheiden' },
   },
@@ -604,11 +699,11 @@ export const stichprobe = {
   receive,
   down,
   waiting: () => s.state !== 'zeigt' && (s.state === 'packt' ? s.packed : s.picks[0] >= 0) && s.left < -1.5,
-  peek: () => ({ s, itemsOf, cards, readyButton, choices, lines, BULK, MOST }),
+  peek: () => ({ s, itemsOf, cards, readyButton, choices, lines, GOODS, isLast }),
   compare: () => 0,
   nothing: { n: 0 },
-  describe: asPoints,
-  brief: d => d.n,
+  describe: d => money(d.n),
+  brief: d => money(d.n),
   track: () => 'gang',
-  musicLevel: () => clamp(2 + Math.floor((s.points[0] + s.points[1]) / 2), 2, 7),
+  musicLevel: () => clamp(2 + Math.floor(s.nr * 1.5), 2, 7),
 };

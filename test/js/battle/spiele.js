@@ -16,7 +16,6 @@ import { muesterli } from './muesterli.js';
 import { paerli } from './paerli.js';
 import { priis } from './priis.js';
 import { putschauto } from './putschauto.js';
-import { putzete } from './putzete.js';
 import { ritter } from './ritter.js';
 import { schnaeppli } from './schnaeppli.js';
 import { stichprobe } from './stichprobe.js';
@@ -41,7 +40,6 @@ export const GAMES = {
   lampe: taschenlampe,
   kasse,
   stich: stichprobe,
-  putz: putzete,
   hockey,
   turm,
   meh: bitzeli,

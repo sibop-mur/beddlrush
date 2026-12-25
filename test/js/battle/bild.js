@@ -207,16 +207,15 @@ export function drawPoints(points, goal, y = TOP + 19, x = W / 2) {
   ctx.fillRect(x - 1, y - 9, 2, 18);
 }
 
-// dasselbe mit Zahlen, wenn es viele Punkte gibt. unit = was gezählt wird, z. B. Treffer
-export function drawCount([mine, theirs], y = TOP + 19, x = W / 2, unit = '') {
-  const left = unit ? `${mine} ${unit}` : String(mine);
-  const half = Math.max(74, textWidth(left, 18) + 62);
+// dasselbe mit Zahlen, wenn es viele Punkte gibt
+export function drawCount([mine, theirs], y = TOP + 19, x = W / 2) {
+  const half = Math.max(74, textWidth(String(Math.max(mine, theirs)), 18) + 62);
   ctx.fillStyle = 'rgba(255,255,255,.95)';
   roundRect(ctx, x - half, y - 17, 2 * half, 34, 17);
   ctx.fill();
   ctx.drawImage(iconOf(0), x - half + 2, y - 15, 30, 30);
   ctx.drawImage(iconOf(1), x + half - 32, y - 15, 30, 30);
-  drawText(left, x - half / 2 + 11, y + 1, 18, GREEN);
+  drawText(String(mine), x - half / 2 + 11, y + 1, 18, GREEN);
   drawText(String(theirs), x + half / 2 - 11, y + 1, 18, RED);
   ctx.fillStyle = '#cbd3df';
   ctx.fillRect(x - 1, y - 9, 2, 18);

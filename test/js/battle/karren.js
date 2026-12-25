@@ -1,4 +1,4 @@
-// BeddlBattle: Wägeli von oben, mit Schwung und Zusammenstössen. Für Putschauto, Kasse offen! und Putzete.
+// BeddlBattle: Wägeli von oben, mit Schwung und Zusammenstössen. Für Putschauto und Kasse offen!
 // Jedes Handy rechnet das eigene Wägeli genau und das andere so weit voraus, wie die Meldungen brauchen.
 import { REDUCED_MOTION, buzz } from '../kern/dom.js';
 import { clamp } from '../kern/helfer.js';

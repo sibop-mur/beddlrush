@@ -400,7 +400,7 @@ const PLAYERS = {
     tapField(rand(x0 + 8, x1 - 8), rand(y0 + 3, y1 - 6));
   },
 
-  lampe({ s, floor, lights, range }, dt) {
+  lampe({ s, floor, range, visible }, dt) {
     if (s.state !== 'sucht') {
       m.path = null;
       return;
@@ -408,11 +408,13 @@ const PLAYERS = {
     const [me, foe] = s.men;
     const [dx, dy] = [foe.x - me.x, foe.y - me.y];
     const d = Math.hypot(dx, dy);
-    const visible = lights(me, foe) || (foe.on && d < 260) || s.t > 22;
+    const seen = visible();
     m.stay = (m.stay ?? 0) - dt;
     m.fresh = (m.fresh ?? 0) - dt;
-    m.sees = visible && d < range() * 1.15 && floor.clear([me.x, me.y], [foe.x, foe.y]) ? (m.sees || 0) + dt : 0;
-    if (m.sees > 0.45 - 0.3 * skill) {
+    if (seen) Object.assign(m, { last: [foe.x, foe.y], ago: 0 });
+    else m.ago = (m.ago ?? 9) + dt;
+    m.sees = seen && d < range() * 1.15 && floor.clear([me.x, me.y], [foe.x, foe.y]) ? (m.sees || 0) + dt : 0;
+    if (m.sees > 0.75 - 0.42 * skill) {
       const a = Math.atan2(dy, dx) + (Math.random() - 0.5) * (0.5 - 0.4 * skill);
       return pull(Math.cos(a), Math.sin(a));
     }
@@ -425,8 +427,10 @@ const PLAYERS = {
         m.path = null;
         return;
       }
-      const to = s.t > 18 ? [foe.x, foe.y] : floor.nearest(rand(20, 370), rand(70, 540));
-      m.path = floor.route([me.x, me.y], to).slice(1);
+      // Dort war vorhin Licht, dort klopft das Herz, sonst irgendwo suchen
+      const near = [me.x + rand(-130, 130), me.y + rand(-130, 130)];
+      const to = m.ago < 3 ? m.last : s.close > 0.2 ? near : [rand(20, 370), rand(70, 540)];
+      m.path = floor.route([me.x, me.y], floor.nearest(...to)).slice(1);
     }
     while (m.path.length && Math.hypot(m.path[0][0] - me.x, m.path[0][1] - me.y) < 7) m.path.shift();
     if (m.path.length) pull(m.path[0][0] - me.x, m.path[0][1] - me.y);
@@ -455,12 +459,19 @@ const PLAYERS = {
     driveTo(me, to, to[0] === zx && to[1] === zy ? 0.45 : 0.15);
   },
 
-  stich({ s, itemsOf, cards, readyButton, choices, lines, BULK, MOST }, dt) {
+  stich({ s, itemsOf, cards, readyButton, choices, lines, GOODS, isLast }, dt) {
+    const bulk = list => list.reduce((sum, type) => sum + GOODS[type][1], 0);
     if (s.state === 'packt') {
       if (s.packed) return;
       if (!m.want || m.nr !== s.nr) {
-        const n = often(0.4) ? 0 : 1 + Math.floor(Math.random() * MOST[battle.rule]);
-        const list = [...itemsOf(0).keys()].sort((a, b) => BULK[itemsOf(0)[a]] - BULK[itemsOf(0)[b]]);
+        // Teuer und klein zuerst. Wirkt der Sack ohnehin verdächtig voll, ist er lieber ehrlich und legt einen Köder aus
+        const bag = itemsOf(0);
+        const worth = k => GOODS[bag[k]][0] / GOODS[bag[k]][1];
+        const list = [...bag.keys()].sort((a, b) => worth(b) - worth(a));
+        const honest = 0.2 + 0.09 * Math.max(0, bulk(bag) - 2 * bag.length);
+        // Kann niemand mehr nachschauen, nimmt er alles. Sonst scannt er wenigstens etwas, «0 Artikel» wäre zu auffällig
+        const some = Math.min(bag.length - 1, 1 + Math.floor(Math.random() * 3));
+        const n = !s.checks[1] ? bag.length : often(honest) ? 0 : some;
         Object.assign(m, { nr: s.nr, want: list.slice(0, n) });
       }
       if (!thought(dt, 0.4, 1.5)) return;
@@ -472,12 +483,13 @@ const PLAYERS = {
         if (often(0.4)) press(randomOf(lines()));
         return;
       }
-      // Ist der Sack voller, als es zur Anzeige passt?
+      if (!s.checks[0]) return;
+      // Ist der Sack voller, als es zur Anzeige passt? Eine Stichprobe spart er für den letzten Einkauf, dort geht es um das Doppelte
       const items = itemsOf(1);
-      const bulk = items.reduce((sum, type) => sum + BULK[type], 0);
       const shown = items.filter((_, k) => !((s.masks[1] >> k) & 1)).length;
-      const odd = battle.rule === 'sack' ? 0.4 : 0.15 + 0.13 * (bulk - 2 * shown);
-      press(choices()[+often(clamp(odd, 0.08, 0.9))]);
+      const odd = battle.rule === 'sack' ? 3 - shown : bulk(items) - 2 * shown;
+      const mood = isLast() ? 0.35 : s.checks[0] > 1 ? 0.1 : -0.25;
+      press(choices()[+often(clamp(mood + 0.15 * odd, 0.04, 0.93))]);
     }
   },
 
@@ -636,54 +648,6 @@ const PLAYERS = {
     m.drag = Math.min(1, m.drag + dt / 0.9);
     touch.move(m.from + (x - m.from) * m.drag, board.y, 3);
     if (m.drag >= 1) touch.up(3);
-  },
-
-  putz({ s, OPEN, COLS, middle, SHELVES, room }, dt) {
-    if (s.state !== 'putzt') return letGo();
-    const [me, foe] = s.pair.carts;
-    m.floor ??= newFloor(SHELVES, room, 25);
-    // Wie viel gäbe es rund um einen Ort zu putzen?
-    const worth = (x, y) => {
-      let n = 0;
-      for (let dy = -30; dy <= 30; dy += 10) {
-        for (let dx = -30; dx <= 30; dx += 10) {
-          const i = cellAt(x + dx, y + dy);
-          if (i >= 0 && OPEN[i] && s.cells[i] !== 1) n += s.cells[i] ? 1.5 : 1;
-        }
-      }
-      return n;
-    };
-    const cellAt = (x, y) => {
-      const [x0, y0] = middle(0);
-      const [q, r] = [Math.round((x - x0) / 10), Math.round((y - y0) / 10)];
-      return q < 0 || r < 0 || q >= COLS || r * COLS + q >= OPEN.length ? -1 : r * COLS + q;
-    };
-    // Kommt er nicht vom Fleck, weil ihm jemand im Weg steht? Dann putzt er auf der anderen Seite weiter
-    m.watch = (m.watch ?? 0) - dt;
-    let stuck = false;
-    if (m.watch <= 0) {
-      stuck = !!m.was && Math.hypot(me.x - m.was[0], me.y - m.was[1]) < 30;
-      Object.assign(m, { watch: 0.5, was: [me.x, me.y] });
-    }
-    const onward = ([x, y]) => (x - me.x) * (foe.x - me.x) + (y - me.y) * (foe.y - me.y) > 0;
-    m.fresh = (m.fresh ?? 0) - dt;
-    const near = m.to && Math.hypot(m.to[0] - me.x, m.to[1] - me.y) < 24;
-    if (!m.to || near || stuck || m.fresh < 0) {
-      const pot = !stuck && s.pots.find(p => p.by < 0 && gameTime() > p.t + 0.5);
-      const all = Array.from({ length: Math.round(6 + 16 * skill) }, () => [rand(26, 364), rand(90, 570)]);
-      const back = all.filter(p => !onward(p));
-      const tries = stuck && back.length ? back : all;
-      const rate = ([x, y]) => {
-        const d = Math.hypot(x - me.x - me.vx * 0.3, y - me.y - me.vy * 0.3);
-        const half = worth((x + me.x) / 2, (y + me.y) / 2);
-        return (worth(x, y) + half) / (70 + d);
-      };
-      m.to = pot ? [pot.x, pot.y] : tries.reduce((a, b) => (rate(b) > rate(a) ? b : a));
-      m.fresh = rand(0.9, 2);
-    }
-    if (!thought(dt, 0.02, 0.14)) return;
-    const way = m.floor.route([me.x, me.y], m.to);
-    driveTo(me, way.find(([x, y]) => Math.hypot(x - me.x, y - me.y) > 20) || m.to, 0.1);
   },
 };
 

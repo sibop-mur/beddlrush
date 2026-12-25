@@ -15,7 +15,7 @@ import { closeRoom } from '../ui/battlefenster.js';
 import { CLOSE } from '../ui/kopfzeile.js';
 import { computerSits, loadComputer, seatComputer, setLevel } from './gegner.js';
 
-const NEW = ['kasse', 'stich', 'putz', 'hockey', 'turm', 'meh', 'blitz', 'beat'];
+const NEW = ['kasse', 'stich', 'hockey', 'turm', 'meh', 'blitz', 'beat'];
 // Gegner: [Name, Stärke], ohne Stärke ist es ein zweites Handy
 const FOES = {
   leicht: ['Leicht', 0.35],

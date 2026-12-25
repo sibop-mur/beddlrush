@@ -55,13 +55,13 @@ const wins = n => `${n} ${n === 1 ? 'Sieg' : 'Siege'}`;
 
 export const battleGame = {
   name: 'BeddlBattle',
-  intro: 'Zwanzig Mini-Spiele gegen Freunde, live übers Handy.',
+  intro: 'Neunzehn Mini-Spiele gegen Freunde, live übers Handy.',
   help: [
     [
       'So geht es',
       [
         'Schick den Link oder den Code. Die andere Person braucht kein Konto',
-        'Das Glücksrad lost jede Runde eines der zwanzig Spiele aus',
+        'Das Glücksrad lost jede Runde eines der neunzehn Spiele aus',
         'Veto: Einmal pro Partie darf jede Person ein Spiel ablehnen, dann dreht das Rad nochmals',
         `Wer zuerst ${WINS} Runden gewinnt, gewinnt die Partie`,
         'Ab Runde 2 gibt es oft eine Sonderregel, im Finale läuft alles schneller',

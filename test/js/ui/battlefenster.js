@@ -94,7 +94,7 @@ function lobbyState() {
     if (role === 'h') {
       const text = foe
         ? `${foe.n} ist kurz weg. Lass diese Seite offen.`
-        : 'Zwanzig Mini-Spiele zu zweit, drei Siege gewinnen. Schick den Link oder gib den Code durch und lass diese Seite offen.';
+        : 'Neunzehn Mini-Spiele zu zweit, drei Siege gewinnen. Schick den Link oder gib den Code durch und lass diese Seite offen.';
       return [name, text, false];
     }
     const late = Date.now() - opened > 5000;
@@ -152,7 +152,7 @@ const myName = () => {
 };
 
 const inviteText = () =>
-  `Traust du dich? BeddlBattle, du gegen mich: zwanzig Mini-Spiele, drei Siege gewinnen. Tipp auf den Link oder gib im Spiel den Code ${bigCode()} ein: ${PAGE}#duell=${net.code}`;
+  `Traust du dich? BeddlBattle, du gegen mich: neunzehn Mini-Spiele, drei Siege gewinnen. Tipp auf den Link oder gib im Spiel den Code ${bigCode()} ein: ${PAGE}#duell=${net.code}`;
 
 async function shareInvite() {
   rename(myName());

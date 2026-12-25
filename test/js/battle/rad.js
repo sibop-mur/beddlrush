@@ -12,6 +12,8 @@ import { GAMES } from './spiele.js';
 const KEYS = Object.keys(GAMES);
 const COLORS = ['#ff8c1a', '#1f6fd1', '#ffffff', '#e2483d', '#ffd23f', '#1f9d55'];
 const PART = (2 * Math.PI) / KEYS.length;
+// Das letzte Feld liegt neben dem ersten und soll nicht gleich gefärbt sein
+const colorOf = k => COLORS[k && k === KEYS.length - 1 && k % COLORS.length === 0 ? 2 : k % COLORS.length];
 const OUT = 0.79; // so weit aussen sitzen die Bilder
 const SPIN = 2.3; // s, danach steht das Rad
 const TURNS = 3;
@@ -44,7 +46,7 @@ export function wheelSound(dt) {
 function drawPart(c, k, r, used) {
   const game = GAMES[KEYS[k]];
   const mid = -Math.PI / 2 + k * PART;
-  c.fillStyle = used ? '#c3cad6' : COLORS[k % COLORS.length];
+  c.fillStyle = used ? '#c3cad6' : colorOf(k);
   c.beginPath();
   c.moveTo(0, 0);
   c.arc(0, 0, r, mid - PART / 2, mid + PART / 2);

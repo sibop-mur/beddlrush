@@ -1,4 +1,5 @@
 // BeddlBattle: Taschenlampe. Im Laden ist der Strom weg. Wer zieht, läuft und leuchtet. Wer loslässt, steht im Dunkeln.
+// Regale verdecken die Sicht: Vom anderen sieht man nur, was von hier aus wirklich zu sehen ist.
 // Wer den anderen kurz im Licht hält, holt einen Punkt. Jedes Handy misst das für sich, der Gastgeber vergleicht die Zeiten.
 import { REDUCED_MOTION, buzz } from '../kern/dom.js';
 import { clamp, pickSome } from '../kern/helfer.js';
@@ -25,7 +26,7 @@ import {
   steer,
   tell,
 } from './arena.js';
-import { newFloor, paintShelf, paintTiles, reach } from './laden.js';
+import { newFloor, paintShelf, paintTiles, reach, sight } from './laden.js';
 import { drawSpeech } from './requisiten.js';
 import { asPoints, clock, decide, isHost, round2, send } from './runde.js';
 
@@ -33,11 +34,11 @@ const POINTS = 2;
 const SPEED = 104; // Einheiten pro s
 const TURN = 7; // so schnell dreht man sich mit Licht (rad/s)
 const OFF = 0.3; // s nach dem Loslassen geht die Lampe aus
-const RANGE = { '': 205, batterie: 118, karton: 205 };
+const RANGE = { '': 180, batterie: 105, karton: 180 };
 const HALF = 0.36; // halber Winkel des Lichts
 const NEED = 0.32; // s, so lange muss man den anderen im Licht haben
 const TIE = 0.12; // s, so knapp hintereinander heisst beide gleichzeitig
-const LIGHT = 1.5; // s hell vor jeder Runde, damit man sieht, wo der andere ist
+const LIGHT = 1.5; // s hell vor jeder Runde: Man sieht den Laden, aber nicht, wo der andere steckt
 const SHOW = 2; // s hell nach einem Punkt
 const DAWN = [16, 27]; // s: Dann kommt der Strom langsam zurück
 const MAX_TIME = 42;
@@ -47,7 +48,7 @@ const SIZE = 17; // halbe Figur
 
 // Laden, von beiden Seiten gleich: um die Mitte gedreht passt er auf sich selbst
 const [MX, MY] = [195, 305];
-const turned = ([x, y, w = 0, h = 0]) => [2 * MX - x - w, 2 * MY - y - h, w, h];
+const turned = ([x, y, w, h]) => [2 * MX - x - w, 2 * MY - y - h, w, h];
 const HALVES = [
   [40, 132, 118, 54],
   [236, 112, 52, 108],
@@ -55,11 +56,7 @@ const HALVES = [
 ];
 const SHELVES = [...HALVES, ...HALVES.map(turned), [MX - 60, MY - 27, 120, 54]];
 const floor = newFloor(SHELVES, [16, 66, FIELD.w - 16, 548], 15);
-const STARTS = [
-  [50, 530],
-  [195, 530],
-  [345, 528],
-];
+// Plätze für die Figuren aus Karton
 const PLACES = [
   [196, 82],
   [30, 215],
@@ -73,33 +70,61 @@ const PLACES = [
   [360, 500],
   [28, 100],
   [210, 520],
+  [50, 530],
+  [340, 82],
+  [120, 238],
+  [270, 372],
 ];
 
+const APART = 340; // so weit auseinander fängt man mindestens an
+
 let s = null;
+
+const dist = ([a, b], [c, d]) => Math.hypot(a - c, b - d);
+
+// Freie Sicht von einem Ort zum anderen? Es genügt, wenn man eine Schulter sieht
+function inView(x0, y0, x, y) {
+  const d = Math.hypot(x - x0, y - y0);
+  const a = Math.atan2(y - y0, x - x0);
+  return d < SIZE || [0, 0.6, -0.6].some(q => reach(SHELVES, x0, y0, a + (q * SIZE) / d, d) > d - 3);
+}
 
 // ---------- Auslosen (Gastgeber) ----------
 
 const ROUNDS = 5; // so viele verschiedene Runden im Plan, danach wieder von vorn
 
+// Irgendwo, wo kein Regal steht
+function anywhere() {
+  const [x0, y0, x1, y1] = floor.room;
+  for (;;) {
+    const p = [x0 + Math.random() * (x1 - x0), y0 + Math.random() * (y1 - y0)].map(Math.round);
+    if (floor.free(...p)) return p;
+  }
+}
+
 function plan({ rule }) {
-  return {
-    starts: Array.from({ length: ROUNDS }, () => [Math.floor(Math.random() * STARTS.length), +(Math.random() < 0.5)]),
-    dolls: Array.from({ length: ROUNDS }, () =>
-      pickSome(PLACES.keys(), DOLLS[rule]).map(k => [...PLACES[k], +(Math.random() < 0.5)]),
-    ),
-  };
+  // Startplätze weit auseinander und ohne Sicht aufeinander
+  const starts = Array.from({ length: ROUNDS }, () => {
+    for (;;) {
+      const [a, b] = [anywhere(), anywhere()];
+      if (dist(a, b) > APART && !inView(...a, ...b)) return [a, b];
+    }
+  });
+  const dolls = starts.map(two => {
+    const free = PLACES.filter(p => two.every(q => dist(p, q) > 90));
+    return pickSome(free, Math.min(DOLLS[rule], free.length)).map(p => [...p, +(Math.random() < 0.5)]);
+  });
+  return { starts, dolls };
 }
 
 // ---------- Ablauf ----------
 
 function newMan(i) {
-  const [at, swap] = battle.plan.starts[s.nr % ROUNDS];
-  const below = (i === 0) === isHost() ? !swap : !!swap;
-  const [x, y] = below ? STARTS[at] : turned(STARTS[at]);
+  const [x, y] = battle.plan.starts[s.nr % ROUNDS][(i === 0) === isHost() ? 0 : 1];
   return {
     x,
     y,
-    a: below ? -Math.PI / 2 : Math.PI / 2, // dorthin leuchtet die Lampe
+    a: Math.atan2(MY - y, MX - x), // dorthin leuchtet die Lampe
     ix: 0,
     iy: 0,
     on: false,
@@ -116,7 +141,7 @@ function newRun(nr) {
   s.wait = LIGHT;
   s.t = 0;
   s.men = [newMan(0), newMan(1)];
-  s.top = s.men[0].y < MY; // oben gestartet
+  s.top = s.men[0].y < 160; // oben gestartet: Dort würde der Hinweis die eigene Figur verdecken
   s.hold = [0, 0]; // so lange hat man den anderen schon im Licht
   s.hit = [0, 0]; // dann hatte man ihn lange genug
   s.hitT = 0;
@@ -161,15 +186,14 @@ function step(m, dt) {
 
 const range = () => RANGE[battle.rule];
 
-// Steht jemand im Licht von m? Es genügt, wenn man eine Schulter sieht
+// Steht jemand im Licht von m?
 function lights(m, { x, y }) {
   if (!m.on) return false;
   const d = Math.hypot(x - m.x, y - m.y);
   if (d > range()) return false;
   if (d < SIZE) return true;
   const a = Math.atan2(y - m.y, x - m.x);
-  if (Math.abs(angle(a - m.a)) > HALF + 5 / d) return false;
-  return [0, 0.6, -0.6].some(q => reach(SHELVES, m.x, m.y, a + (q * SIZE) / d, d) > d - 3);
+  return Math.abs(angle(a - m.a)) <= HALF + 5 / d && inView(m.x, m.y, x, y);
 }
 
 const frozen = () => s.state !== 'sucht' || !!(s.hit[0] || s.hit[1]);
@@ -363,6 +387,26 @@ function beamPath(c, { x, y, a }, half) {
 
 const drawn = m => ({ ...m, x: m.x + m.ex, y: m.y + m.ey });
 
+// Das Licht von beiden. Vom anderen sieht man nur, was nicht hinter einem Regal liegt.
+// Dreimal schwach aus leicht versetzten Augen geschaut gibt weiche Kanten
+const EYES = [
+  [0, 0],
+  [6, 3],
+  [-6, -3],
+];
+function eachLight(c, paint) {
+  const [me, foe] = s.men.map(drawn);
+  paint(me, 0);
+  if (!foe.on) return;
+  for (const [dx, dy] of EYES) {
+    c.save();
+    poly(c, sight(SHELVES, me.x + dx, me.y + dy, 700, 13));
+    c.clip();
+    paint(foe, 1);
+    c.restore();
+  }
+}
+
 let night = null;
 const SOFT = 0.6; // die Dunkelheit in kleinerer Auflösung, das gibt weiche Ränder
 
@@ -378,19 +422,17 @@ function drawNight(dark) {
   c.fillRect(0, 0, W, H);
   c.globalCompositeOperation = 'destination-out';
   inField(() => {
-    s.men.map(drawn).forEach((m, i) => {
-      const glow = i ? (m.on ? 0.5 : 0) : 0.94;
-      if (glow) {
-        const r = i ? 30 : 54;
-        c.fillStyle = radialGradient(c, m.x, m.y, 4, r, [
-          [0, `rgba(0,0,0,${glow})`],
-          [0.45, `rgba(0,0,0,${glow * 0.8})`],
-          [1, 'rgba(0,0,0,0)'],
-        ]);
-        circle(c, m.x, m.y, r);
-      }
+    eachLight(c, (m, i) => {
+      const glow = i ? 0.2 : 0.94;
+      const r = i ? 30 : 54;
+      c.fillStyle = radialGradient(c, m.x, m.y, 4, r, [
+        [0, `rgba(0,0,0,${glow})`],
+        [0.45, `rgba(0,0,0,${glow * 0.8})`],
+        [1, 'rgba(0,0,0,0)'],
+      ]);
+      circle(c, m.x, m.y, r);
       if (!m.on) return;
-      const power = i ? 0.62 : 1;
+      const power = i ? 0.26 : 1;
       for (const [half, a] of [
         [HALF + 0.09, 0.4],
         [HALF, 0.96],
@@ -408,11 +450,11 @@ function drawNight(dark) {
   ctx.drawImage(night, 0, 0, W, H);
   // Farbe des Lichts: meins warm, das andere rot
   inField(() => {
-    s.men.map(drawn).forEach((m, i) => {
+    eachLight(ctx, (m, i) => {
       if (!m.on) return;
       const rgb = i ? '255,84,84' : '255,226,130';
       ctx.fillStyle = radialGradient(ctx, m.x, m.y, 6, range(), [
-        [0, `rgba(${rgb},.46)`],
+        [0, `rgba(${rgb},${i ? 0.17 : 0.46})`],
         [1, `rgba(${rgb},0)`],
       ]);
       beamPath(ctx, m, HALF);
@@ -510,6 +552,7 @@ function drawEyes() {
   const blink = (foe.still - 1) % 2.3;
   if (!foe.on && !(foe.still > 1 && blink < 0.42)) return;
   const me = s.men[0];
+  if (!inView(me.x, me.y, foe.x, foe.y)) return;
   const a = Math.atan2(me.y - foe.y, me.x - foe.x);
   const open = foe.on ? 1 : clamp(Math.min(blink, 0.42 - blink) * 12, 0, 1);
   for (const dx of [-6, 6]) {
@@ -526,6 +569,22 @@ function drawSneeze(i) {
   const m = drawn(s.men[i]);
   const t = m.still % SNEEZE;
   if (m.still > SNEEZE && t < 1.1) drawSpeech(ctx, 'Hatschi!', clamp(m.x, 50, 340), m.y - 60, 16, m.x, m.y - 24);
+}
+
+// Lärm hört man auch durch Regale: Wer im Dunkeln eine Kartonfigur umrennt, verrät sich
+function drawNoise() {
+  for (const { x, y, fall } of s.dolls) {
+    if (!fall || fall > 0.9) continue;
+    ctx.lineWidth = 3;
+    for (const late of [0, 0.16, 0.32]) {
+      const u = (fall - late) / 0.55;
+      if (u <= 0 || u >= 1) continue;
+      ctx.strokeStyle = `rgba(255,255,255,${0.75 * (1 - u)})`;
+      ctx.beginPath();
+      ctx.arc(x, y, 14 + 44 * u, 0, 7);
+      ctx.stroke();
+    }
+  }
 }
 
 function drawHeart() {
@@ -561,11 +620,12 @@ function drawRing(i) {
   }
 }
 
-// So gut sieht man, was hier steht. Im Dunkeln soll man wirklich nichts ahnen
+// So gut sieht man, was hier steht. Im Dunkeln und hinter Regalen soll man wirklich nichts ahnen
 function shows(o) {
   const [me, foe] = s.men;
-  if (s.state !== 'sucht' || Math.hypot(o.x - me.x, o.y - me.y) < 58) return 1;
-  if (lights(me, o) || (o === foe ? foe.on : lights(foe, o))) return 1;
+  if (s.state === 'licht') return +(o !== foe);
+  if (s.state === 'punkt' || Math.hypot(o.x - me.x, o.y - me.y) < 58 || lights(me, o)) return 1;
+  if ((o === foe ? foe.on : lights(foe, o)) && inView(me.x, me.y, o.x, o.y)) return 1;
   return dawn();
 }
 
@@ -601,13 +661,14 @@ function draw() {
   inField(() => {
     if (s.state === 'sucht') {
       if (!lights(me, foe)) drawEyes();
+      drawNoise();
       drawSneeze(0);
       drawSneeze(1);
       drawRing(0);
       drawRing(1);
       drawHeart();
     } else {
-      for (const i of [1, 0]) {
+      for (const i of s.state === 'punkt' ? [1, 0] : [0]) {
         const m = drawn(s.men[i]);
         drawNameTag(ctx, nameOf(i), m.x, m.y - SIZE - 14, 14);
       }
@@ -637,7 +698,7 @@ function drawNews() {
       : [`${n} erwischt!`, `${n} hat dich erwischt!`, 'Beide geblendet! Nochmals'];
     ribbon(txt[s.last], [GREEN, RED, '#69738a'][s.last], SHOW - s.wait);
   } else if (s.state === 'licht') {
-    ribbon(s.nr ? 'Nächste Runde!' : `Merk dir, wo ${n} ist!`, '#1f6fd1', LIGHT - s.wait);
+    ribbon(s.nr ? 'Nächste Runde!' : `Wo steckt ${n}?`, '#1f6fd1', LIGHT - s.wait);
   } else if (s.hold[1] > 0.04) {
     drawText('Weg hier!', W / 2, at, 34, RED, '#ffffff');
   } else if (s.t < 1) {
@@ -647,7 +708,7 @@ function drawNews() {
 
 function hint() {
   if (s.state !== 'sucht') return '';
-  if (s.t < 6 && !s.nr) return 'Loslassen: Lampe aus, man sieht dich kaum';
+  if (s.t < 6 && !s.nr) return 'Loslassen: Lampe aus, man sieht dich nicht';
   return s.t > DAWN[0] && s.t < DAWN[0] + 3 ? 'Der Strom kommt langsam zurück …' : '';
 }
 
@@ -655,8 +716,8 @@ export const taschenlampe = {
   name: 'Taschenlampe',
   goal: 'Wer findet den anderen im Dunkeln?',
   how: [
-    'Finger ziehen: laufen und leuchten',
-    'Loslassen: Lampe aus, man sieht dich kaum',
+    'Finger ziehen: laufen und leuchten. Loslassen: Lampe aus',
+    'Regale verdecken die Sicht: Achte auf rotes Licht in den Gängen',
     'Halte den anderen kurz im Licht',
   ],
   rules: {
@@ -696,7 +757,7 @@ export const taschenlampe = {
   draw,
   receive,
   ...STICK,
-  peek: () => ({ s, floor, lights, range }),
+  peek: () => ({ s, floor, lights, range, visible: () => shows(s.men[1]) > 0.5 }),
   compare: () => 0,
   nothing: { n: 0 },
   describe: asPoints,

@@ -167,9 +167,9 @@ export const STICK = {
 export function drawStick(col = 'rgba(20,33,61,.34)') {
   const on = finger !== null;
   if (!on && used) return;
-  // vor dem ersten Ziehen zeigt eine Hand, wie es geht
+  // vor dem ersten Ziehen zeigt eine Hand, wie es geht: unten in der Mitte, quer rechts neben dem Feld
   const a = battle.t * 2.2;
-  const [x, y] = on ? base : [W / 2, H - 74];
+  const [x, y] = on ? base : [isWide() ? W - fieldView().x / 2 : W / 2, H - 74];
   const [kx, ky] = on ? [steer.x, steer.y] : [Math.cos(a) * 0.7, Math.sin(a) * 0.7];
   ctx.fillStyle = col;
   circle(ctx, x, y, REACH);
