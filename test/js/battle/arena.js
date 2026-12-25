@@ -201,10 +201,11 @@ export const lag = () => link.lag;
 // So lange hat man nichts mehr gehört (s)
 export const silence = () => clock() - link.at;
 
-// o = Zahlen über mich. Geht verloren, was unterwegs hängen bleibt: Die nächste Meldung kommt gleich
-export function tell(o, dt) {
+// o = Zahlen über mich. Geht verloren, was unterwegs hängen bleibt: Die nächste Meldung kommt gleich.
+// now = es ist gerade etwas passiert, das der andere sofort sehen soll
+export function tell(o, dt, now = false) {
   link.t += dt;
-  const turned = Math.hypot(steer.x - link.sx, steer.y - link.sy) > 0.3;
+  const turned = now || Math.hypot(steer.x - link.sx, steer.y - link.sy) > 0.3;
   if (link.t < (turned ? SOONEST : EVERY)) return;
   Object.assign(link, { t: 0, sx: steer.x, sy: steer.y });
   // dazu die eigene Uhr und die des anderen, so weit man sie kennt: Daraus ergibt sich, wie lange Meldungen brauchen

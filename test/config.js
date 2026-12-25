@@ -5,6 +5,7 @@ window.BEDDL_CONFIG = {
   ohneRangliste: true,
   introImmer: true, // Intro bei jedem Öffnen statt einmal pro Tag
   probeKiste: true, // Knöpfe im Märkli-Fenster, mit denen man jede Kiste ausprobieren kann
+  einzeltest: true, // Knopf im Menü, mit dem man jedes Mini-Spiel von BeddlBattle einzeln starten kann
   // Beispiele für die Namensschilder im Wägelirase, weil die gemeinsame Rangliste hier aus ist
   probeSchilder: [{ n: 'Anna', b: 1600, c: 'mand' }, { n: 'Beat', b: 900, c: 'avo' }, { n: 'Cleo', b: 420, c: 'chri' }, { n: 'Dora', b: 150, c: 'nuss' }],
 };

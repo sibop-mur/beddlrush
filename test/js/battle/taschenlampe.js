@@ -1,7 +1,7 @@
 // BeddlBattle: Taschenlampe. Im Laden ist der Strom weg. Wer zieht, läuft und leuchtet. Wer loslässt, steht im Dunkeln.
 // Wer den anderen kurz im Licht hält, holt einen Punkt. Jedes Handy misst das für sich, der Gastgeber vergleicht die Zeiten.
 import { REDUCED_MOTION, buzz } from '../kern/dom.js';
-import { clamp } from '../kern/helfer.js';
+import { clamp, pickSome } from '../kern/helfer.js';
 import { battle } from '../kern/zustand.js';
 import { ctx, W, H, dpr } from '../kern/leinwand.js';
 import { shakeBy } from '../kern/effekte.js';
@@ -82,11 +82,10 @@ let s = null;
 const ROUNDS = 5; // so viele verschiedene Runden im Plan, danach wieder von vorn
 
 function plan({ rule }) {
-  const some = (list, n) => [...list].sort(() => Math.random() - 0.5).slice(0, n);
   return {
     starts: Array.from({ length: ROUNDS }, () => [Math.floor(Math.random() * STARTS.length), +(Math.random() < 0.5)]),
     dolls: Array.from({ length: ROUNDS }, () =>
-      some(PLACES.keys(), DOLLS[rule]).map(k => [...PLACES[k], +(Math.random() < 0.5)]),
+      pickSome(PLACES.keys(), DOLLS[rule]).map(k => [...PLACES[k], +(Math.random() < 0.5)]),
     ),
   };
 }
@@ -697,6 +696,7 @@ export const taschenlampe = {
   draw,
   receive,
   ...STICK,
+  peek: () => ({ s, floor, lights, range }),
   compare: () => 0,
   nothing: { n: 0 },
   describe: asPoints,

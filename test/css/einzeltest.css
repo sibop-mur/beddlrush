@@ -1,0 +1,165 @@
+/* Einzeltest: Fenster, in dem man auf der Testseite jedes Mini-Spiel direkt starten kann (js/einzeltest/start.js) */
+#etB {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  margin-top: 12px;
+  padding: 9px 12px 10px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--navy);
+  color: #fff;
+  font:
+    600 14px/1.25 'Baloo 2',
+    sans-serif;
+  cursor: pointer;
+}
+#etB b {
+  color: #ffb35c;
+  font-size: 19px;
+}
+#etL {
+  margin: 0 0 12px !important;
+  border-color: #ffb35c;
+  background: #fff6ea;
+}
+#etW {
+  z-index: 5; /* geht über dem Warteraum und dem Kassenzettel auf */
+}
+#etW [hidden],
+#etL[hidden],
+#etE[hidden] {
+  display: none;
+}
+#etW .card {
+  padding: 16px 14px;
+}
+#etG {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(98px, 1fr));
+  gap: 8px;
+}
+.ettile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 3px;
+  min-width: 0;
+  padding: 8px 2px 7px;
+  border: 2px solid #e3e6ee;
+  border-radius: 16px;
+  background: #ffe9c9;
+  color: var(--navy);
+  font: inherit;
+  cursor: pointer;
+}
+.ettile b {
+  font-size: 13.5px;
+  line-height: 1.1;
+}
+.ettile i {
+  position: absolute;
+  top: -5px;
+  right: -4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #1f9d55;
+  color: #fff;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
+}
+.ettile:hover,
+.ettile:focus-visible {
+  border-color: var(--org);
+}
+#etI canvas {
+  border-radius: 24px;
+  background: #ffe9c9;
+}
+#etP {
+  margin: 4px 0 0;
+}
+#etW h3 {
+  margin: 10px 0 5px;
+}
+.etrow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+.etrow button {
+  min-height: 42px;
+  padding: 0 13px;
+  border: 2px solid #e3e6ee;
+  border-radius: 999px;
+  background: #f6f7fb;
+  color: var(--navy);
+  font:
+    700 15px 'Baloo 2',
+    sans-serif;
+  cursor: pointer;
+}
+.etrow button[aria-pressed='true'] {
+  border-color: var(--navy);
+  background: var(--navy);
+  color: #fff;
+}
+.etrow button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#etW .ethint {
+  min-height: 2.5em;
+  margin: 5px 0 0;
+  color: #5b6475;
+  font-size: 14px;
+  line-height: 1.25;
+}
+#etS {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#etS input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--org);
+}
+#etGo {
+  margin-top: 6px;
+}
+#etGo:disabled {
+  opacity: 0.6;
+}
+#etE {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+#etE .ok {
+  margin: 4px 0 0;
+  padding: 0 22px;
+}
+#etE .zwei {
+  background: var(--navy);
+  box-shadow: 0 4px 0 #0a1224;
+}
+/* quer gehaltenes Handy: mehr Spiele nebeneinander */
+@media (max-height: 480px) and (min-width: 540px) {
+  #etW .card {
+    max-width: none;
+  }
+  #etI {
+    display: none;
+  }
+}

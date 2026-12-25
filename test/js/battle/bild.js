@@ -14,6 +14,7 @@ import { drawPaper } from './requisiten.js';
 export const NAVY = '#14213d';
 export const GREEN = '#1f9d55';
 export const RED = '#e63946';
+export const BLUE = '#1f6fd1';
 export const PINK = '#e0448f';
 export const GOLD = '#ffd23f';
 export const TOP = 64; // so hoch ist der Punktestand samt Rand
@@ -206,6 +207,21 @@ export function drawPoints(points, goal, y = TOP + 19, x = W / 2) {
   ctx.fillRect(x - 1, y - 9, 2, 18);
 }
 
+// dasselbe mit Zahlen, wenn es viele Punkte gibt. unit = was gezählt wird, z. B. Treffer
+export function drawCount([mine, theirs], y = TOP + 19, x = W / 2, unit = '') {
+  const left = unit ? `${mine} ${unit}` : String(mine);
+  const half = Math.max(74, textWidth(left, 18) + 62);
+  ctx.fillStyle = 'rgba(255,255,255,.95)';
+  roundRect(ctx, x - half, y - 17, 2 * half, 34, 17);
+  ctx.fill();
+  ctx.drawImage(iconOf(0), x - half + 2, y - 15, 30, 30);
+  ctx.drawImage(iconOf(1), x + half - 32, y - 15, 30, 30);
+  drawText(left, x - half / 2 + 11, y + 1, 18, GREEN);
+  drawText(String(theirs), x + half / 2 - 11, y + 1, 18, RED);
+  ctx.fillStyle = '#cbd3df';
+  ctx.fillRect(x - 1, y - 9, 2, 18);
+}
+
 // Rennen: wie weit sind beide? u von 0 bis 1, goal = Beschriftung am Ziel
 export function drawRaceBar(mine, theirs, goal) {
   const tag = textWidth(goal, 14) + 18;
@@ -231,12 +247,12 @@ export function drawRaceBar(mine, theirs, goal) {
 }
 
 // Schleife quer über dem Bild
-export function drawRibbon(txt, y, col, { size = 30, turn = -0.04, age = 9 } = {}) {
+export function drawRibbon(txt, y, col, { x = W / 2, size = 30, turn = -0.04, age = 9 } = {}) {
   const pop = REDUCED_MOTION ? 1 : age < 0.22 ? 0.5 + (age / 0.22) * 0.58 : age < 0.32 ? 1.08 - (age - 0.22) * 0.8 : 1;
   const w = Math.min(textWidth(txt, size) + 44, W - 16);
   const h = size * 1.7;
   ctx.save();
-  ctx.translate(W / 2, y);
+  ctx.translate(x, y);
   ctx.rotate(turn);
   ctx.scale(pop, pop);
   ctx.shadowColor = 'rgba(0,0,0,.35)';
@@ -315,7 +331,7 @@ let shopCanvas = null;
 let shopKey = '';
 
 export function drawShop({ k, gy }) {
-  const key = [W, H, dpr].join();
+  const key = [W, H, dpr, k, gy].join();
   if (key !== shopKey) {
     shopKey = key;
     shopCanvas = document.createElement('canvas');

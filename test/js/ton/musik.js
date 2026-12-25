@@ -93,6 +93,8 @@ const TRACKS = {
     hat: 1,
     clap: 1,
   },
+  // Kassen-Beat: Dieses Spiel macht seine Musik selber, damit sie genau zur Ware passt. Alles andere hört sofort auf
+  beat: { tempo: 1, now: true, play() {} },
   // Bayram: Hicaz-Tonleiter (D Es Fis G A B C) mit Darbuka-Rhythmus
   bayram: {
     lead: [
@@ -170,7 +172,7 @@ export function musicTick(name) {
     // etwas Vorrat, damit auf dem Handy kein Ton zu spät kommt und abgehackt beginnt
     if (nextNoteAt < audio.currentTime + 0.02) nextNoteAt = audio.currentTime + 0.05;
     while (nextNoteAt < audio.currentTime + 0.25) {
-      if (musicStep % 16 === 0) currentTrack = TRACKS[name] || TRACKS.gang;
+      if (musicStep % 16 === 0 || TRACKS[name]?.now) currentTrack = TRACKS[name] || TRACKS.gang;
       const m = currentTrack;
       const step = 60 / (112 + lv * 6) / 2 / m.tempo;
       const at = nextNoteAt + (musicStep % 2 ? step * (m.swing || 0) : 0);

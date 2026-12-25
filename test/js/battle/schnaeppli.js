@@ -415,10 +415,7 @@ function drawResult() {
   const time = s.won ? s.mine : theirs;
   const txt = `${s.won ? 'Du warst' : `${battle.foe.n} war`} schneller: ${seconds(time / 1000)}`;
   const { y, rowH, x, w } = layout();
-  ctx.save();
-  if (x) ctx.translate(x + w / 2 - W / 2, 0);
-  drawRibbon(txt, y + rowH * 0.5 + 4, s.won ? GREEN : RED, { size: 23, age: s.shown, turn: -0.02 });
-  ctx.restore();
+  drawRibbon(txt, y + rowH * 0.5 + 4, s.won ? GREEN : RED, { x: x + w / 2, size: 23, age: s.shown, turn: -0.02 });
 }
 
 function draw() {
@@ -468,6 +465,7 @@ export const schnaeppli = {
   receive,
   down,
   waiting: () => s.state === 'gefunden' && elapsed() - s.mine > 1500,
+  peek: () => ({ s, eachItem, task }),
   compare: () => 0,
   nothing: { n: 0 },
   describe: d => `${d.n} Produkte`,

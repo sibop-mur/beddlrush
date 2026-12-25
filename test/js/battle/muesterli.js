@@ -574,6 +574,7 @@ export const muesterli = {
   },
   keyUp: e => (e.key === ' ' || e.key === 'ArrowDown') && release(),
   foeDone: d => (s.limit = d.time),
+  peek: () => ({ s, buttons }),
   compare: compareRace,
   nothing: { time: 0, n: 0 },
   describe: d => (d.time ? `${GOAL} in ${seconds(d.time)}` : `${d.n} Würfel`),

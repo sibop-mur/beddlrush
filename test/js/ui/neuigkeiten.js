@@ -3,7 +3,7 @@ import { $, focusSoon } from '../kern/dom.js';
 import { store } from '../kern/speicher.js';
 
 // erscheint einmal pro Version automatisch
-export const NEWS_VERSION = '5.1';
+export const NEWS_VERSION = '5.2';
 
 // Versionsnummer an allen Stellen aus NEWS_VERSION, damit Link und Fenster nie auseinanderlaufen
 $('newsLink').textContent = 'Neu in ' + NEWS_VERSION;
