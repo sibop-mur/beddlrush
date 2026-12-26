@@ -13,7 +13,7 @@ const KEYS = Object.keys(GAMES);
 const COLORS = ['#ff8c1a', '#1f6fd1', '#ffffff', '#e2483d', '#ffd23f', '#1f9d55'];
 const PART = (2 * Math.PI) / KEYS.length;
 // Das letzte Feld liegt neben dem ersten und soll nicht gleich gefärbt sein
-const colorOf = k => COLORS[k && k === KEYS.length - 1 && k % COLORS.length === 0 ? 2 : k % COLORS.length];
+export const colorOf = k => COLORS[k && k === KEYS.length - 1 && k % COLORS.length === 0 ? 2 : k % COLORS.length];
 const OUT = 0.79; // so weit aussen sitzen die Bilder
 const SPIN = 2.3; // s, danach steht das Rad
 const TURNS = 3;

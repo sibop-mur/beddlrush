@@ -1,7 +1,7 @@
 // Startpunkt: Spiele anmelden, Spielstand laden, Bildschleife
 import { $ } from './kern/dom.js';
 import { load } from './kern/speicher.js';
-import { mode, band, setBand, setBattle, games } from './kern/zustand.js';
+import { mode, band, setBand, setBattle, setMode, games } from './kern/zustand.js';
 import { resize, watchSize, watchQuality } from './kern/leinwand.js';
 import { musicOn, musicTick, setMusic } from './ton/musik.js';
 import { isUnlocked } from './fortschritt/profil.js';
@@ -21,6 +21,9 @@ import { openChallenge, watchGoal } from './ui/forderung.js';
 import { buildPick, setChar } from './ui/figurenwahl.js';
 import { pause, bindInput } from './ui/eingabe.js';
 import { trackNow, updateTop } from './ui/kopfzeile.js';
+
+// Einstellungen aus config.js: einzeltest = Testseite, nurBattle = Seite nur für BeddlBattle. Beides liegt in js/einzeltest
+const { einzeltest, nurBattle } = window.BEDDL_CONFIG || {};
 
 let lastFrame = 0;
 
@@ -62,12 +65,16 @@ function boot(data) {
     setBand(newBandState(band.char));
     $('ov').hidden = true;
   }
+  if (nurBattle) setMode('battle');
   setModeUI();
   bandHud();
   resize();
   requestAnimationFrame(loop);
   connectBoards();
-  if (band.phase === 'menu') {
+  if (nurBattle) {
+    // öffnet seine eigene Auswahl. Bis es so weit ist, verdeckt das Intro alles
+    import('./einzeltest/seite.js').catch(showModes).finally(closeIntro);
+  } else if (band.phase === 'menu') {
     showModes();
     const invited = openInvite() || openChallenge();
     if (!invited && load('beddlrush-news') !== NEWS_VERSION) showNews();
@@ -92,4 +99,4 @@ window.claude?.hot?.snapshot?.(() => ({ S: band, name: $('name').value }));
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 
 // Nur auf der Testseite: Auswahl, mit der man jedes Mini-Spiel einzeln starten kann
-if (window.BEDDL_CONFIG?.einzeltest) import('./einzeltest/start.js');
+if (einzeltest) import('./einzeltest/start.js');

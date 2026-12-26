@@ -33,12 +33,14 @@ function draw() {
   if (battle.phase === 'ende') drawEnd();
   else {
     if (onField()) game().draw();
-    else drawWheel();
+    else if (GAMES[battle.key]) drawWheel();
+    else drawSunny(W / 2, H * 0.4); // gibt es nicht auf dem Glücksrad
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (battle.phase === 'los') drawCountdown();
     if (battle.phase === 'spiel') drawGo(battle.t);
     if (battle.phase === 'fazit') drawRoundResult();
-    drawScore();
+    if (onField() && game().drawTop) game().drawTop();
+    else drawScore();
     drawHint();
   }
   drawConfetti();

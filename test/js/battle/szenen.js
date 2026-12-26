@@ -20,8 +20,7 @@ import {
 } from './bild.js';
 import { drawDrop, drawSpeech } from './requisiten.js';
 import { drawSunny } from './rad.js';
-import { GAMES } from './spiele.js';
-import { TIMES } from './partie.js';
+import { TIMES, game } from './partie.js';
 
 export function drawCountdown() {
   const step = TIMES.los / 3;
@@ -29,7 +28,7 @@ export function drawCountdown() {
   const u = (battle.t % step) / step;
   ctx.fillStyle = 'rgba(12,20,45,.35)';
   ctx.fillRect(0, 0, W, H);
-  drawPill(GAMES[battle.key].goal, H * 0.3, { size: 20 });
+  drawPill(game().goal, H * 0.3, { size: 20 });
   if (n < 1) return;
   const size = Math.min(190, H * 0.3) * (REDUCED_MOTION ? 1 : 1.35 - 0.35 * Math.min(1, u / 0.25));
   ctx.globalAlpha = 1 - Math.max(0, u - 0.75) * 3;
@@ -54,7 +53,7 @@ export function drawGo(age) {
 // Schleife und kleine Tafel mit beiden Ergebnissen
 export function drawRoundResult() {
   const { won, mine, theirs } = battle.rounds[battle.rounds.length - 1];
-  const game = GAMES[battle.key];
+  const { describe, team, summary } = game();
   const u = REDUCED_MOTION ? 1 : clamp(battle.t / 0.25, 0, 1);
   ctx.fillStyle = `rgba(12,20,45,${0.4 * u})`;
   ctx.fillRect(0, 0, W, H);
@@ -73,21 +72,22 @@ export function drawRoundResult() {
   ctx.shadowColor = 'transparent';
   [mine, theirs].forEach((d, i) => {
     const ry = y + 48 + i * 50;
-    const best = won === (i === 0);
+    const best = team || won === (i === 0);
     if (best) {
       ctx.fillStyle = 'rgba(31,157,85,.14)';
       roundRect(ctx, x + 10, ry - 21, w - 20, 44, 14);
       ctx.fill();
     }
     ctx.drawImage(iconOf(i), x + 16, ry - 20, 40, 40);
-    const txt = game.describe(d);
+    const txt = describe(d);
     const room = w - 94;
     const right = Math.min(textWidth(txt, 20), room * 0.6);
     fitText(nameOf(i), x + 64, ry + 2, 21, room - right, NAVY, { align: 'left' });
     fitText(txt, x + w - 20, ry + 2, 20, right, best ? GREEN : '#5b6475', { align: 'right' });
   });
   ctx.restore();
-  drawRibbon(won ? 'Punkt für dich!' : `Punkt für ${battle.foe.n}!`, y - 14, won ? GREEN : RED, {
+  const title = team ? summary(battle).title : won ? 'Punkt für dich!' : `Punkt für ${battle.foe.n}!`;
+  drawRibbon(title, y - 14, won || team ? GREEN : RED, {
     size: 30,
     age: battle.t,
   });
@@ -104,6 +104,10 @@ export function drawEnd() {
   // ohne richtiges Ende gibt es auch niemanden auf dem Podest
   if (battle.reason === 'weg' || !battle.rounds.length) {
     drawSunny(x, H * 0.4);
+    return;
+  }
+  if (game().team) {
+    drawTeam(x, floor, k);
     return;
   }
   const winner = won ? 0 : 1;
@@ -127,6 +131,24 @@ export function drawEnd() {
   drawCrown(x, floor - ph - 172 * k - hop, 30 * k);
   if (tidiesUp()) drawTidyUp(1 - winner, floor + 92 * k, 34 * k);
   else drawWrapped(1 - winner, floor + 84 * k, k);
+}
+
+// Zusammen gespielt: Beide hüpfen nebeneinander
+function drawTeam(x, floor, k) {
+  const { t } = battle;
+  const wiggle = REDUCED_MOTION ? 0 : 1;
+  drawSunny(x, floor - 150 * k, t * 0.15);
+  ctx.fillStyle = 'rgba(180,120,10,.32)';
+  ctx.fillRect(0, floor, W, H - floor);
+  fitText(game().summary(battle).title, x, 70 * k, 44 * k, W - 30, NAVY);
+  for (const i of [0, 1]) {
+    const hop = wiggle * Math.abs(Math.sin(t * 5 + i * 0.8)) * 26 * k;
+    const at = x + (i ? 1 : -1) * 78 * k;
+    drawFigure(i, at, floor - 74 * k - hop, 58 * k, {
+      turn: wiggle * Math.sin(t * 5 + i) * 0.08,
+      shadow: floor + 6 * k,
+    });
+  }
 }
 
 function drawCrown(x, y, s) {

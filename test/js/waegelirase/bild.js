@@ -288,10 +288,11 @@ export function drawRun() {
   drawPops();
   // aktive Power-ups mit Restzeit
   let hx = 10 + TIMER_R;
+  const hy = (run.race ? 66 : 10) + TIMER_R; // zu zweit steht oben noch der Punktestand
   for (const t of ['rakete', 'feder', 'x2', 'magnet', 'schild', 'pflaster']) {
     const v = run[t === 'schild' ? 'shield' : t];
     if (!(v > 0)) continue;
-    drawTimer(ctx, hx, 10 + TIMER_R, t, v / powerupTime(t), t !== 'pflaster' && v < 2, run.t);
+    drawTimer(ctx, hx, hy, t, v / powerupTime(t), t !== 'pflaster' && v < 2, run.t);
     hx += TIMER_R * 2 + 7;
   }
   if (!run.race) drawEventTimer();

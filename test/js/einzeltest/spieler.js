@@ -7,7 +7,7 @@ import { fieldView } from '../battle/arena.js';
 import { newFloor } from '../battle/laden.js';
 import { clock, gameTime, isHost, reported } from '../battle/runde.js';
 import { battleGame } from '../battle/spiel.js';
-import { GAMES } from '../battle/spiele.js';
+import { ALL_GAMES } from '../battle/spiele.js';
 import { BELT_LEN, BELT_PAD, BELT_W, beltAt, beltSpeed, jumpTime } from '../bandgumper/baender.js';
 import { COUNTRIES } from '../priisduell/laender.js';
 import { CLEAR_HEIGHT, LANE_W } from '../waegelirase/regeln.js';
@@ -459,37 +459,40 @@ const PLAYERS = {
     driveTo(me, to, to[0] === zx && to[1] === zy ? 0.45 : 0.15);
   },
 
-  stich({ s, itemsOf, cards, readyButton, choices, lines, GOODS, isLast }, dt) {
-    const bulk = list => list.reduce((sum, type) => sum + GOODS[type][1], 0);
-    if (s.state === 'packt') {
-      if (s.packed) return;
-      if (!m.want || m.nr !== s.nr) {
-        // Teuer und klein zuerst. Wirkt der Sack ohnehin verdächtig voll, ist er lieber ehrlich und legt einen Köder aus
-        const bag = itemsOf(0);
-        const worth = k => GOODS[bag[k]][0] / GOODS[bag[k]][1];
-        const list = [...bag.keys()].sort((a, b) => worth(b) - worth(a));
-        const honest = 0.2 + 0.09 * Math.max(0, bulk(bag) - 2 * bag.length);
-        // Kann niemand mehr nachschauen, nimmt er alles. Sonst scannt er wenigstens etwas, «0 Artikel» wäre zu auffällig
-        const some = Math.min(bag.length - 1, 1 + Math.floor(Math.random() * 3));
-        const n = !s.checks[1] ? bag.length : often(honest) ? 0 : some;
-        Object.assign(m, { nr: s.nr, want: list.slice(0, n) });
+  duo({ s, bags, cheerButtons }, dt) {
+    if (!s.watching) PLAYERS.wagen({ bags }, dt);
+    else if (!s.out[1] && thought(dt, 2, 6)) press(randomOf(cheerButtons()));
+  },
+
+  sack({ s, hider, bags, slotX, layout, lines, place, swapTime, isLast, DROP }, dt) {
+    const { gap, y } = layout();
+    const any = () => Math.floor(Math.random() * bags());
+    const mine = hider() === 0;
+    if (s.state === 'steckt') {
+      if (mine && s.t > 0.5 && thought(dt, 0.2, 1.2)) tapAt(slotX(any()), y - 30);
+    } else if (s.state === 'mischt') {
+      if (!mine || s.now < DROP || s.moves.at(-1)?.t > s.now) return;
+      // je besser, desto weniger Pausen zwischen den Tauschen
+      if (!thought(dt, 0.02, 0.75 - 0.65 * skill)) return;
+      const from = any();
+      const to = randomOf([...Array(bags()).keys()].filter(k => k !== from));
+      const fake = battle.rule === 'finte' && often(0.25);
+      const x = slotX(from);
+      touch.down(x, y - 30, 3);
+      if (!fake) {
+        touch.move(x + Math.sign(to - from) * gap * (Math.abs(to - from) - 0.6 + 0.2 * Math.abs(to - from)), y - 30, 3);
       }
-      if (!thought(dt, 0.4, 1.5)) return;
-      if (m.want.length) press(cards()[m.want.shift()]);
-      else press(readyButton());
-    } else if (s.state === 'prueft') {
-      if (!thought(dt, 1, 4)) return;
-      if (s.picks[0] >= 0) {
-        if (often(0.4)) press(randomOf(lines()));
-        return;
-      }
-      if (!s.checks[0]) return;
-      // Ist der Sack voller, als es zur Anzeige passt? Eine Stichprobe spart er für den letzten Einkauf, dort geht es um das Doppelte
-      const items = itemsOf(1);
-      const shown = items.filter((_, k) => !((s.masks[1] >> k) & 1)).length;
-      const odd = battle.rule === 'sack' ? 3 - shown : bulk(items) - 2 * shown;
-      const mood = isLast() ? 0.35 : s.checks[0] > 1 ? 0.1 : -0.25;
-      press(choices()[+often(clamp(mood + 0.15 * odd, 0.04, 0.93))]);
+      touch.up(3);
+    } else if (s.state === 'raet') {
+      if (!mine) {
+        if (s.picks[0]) return;
+        if (!thought(dt, 0.7, isLast() ? 1.6 : 3)) return;
+        // Je mehr und je schneller gemischt wurde, desto eher verliert er die Schoggi aus den Augen
+        const load = s.moves.length * (0.42 / swapTime());
+        const hard = (battle.rule === 'licht' ? 0.14 : 0) + (battle.rule === 'vier' ? 0.08 : 0);
+        const sure = often(clamp(1.15 - load / (20 + 40 * skill) - hard, 0.1, 0.95));
+        tapAt(slotX(sure ? place() : any()), y - 30);
+      } else if (thought(dt, 0.8, 2.6)) press(randomOf(lines()));
     }
   },
 
@@ -661,7 +664,9 @@ export function newPlayer(level) {
         if (m.stick) touch.up(5);
         [m, at] = [{}, now];
       }
-      if (battle.phase === 'spiel' && !reported() && clock() > 0) PLAYERS[battle.key]?.(GAMES[battle.key].peek(), dt);
+      if (battle.phase === 'spiel' && !reported() && clock() > 0) {
+        PLAYERS[battle.key]?.(ALL_GAMES[battle.key].peek(), dt);
+      }
     },
   };
 }

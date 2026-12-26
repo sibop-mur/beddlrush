@@ -11,7 +11,7 @@ import { saveProfile } from '../fortschritt/profil.js';
 import { addResult } from './bilanz.js';
 import { net, roomView, setMatch } from './raum.js';
 import { clock, isHost, setEnds } from './runde.js';
-import { GAMES } from './spiele.js';
+import { ALL_GAMES, GAMES } from './spiele.js';
 
 export const WINS = 3;
 const FINAL_SPEED = 1.15; // so viel schneller läuft im Finale alles
@@ -24,7 +24,7 @@ const AWAY_PATIENCE = 12; // s, höchstens so lange, wenn das Gegenüber gerade 
 // Dauer der Abschnitte in Sekunden
 export const TIMES = { veto: 1.7, rad: 3.4, karte: 12, kurz: 4, los: 2.1, fazit: 2.8, ende: 4 };
 
-export const game = () => GAMES[battle.key];
+export const game = () => ALL_GAMES[battle.key];
 
 const newMatch = () => ({
   phase: 'rad', // veto, rad, karte, los, spiel, fazit, ende; menu = keine Partie
@@ -103,7 +103,7 @@ function nextRound(by = -1) {
     veto: solo ? [false, false] : battle.veto,
     solo,
   };
-  round.plan = GAMES[key].plan({ rule });
+  round.plan = ALL_GAMES[key].plan({ rule });
   net.line.send(round);
   openRound(round);
 }
@@ -225,7 +225,7 @@ function showResult(won, mine, theirs) {
   battle.rounds.push({ key: battle.key, rule: battle.rule, won, mine, theirs });
   enter('fazit');
   game().over?.(won);
-  if (won) {
+  if (won || game().team) {
     confetti();
     arpeggio([523, 659, 784, 1047], 90, 0.06);
   } else arpeggio([392, 330, 262], 140, 0.06);
@@ -282,7 +282,7 @@ function stop(reason) {
 // ---------- Nachrichten ----------
 
 const HANDLERS = {
-  runde: d => isHost() || !GAMES[d.key] || openRound(d),
+  runde: d => isHost() || !ALL_GAMES[d.key] || openRound(d),
   parat() {
     battle.ready[1] = true;
     if (battle.phase === 'karte' && !battle.ready[0]) roomView().card?.(true);

@@ -985,6 +985,43 @@ canvas#c {
   transform: translateY(3px);
   box-shadow: 0 1px 0 #c45f00;
 }
+/* im Wägelirase: jemanden zum Mitfahren einladen */
+#duoB {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 54px;
+  margin: 2px 0 6px;
+  padding: 6px 14px;
+  border: 2px solid #1f6fd1;
+  border-radius: 14px;
+  background: #eef5ff;
+  color: #1a5fb4;
+  font-family: 'Baloo 2', sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+#duoB[hidden] {
+  display: none;
+}
+#duoB svg {
+  flex: none;
+  width: 36px;
+}
+#duoB b,
+#duoB small {
+  display: block;
+  line-height: 1.2;
+}
+#duoB b {
+  font-size: 18px;
+}
+#duoB small {
+  font-size: 13px;
+  color: #44506a;
+}
 #nameF {
   display: flex;
   gap: 8px;

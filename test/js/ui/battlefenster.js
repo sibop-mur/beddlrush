@@ -1,6 +1,6 @@
 // BeddlBattle: Warteraum mit Einladung, Karte vor jeder Runde, kleines Fenster zum Aufgeben und Kassenzettel am Schluss
 import { $ } from '../kern/dom.js';
-import { load, store } from '../kern/speicher.js';
+import { load, loadJSON, store, storeJSON } from '../kern/speicher.js';
 import { band, battle, games, mode } from '../kern/zustand.js';
 import { lineAvailable, onlyCodeChars } from '../battle/leitung.js';
 import { balance } from '../battle/bilanz.js';
@@ -18,7 +18,7 @@ import {
   setReady,
   setRoomView,
 } from '../battle/raum.js';
-import { GAMES } from '../battle/spiele.js';
+import { ALL_GAMES } from '../battle/spiele.js';
 import { tidiesUp } from '../battle/szenen.js';
 import { isRude } from '../rangliste/namen.js';
 import { pickMode, showModes } from './auswahl.js';
@@ -31,26 +31,49 @@ const show = (id, on) => ($(id).hidden = !on);
 let opened = 0; // seit wann der Warteraum offen ist
 let shown = ''; // zuletzt gezeigter Zustand
 let typed = false; // Code eingetippt statt Link geöffnet
-let invite = null; // [Rolle, Code] aus einem Link
+let invite = null; // [Rolle, Code, eingetippt] aus einem Link oder von joinRoom
+let wish = null; // nur dieses Spiel, siehe inviteTo
+
+const INVITED = 'beddlrush-eingeladen'; // { code, only }: dieses Spiel gilt für die letzte Einladung
 
 // ---------- Warteraum ----------
 
 function open() {
-  const [role, code] = invite || ['h', newCode()];
+  const [role, code, byHand] = invite || ['h', newCode()];
   invite = null;
-  openLobby(role, code);
+  openLobby(role, code, byHand);
 }
 
 function openLobby(role, code, byHand = false) {
   typed = byHand;
   $('baN').value = load('beddlrush-name') || '';
   if (lineAvailable()) {
-    openRoom(role, code, $('baN').value);
+    // Wer den Link in einer anderen App verschickt hat, findet die Seite vielleicht neu geladen vor: Das Spiel bleibt dasselbe
+    const last = loadJSON(INVITED, {});
+    const only = wish || (role === 'h' && last.code === code && ALL_GAMES[last.only?.key] ? last.only : null);
+    openRoom(role, code, $('baN').value, { only });
+    if (role === 'h') chooseGame(only);
     // Die Seite kann im Hintergrund neu geladen werden: mit dem Link findet sie zurück in den gleichen Raum
     setHash(`#${role === 'h' ? 'einladung' : 'duell'}=${code}`);
   }
   showLobby();
 }
+
+// Im Warteraum des Gastgebers: only = nur dieses Spiel { key, rule, final }, null = ganze Partie
+export function chooseGame(only) {
+  net.only = only;
+  storeJSON(INVITED, { code: net.code, only });
+}
+
+// Jemanden zu einem einzelnen Spiel einladen
+export function inviteTo(key) {
+  wish = { key, rule: '', final: false };
+  pickMode('battle');
+  wish = null;
+}
+
+const roomName = () => (net?.only ? ALL_GAMES[net.only.key].name : 'BeddlBattle');
+const isTeam = () => !!net?.only && !!ALL_GAMES[net.only.key].team;
 
 const bigCode = () => net.code.toUpperCase();
 
@@ -87,14 +110,19 @@ function showOffline() {
 // Titel, Text und ob der Knopf «Bereit!» zu sehen ist
 function lobbyState() {
   const { role, line, foe, ready, problem } = net;
-  const name = 'BeddlBattle';
+  const name = isTeam() ? roomName() : 'BeddlBattle';
   if (problem) return ['Das klappt nicht', problem, false];
   if (!line.up) return [name, 'Verbinde …', false];
   if (!present()) {
     if (role === 'h') {
+      const what = net.only
+        ? isTeam()
+          ? ALL_GAMES[net.only.key].how[0] + '.'
+          : `Ihr spielt «${roomName()}».`
+        : 'Neunzehn Mini-Spiele zu zweit, drei Siege gewinnen.';
       const text = foe
         ? `${foe.n} ist kurz weg. Lass diese Seite offen.`
-        : 'Neunzehn Mini-Spiele zu zweit, drei Siege gewinnen. Schick den Link oder gib den Code durch und lass diese Seite offen.';
+        : `${what} Schick den Link oder gib den Code durch und lass diese Seite offen.`;
       return [name, text, false];
     }
     const late = Date.now() - opened > 5000;
@@ -151,8 +179,12 @@ const myName = () => {
   return n;
 };
 
-const inviteText = () =>
-  `Traust du dich? BeddlBattle, du gegen mich: neunzehn Mini-Spiele, drei Siege gewinnen. Tipp auf den Link oder gib im Spiel den Code ${bigCode()} ein: ${PAGE}#duell=${net.code}`;
+function inviteText() {
+  const where = `Tipp auf den Link oder gib im Spiel den Code ${bigCode()} ein: ${PAGE}#duell=${net.code}`;
+  if (isTeam()) return `Fährst du mit mir Wägelirase? Wir fahren zusammen, wer kommt weiter? ${where}`;
+  const what = net.only ? ` in «${roomName()}»` : ': neunzehn Mini-Spiele, drei Siege gewinnen';
+  return `Traust du dich? BeddlBattle, du gegen mich${what}. ${where}`;
+}
 
 async function shareInvite() {
   rename(myName());
@@ -186,14 +218,17 @@ function setCodeInput(txt) {
 }
 
 // Kleinbuchstaben, Leerzeichen und sogar ein eingefügter Einladungstext sind in Ordnung
-function cleanInput() {
-  const raw = $('baIn').value;
+export function readCode(raw) {
   const link = /#(?:duell|einladung)=(\w+)/.exec(raw);
-  setCodeInput(
-    onlyCodeChars(link ? link[1] : raw)
-      .slice(0, CODE_LENGTH)
-      .toUpperCase(),
-  );
+  return onlyCodeChars(link ? link[1] : raw).slice(0, CODE_LENGTH);
+}
+
+const cleanInput = () => setCodeInput(readCode($('baIn').value).toUpperCase());
+
+// Mit einem Code beitreten, ohne vorher selber einen Raum zu öffnen (js/einzeltest/seite.js)
+export function joinRoom(code) {
+  invite = ['g', code, true];
+  pickMode('battle');
 }
 
 function joinByCode() {
@@ -292,13 +327,21 @@ function addRow(label, a, b, cls = '') {
     td.textContent = t;
     return td;
   });
+  // Zusammen gibt es nur ein Total, es hat Platz über beide Spalten
+  if (a === '' && cls === 'total') cells.splice(1, 1);
+  if (cells.length === 2) cells[1].colSpan = 2;
   tr.append(...cells);
   $('baTab').append(tr);
 }
 
 // Titel und Satz dazu, passend zur Schlussszene
-function endText({ reason, won, rounds, foe }) {
+export function endText({ reason, won, rounds, foe }) {
+  if (reason === 'fertig' && game().team) {
+    const { title, text } = game().summary(battle);
+    return [title, text];
+  }
   if (reason === 'weg') return ['Verbindung weg', `Von ${foe.n} kommt nichts mehr an.`];
+  if (reason === 'aufgegeben' && game().team) return ['Schon vorbei', `${foe.n} ist gegangen.`];
   if (reason === 'aufgegeben') return [rounds.length ? 'Du gewinnst!' : 'Schon vorbei', `${foe.n} ist gegangen.`];
   if (won) return ['Du gewinnst!', tidiesUp() ? `${foe.n} räumt die Wägeli auf.` : `${foe.n} steckt im WC-Papier.`];
   return [
@@ -311,21 +354,23 @@ function showEnd() {
   const { reason, wins, rounds, foe, stamps } = battle;
   show('ov', false);
   [$('baT').textContent, $('baP').textContent] = endText(battle);
+  const team = reason === 'fertig' && game().team ? game().summary(battle) : null;
   $('baTab').textContent = '';
   addRow('', 'Du', foe.n, 'head');
   for (const r of rounds) {
-    const g = GAMES[r.key];
+    const g = ALL_GAMES[r.key];
     const text = d => (g.brief || g.describe)(d);
-    addRow(g.name, text(r.mine), text(r.theirs), r.won ? 'mine' : 'theirs');
+    addRow(team?.label || g.name, text(r.mine), text(r.theirs), r.won ? 'mine' : 'theirs');
   }
-  addRow('TOTAL', wins[0], wins[1], 'total');
-  $('baRal').textContent = balanceText(foe.n) || 'Umtausch nur gegen Revanche';
-  $('baB').textContent = stamps ? `${stamps} Märkli für deine Karte` : '';
+  if (team) addRow('TOTAL', '', `${team.total} m`, 'total');
+  else addRow('TOTAL', wins[0], wins[1], 'total');
+  $('baRal').textContent = team?.note || balanceText(foe.n) || 'Umtausch nur gegen Revanche';
+  $('baB').textContent = team?.reward || (stamps ? `${stamps} Märkli für deine Karte` : '');
   show('baL', false);
   show('baR', rounds.length > 0);
   show('baAgain', reason === 'fertig');
   $('baAgain').disabled = false;
-  $('baAgain').textContent = 'Revanche!';
+  $('baAgain').textContent = team ? 'Nochmal fahren' : 'Revanche!';
   show('baLobby', reason !== 'fertig');
   $('baLobby').textContent = net?.role === 'h' ? 'Nochmal einladen' : 'Zum Warteraum';
   $('baX').textContent = 'Fertig';
@@ -333,9 +378,11 @@ function showEnd() {
   $('baW').scrollTop = 0;
   if (net?.state === 'ende') {
     if (!net.foe) foeGone();
-    else if (net.ready[1]) $('baP').textContent = `${net.foe.n} will Revanche!`;
+    else if (net.ready[1]) $('baP').textContent = wantsMore();
   }
 }
+
+const wantsMore = () => `${net.foe.n} will ${game().team ? 'nochmal fahren' : 'Revanche'}!`;
 
 function again() {
   setReady(myName(), band.char);
@@ -354,7 +401,7 @@ function foeGone() {
 setRoomView({
   open,
   lobby() {
-    if (net?.state === 'ende' && net.ready[1] && !net.ready[0]) $('baP').textContent = `${net.foe.n} will Revanche!`;
+    if (net?.state === 'ende' && net.ready[1] && !net.ready[0]) $('baP').textContent = wantsMore();
     renderLobby();
   },
   start: () => show('baW', false),
@@ -381,6 +428,7 @@ export function bindRoom() {
     renderLobby();
     $('baW').scrollTop = 0;
   });
+  onClick('duoB', () => inviteTo('duo'));
   onClick('baAgain', again);
   onClick('baLobby', () => {
     backToLobby();

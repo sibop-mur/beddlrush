@@ -4,11 +4,13 @@
 // receive(d) = Nachricht vom anderen Handy, compare(a, b) = unter null: a ist besser, nothing = Ergebnis ohne Meldung, describe(d), brief(d) = kurz für den Kassenzettel.
 // Freiwillig: go (beim «Los!»), over(won), foeDone(d), waiting(), patience, swipes + swipe, tap,
 // down/move(x, y, finger) und up(finger), key, keyUp, track, musicLevel, ownFx (ruft updateFx selber auf),
-// peek = Einblick in den Spielstand für den Computer im Einzeltest.
+// peek = Einblick in den Spielstand für den Computer im Einzeltest,
+// team = zusammen statt gegeneinander, dazu drawTop (statt Punktestand) und summary (Kassenzettel).
 import { bandrennen } from './bandrennen.js';
 import { beat } from './beat.js';
 import { bitzeli } from './bitzeli.js';
 import { blitz } from './blitz.js';
+import { duo } from './duo.js';
 import { fangen } from './fangen.js';
 import { hockey } from './hockey.js';
 import { kasse } from './kasse.js';
@@ -18,12 +20,12 @@ import { priis } from './priis.js';
 import { putschauto } from './putschauto.js';
 import { ritter } from './ritter.js';
 import { schnaeppli } from './schnaeppli.js';
-import { stichprobe } from './stichprobe.js';
 import { taschenlampe } from './taschenlampe.js';
 import { turm } from './turm.js';
 import { undercover } from './undercover.js';
 import { wagenrennen } from './wagenrennen.js';
 import { wcpapier } from './wcpapier.js';
+import { welcherSack } from './welchersack.js';
 
 export const GAMES = {
   wagen: wagenrennen,
@@ -39,10 +41,13 @@ export const GAMES = {
   undercover,
   lampe: taschenlampe,
   kasse,
-  stich: stichprobe,
+  sack: welcherSack,
   hockey,
   turm,
   meh: bitzeli,
   blitz,
   beat,
 };
+
+// dazu, was es nicht auf dem Glücksrad gibt
+export const ALL_GAMES = { ...GAMES, duo };
