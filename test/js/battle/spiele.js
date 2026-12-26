@@ -25,7 +25,6 @@ import { turm } from './turm.js';
 import { undercover } from './undercover.js';
 import { wagenrennen } from './wagenrennen.js';
 import { wcpapier } from './wcpapier.js';
-import { welcherSack } from './welchersack.js';
 
 export const GAMES = {
   wagen: wagenrennen,
@@ -41,7 +40,6 @@ export const GAMES = {
   undercover,
   lampe: taschenlampe,
   kasse,
-  sack: welcherSack,
   hockey,
   turm,
   meh: bitzeli,

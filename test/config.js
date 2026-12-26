@@ -10,11 +10,18 @@ window.BEDDL_CONFIG = {
   probeSchilder: [{ n: 'Anna', b: 1600, c: 'mand' }, { n: 'Beat', b: 900, c: 'avo' }, { n: 'Cleo', b: 420, c: 'chri' }, { n: 'Dora', b: 150, c: 'nuss' }],
 };
 
-// Gleiche Adresse wie das richtige Spiel: Rekorde und Rappen von dort bleiben unberührt
+// Gleiche Adresse wie das richtige Spiel: Rekorde und Rappen von dort bleiben unberührt.
+// Nur der Musik-Knopf gilt überall gleich: Wer die Musik im richtigen Spiel ausschaltet, will sie auch hier nicht hören
+const MUSIC = 'beddlrush-music';
+try {
+  // früher hatte die Testseite ihren eigenen Musik-Knopf
+  if (localStorage.getItem('test-' + MUSIC) === '0') localStorage.setItem(MUSIC, '0');
+  localStorage.removeItem('test-' + MUSIC);
+} catch (e) {} // Speicher gesperrt
 for (const f of ['getItem', 'setItem', 'removeItem']) {
   const original = Storage.prototype[f];
   Storage.prototype[f] = function (key, ...rest) {
-    return original.call(this, 'test-' + key, ...rest);
+    return original.call(this, key === MUSIC ? key : 'test-' + key, ...rest);
   };
 }
 

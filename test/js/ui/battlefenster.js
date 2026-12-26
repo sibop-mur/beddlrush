@@ -119,7 +119,7 @@ function lobbyState() {
         ? isTeam()
           ? ALL_GAMES[net.only.key].how[0] + '.'
           : `Ihr spielt «${roomName()}».`
-        : 'Neunzehn Mini-Spiele zu zweit, drei Siege gewinnen.';
+        : 'Achtzehn Mini-Spiele zu zweit, drei Siege gewinnen.';
       const text = foe
         ? `${foe.n} ist kurz weg. Lass diese Seite offen.`
         : `${what} Schick den Link oder gib den Code durch und lass diese Seite offen.`;
@@ -182,7 +182,7 @@ const myName = () => {
 function inviteText() {
   const where = `Tipp auf den Link oder gib im Spiel den Code ${bigCode()} ein: ${PAGE}#duell=${net.code}`;
   if (isTeam()) return `Fährst du mit mir Wägelirase? Wir fahren zusammen, wer kommt weiter? ${where}`;
-  const what = net.only ? ` in «${roomName()}»` : ': neunzehn Mini-Spiele, drei Siege gewinnen';
+  const what = net.only ? ` in «${roomName()}»` : ': achtzehn Mini-Spiele, drei Siege gewinnen';
   return `Traust du dich? BeddlBattle, du gegen mich${what}. ${where}`;
 }
 

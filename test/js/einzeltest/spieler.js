@@ -464,38 +464,6 @@ const PLAYERS = {
     else if (!s.out[1] && thought(dt, 2, 6)) press(randomOf(cheerButtons()));
   },
 
-  sack({ s, hider, bags, slotX, layout, lines, place, swapTime, isLast, DROP }, dt) {
-    const { gap, y } = layout();
-    const any = () => Math.floor(Math.random() * bags());
-    const mine = hider() === 0;
-    if (s.state === 'steckt') {
-      if (mine && s.t > 0.5 && thought(dt, 0.2, 1.2)) tapAt(slotX(any()), y - 30);
-    } else if (s.state === 'mischt') {
-      if (!mine || s.now < DROP || s.moves.at(-1)?.t > s.now) return;
-      // je besser, desto weniger Pausen zwischen den Tauschen
-      if (!thought(dt, 0.02, 0.75 - 0.65 * skill)) return;
-      const from = any();
-      const to = randomOf([...Array(bags()).keys()].filter(k => k !== from));
-      const fake = battle.rule === 'finte' && often(0.25);
-      const x = slotX(from);
-      touch.down(x, y - 30, 3);
-      if (!fake) {
-        touch.move(x + Math.sign(to - from) * gap * (Math.abs(to - from) - 0.6 + 0.2 * Math.abs(to - from)), y - 30, 3);
-      }
-      touch.up(3);
-    } else if (s.state === 'raet') {
-      if (!mine) {
-        if (s.picks[0]) return;
-        if (!thought(dt, 0.7, isLast() ? 1.6 : 3)) return;
-        // Je mehr und je schneller gemischt wurde, desto eher verliert er die Schoggi aus den Augen
-        const load = s.moves.length * (0.42 / swapTime());
-        const hard = (battle.rule === 'licht' ? 0.14 : 0) + (battle.rule === 'vier' ? 0.08 : 0);
-        const sure = often(clamp(1.15 - load / (20 + 40 * skill) - hard, 0.1, 0.95));
-        tapAt(slotX(sure ? place() : any()), y - 30);
-      } else if (thought(dt, 0.8, 2.6)) press(randomOf(lines()));
-    }
-  },
-
   hockey({ s, toScreen, MID, END, SIDE, ABOVE }, dt) {
     // Er sieht alles etwas später, wie eine Person
     const late = 0.32 - 0.17 * skill;
