@@ -459,40 +459,6 @@ const PLAYERS = {
     driveTo(me, to, to[0] === zx && to[1] === zy ? 0.45 : 0.15);
   },
 
-  stich({ s, itemsOf, cards, readyButton, choices, lines, GOODS, isLast }, dt) {
-    const bulk = list => list.reduce((sum, type) => sum + GOODS[type][1], 0);
-    if (s.state === 'packt') {
-      if (s.packed) return;
-      if (!m.want || m.nr !== s.nr) {
-        // Teuer und klein zuerst. Wirkt der Sack ohnehin verdächtig voll, ist er lieber ehrlich und legt einen Köder aus
-        const bag = itemsOf(0);
-        const worth = k => GOODS[bag[k]][0] / GOODS[bag[k]][1];
-        const list = [...bag.keys()].sort((a, b) => worth(b) - worth(a));
-        const honest = 0.2 + 0.09 * Math.max(0, bulk(bag) - 2 * bag.length);
-        // Kann niemand mehr nachschauen, nimmt er alles. Sonst scannt er wenigstens etwas, «0 Artikel» wäre zu auffällig
-        const some = Math.min(bag.length - 1, 1 + Math.floor(Math.random() * 3));
-        const n = !s.checks[1] ? bag.length : often(honest) ? 0 : some;
-        Object.assign(m, { nr: s.nr, want: list.slice(0, n) });
-      }
-      if (!thought(dt, 0.4, 1.5)) return;
-      if (m.want.length) press(cards()[m.want.shift()]);
-      else press(readyButton());
-    } else if (s.state === 'prueft') {
-      if (!thought(dt, 1, 4)) return;
-      if (s.picks[0] >= 0) {
-        if (often(0.4)) press(randomOf(lines()));
-        return;
-      }
-      if (!s.checks[0]) return;
-      // Ist der Sack voller, als es zur Anzeige passt? Eine Stichprobe spart er für den letzten Einkauf, dort geht es um das Doppelte
-      const items = itemsOf(1);
-      const shown = items.filter((_, k) => !((s.masks[1] >> k) & 1)).length;
-      const odd = battle.rule === 'sack' ? 3 - shown : bulk(items) - 2 * shown;
-      const mood = isLast() ? 0.35 : s.checks[0] > 1 ? 0.1 : -0.25;
-      press(choices()[+often(clamp(mood + 0.15 * odd, 0.04, 0.93))]);
-    }
-  },
-
   hockey({ s, toScreen, MID, END, SIDE, ABOVE }, dt) {
     // Er sieht alles etwas später, wie eine Person
     const late = 0.32 - 0.17 * skill;

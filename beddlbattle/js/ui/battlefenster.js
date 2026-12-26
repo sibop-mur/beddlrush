@@ -94,7 +94,7 @@ function lobbyState() {
     if (role === 'h') {
       const what = net.only
         ? `Ihr spielt «${GAMES[net.only.key].name}».`
-        : 'Neunzehn Mini-Spiele zu zweit, drei Siege gewinnen.';
+        : 'Achtzehn Mini-Spiele zu zweit, drei Siege gewinnen.';
       const text = foe
         ? `${foe.n} ist kurz weg. Lass diese Seite offen.`
         : `${what} Schick den Link oder gib den Code durch und lass diese Seite offen.`;
@@ -155,7 +155,7 @@ const myName = () => {
 };
 
 function inviteText() {
-  const what = net.only ? ` in «${GAMES[net.only.key].name}»` : ': neunzehn Mini-Spiele, drei Siege gewinnen';
+  const what = net.only ? ` in «${GAMES[net.only.key].name}»` : ': achtzehn Mini-Spiele, drei Siege gewinnen';
   return `Traust du dich? BeddlBattle, du gegen mich${what}. Tipp auf den Link oder gib im Spiel den Code ${bigCode()} ein: ${PAGE}#duell=${net.code}`;
 }
 

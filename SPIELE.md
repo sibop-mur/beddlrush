@@ -1,6 +1,6 @@
 # Alle Spiele auf einen Blick
 
-Im BeddlBattle stecken neunzehn Mini-Spiele für zwei Handys, alle ab Version 5.2. Auf der eigenen Seite [BeddlBattle](https://sibop-mur.github.io/beddlrush/beddlbattle/) lässt sich jedes einzeln spielen, gegen den Computer oder mit Freunden.
+Im BeddlBattle stecken achtzehn Mini-Spiele für zwei Handys, alle ab Version 5.2. Auf der eigenen Seite [BeddlBattle](https://sibop-mur.github.io/beddlrush/beddlbattle/) lässt sich jedes einzeln spielen, gegen den Computer oder mit Freunden.
 
 | Mini-Spiel | Wer gewinnt? | Dauer | Neu seit |
 |---|---|---|---|
@@ -17,7 +17,6 @@ Im BeddlBattle stecken neunzehn Mini-Spiele für zwei Handys, alle ab Version 5.
 | [Päärli](#päärli) | Wer zuerst 4 Paare findet | 20–35 s | 5.1 |
 | [Schnäppli](#schnäppli) | Wer 5 Produkte schneller antippt | 25–40 s | 5.1 |
 | [Kasse offen!](#kasse-offen) | Wer dreimal zuerst an der offenen Kasse bezahlt | 20–45 s | 5.2 |
-| [Stichprobe](#stichprobe) | Wer nach vier Einkäufen mehr Geld hat | 40–60 s | 5.2 |
 | [Glace-Hockey](#glace-hockey) | Wer zuerst 3 Tore schiesst | 40–100 s | 5.2 |
 | [Wackelturm](#wackelturm) | Wer den Turm zweimal nicht umwirft | 65–150 s | 5.2 |
 | [Bitzeli meh](#bitzeli-meh) | Wer dreimal genauer abschneidet | 20–55 s | 5.2 |
@@ -31,7 +30,7 @@ Die Dauer stammt aus Testrunden mit automatischen Spielern. Echte Runden können
 Zwei Handys spielen live gegeneinander. Wer zuerst drei Runden gewinnt, gewinnt die Partie.
 
 1. **Einladen:** Eine Person tippt auf BeddlBattle und schickt den Link oder den Code. Ein Konto braucht niemand.
-2. **Glücksrad:** Das Rad lost eines der neunzehn Mini-Spiele aus. In einer Partie kommt kein Spiel doppelt.
+2. **Glücksrad:** Das Rad lost eines der achtzehn Mini-Spiele aus. In einer Partie kommt kein Spiel doppelt.
 3. **Erklärkarte:** Beide tippen auf «Bereit!».
 4. **Veto:** Wer das Spiel nicht will, tippt auf «Veto: anderes Spiel». Das Rad dreht dann nochmals. Jede Person hat ein Veto pro Partie.
 5. **Spielen:** Ab Runde 2 gilt in etwa zwei von drei Runden eine Sonderregel.
@@ -51,7 +50,7 @@ Dafür gibt es die Seite https://sibop-mur.github.io/beddlrush/beddlbattle/
 
 Auf dieser Seite sind alle 13 Figuren offen. Shop, Märkli und Ranglisten gibt es nur im richtigen Spiel, dessen Spielstand bleibt unberührt. Ein Häkchen zeigt, welche Spiele man schon gespielt hat.
 
-## Die neunzehn Mini-Spiele
+## Die achtzehn Mini-Spiele
 
 ### Wägelirase
 
@@ -183,16 +182,6 @@ Sechs Kassen sind zu, plötzlich geht eine auf. Wer dreimal zuerst dort bezahlt,
 - **Gut zu wissen:** Bezahlt wird im grünen Kreis. Steht schon jemand dort, hilft Schubsen.
 - **Sonderregeln:** Schichtwechsel (fast jede Kasse schliesst gleich wieder, dann geht eine andere auf), Frisch geputzt (die Wägeli rutschen weiter), Lampen kaputt (keine Kasse leuchtet, nur die Durchsage hilft).
 
-### Stichprobe
-
-<img src="doku/stichprobe.jpg" width="240" alt="Stichprobe: Mandarinli steht schwitzend an der Kasse, darunter die Knöpfe Durchwinken und Stichprobe mit zwei Lupen">
-
-Beide schmuggeln an der Selbstbedienungskasse vielleicht etwas vorbei. Jede Person startet mit 20 Franken, und wer nach vier Einkäufen mehr Geld hat, gewinnt.
-
-- **Steuerung:** Antippen, was du schmuggelst. Danach den Sack der anderen Person durchwinken oder eine Stichprobe machen.
-- **Gut zu wissen:** Wer durchkommt, spart den Preis. Wer erwischt wird, zahlt ihn der anderen Person. Du hast nur zwei Stichproben für vier Einkäufe, ein falscher Alarm vergeudet eine. Ein grosser Sack mit wenig gescannten Sachen ist verdächtig. Beim letzten Einkauf kostet alles doppelt.
-- **Sonderregeln:** Grosseinkauf (volle Säcke, es geht um viel mehr Geld), Riesensack (alle Säcke sehen gleich voll aus), Schlange hinter dir (nur 5 Sekunden zum Packen und Entscheiden).
-
 ### Glace-Hockey
 
 <img src="doku/glace-hockey.jpg" width="240" alt="Glace-Hockey: die Glace fliegt über das Eis auf das Tor von Mandarinli zu">
@@ -274,6 +263,7 @@ Dazu gehören 13 Figuren, der Rappen-Shop und die Kisten aus der Märkli-Karte.
 
 | Datum | Version | Was neu ist |
 |---|---|---|
+| 26.12.2026 | 5.2 | Stichprobe ist weg, jetzt achtzehn Mini-Spiele. Der Musik-Knopf gilt für alle Seiten, und im Kassen-Beat ist ohne Musik keine Melodie mehr zu hören |
 | 26.12.2026 | 5.2 | Eigene Seite nur für BeddlBattle: jedes Mini-Spiel einzeln, gegen den Computer oder mit Freunden |
 | 25.12.2026 | 5.2 | Sieben neue Mini-Spiele, jetzt neunzehn. In der Taschenlampe verdecken die Regale die Sicht. Auf der Testseite lässt sich jedes Spiel einzeln starten. Die Musik kommt auf dem iPhone nach einem Anruf oder App-Wechsel wieder. Im Wägelirase wird die zweite Chance teurer, je weiter man ist, und das Start-Schild ist nicht mehr im Shop |
 | 25.12.2026 | 5.1 | Sechs neue Mini-Spiele, Veto, Seifenboden, Grosseinkauf und klemmendes Rad |

@@ -7,7 +7,8 @@ window.BEDDL_CONFIG = {
   nurBattle: true, // Startbild mit allen Mini-Spielen statt der Spielauswahl
 };
 
-// Gleiche Adresse wie das richtige Spiel: Dessen Spielstand bleibt unberührt. Nur Name und Aussehen der Figur kommen von dort
+// Gleiche Adresse wie das richtige Spiel: Dessen Spielstand bleibt unberührt. Name und Aussehen der Figur kommen von dort,
+// und der Musik-Knopf gilt überall gleich: Wer die Musik im richtigen Spiel ausschaltet, will sie auch hier nicht hören
 (() => {
   const read = key => {
     try {
@@ -16,11 +17,17 @@ window.BEDDL_CONFIG = {
       return null; // Speicher gesperrt
     }
   };
+  const music = 'beddlrush-music';
+  try {
+    // früher hatte diese Seite ihren eigenen Musik-Knopf
+    if (read('battle-' + music) === '0') localStorage.setItem(music, '0');
+    localStorage.removeItem('battle-' + music);
+  } catch (e) {} // Speicher gesperrt
   const [name, stats] = ['beddlrush-name', 'beddlrush-stats'].map(read);
   for (const f of ['getItem', 'setItem', 'removeItem']) {
     const original = Storage.prototype[f];
     Storage.prototype[f] = function (key, ...rest) {
-      return original.call(this, 'battle-' + key, ...rest);
+      return original.call(this, key === music ? key : 'battle-' + key, ...rest);
     };
   }
   if (name && !read('beddlrush-name')) localStorage.setItem('beddlrush-name', name);

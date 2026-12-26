@@ -7,7 +7,7 @@ Vier Supermarkt-Spiele fürs iPhone, direkt im Browser. Spiel als Erdnüssli, Ma
 - **Bandgumper:** Spring per Tippen über die Kassenbänder und lande nur auf freien Stellen.
 - **Wägelirase:** Sitz im Einkaufswagen und rase durch die Gänge. Wisch zum Ausweichen, Springen und Ducken.
 - **Priis-Duell:** Zwei Produkte, ein Preis. Tipp auf das teurere.
-- **BeddlBattle:** Du gegen einen Freund, live von Handy zu Handy. Das Glücksrad lost aus neunzehn Mini-Spielen aus, drei Siege gewinnen.
+- **BeddlBattle:** Du gegen einen Freund, live von Handy zu Handy. Das Glücksrad lost aus achtzehn Mini-Spielen aus, drei Siege gewinnen.
 
 **Spielen:** https://sibop-mur.github.io/beddlrush/
 
@@ -26,7 +26,7 @@ Aufs iPhone als App: Link in Safari öffnen → Teilen → Zum Home-Bildschirm.
 - Wägelirase: Überraschungen ab 1500 m (Ladenschluss, Ausverkauf, frisch geputzter Boden). Ab 2500 m wird es bis 6000 m langsam schneller und dichter, dafür zählt jeder Meter doppelt
 - Wägelirase: Ladendetektiv, Rampen, Rekord-Linie, Rappen-Regen, Zweite Chance (je weiter, desto teurer) und Power-ups (Magnet, Schutzschild, x2, Sprungfedern, Rakete, Mystery-Box)
 - Priis-Duell: 154 Schweizer oder 200 deutsche Produkte (Flagge im Startfenster), 5 Stufen, Serien und 3 Herzen (keine offiziellen Preise eines Ladens)
-- BeddlBattle: Link schicken oder fünfstelligen Code durchgeben, ein Konto braucht es nicht. Neunzehn Mini-Spiele (Wägelirase, Bandgumper, Priis-Duell, Fangen, Müsterli, WC-Papier, Putschauto, Päärli, Schnäppli, Baguette-Ritter, Undercover, Taschenlampe, Kasse offen!, Stichprobe, Glace-Hockey, Wackelturm, Bitzeli meh, Blitz-Stress, Kassen-Beat), keines kommt zweimal. Einmal pro Partie darf jede Person ein Spiel ablehnen (Veto)
+- BeddlBattle: Link schicken oder fünfstelligen Code durchgeben, ein Konto braucht es nicht. Achtzehn Mini-Spiele (Wägelirase, Bandgumper, Priis-Duell, Fangen, Müsterli, WC-Papier, Putschauto, Päärli, Schnäppli, Baguette-Ritter, Undercover, Taschenlampe, Kasse offen!, Glace-Hockey, Wackelturm, Bitzeli meh, Blitz-Stress, Kassen-Beat), keines kommt zweimal. Einmal pro Partie darf jede Person ein Spiel ablehnen (Veto)
 - BeddlBattle: ab der zweiten Runde oft eine Sonderregel, bei 2:2 ein schnelleres Finale, Gemeinheiten für das andere Handy (Joghurt, Licht aus, Karton, Seifenboden, Grosseinkauf), Windschatten für die Person hinten, Kassenzettel, Revanche und eine Bilanz gegen jeden Namen
 - Rappen-Shop mit Anprobe: Hüte, Kleider, Brillen, Bärte, Schmuck, Häute und Wägeli (vom Taxi bis zur Badewanne, jedes mit eigener Hupe)
 - Freischaltbare Figuren: Baumnüssli, Zitröneli, Rüebli, Chriesi, Brokkoli, Avocädeli, Kassezetteli. Dazu vier, die nur in der Kiste stecken: Gipfeli, Fonduechäsli, Chili, Goldigs Eili. Jede hat eine eigene Eigenschaft

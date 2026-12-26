@@ -18,7 +18,6 @@ import { priis } from './priis.js';
 import { putschauto } from './putschauto.js';
 import { ritter } from './ritter.js';
 import { schnaeppli } from './schnaeppli.js';
-import { stichprobe } from './stichprobe.js';
 import { taschenlampe } from './taschenlampe.js';
 import { turm } from './turm.js';
 import { undercover } from './undercover.js';
@@ -39,7 +38,6 @@ export const GAMES = {
   undercover,
   lampe: taschenlampe,
   kasse,
-  stich: stichprobe,
   hockey,
   turm,
   meh: bitzeli,

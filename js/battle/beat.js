@@ -171,9 +171,7 @@ function score(n, off, now) {
   s.longest = Math.max(s.longest, s.series);
   say(n.lane, exact ? 'Perfekt! +2' : 'Gut +1', exact ? PINK : GREEN);
   burst(x, y, [LANES[n.lane][0], '#ffffff', GOLD], exact ? 9 : 4, exact ? 'stern' : '');
-  const f = pitch(n);
-  beep(f, 0.16, 'triangle', 0.1);
-  beep(f * 2, 0.07, 'square', exact ? 0.03 : 0.012);
+  hitSound(n, exact);
   if (SERIES.includes(s.series)) sendNasty('joghurt');
   else if (s.series % 10 === 0) Object.assign(s, { news: `${s.series} am Stück!`, newsT: 0 });
 }
@@ -195,6 +193,17 @@ const CHORDS = [
 ];
 const chordOf = step => CHORDS[mod(Math.floor(step / 8), CHORDS.length)];
 const pitch = n => midi(chordOf(n.step)[1 + n.lane]);
+
+// Jeder Treffer spielt einen Ton der Melodie. Ist die Musik aus, piepst nur die Kasse
+function hitSound(n, exact) {
+  if (!musicOn) {
+    beep(1050, 0.07, 'square', 0.03);
+    return;
+  }
+  const f = pitch(n);
+  beep(f, 0.16, 'triangle', 0.1);
+  beep(f * 2, 0.07, 'square', exact ? 0.03 : 0.012);
+}
 
 // Die Begleitung muss genau zur Ware passen, darum spielt sie das Spiel selber. Sie wird ein wenig im Voraus bestellt
 function playAhead(now) {
