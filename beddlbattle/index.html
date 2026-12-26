@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BeddlBattle">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#14213d">
+<title>BeddlBattle</title>
+<meta name="robots" content="noindex">
+<!-- Vorschau, wenn jemand den Link verschickt (WhatsApp usw.); das Bild braucht die ganze Adresse -->
+<meta name="description" content="Neunzehn Mini-Spiele zu zweit, live von Handy zu Handy oder gegen den Computer. Gratis, ohne Installation.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BeddlBattle">
+<meta property="og:title" content="BeddlBattle – traust du dich?">
+<meta property="og:description" content="Neunzehn Mini-Spiele zu zweit, live von Handy zu Handy oder gegen den Computer. Gratis, ohne Installation.">
+<meta property="og:image" content="https://sibop-mur.github.io/beddlrush/beddlbattle/vorschau.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Erdnüssli und Mandarinli gehen im Einkaufswägeli aufeinander los">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preload" href="fonts/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/einzeltest.css">
+<!-- alle Spieldateien gleichzeitig laden statt eine nach der anderen; neue Dateien hier und in sw.js eintragen -->
+<link rel="modulepreload" href="js/start.js">
+<link rel="modulepreload" href="js/einzeltest/bausteine.js">
+<link rel="modulepreload" href="js/einzeltest/fenster.js">
+<link rel="modulepreload" href="js/einzeltest/gegner.js">
+<link rel="modulepreload" href="js/einzeltest/kabel.js">
+<link rel="modulepreload" href="js/einzeltest/seite.js">
+<link rel="modulepreload" href="js/kern/dom.js">
+<link rel="modulepreload" href="js/kern/effekte.js">
+<link rel="modulepreload" href="js/kern/farben.js">
+<link rel="modulepreload" href="js/kern/helfer.js">
+<link rel="modulepreload" href="js/kern/leinwand.js">
+<link rel="modulepreload" href="js/kern/speicher.js">
+<link rel="modulepreload" href="js/kern/zugang.js">
+<link rel="modulepreload" href="js/kern/zustand.js">
+<link rel="modulepreload" href="js/ton/musik.js">
+<link rel="modulepreload" href="js/ton/hupe.js">
+<link rel="modulepreload" href="js/ton/menumusik.js">
+<link rel="modulepreload" href="js/ton/ton.js">
+<link rel="modulepreload" href="js/ton/wecker.js">
+<link rel="modulepreload" href="js/fortschritt/profil.js">
+<link rel="modulepreload" href="js/fortschritt/shop.js">
+<link rel="modulepreload" href="js/fortschritt/maerkli.js">
+<link rel="modulepreload" href="js/fortschritt/talente.js">
+<link rel="modulepreload" href="js/rangliste/anzeige.js">
+<link rel="modulepreload" href="js/rangliste/claude.js">
+<link rel="modulepreload" href="js/rangliste/eintragen.js">
+<link rel="modulepreload" href="js/rangliste/gemeinsam.js">
+<link rel="modulepreload" href="js/rangliste/geraet.js">
+<link rel="modulepreload" href="js/rangliste/namen.js">
+<link rel="modulepreload" href="js/rangliste/supabase.js">
+<link rel="modulepreload" href="js/rangliste/verbinden.js">
+<link rel="modulepreload" href="js/zeichnen/artikel.js">
+<link rel="modulepreload" href="js/zeichnen/buehne.js">
+<link rel="modulepreload" href="js/zeichnen/chleber.js">
+<link rel="modulepreload" href="js/zeichnen/wagenseite.js">
+<link rel="modulepreload" href="js/waegelirase/modelle.js">
+<link rel="modulepreload" href="js/waegelirase/wirkung.js">
+<link rel="modulepreload" href="js/zeichnen/powerups.js">
+<link rel="modulepreload" href="js/zeichnen/einkauf.js">
+<link rel="modulepreload" href="js/zeichnen/figuren.js">
+<link rel="modulepreload" href="js/zeichnen/formen.js">
+<link rel="modulepreload" href="js/zeichnen/kistenfiguren.js">
+<link rel="modulepreload" href="js/zeichnen/huete.js">
+<link rel="modulepreload" href="js/zeichnen/muenzen.js">
+<link rel="modulepreload" href="js/zeichnen/outfit.js">
+<link rel="modulepreload" href="js/zeichnen/spur.js">
+<link rel="modulepreload" href="js/bandgumper/baender.js">
+<link rel="modulepreload" href="js/bandgumper/bild.js">
+<link rel="modulepreload" href="js/bandgumper/spiel.js">
+<link rel="modulepreload" href="js/bandgumper/welten.js">
+<link rel="modulepreload" href="js/waegelirase/bild.js">
+<link rel="modulepreload" href="js/waegelirase/boden.js">
+<link rel="modulepreload" href="js/waegelirase/detektiv.js">
+<link rel="modulepreload" href="js/waegelirase/hindernisse.js">
+<link rel="modulepreload" href="js/waegelirase/kamera.js">
+<link rel="modulepreload" href="js/waegelirase/namensschilder.js">
+<link rel="modulepreload" href="js/waegelirase/regeln.js">
+<link rel="modulepreload" href="js/waegelirase/sammeln.js">
+<link rel="modulepreload" href="js/waegelirase/spiel.js">
+<link rel="modulepreload" href="js/waegelirase/strecke.js">
+<link rel="modulepreload" href="js/waegelirase/ueberraschung.js">
+<link rel="modulepreload" href="js/waegelirase/regale.js">
+<link rel="modulepreload" href="js/waegelirase/umgebung.js">
+<link rel="modulepreload" href="js/waegelirase/ware.js">
+<link rel="modulepreload" href="js/waegelirase/wagen.js">
+<link rel="modulepreload" href="js/waegelirase/welten.js">
+<link rel="modulepreload" href="js/priisduell/auswahl.js">
+<link rel="modulepreload" href="js/priisduell/bildchen.js">
+<link rel="modulepreload" href="js/priisduell/etiketten.js">
+<link rel="modulepreload" href="js/priisduell/laender.js">
+<link rel="modulepreload" href="js/priisduell/packungen.js">
+<link rel="modulepreload" href="js/priisduell/spiel.js">
+<link rel="modulepreload" href="js/battle/arena.js">
+<link rel="modulepreload" href="js/battle/aufgaben.js">
+<link rel="modulepreload" href="js/battle/bandrennen.js">
+<link rel="modulepreload" href="js/battle/beat.js">
+<link rel="modulepreload" href="js/battle/bilanz.js">
+<link rel="modulepreload" href="js/battle/bild.js">
+<link rel="modulepreload" href="js/battle/bitzeli.js">
+<link rel="modulepreload" href="js/battle/blitz.js">
+<link rel="modulepreload" href="js/battle/fangen.js">
+<link rel="modulepreload" href="js/battle/gemein.js">
+<link rel="modulepreload" href="js/battle/hockey.js">
+<link rel="modulepreload" href="js/battle/karren.js">
+<link rel="modulepreload" href="js/battle/kasse.js">
+<link rel="modulepreload" href="js/battle/laden.js">
+<link rel="modulepreload" href="js/battle/leitung.js">
+<link rel="modulepreload" href="js/battle/muesterli.js">
+<link rel="modulepreload" href="js/battle/paerli.js">
+<link rel="modulepreload" href="js/battle/pannen.js">
+<link rel="modulepreload" href="js/battle/partie.js">
+<link rel="modulepreload" href="js/battle/priis.js">
+<link rel="modulepreload" href="js/battle/putschauto.js">
+<link rel="modulepreload" href="js/battle/rad.js">
+<link rel="modulepreload" href="js/battle/raum.js">
+<link rel="modulepreload" href="js/battle/requisiten.js">
+<link rel="modulepreload" href="js/battle/ritter.js">
+<link rel="modulepreload" href="js/battle/runde.js">
+<link rel="modulepreload" href="js/battle/schnaeppli.js">
+<link rel="modulepreload" href="js/battle/spiel.js">
+<link rel="modulepreload" href="js/battle/spiele.js">
+<link rel="modulepreload" href="js/battle/stichprobe.js">
+<link rel="modulepreload" href="js/battle/szenen.js">
+<link rel="modulepreload" href="js/battle/taschenlampe.js">
+<link rel="modulepreload" href="js/battle/theke.js">
+<link rel="modulepreload" href="js/battle/turm.js">
+<link rel="modulepreload" href="js/battle/turmteile.js">
+<link rel="modulepreload" href="js/battle/undercover.js">
+<link rel="modulepreload" href="js/battle/wagenrennen.js">
+<link rel="modulepreload" href="js/battle/wcpapier.js">
+<link rel="modulepreload" href="js/kiste/ablauf.js">
+<link rel="modulepreload" href="js/kiste/auftritt.js">
+<link rel="modulepreload" href="js/kiste/bild.js">
+<link rel="modulepreload" href="js/kiste/inhalt.js">
+<link rel="modulepreload" href="js/kiste/kiste.js">
+<link rel="modulepreload" href="js/kiste/klang.js">
+<link rel="modulepreload" href="js/intro/ablauf.js">
+<link rel="modulepreload" href="js/intro/bild.js">
+<link rel="modulepreload" href="js/ui/auswahl.js">
+<link rel="modulepreload" href="js/ui/battlefenster.js">
+<link rel="modulepreload" href="js/ui/eingabe.js">
+<link rel="modulepreload" href="js/ui/fenster.js">
+<link rel="modulepreload" href="js/ui/figurenwahl.js">
+<link rel="modulepreload" href="js/ui/forderung.js">
+<link rel="modulepreload" href="js/ui/infofenster.js">
+<link rel="modulepreload" href="js/ui/kopfzeile.js">
+<link rel="modulepreload" href="js/ui/laenderwahl.js">
+<link rel="modulepreload" href="js/ui/maerklikarte.js">
+<link rel="modulepreload" href="js/ui/namensfeld.js">
+<link rel="modulepreload" href="js/ui/neuigkeiten.js">
+<link rel="modulepreload" href="js/ui/shopfenster.js">
+<link rel="modulepreload" href="js/ui/teilen.js">
+<link rel="modulepreload" href="js/ui/vorschau.js">
+</head>
+<body>
+<div id="intro" aria-hidden="true"><canvas></canvas></div>
+<div id="haW" role="dialog" aria-modal="true" aria-label="Kiste öffnen" hidden>
+  <canvas aria-hidden="true"></canvas>
+  <div id="haP" hidden>
+    <div class="hasl"><div id="haZ" aria-live="polite"><b id="haN"></b><p id="haI"></p><dl id="haD"></dl></div></div>
+    <div class="habt"><button id="haUse" type="button"></button><button id="haOk" type="button"></button></div>
+    <button id="haX" class="mini" type="button" hidden>Später weiter</button>
+  </div>
+</div>
+<main>
+  <header data-top="wahl">
+    <button id="back" type="button"><svg viewBox="0 0 12 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" d="M9.500 2.500 2.500 10l7 7.500"/></svg><span>Spiele</span></button>
+    <h1>Beddl<span>Battle</span></h1>
+    <div class="stat">Punkte<b id="pts">0</b><span id="scoreL">Band </span><span id="score">0</span><span id="scoreU"></span> · <span id="coins">0</span> Rp</div>
+    <div class="stat" id="frzStat">Freeze<div id="frz"><i></i><i></i><i></i></div><span id="streak">0/4</span></div>
+    <button id="shopB" type="button"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="none" stroke="#a81c28" stroke-width="2.4" d="M11.5 12V9.500a4.5 4.5 0 0 1 9 0V12"/><path fill="#e63946" d="M6.5 11h19l1.5 15a2.5 2.5 0 0 1-2.5 2.500h-17A2.5 2.5 0 0 1 5 26z"/><circle cx="16" cy="19.7" r="5" fill="#ffc233"/><circle cx="16" cy="19.7" r="3.2" fill="none" stroke="#c98a00" stroke-width="1.2"/></svg><span>Shop<small id="shopN"></small></span></button>
+    <button id="music" type="button" aria-label="Musik" aria-pressed="true"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M12 7.5 25 4.500V9L12 12z"/><path stroke="#fff" stroke-width="2.6" d="M13.2 9v14M23.7 7v13"/><ellipse cx="10" cy="23.5" rx="4.5" ry="3.6" fill="#fff"/><ellipse cx="20.5" cy="20.5" rx="4.5" ry="3.6" fill="#fff"/><path class="off" stroke="#ff6b75" stroke-width="3.2" stroke-linecap="round" d="M5 5l22 22"/></svg></button>
+    <button id="pause" aria-label="Pause">II</button>
+  </header>
+  <div id="stage">
+    <canvas id="c"></canvas>
+    <div id="duel" hidden>
+      <div class="dtop"><span id="dHearts" role="img" aria-label="3 Leben"><i>♥</i><i>♥</i><i>♥</i></span><span id="dStufe">Stufe 1</span><span id="dSerie"></span></div>
+      <div class="dq">Was ist <b>teurer</b>?</div>
+      <div class="dcards">
+        <button class="dc" id="dA" type="button"><canvas aria-hidden="true"></canvas><span class="dn"></span><span class="dg"></span><span class="dp"></span></button>
+        <div class="dvs" aria-hidden="true">VS</div>
+        <button class="dc" id="dB" type="button"><canvas aria-hidden="true"></canvas><span class="dn"></span><span class="dg"></span><span class="dp"></span></button>
+      </div>
+      <div class="dtime" aria-hidden="true"><i id="dTime"></i></div>
+      <p id="dFb" aria-live="polite"></p>
+      <canvas id="dChar" aria-hidden="true"></canvas>
+      <p class="dnote" id="dNote"></p>
+      <div id="dBan" hidden></div>
+    </div>
+    <div id="modes" hidden>
+      <div class="card">
+        <h2>Beddl<span>Rush</span></h2>
+        <p>Wähl dein Spiel</p>
+        <div id="mgrid" role="group" aria-label="Spiel wählen">
+          <button class="mode" data-m="band" type="button"><canvas aria-hidden="true"></canvas><b>Bandgumper</b><small data-text="Hüpf über die Kassenbänder">Hüpf über die Kassenbänder</small></button>
+          <button class="mode" data-m="wagen" type="button"><canvas aria-hidden="true"></canvas><b>Wägelirase</b><small data-text="Rase im Wägeli durch die Gänge">Rase im Wägeli durch die Gänge</small></button>
+          <button class="mode" data-m="duell" type="button"><canvas aria-hidden="true"></canvas><b>Priis-Duell</b><small data-text="Was ist teurer?">Was ist teurer?</small></button>
+          <button class="mode" data-m="battle" type="button"><canvas aria-hidden="true"></canvas><b>BeddlBattle</b><small data-text="Du gegen einen Freund, live">Du gegen einen Freund, live</small></button>
+        </div>
+        <div id="extra">
+          <button id="maC" type="button"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#7c4d20" d="M4 11h24v17H4z"/><path fill="#ffe08a" d="M7 12h18v15H7z"/><path fill="#d99b55" stroke="#7c4d20" stroke-width="1.2" d="M4 11.500h24v4H4zM4 17.500h24v4H4zM4 23.500h24v4H4zM3 6.500h26v4H3z"/><path fill="#b9793a" stroke="#7c4d20" stroke-width="1.2" d="M4 11.500h4v16H4zM24 11.500h4v16h-4z"/></svg><span></span></button>
+          <button id="newsLink" type="button">Neu in 5.2</button>
+        </div>
+      </div>
+    </div>
+    <div id="news" role="dialog" aria-modal="true" aria-labelledby="newsT" hidden>
+      <div class="card">
+        <h2 id="newsT">Was ist neu <span class="ver">5.2</span></h2>
+        <h3>BeddlBattle: jetzt neunzehn Mini-Spiele</h3>
+        <ul>
+          <li><b>Kasse offen!</b> Der Gong ertönt, und beide rasen los</li>
+          <li><b>Glace-Hockey</b>: Das andere Handy ist die andere Hälfte vom Tisch</li>
+          <li><b>Wackelturm</b>: Immer höher stapeln. Wer ihn umwirft, verliert</li>
+          <li><b>Blitz-Stress</b>: Zwölf verrückte Mini-Aufgaben am Stück</li>
+          <li><b>Stichprobe</b>: Schmuggle deinen Sack an der Kasse vorbei</li>
+          <li><b>Kassen-Beat</b>: Scann die Einkäufe im Takt der Musik</li>
+          <li><b>Bitzeli meh</b>: Schneid den Käse so genau wie möglich ab</li>
+          <li><b>Taschenlampe</b>: Regale verdecken jetzt die Sicht</li>
+        </ul>
+        <h3>Wägelirase</h3>
+        <ul>
+          <li><b>Zweite Chance</b>: Je weiter du bist, desto mehr Rappen kostet sie</li>
+        </ul>
+        <button id="newsOk" type="button">Alles klar</button>
+      </div>
+    </div>
+    <div id="shop" role="dialog" aria-modal="true" aria-labelledby="shopT" hidden>
+      <div class="card">
+        <h2 id="shopT">Rappen-Shop</h2>
+        <p class="wal">Guthaben: <b id="wal">0</b> Rp</p>
+        <div id="sTry"><canvas id="sTryC" width="320" height="260" role="img" aria-label="Deine Figur"></canvas><p id="sTryN" aria-live="polite"></p></div>
+        <div id="sTabs" role="group" aria-label="Abteilung"></div>
+        <div class="sgrid" id="sGrid"></div>
+        <p class="small" style="margin-top:10px">Rappen sammelst du in allen Spielen. Antippen heisst anprobieren, nochmals antippen kaufen. Im Wägelirase kannst du nach einem Unfall einmal pro Runde mit Rappen weiterfahren: je weiter du bist, desto teurer.</p>
+        <button id="shopOk" type="button">Fertig</button>
+      </div>
+    </div>
+    <div id="shareW" role="dialog" aria-modal="true" aria-labelledby="shT" hidden>
+      <div class="card">
+        <h2 id="shT">Score teilen</h2>
+        <img id="shImg" alt="Bild mit deinem Score">
+        <textarea id="shText" rows="3" readonly aria-label="Text zum Teilen"></textarea>
+        <a id="shSave" class="mini" download="beddlrush.png">Bild speichern</a> <button id="shCopy" class="mini" type="button">Text kopieren</button><br>
+        <button id="shOk" type="button">Fertig</button>
+      </div>
+    </div>
+    <div id="chance" role="dialog" aria-modal="true" aria-labelledby="chT" hidden>
+      <div class="card">
+        <h2 id="chT">Zweite Chance?</h2>
+        <p>Nach <span id="chM">0</span> m kostet sie <b><span id="chP">50</span> Rp</b>. <br>Du hast <b><span id="chW">0</span> Rp</b>.</p>
+        <div class="bar"><i id="chBar"></i></div>
+        <button id="chYes" type="button">Weiterfahren</button>
+        <button id="chNo" class="mini" type="button">Nein danke</button>
+      </div>
+    </div>
+    <div id="rankW" class="info" role="dialog" aria-modal="true" aria-labelledby="rankT" hidden>
+      <div class="card">
+        <h2 id="rankT">Rangliste</h2>
+        <div class="tabs" id="tabs" role="group" aria-label="Rangliste wählen" hidden><button id="tAll" aria-pressed="true">Alle</button><button id="tDev" aria-pressed="false">Dieses Gerät</button></div>
+        <ol id="top"></ol>
+        <p id="gNote" class="note" hidden></p>
+        <button class="ok" type="button">Fertig</button>
+      </div>
+    </div>
+    <div id="maW" class="info" role="dialog" aria-modal="true" aria-labelledby="maH" hidden>
+      <div class="card">
+        <h2 id="maH">Märkli-Karte</h2>
+        <div class="mks" id="maS"></div>
+        <button id="maGo" class="hago" type="button" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#7c4d20" d="M4 11h24v17H4z"/><path fill="#ffe08a" d="M7 12h18v15H7z"/><path fill="#d99b55" stroke="#7c4d20" stroke-width="1.2" d="M4 11.500h24v4H4zM4 17.500h24v4H4zM4 23.500h24v4H4zM3 6.500h26v4H3z"/><path fill="#b9793a" stroke="#7c4d20" stroke-width="1.2" d="M4 11.500h4v16H4zM24 11.500h4v16h-4z"/></svg><span></span></button>
+        <p class="small" id="maF"></p>
+        <h3>So kommst du zu Märkli</h3>
+        <ul id="maL"></ul>
+        <p class="small" id="maX"></p>
+        <h3>Goldene Kiste</h3>
+        <p class="small">Schaffst du das Ziel einer gesperrten Figur, wartet sie darin auf dich.</p>
+        <h3>Was ist drin?</h3>
+        <p class="small" id="maO"></p>
+        <h3>Gibt es nur in der Kiste</h3>
+        <p class="small" id="maN"></p>
+        <div id="maTest" hidden><b>Nur zum Testen</b><button id="maT1" class="mini" type="button">Zufall</button> <button id="maT3" class="mini" type="button">Alltagsware</button> <button id="maT4" class="mini" type="button">Kiste in der Kiste</button> <button id="maT5" class="mini" type="button">Nur in der Kiste</button> <button id="maT2" class="mini" type="button">Neue Figur</button> <button id="maT6" class="mini" type="button">Goldene Kiste</button></div>
+        <button class="ok" type="button">Alles klar</button>
+      </div>
+    </div>
+    <div id="helpW" class="info" role="dialog" aria-modal="true" aria-labelledby="helpT" hidden>
+      <div class="card">
+        <h2 id="helpT">Anleitung</h2>
+        <div id="help"></div>
+        <button class="ok" type="button">Alles klar</button>
+      </div>
+    </div>
+    <div id="baW" class="info" role="dialog" aria-modal="true" aria-labelledby="baT" hidden>
+      <div class="card">
+        <h2 id="baT">BeddlBattle</h2>
+        <p id="baP" role="status"></p>
+        <p id="baB"></p>
+        <div id="baL">
+          <div id="baLink">
+            <p id="baCodeL">Dein Code</p>
+            <p id="baCode" class="notranslate" translate="no"></p>
+            <button id="baShare" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d="M12 14.500V3.200M7.800 7 12 2.800 16.200 7M8.500 10.500H6.200A1.700 1.700 0 0 0 4.500 12.200v7.100A1.700 1.700 0 0 0 6.200 21h11.600a1.700 1.700 0 0 0 1.700-1.700v-7.100a1.700 1.700 0 0 0-1.700-1.700h-2.300"/></svg>Link schicken</button>
+            <button id="baCopy" class="mini" type="button">Link kopieren</button>
+          </div>
+          <form id="baJoin" hidden>
+            <label for="baIn">Hast du einen Code bekommen?</label>
+            <div>
+              <input id="baIn" placeholder="Code" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go">
+              <button disabled>Beitreten</button>
+            </div>
+          </form>
+          <div id="baMe">
+            <input id="baN" maxlength="12" placeholder="Dein Name" autocomplete="nickname" aria-label="Dein Name">
+            <div id="baPick"></div>
+          </div>
+          <button id="baGo" type="button" hidden>Bereit!</button>
+        </div>
+        <div id="baR" hidden>
+          <div>
+            <b>Kassenzettel</b>
+            <table id="baTab"></table>
+            <p id="baRal"></p>
+          </div>
+        </div>
+        <button id="baAgain" type="button" hidden>Revanche!</button>
+        <button id="baLobby" type="button" hidden>Nochmal einladen</button>
+        <button id="baH" class="mini" type="button">Anleitung</button>
+        <button id="baX" class="mini" type="button">Abbrechen</button>
+      </div>
+    </div>
+    <div id="baK" class="info" role="dialog" aria-modal="true" aria-labelledby="baKT" hidden>
+      <div class="card">
+        <h2 id="baKT"></h2>
+        <p id="baKG"></p>
+        <p id="baKR"><b id="baKN"></b><span id="baKI"></span></p>
+        <ul id="baKL"></ul>
+        <button id="baKB" type="button">Bereit!</button>
+        <button id="baVeto" type="button">Veto: anderes Spiel<small>geht nur 1× pro Partie</small></button>
+        <p id="baKS" role="status"></p>
+      </div>
+    </div>
+    <div id="baM" class="info" role="dialog" aria-modal="true" aria-labelledby="baMT" hidden>
+      <div class="card">
+        <h2 id="baMT">Kurz weg?</h2>
+        <p id="baMP"></p>
+        <button id="baMOk" type="button">Weiter</button>
+        <button id="baMX" class="mini" type="button">Aufgeben</button>
+      </div>
+    </div>
+    <div id="figW" class="info" role="dialog" aria-modal="true" aria-labelledby="figT" hidden>
+      <div class="card">
+        <h2 id="figT">Deine Figur</h2>
+        <p id="figC"></p>
+        <div id="pick" role="group" aria-label="Figur wählen"></div>
+        <p id="pickN" aria-live="polite"></p>
+        <button class="ok" type="button">Fertig</button>
+      </div>
+    </div>
+    <div id="ov">
+      <div class="card">
+        <h2 id="ovT">BeddlRush</h2>
+        <p id="ovP" class="ovp">Hüpf vom Boden über die Kassenbänder und lande nur auf freien Stellen. Fahr nicht übers Bandende hinaus!</p>
+        <p id="endPts" hidden><b></b> Punkte<span></span></p>
+        <p id="goal" role="status" hidden></p>
+        <form id="nameF" hidden><input id="name" maxlength="12" placeholder="Dein Name" autocomplete="nickname" aria-label="Dein Name" aria-describedby="nameH"><button>Eintragen</button></form>
+        <p id="nameH" aria-live="polite" hidden></p>
+        <p id="nameA" hidden><span>Eingetragen als <b id="nameAs"></b></span><button id="nameE" type="button">Ändern</button></p>
+        <div id="endR">
+          <div><b><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#ffc233" stroke="#c98a00" stroke-width="1.6" stroke-linejoin="round" d="M10 5h12v8a6 6 0 0 1-12 0z"/><path fill="none" stroke="#e0a012" stroke-width="2.4" d="M10 8H5.5c0 4.5 1.5 6.5 5 7M22 8h4.500c0 4.5-1.5 6.5-5 7"/><path fill="#e0a012" d="M14.5 18.500h3V23h-3z"/><rect x="10" y="22.5" width="12" height="4.5" rx="1.5" fill="#8a5a2b"/><path fill="#fff" d="m16 7.5 1.1 2.3 2.5.3-1.8 1.7.5 2.5-2.3-1.2-2.3 1.2.5-2.5-1.8-1.7 2.5-.3z"/></svg>Rangliste</b><button id="endAll" type="button">Top 20 ansehen</button></div>
+          <ol id="endTop"></ol>
+          <p id="endHint" aria-live="polite"></p>
+          <p id="endNote"></p>
+        </div>
+        <button id="haGo" class="hago" type="button" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#7c4d20" d="M4 11h24v17H4z"/><path fill="#ffe08a" d="M7 12h18v15H7z"/><path fill="#d99b55" stroke="#7c4d20" stroke-width="1.2" d="M4 11.500h24v4H4zM4 17.500h24v4H4zM4 23.500h24v4H4zM3 6.500h26v4H3z"/><path fill="#b9793a" stroke="#7c4d20" stroke-width="1.2" d="M4 11.500h4v16H4zM24 11.500h4v16h-4z"/></svg><span></span></button>
+        <button id="maR" type="button" aria-label="Märkli-Karte ansehen" hidden><span class="mks" id="maRS"></span><small id="maRT"></small></button>
+        <div id="prog" hidden></div>
+        <div id="land" role="group" aria-label="Land wählen" hidden>
+          <button type="button" data-land="ch"><svg viewBox="0 0 30 20" aria-hidden="true"><path fill="#da291c" d="M0 0h30v20H0z"/><path fill="#fff" d="M13 4h4v4h4v4h-4v4h-4v-4H9V8h4z"/></svg><span>Schweiz</span></button>
+          <button type="button" data-land="de"><svg viewBox="0 0 30 20" aria-hidden="true"><path fill="#1a1a1a" d="M0 0h30v7H0z"/><path fill="#d8232a" d="M0 6.700h30v7H0z"/><path fill="#ffce00" d="M0 13.300h30V20H0z"/></svg><span>Deutschland</span></button>
+        </div>
+        <button id="figB" type="button"><canvas width="112" height="112" aria-hidden="true"></canvas><span><b></b><small></small></span><em>Wechseln<small></small></em></button>
+        <div id="goRow">
+          <button id="go">Los geht's</button>
+          <button id="share" type="button" aria-label="Score teilen" title="Score teilen" hidden><canvas aria-hidden="true"></canvas></button>
+        </div>
+        <button id="quit" class="mini" type="button" hidden>Spiel verlassen</button>
+        <div id="menu">
+          <button id="helpB" class="ib" type="button"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12.5" fill="#2fb36d"/><path fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" d="M12.2 12.600a3.9 3.9 0 1 1 5.6 3.500c-1.3.7-1.8 1.3-1.8 2.7"/><circle cx="16" cy="23" r="2" fill="#fff"/></svg><span>Anleitung</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="config.js"></script>
+<script src="produkte.js"></script>
+<script src="produkte-de.js"></script>
+<script type="module" src="js/start.js"></script>
+</body>
+</html>

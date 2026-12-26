@@ -11,6 +11,8 @@ Vier Supermarkt-Spiele fürs iPhone, direkt im Browser. Spiel als Erdnüssli, Ma
 
 **Spielen:** https://sibop-mur.github.io/beddlrush/
 
+**Nur BeddlBattle:** https://sibop-mur.github.io/beddlrush/beddlbattle/ (jedes Mini-Spiel einzeln, gegen den Computer oder mit Freunden)
+
 **Alle Mini-Spiele mit Bildern:** [SPIELE.md](SPIELE.md)
 
 Aufs iPhone als App: Link in Safari öffnen → Teilen → Zum Home-Bildschirm.
@@ -57,6 +59,7 @@ Aufs iPhone als App: Link in Safari öffnen → Teilen → Zum Home-Bildschirm.
 | `SPIELE.md`, `doku/` | Übersicht aller Spiele mit Bildern, Strafen und Änderungen. Bei jeder Änderung an einem Spiel nachführen |
 | `IDEEN.md` | Ideen, die noch nicht beschlossen sind |
 | `test/` | Testseite: dasselbe Spiel mit Hilfen zum Ausprobieren und ohne gemeinsame Rangliste. Über «Einzeltest» startet jedes Mini-Spiel direkt, gegen den Computer oder ein zweites Handy |
+| `beddlbattle/` | Eigene Seite nur für BeddlBattle: jedes Mini-Spiel einzeln oder die ganze Partie, gegen den Computer oder mit Freunden. Eine Kopie des Spiels mit eigenem Startbild (`js/einzeltest/seite.js`), eigener `config.js`, eigenem Icon und ohne gemeinsame Rangliste |
 
 ### Aufbau von `js/`
 

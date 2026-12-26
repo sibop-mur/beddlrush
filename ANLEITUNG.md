@@ -7,6 +7,12 @@
 
 Tipp: Lautlos-Schalter auf laut, sonst gibt es keine Musik.
 
+## Nur BeddlBattle spielen
+
+1. **https://sibop-mur.github.io/beddlrush/beddlbattle/** öffnen. Auch diese Seite lässt sich auf den Home-Bildschirm legen.
+2. Auf ein Mini-Spiel oder auf **Ganze Partie** tippen.
+3. **Gegen Computer** startet sofort. **Freund einladen** gibt dir einen Link und einen Code fürs andere Handy.
+
 ## Gemeinsame Rangliste (optional)
 
 Ohne diesen Teil funktioniert das Spiel auch, die Rangliste gilt dann pro Gerät.
@@ -27,6 +33,7 @@ In `config.js` gehört **nur** der öffentliche Schlüssel. Ein **Secret key** b
 | `config.js` | Zugang zur gemeinsamen Rangliste (optional) |
 | `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png` | App-Name und Icon |
 | `sw.js` | Offline-Modus |
+| `beddlbattle/`, `test/` | Seite nur für BeddlBattle und Testseite, jede mit eigener `config.js` |
 | `produkte.js` | Schweizer Produktliste mit Richtpreisen fürs Priis-Duell |
 | `produkte-de.js` | Deutsche Produktliste fürs Priis-Duell, Preise aus Open Prices (Lizenz ODbL 1.0) |
 | `supabase.sql` | Datenbank-Tabelle für die Rangliste (Bandgumper) |

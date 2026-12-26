@@ -1,6 +1,6 @@
 # Alle Spiele auf einen Blick
 
-Im BeddlBattle stecken neunzehn Mini-Spiele für zwei Handys, alle ab Version 5.2. Auf der [Testseite](https://sibop-mur.github.io/beddlrush/test/) lässt sich jedes einzeln ausprobieren: im Menü auf «Einzeltest» tippen, auch allein gegen den Computer.
+Im BeddlBattle stecken neunzehn Mini-Spiele für zwei Handys, alle ab Version 5.2. Auf der eigenen Seite [BeddlBattle](https://sibop-mur.github.io/beddlrush/beddlbattle/) lässt sich jedes einzeln spielen, gegen den Computer oder mit Freunden.
 
 | Mini-Spiel | Wer gewinnt? | Dauer | Neu seit |
 |---|---|---|---|
@@ -37,6 +37,19 @@ Zwei Handys spielen live gegeneinander. Wer zuerst drei Runden gewinnt, gewinnt 
 5. **Spielen:** Ab Runde 2 gilt in etwa zwei von drei Runden eine Sonderregel.
 6. **Finale:** Steht es 2:2, läuft die letzte Runde 15 % schneller.
 7. **Kassenzettel:** Er zeigt alle Runden. Danach gibt es Märkli, und man kann eine Revanche starten.
+
+## Ein einzelnes Spiel spielen
+
+<img src="doku/beddlbattle-seite.jpg" width="420" alt="Links das Startbild mit allen Spielen, rechts das Blatt zur Taschenlampe mit den Knöpfen Gegen Computer und Freund einladen">
+
+Dafür gibt es die Seite https://sibop-mur.github.io/beddlrush/beddlbattle/
+
+1. **Spiel antippen**, dazu eine Sonderregel wählen oder ohne spielen.
+2. **Gegen Computer** startet sofort, er spielt leicht, mittel oder stark.
+3. **Freund einladen** öffnet den Warteraum mit Link und Code. Wer einen Code bekommen hat, tippt ihn auf dem Startbild ein.
+4. **Nach der Runde** geht es mit «Nochmal» oder «Anderes Spiel» weiter, ohne neue Einladung.
+
+Auf dieser Seite sind alle 13 Figuren offen. Shop, Märkli und Ranglisten gibt es nur im richtigen Spiel, dessen Spielstand bleibt unberührt. Ein Häkchen zeigt, welche Spiele man schon gespielt hat.
 
 ## Die neunzehn Mini-Spiele
 
@@ -261,6 +274,7 @@ Dazu gehören 13 Figuren, der Rappen-Shop und die Kisten aus der Märkli-Karte.
 
 | Datum | Version | Was neu ist |
 |---|---|---|
+| 26.12.2026 | 5.2 | Eigene Seite nur für BeddlBattle: jedes Mini-Spiel einzeln, gegen den Computer oder mit Freunden |
 | 25.12.2026 | 5.2 | Sieben neue Mini-Spiele, jetzt neunzehn. In der Taschenlampe verdecken die Regale die Sicht. Auf der Testseite lässt sich jedes Spiel einzeln starten. Die Musik kommt auf dem iPhone nach einem Anruf oder App-Wechsel wieder. Im Wägelirase wird die zweite Chance teurer, je weiter man ist, und das Start-Schild ist nicht mehr im Shop |
 | 25.12.2026 | 5.1 | Sechs neue Mini-Spiele, Veto, Seifenboden, Grosseinkauf und klemmendes Rad |
 | 24.12.2026 | 5.0 | BeddlBattle zu zweit mit sechs Mini-Spielen |

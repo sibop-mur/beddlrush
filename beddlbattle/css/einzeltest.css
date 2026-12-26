@@ -1,0 +1,414 @@
+/* Einzeltest (js/einzeltest): Knopf und Fenster auf der Testseite, dazu die Seite nur für BeddlBattle (body.etseite) */
+#etB {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  margin-top: 12px;
+  padding: 9px 12px 10px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--navy);
+  color: #fff;
+  font:
+    600 14px/1.25 'Baloo 2',
+    sans-serif;
+  cursor: pointer;
+}
+#etB b {
+  color: #ffb35c;
+  font-size: 19px;
+}
+#etW {
+  z-index: 5; /* geht über dem Warteraum und dem Kassenzettel auf */
+}
+#etW [hidden],
+#etW .etgrid [hidden],
+#etL[hidden],
+#etE[hidden],
+#etE [hidden],
+.etgrid [hidden],
+#etJoin[hidden] {
+  display: none;
+}
+
+/* ---------- Kacheln ---------- */
+.etgrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+.ettile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 9px 2px 8px;
+  border: 0;
+  border-radius: 18px;
+  background: #f3f5fa;
+  color: var(--navy);
+  font: inherit;
+  cursor: pointer;
+}
+.eticon {
+  display: block;
+  flex: none;
+  border-radius: 28%;
+}
+.ettile b {
+  font-size: 14px;
+  line-height: 1.1;
+}
+/* schon gespielt */
+.ettile i {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #1f9d55;
+  color: #fff;
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 800;
+  line-height: 21px;
+}
+.ettile:hover,
+.ettile:focus-visible,
+.etwhole:hover {
+  background: #ffe9cf;
+}
+/* bei drei Spalten steht das letzte Spiel allein: in die Mitte damit */
+.ettile:last-child:nth-child(3n + 1) {
+  grid-column: 2;
+}
+.etwhole {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  margin: 0 0 9px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 18px;
+  background: #f3f5fa;
+  color: var(--navy);
+  font: inherit;
+  cursor: pointer;
+}
+.etwhole b {
+  font-size: 19px;
+  line-height: 1.1;
+}
+
+/* ---------- Blatt zu einem Spiel ---------- */
+#etW .card {
+  padding: 16px 14px;
+}
+#etK {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+}
+#etI {
+  flex: none;
+}
+#etK h2 {
+  margin: 0;
+  font-size: 29px;
+}
+#etK p {
+  margin: 3px 0 0;
+  line-height: 1.25;
+}
+#etW h3 {
+  margin: 14px 0 6px;
+}
+.etrow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+.etrow button {
+  min-height: 42px;
+  padding: 0 14px;
+  border: 2px solid #e3e6ee;
+  border-radius: 999px;
+  background: #f6f7fb;
+  color: var(--navy);
+  font:
+    700 15px 'Baloo 2',
+    sans-serif;
+  cursor: pointer;
+}
+.etrow button[aria-pressed='true'] {
+  border-color: var(--navy);
+  background: var(--navy);
+  color: #fff;
+}
+#etW .ethint {
+  margin: 6px 0 0;
+  color: #5b6475;
+  font-size: 14px;
+  line-height: 1.25;
+}
+#etW .ethint:empty {
+  display: none;
+}
+#etRT {
+  min-height: 2.5em;
+}
+#etSolo {
+  margin-top: 10px;
+}
+#etF {
+  margin-top: 12px;
+}
+.etbig {
+  --auge: var(--org);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 58px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--org);
+  box-shadow: 0 4px 0 #c45f00;
+  color: #fff;
+  font:
+    800 20px/1.1 'Baloo 2',
+    sans-serif;
+  cursor: pointer;
+}
+.etbig span {
+  display: flex;
+}
+.etbig svg {
+  width: 32px;
+  height: 32px;
+}
+.etbig.zwei,
+#etE .zwei {
+  background: var(--navy);
+  box-shadow: 0 4px 0 #0a1224;
+}
+.etbig:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+#etFriend {
+  margin-top: 16px;
+}
+#etS {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 6px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#etS input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--org);
+}
+
+/* ---------- Warteraum und Kassenzettel ---------- */
+#etL {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 0 0 12px;
+  padding: 7px 12px 7px 8px;
+  border: 2px solid #ffd3a1;
+  border-radius: 18px;
+  background: #fff6ea;
+  color: var(--navy);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+#etL b {
+  flex: 1;
+  font-size: 18px;
+  line-height: 1.15;
+}
+#etL em {
+  color: #b85600;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 700;
+}
+#etE {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+#baAgain:not([hidden]) + #etE {
+  margin-top: 10px;
+}
+#etE .ok {
+  margin: 4px 0 0;
+  padding: 0 22px;
+}
+
+/* ---------- Seite nur für BeddlBattle ---------- */
+.etseite :is(#shopB, #mgrid, #extra, #modes h2, #modes .card > p) {
+  display: none;
+}
+/* der sonnige Hintergrund bleibt sichtbar, die Kacheln liegen direkt darauf */
+.etseite #modes {
+  background: none;
+  padding: 12px;
+}
+.etseite #modes .card {
+  max-width: 460px;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+.etseite #modes h3 {
+  margin: 14px 0 8px;
+  font-size: 19px;
+  font-weight: 800;
+}
+.etseite #modes :is(.ettile, .etwhole) {
+  background: #fff;
+  box-shadow: 0 3px 0 rgba(150, 95, 0, 0.28);
+}
+.etseite #modes :is(.ettile, .etwhole):hover {
+  background: #fff6ea;
+}
+.etseite #modes .etwhole {
+  justify-content: flex-start;
+  gap: 14px;
+  padding: 10px 14px 10px 10px;
+  font-size: 15px;
+  line-height: 1.25;
+  text-align: left;
+}
+.etseite #modes .etwhole b {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 23px;
+}
+#etJoin {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.72);
+}
+#etJoin label {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: left;
+}
+#etJoin input {
+  width: 116px;
+  min-height: 42px;
+  padding: 0 10px;
+  border: 2px solid #e0b45a;
+  border-radius: 12px;
+  color: var(--navy);
+  font:
+    800 18px 'Baloo 2',
+    sans-serif;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+#etJoin input::placeholder {
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+#etJoin button {
+  min-height: 42px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--navy);
+  color: #fff;
+  font:
+    700 16px 'Baloo 2',
+    sans-serif;
+  cursor: pointer;
+}
+#etJoin button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#etFig {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  height: 44px;
+  padding: 0 12px 0 4px;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font:
+    700 15px/1.1 'Baloo 2',
+    sans-serif;
+  cursor: pointer;
+}
+#etFig canvas {
+  width: 40px;
+  height: 40px;
+}
+header:not([data-top='wahl']) #etFig,
+header.fenster #etFig {
+  display: none;
+}
+/* wer einlädt, hat den Code schon auf dem Startbild eintippen können */
+.etseite #etL:not([hidden]) ~ #baJoin {
+  display: none;
+}
+@media (max-width: 350px) {
+  #etFig {
+    padding: 0 2px;
+  }
+  #etFig b {
+    display: none;
+  }
+  .ettile b {
+    font-size: 13px;
+  }
+  #etK {
+    gap: 10px;
+  }
+  #etK h2 {
+    font-size: 26px;
+  }
+}
+/* quer gehaltenes Handy: mehr Spiele nebeneinander */
+@media (max-height: 480px) and (min-width: 540px) {
+  #etW .card,
+  .etseite #modes .card {
+    max-width: none;
+  }
+  .etgrid {
+    grid-template-columns: repeat(auto-fill, minmax(98px, 1fr));
+  }
+  .ettile:last-child:nth-child(3n + 1) {
+    grid-column: auto;
+  }
+}
