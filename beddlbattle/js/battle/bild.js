@@ -190,21 +190,26 @@ export function drawScore() {
 export function drawPoints(points, goal, y = TOP + 19, x = W / 2) {
   const gap = goal > 3 ? 13 : 17;
   const w = 2 * (goal * gap + 44);
+  const z = Math.min(1, (2 * Math.min(x, W - x) - 8) / w); // kleiner, wenn der Platz nicht reicht
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(z, z);
   ctx.fillStyle = 'rgba(255,255,255,.95)';
-  roundRect(ctx, x - w / 2, y - 17, w, 34, 17);
+  roundRect(ctx, -w / 2, -17, w, 34, 17);
   ctx.fill();
   for (const i of [0, 1]) {
     const dir = i ? 1 : -1;
-    ctx.drawImage(iconOf(i), x + dir * (w / 2 - 17) - 15, y - 15, 30, 30);
+    ctx.drawImage(iconOf(i), dir * (w / 2 - 17) - 15, -15, 30, 30);
     for (let n = 0; n < goal; n++) {
       ctx.fillStyle = n < points[i] ? (i ? RED : GREEN) : '#cbd3df';
       ctx.beginPath();
-      ctx.arc(x + dir * (w / 2 - 42 - n * gap), y, goal > 3 ? 5 : 6.5, 0, 7);
+      ctx.arc(dir * (w / 2 - 42 - n * gap), 0, goal > 3 ? 5 : 6.5, 0, 7);
       ctx.fill();
     }
   }
   ctx.fillStyle = '#cbd3df';
-  ctx.fillRect(x - 1, y - 9, 2, 18);
+  ctx.fillRect(-1, -9, 2, 18);
+  ctx.restore();
 }
 
 // dasselbe mit Zahlen, wenn es viele Punkte gibt

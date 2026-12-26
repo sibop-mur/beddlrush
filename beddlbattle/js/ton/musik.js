@@ -1,12 +1,9 @@
 // Musik: kleine Chiptune-Schleifen, schneller je besser es läuft
-import { $ } from '../kern/dom.js';
-import { load, store } from '../kern/speicher.js';
 import { mode, games } from '../kern/zustand.js';
 import { audio, tone, noiseHit } from './ton.js';
 import { awake } from './wecker.js';
 import { MENU } from './menumusik.js';
 
-export let musicOn = load('beddlrush-music') !== '0';
 const MAIN_LEAD = [
   72, 0, 76, 79, 76, 0, 74, 72, 69, 0, 72, 74, 76, 0, 0, 0, 72, 0, 76, 79, 81, 0, 79, 76, 74, 0, 72, 69, 72, 0, 0, 0,
 ];
@@ -158,7 +155,7 @@ function playStep(m, i, t, step) {
 // plant alle 40 ms die nächsten Töne ein, name = was gerade laufen soll
 export function musicTick(name) {
   try {
-    if (!musicOn || !name || !awake()) {
+    if (!name || !awake()) {
       nextNoteAt = 0;
       return;
     }
@@ -184,10 +181,4 @@ export function musicTick(name) {
       nextNoteAt += step;
     }
   } catch (e) {}
-}
-
-export function setMusic(on) {
-  musicOn = on;
-  $('music').setAttribute('aria-pressed', on);
-  store('beddlrush-music', on ? '1' : '0');
 }

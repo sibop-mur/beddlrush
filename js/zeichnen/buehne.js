@@ -6,7 +6,8 @@ import { goodsSize, drawGoods } from '../waegelirase/ware.js';
 const GOODS_ROW = ['flasche', 'dose', 'glas', 'milch', 'beutel', 'spray', 'flacon', 'blech'];
 const GOODS_COLORS = ['#e63946', '#3a86ff', '#ffc233', '#2fb36d', '#8f4fe0', '#ff8c1a', '#f7f3ea', '#e0559a'];
 
-function paintShelf(c, x, y, w, s, row) {
+// Ein Regalbrett voller Ware an der Wand. y = Oberkante vom Brett, s = Pixel pro Meter
+export function paintRack(c, x, y, w, s, row) {
   const m = s * 1.7; // Pixel pro Meter für die Ware
   c.fillStyle = '#e8bf87';
   c.fillRect(x, y - s * 1.35, w, s * 1.35);
@@ -33,8 +34,8 @@ export function paintStage(c, w, h, { s, ox, gy }) {
   // Regale an der Wand, mit etwas Dunst davor, damit die Figuren besser auffallen
   for (let k = 0; k < 4; k++) {
     const y = gy - s * (1.9 + k * 1.75);
-    paintShelf(c, 0, y, ox + s * 3.6, s, k);
-    paintShelf(c, ox + s * 6.4, y, w, s, k + 20);
+    paintRack(c, 0, y, ox + s * 3.6, s, k);
+    paintRack(c, ox + s * 6.4, y, w, s, k + 20);
   }
   c.fillStyle = 'rgba(255,233,200,.55)';
   c.fillRect(0, 0, w, gy);

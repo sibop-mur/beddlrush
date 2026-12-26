@@ -1,7 +1,7 @@
 {
   "name": "BeddlBattle",
   "short_name": "BeddlBattle",
-  "description": "Achtzehn Mini-Spiele zu zweit, live von Handy zu Handy oder gegen den Computer.",
+  "description": "24 Mini-Spiele zu zweit, live von Handy zu Handy oder gegen den Computer.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

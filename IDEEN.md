@@ -26,9 +26,32 @@ Noch anzuschauen:
 - Fährt es sich auch anders? Im Universum zum Beispiel höher springen, unter Wasser weicher lenken.
 - Bleibt man dort, oder geht es nach einer Weile zurück in den Laden?
 
+## Neue Spielideen (26. Dezember 2026)
+
+Sechs der acht Konzepte sind im Spiel, sie stehen in [SPIELE.md](SPIELE.md). Offen ist noch dieses:
+
+### Filiale in Not!
+
+Für zwei zusammen, nicht gegeneinander. Auf jedem Handy steht ein Pult mit anderen Hebeln und Knöpfen. Der Befehl erscheint bei dir, aber der richtige Hebel ist meistens auf dem anderen Handy. Also rufst du: «Raclette-Ofen auf 3!»
+
+- **Steuerung:** Drehen, schieben und drücken
+- **Der Witz:** Beide rufen gleichzeitig, und im Laden fliegen die Gipfeli
+- **Wird schwerer:** Jede Runde weniger Zeit. Was liegen bleibt, beschädigt die Filiale. Gezählt wird, wie viele Runden sie übersteht, mit Rekord fürs Team
+- **Abrechnung:** Ihr gewinnt oder verliert zusammen, darum gehört das Spiel nicht aufs Glücksrad. Für das Glücksrad ginge eine Variante gegeneinander: Beide bekommen Befehle für das eigene Pult, jeder richtige gibt einen Punkt
+- **Nicht im gleichen Raum:** Auf den Befehl tippen, dann erscheint er auf dem anderen Handy als Sprechblase
+- **Aufwand:** mittel
+
+### Kleiner notiert
+
+- **Iipacke als Duell**: Produkte fallen in den Sack, volle Reihen schicken der anderen Person Melonen
+- **Mandarinli-Golf**: Die eigene Figur ist der Ball
+- **Preispistole**: Wer nach dem Signal zuerst zieht, klebt der anderen Person «-50 %» auf die Stirn
+
 ## BeddlBattle: geparkte Mini-Spiele
 
 - **Putzete** (zwei Putzmaschinen, wer in 35 Sekunden mehr Boden putzt): war auf der Testseite, aber zu langweilig. Das fertige Spiel liegt im Verlauf des Projekts unter `test/js/battle/putzete.js` (Stand `8e5ebf8`) und lässt sich von dort zurückholen.
+- **Welcher Sack?** (Hütchenspiel mit Einkaufssäcken): war auf der Testseite und ist wieder draussen. Es liegt im Verlauf unter `test/js/battle/welchersack.js` (Stand `ff83ee8`).
+- **Tomatenschlacht** (hinter der Kiste aufstehen, zielen, werfen und wieder ducken) und **Schäri, Stei, Pfanne!** (wer gewinnt, haut mit der Salami zu, wer verliert, schützt sich mit der Pfanne): waren auf der Testseite und sind wieder draussen. Sie liegen im Verlauf unter `test/js/battle/tomaten.js` und `test/js/battle/pfanne.js` (Stand `e3d2130`).
 
 ## BeddlBattle: Ideen für die Taschenlampe
 
@@ -41,4 +64,4 @@ Noch anzuschauen:
 - Wochenrangliste und Tages-Challenge
 - Abzeichen und Treueprämie
 - BeddlBattle: zufälligen Gegner suchen, mehr als zwei Leute, Turnier
-- BeddlBattle, weitere Mini-Spiele: **Stinkkäse** (Berühren gibt ihn weiter, wer hat ihn, wenn es klingelt?) und **Tomatenschlacht** (aufstehen, werfen, wieder ducken)
+- BeddlBattle, weiteres Mini-Spiel: **Stinkkäse** (Berühren gibt ihn weiter, wer hat ihn, wenn es klingelt?)

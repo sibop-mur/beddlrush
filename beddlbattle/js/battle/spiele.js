@@ -9,14 +9,20 @@ import { bandrennen } from './bandrennen.js';
 import { beat } from './beat.js';
 import { bitzeli } from './bitzeli.js';
 import { blitz } from './blitz.js';
+import { bomber } from './bomber.js';
+import { curling } from './curling.js';
 import { fangen } from './fangen.js';
+import { greifarm } from './greifarm.js';
 import { hockey } from './hockey.js';
 import { kasse } from './kasse.js';
+import { kunst } from './kunst.js';
+import { milchflut } from './milchflut.js';
 import { muesterli } from './muesterli.js';
 import { paerli } from './paerli.js';
 import { priis } from './priis.js';
 import { putschauto } from './putschauto.js';
 import { ritter } from './ritter.js';
+import { schlange } from './schlange.js';
 import { schnaeppli } from './schnaeppli.js';
 import { taschenlampe } from './taschenlampe.js';
 import { turm } from './turm.js';
@@ -43,4 +49,11 @@ export const GAMES = {
   meh: bitzeli,
   blitz,
   beat,
+  schlange,
+  milch: milchflut,
+  bomber,
+  curling,
+  kunst,
+  greif: greifarm,
 };
+export const COUNT = Object.keys(GAMES).length;

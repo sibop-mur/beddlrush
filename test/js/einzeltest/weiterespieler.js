@@ -1,66 +1,16 @@
-// Einzeltest: automatische Spieler für die acht Mini-Spiele von «Schäri, Stei, Pfanne!» bis «Tomatenschlacht»
-import { clamp, randomOf } from '../kern/helfer.js';
-import { W, H } from '../kern/leinwand.js';
+// Einzeltest: automatische Spieler für die sechs Mini-Spiele von «Wägelischlange» bis «Greifarm»
+import { clamp } from '../kern/helfer.js';
 import { playBomber } from './bomberspieler.js';
 import { playCurling } from './curlingspieler.js';
 import { playGreif } from './greifspieler.js';
 import { playKunst } from './kunstspieler.js';
-import { letGo, m, often, press, pull, pullField, rand, skill, slip, thought, touch } from './haende.js';
+import { letGo, m, often, pull, pullField, rand, skill, slip, thought } from './haende.js';
 
 export const MORE_PLAYERS = {
   bomber: playBomber,
   curling: playCurling,
   greif: playGreif,
   kunst: playKunst,
-
-  pfanne({ s, signBoxes, actionBoxes, right }, dt) {
-    if (s.state === 'waehlt') {
-      if (s.picks[0] < 0 && thought(dt, 0.5, 1.8)) press(randomOf(signBoxes()));
-      return;
-    }
-    if (s.state !== 'zeigt' || s.mine) return;
-    if (m.nr !== s.nr) {
-      // Bei Gleichstand zuckt man manchmal, sonst greift man ab und zu daneben
-      const what = right();
-      const slipped = often((what ? 0.2 : 0.42) * (1.1 - skill));
-      const other = randomOf(actionBoxes().filter(b => b.what !== what)).what;
-      Object.assign(m, { nr: s.nr, t: 0, at: 1.22 - 0.62 * skill + slip() * 0.13, press: slipped ? other : what });
-    }
-    m.t += dt;
-    if (!m.press || m.t < m.at) return;
-    press(actionBoxes().find(b => b.what === m.press));
-    m.press = right();
-    m.at = m.t + 0.75;
-  },
-
-  tomaten({ s, heightOf, strike, MIN_AIM }, dt) {
-    const [me, foe] = s.side;
-    const drop = () => {
-      touch.up(3);
-      m.on = false;
-    };
-    const standing = { ...me, rise: 1 };
-    // Sieht er eine Tomate kommen, die ihn im Stehen trifft, duckt er sich, aber nicht immer rechtzeitig
-    const coming = s.shots.filter(q => q.from && q.t > 0.36 - 0.17 * skill + (m.dull ?? 0));
-    if (!m.on) {
-      if (s.state !== 'spiel' || s.load > 0 || coming.length || !thought(dt, 0.05, 1.1 - 0.4 * skill)) return;
-      touch.down(W / 2, H - 60, 3);
-      Object.assign(m, {
-        on: true,
-        goal: rand(0.35, 1.5),
-        dull: Math.abs(slip()) * 0.1,
-        err: slip() * 0.06 * (1.25 - skill),
-        low: often(foe.planks < 3 ? 0.6 : 0.35),
-      });
-      return;
-    }
-    if (s.state !== 'spiel' || !me.up) return;
-    if (coming.some(q => strike(standing, q.h, q.big) === 2)) return drop();
-    if (me.aim < Math.max(MIN_AIM, m.low ? 0.3 : m.goal)) return;
-    const h = heightOf(me.aim + m.err);
-    const fits = foe.up || !m.low ? foe.up && strike({ ...foe, rise: 1 }, h) === 2 : strike({ ...foe, rise: 0 }, h) > 0;
-    if (fits || me.aim > 2.3) drop();
-  },
 
   schlange({ s, bout, bodyOf, freeCarts, carHits, speedAt, ROOM, TURN }, dt) {
     const [me, foe] = s.snakes;

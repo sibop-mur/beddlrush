@@ -13,8 +13,9 @@ const KEYS = Object.keys(GAMES);
 const COLORS = ['#ff8c1a', '#1f6fd1', '#ffffff', '#e2483d', '#ffd23f', '#1f9d55'];
 const PART = (2 * Math.PI) / KEYS.length;
 // Das letzte Feld liegt neben dem ersten und soll nicht gleich gefärbt sein
-const colorOf = k => COLORS[k && k === KEYS.length - 1 && k % COLORS.length === 0 ? 2 : k % COLORS.length];
-const OUT = 0.79; // so weit aussen sitzen die Bilder
+export const colorOf = k => COLORS[k && k === KEYS.length - 1 && k % COLORS.length === 0 ? 2 : k % COLORS.length];
+// Die Bilder sitzen abwechselnd aussen und innen, so dürfen sie grösser sein als ihr Feld breit ist
+const seat = k => (k % 2 ? 0.555 : 0.815);
 const SPIN = 2.3; // s, danach steht das Rad
 const TURNS = 3;
 
@@ -44,7 +45,6 @@ export function wheelSound(dt) {
 
 // Ein Feld des Rads. used: dieses Spiel war schon dran
 function drawPart(c, k, r, used) {
-  const game = GAMES[KEYS[k]];
   const mid = -Math.PI / 2 + k * PART;
   c.fillStyle = used ? '#c3cad6' : colorOf(k);
   c.beginPath();
@@ -54,14 +54,16 @@ function drawPart(c, k, r, used) {
   c.strokeStyle = 'rgba(20,33,61,.25)';
   c.lineWidth = 2;
   c.stroke();
+}
+
+// Die Bilder sind etwa 60 breit
+function drawIcon(c, k, r, used) {
   c.save();
-  c.rotate(mid + Math.PI / 2);
+  c.rotate(k * PART);
   c.globalAlpha = used ? 0.35 : 1;
-  c.translate(0, -r * OUT);
-  // Die Bilder sind etwa 60 breit und sollen nebeneinander Platz haben
-  const size = Math.min(r / 180, (PART * r * OUT) / 62);
-  c.scale(size, size);
-  game.icon(c);
+  c.translate(0, -r * seat(k));
+  c.scale(r / 242, r / 242);
+  GAMES[KEYS[k]].icon(c);
   c.restore();
 }
 
@@ -81,6 +83,7 @@ function drawDisc(r) {
     c.translate(px / 2, px / 2);
     c.scale(px / (2 * half), px / (2 * half));
     used.forEach((u, k) => drawPart(c, k, r, u));
+    used.forEach((u, k) => drawIcon(c, k, r, u));
   }
   ctx.drawImage(disc, -half, -half, 2 * half, 2 * half);
 }

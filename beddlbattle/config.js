@@ -8,7 +8,7 @@ window.BEDDL_CONFIG = {
 };
 
 // Gleiche Adresse wie das richtige Spiel: Dessen Spielstand bleibt unberührt. Name und Aussehen der Figur kommen von dort,
-// und der Musik-Knopf gilt überall gleich: Wer die Musik im richtigen Spiel ausschaltet, will sie auch hier nicht hören
+// und der Ton-Knopf gilt überall gleich: Wer den Ton im richtigen Spiel ausschaltet, will ihn auch hier nicht hören
 (() => {
   const read = key => {
     try {
@@ -19,7 +19,7 @@ window.BEDDL_CONFIG = {
   };
   const music = 'beddlrush-music';
   try {
-    // früher hatte diese Seite ihren eigenen Musik-Knopf
+    // früher hatte diese Seite ihren eigenen Knopf
     if (read('battle-' + music) === '0') localStorage.setItem(music, '0');
     localStorage.removeItem('battle-' + music);
   } catch (e) {} // Speicher gesperrt

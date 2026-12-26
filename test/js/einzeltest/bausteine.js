@@ -10,7 +10,7 @@ export const KEYS = Object.keys(ALL_GAMES);
 export const titleOf = key => (key === WHOLE ? 'Ganze Partie' : ALL_GAMES[key].name);
 
 // Die neusten Spiele stehen zuoberst und heissen «Neu», bis man sie gespielt hat
-const FRESH = ['tomaten', 'pfanne', 'schlange', 'milch', 'bomber', 'curling', 'kunst', 'greif'];
+const FRESH = ['schlange', 'milch', 'bomber', 'curling', 'kunst', 'greif'];
 const ORDER = [...FRESH, ...KEYS.filter(key => !FRESH.includes(key))];
 
 const MEMORY = 'beddlrush-gespielt';
@@ -93,7 +93,7 @@ function showMark(tile) {
 }
 
 // Auf schmalen Handys trennt der Browser lange Namen an dieser Stelle
-const splittable = name => name.replace(/^(Tomaten|Wägeli|Taschen|Wackel)/, '$1\u00ad');
+const splittable = name => name.replace(/^(Wägeli|Taschen|Wackel)/, '$1\u00ad');
 
 function tile(key, onPick) {
   const b = button('.ettile', '', () => onPick(key));

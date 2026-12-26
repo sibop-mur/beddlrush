@@ -1,9 +1,8 @@
 // Einzeltest: automatische Spieler für die Mini-Spiele von BeddlBattle, damit man sie allein ausprobieren kann.
-// Sie sehen den Spielstand über peek und tippen, wischen und ziehen wie eine Person. skill: 0 = schusselig, 1 = fast perfekt
+// Sie sehen den Spielstand über peek und spielen mit den Händen aus haende.js. Weitere Spieler: weiterespieler.js
 import { battle, band, run } from '../kern/zustand.js';
 import { W, H } from '../kern/leinwand.js';
 import { clamp, mod, randomOf } from '../kern/helfer.js';
-import { fieldView } from '../battle/arena.js';
 import { newFloor } from '../battle/laden.js';
 import { clock, gameTime, isHost, reported } from '../battle/runde.js';
 import { battleGame } from '../battle/spiel.js';
@@ -11,68 +10,27 @@ import { GAMES } from '../battle/spiele.js';
 import { BELT_LEN, BELT_PAD, BELT_W, beltAt, beltSpeed, jumpTime } from '../bandgumper/baender.js';
 import { COUNTRIES } from '../priisduell/laender.js';
 import { CLEAR_HEIGHT, LANE_W } from '../waegelirase/regeln.js';
+import {
+  skill,
+  m,
+  forget,
+  setSkill,
+  touch,
+  rand,
+  often,
+  slip,
+  thought,
+  tapAt,
+  press,
+  tapField,
+  hit,
+  pull,
+  letGo,
+  driveTo,
+} from './haende.js';
+import { MORE_PLAYERS } from './weiterespieler.js';
 
-let skill = 0.7;
-let m = {}; // was sich der Computer in dieser Runde merkt
 let at = '';
-
-// ---------- Hände ----------
-
-const { touch } = battleGame;
-
-const rand = (a, b) => a + Math.random() * (b - a);
-const often = p => Math.random() < p;
-
-// Streuung um null: meistens klein, selten gross
-function slip() {
-  let q = 0;
-  for (let k = 0; k < 6; k++) q += Math.random();
-  return (q - 3) / 0.707;
-}
-
-// Überlegen: true, wenn eine zufällige Zeit zwischen a und b vorbei ist
-function thought(dt, a, b) {
-  m.think = (m.think ?? rand(a, b)) - dt;
-  if (m.think > 0) return false;
-  m.think = null;
-  return true;
-}
-
-function tapAt(x, y, finger = 1) {
-  touch.down(x, y, finger);
-  touch.up(finger);
-}
-const press = box => tapAt(box.x + box.w / 2, box.y + box.h / 2);
-
-function tapField(x, y) {
-  const v = fieldView();
-  tapAt(v.x + x * v.k, v.y + y * v.k);
-}
-
-const hit = key => battleGame.key({ key, repeat: false, preventDefault() {} });
-
-// Zieht den Finger in eine Richtung, wie auf dem Steuerkreis
-function pull(x, y) {
-  const [bx, by] = [W / 2, H - 90];
-  const len = Math.max(1, Math.hypot(x, y));
-  if (!m.stick) touch.down(bx, by, 5);
-  m.stick = true;
-  touch.move(bx, by, 5);
-  touch.move(bx + (x / len) * 42, by + (y / len) * 42, 5);
-}
-
-function letGo() {
-  if (m.stick) touch.up(5);
-  m.stick = false;
-}
-
-// Fährt mit Schwung an einen Ort und bremst davor ab. Schusselige Spieler lenken ungenau
-function driveTo(c, [x, y], brake = 0.35) {
-  const [dx, dy] = [x - c.x - c.vx * brake, y - c.y - c.vy * brake];
-  const power = Math.min(1, Math.hypot(dx, dy) / 26);
-  const a = Math.atan2(dy, dx) + (Math.random() - 0.5) * (1.1 - skill);
-  pull(Math.cos(a) * power, Math.sin(a) * power);
-}
 
 // ---------- Wägelirase ----------
 
@@ -192,6 +150,7 @@ function tryMove(way, move, turning) {
 // ---------- Die Spiele ----------
 
 const PLAYERS = {
+  ...MORE_PLAYERS,
   wagen({ bags }, dt) {
     if (run.phase !== 'play') return;
     if (!m.next) {
@@ -619,15 +578,17 @@ const PLAYERS = {
 
 // Ein neuer Spieler. act(dt) nach jedem Schritt des Spiels aufrufen
 export function newPlayer(level) {
-  skill = level;
+  setSkill(level);
   return {
     act(dt) {
       const now = [battle.nr, battle.phase].join();
       if (now !== at) {
-        if (m.stick) touch.up(5);
-        [m, at] = [{}, now];
+        forget();
+        at = now;
       }
-      if (battle.phase === 'spiel' && !reported() && clock() > 0) PLAYERS[battle.key]?.(GAMES[battle.key].peek(), dt);
+      if (battle.phase === 'spiel' && !reported() && clock() > 0) {
+        PLAYERS[battle.key]?.(GAMES[battle.key].peek(), dt);
+      }
     },
   };
 }

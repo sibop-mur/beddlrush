@@ -1,6 +1,6 @@
 // BeddlBattle: Warteraum mit Einladung, Karte vor jeder Runde, kleines Fenster zum Aufgeben und Kassenzettel am Schluss
 import { $ } from '../kern/dom.js';
-import { load, store } from '../kern/speicher.js';
+import { load, loadJSON, store, storeJSON } from '../kern/speicher.js';
 import { band, battle, games, mode } from '../kern/zustand.js';
 import { lineAvailable, onlyCodeChars } from '../battle/leitung.js';
 import { balance } from '../battle/bilanz.js';
@@ -18,7 +18,7 @@ import {
   setReady,
   setRoomView,
 } from '../battle/raum.js';
-import { GAMES } from '../battle/spiele.js';
+import { COUNT, GAMES } from '../battle/spiele.js';
 import { tidiesUp } from '../battle/szenen.js';
 import { isRude } from '../rangliste/namen.js';
 import { pickMode, showModes } from './auswahl.js';
@@ -33,6 +33,8 @@ let shown = ''; // zuletzt gezeigter Zustand
 let typed = false; // Code eingetippt statt Link geöffnet
 let invite = null; // [Rolle, Code, eingetippt] aus einem Link oder von joinRoom
 
+const INVITED = 'beddlrush-eingeladen'; // { code, only }: dieses Spiel gilt für die letzte Einladung
+
 // ---------- Warteraum ----------
 
 function open() {
@@ -45,11 +47,21 @@ function openLobby(role, code, byHand = false) {
   typed = byHand;
   $('baN').value = load('beddlrush-name') || '';
   if (lineAvailable()) {
-    openRoom(role, code, $('baN').value);
+    // Wer den Link in einer anderen App verschickt hat, findet die Seite vielleicht neu geladen vor: Das Spiel bleibt dasselbe
+    const last = loadJSON(INVITED, {});
+    const only = role === 'h' && last.code === code && GAMES[last.only?.key] ? last.only : null;
+    openRoom(role, code, $('baN').value, { only });
+    if (role === 'h') chooseGame(only);
     // Die Seite kann im Hintergrund neu geladen werden: mit dem Link findet sie zurück in den gleichen Raum
     setHash(`#${role === 'h' ? 'einladung' : 'duell'}=${code}`);
   }
   showLobby();
+}
+
+// Im Warteraum des Gastgebers: only = nur dieses Spiel { key, rule, final }, null = ganze Partie
+export function chooseGame(only) {
+  net.only = only;
+  storeJSON(INVITED, { code: net.code, only });
 }
 
 const bigCode = () => net.code.toUpperCase();
@@ -94,7 +106,7 @@ function lobbyState() {
     if (role === 'h') {
       const what = net.only
         ? `Ihr spielt «${GAMES[net.only.key].name}».`
-        : 'Achtzehn Mini-Spiele zu zweit, drei Siege gewinnen.';
+        : `${COUNT} Mini-Spiele zu zweit, drei Siege gewinnen.`;
       const text = foe
         ? `${foe.n} ist kurz weg. Lass diese Seite offen.`
         : `${what} Schick den Link oder gib den Code durch und lass diese Seite offen.`;
@@ -155,8 +167,9 @@ const myName = () => {
 };
 
 function inviteText() {
-  const what = net.only ? ` in «${GAMES[net.only.key].name}»` : ': achtzehn Mini-Spiele, drei Siege gewinnen';
-  return `Traust du dich? BeddlBattle, du gegen mich${what}. Tipp auf den Link oder gib im Spiel den Code ${bigCode()} ein: ${PAGE}#duell=${net.code}`;
+  const where = `Tipp auf den Link oder gib im Spiel den Code ${bigCode()} ein: ${PAGE}#duell=${net.code}`;
+  const what = net.only ? ` in «${GAMES[net.only.key].name}»` : `: ${COUNT} Mini-Spiele, drei Siege gewinnen`;
+  return `Traust du dich? BeddlBattle, du gegen mich${what}. ${where}`;
 }
 
 async function shareInvite() {
@@ -341,9 +354,11 @@ function showEnd() {
   $('baW').scrollTop = 0;
   if (net?.state === 'ende') {
     if (!net.foe) foeGone();
-    else if (net.ready[1]) $('baP').textContent = `${net.foe.n} will Revanche!`;
+    else if (net.ready[1]) $('baP').textContent = wantsMore();
   }
 }
+
+const wantsMore = () => `${net.foe.n} will Revanche!`;
 
 function again() {
   setReady(myName(), band.char);
@@ -362,7 +377,7 @@ function foeGone() {
 setRoomView({
   open,
   lobby() {
-    if (net?.state === 'ende' && net.ready[1] && !net.ready[0]) $('baP').textContent = `${net.foe.n} will Revanche!`;
+    if (net?.state === 'ende' && net.ready[1] && !net.ready[0]) $('baP').textContent = wantsMore();
     renderLobby();
   },
   start: () => show('baW', false),

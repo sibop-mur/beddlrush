@@ -8,7 +8,7 @@ import { leaveRoom, net, openRoom, present, setReady, setRoomView } from '../bat
 import { battleGame } from '../battle/spiel.js';
 import { newPlayer } from './spieler.js';
 
-let me = { name: 'Computer', char: 'mand' };
+let me = { name: 'Compi', char: 'mand' };
 let player = newPlayer(0.5);
 
 setMode('battle');

@@ -3,7 +3,7 @@
 // Die Testseite öffnet es über start.js, die Seite nur für BeddlBattle über seite.js. Das richtige Spiel kennt es nicht.
 import { $ } from '../kern/dom.js';
 import { randomOf } from '../kern/helfer.js';
-import { load, loadJSON, store, storeJSON } from '../kern/speicher.js';
+import { load, store } from '../kern/speicher.js';
 import { band, battle, setMode } from '../kern/zustand.js';
 import { unlockAudio } from '../ton/ton.js';
 import { CHARS } from '../fortschritt/profil.js';
@@ -12,7 +12,7 @@ import { net, openRoom, present, roomView, setReady, startMatch } from '../battl
 import { battleGame } from '../battle/spiel.js';
 import { GAMES } from '../battle/spiele.js';
 import { pickMode, setModeUI } from '../ui/auswahl.js';
-import { closeRoom, endText } from '../ui/battlefenster.js';
+import { chooseGame, closeRoom, endText } from '../ui/battlefenster.js';
 import { CLOSE } from '../ui/kopfzeile.js';
 import { WHOLE, button, el, grid, icon, markPlayed, titleOf } from './bausteine.js';
 import { computerSits, loadComputer, seatComputer, setLevel } from './gegner.js';
@@ -21,7 +21,6 @@ export const OWN_PAGE = !!window.BEDDL_CONFIG?.nurBattle; // Seite nur für Bedd
 
 const LEVELS = { leicht: ['Leicht', 0.35], mittel: ['Mittel', 0.65], stark: ['Stark', 0.92] };
 const MEMORY = 'beddlrush-einzeltest';
-const INVITED = 'beddlrush-eingeladen'; // { code, only }: dieses Spiel gilt für die letzte Einladung
 const COMPUTER =
   '<svg viewBox="0 0 32 32" aria-hidden="true"><path stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M16 8V4M5 17v5M27 17v5"/><circle cx="16" cy="3.6" r="2.1" fill="currentColor"/><rect x="7.500" y="8.500" width="17" height="19" rx="5" fill="currentColor"/><circle cx="12.600" cy="16" r="2.200" fill="var(--auge)"/><circle cx="19.400" cy="16" r="2.200" fill="var(--auge)"/><path fill="none" stroke="var(--auge)" stroke-width="2" stroke-linecap="round" d="M12.500 22h7"/></svg>';
 const TWO_PHONES =
@@ -228,16 +227,7 @@ function playTogether() {
     return;
   }
   if (!net) pickMode('battle');
-  net.only = only();
-  storeJSON(INVITED, { code: net.code, only: net.only });
-  roomView().lobby();
-}
-
-// Wer den Link in einer anderen App verschickt hat, findet die Seite vielleicht neu geladen vor. Das Spiel soll dasselbe bleiben
-function resumeInvite() {
-  if (net?.role !== 'h') return;
-  const { code, only: what } = loadJSON(INVITED, {});
-  if (code === net.code && GAMES[what?.key]) net.only = what;
+  chooseGame(only());
   roomView().lobby();
 }
 
@@ -294,7 +284,7 @@ function watchRoom() {
     open() {
       $('etE').hidden = true; // steht vielleicht noch vom letzten Kassenzettel da
       old.open();
-      resumeInvite();
+      roomView().lobby();
     },
     lobby() {
       // Der Computer wartet nicht im Warteraum: Sobald er da ist, geht es los
@@ -325,7 +315,7 @@ function watchRoom() {
 
 build();
 watchRoom();
-resumeInvite(); // auf der Testseite ist der Raum schon offen
+if (net) roomView().lobby(); // auf der Testseite ist der Raum schon offen
 
 const rest = { ...CLOSE };
 for (const id of Object.keys(CLOSE)) delete CLOSE[id];

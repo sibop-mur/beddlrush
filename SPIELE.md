@@ -1,6 +1,6 @@
 # Alle Spiele auf einen Blick
 
-Im BeddlBattle stecken achtzehn Mini-Spiele für zwei Handys, alle ab Version 5.2. Auf der eigenen Seite [BeddlBattle](https://sibop-mur.github.io/beddlrush/beddlbattle/) lässt sich jedes einzeln spielen, gegen den Computer oder mit Freunden.
+Im BeddlBattle stecken 24 Mini-Spiele für zwei Handys. Auf der eigenen Seite [BeddlBattle](https://sibop-mur.github.io/beddlrush/beddlbattle/) lässt sich jedes einzeln spielen, gegen den Computer oder mit Freunden.
 
 | Mini-Spiel | Wer gewinnt? | Dauer | Neu seit |
 |---|---|---|---|
@@ -22,6 +22,12 @@ Im BeddlBattle stecken achtzehn Mini-Spiele für zwei Handys, alle ab Version 5.
 | [Bitzeli meh](#bitzeli-meh) | Wer dreimal genauer abschneidet | 20–55 s | 5.2 |
 | [Blitz-Stress](#blitz-stress) | Wer bei zwölf Mini-Aufgaben mehr Punkte holt | 45–70 s | 5.2 |
 | [Kassen-Beat](#kassen-beat) | Wer besser im Takt scannt | 40 s | 5.2 |
+| [Wägelischlange](#wägelischlange) | Wer in zwei Runden in keine Schlange fährt | 15–50 s | 5.3 |
+| [Milchflut](#milchflut) | Wer in zwei Runden nicht in die Milch fällt | 35–75 s | 5.3 |
+| [Popcorn-Bomber](#popcorn-bomber) | Wer in zwei Runden kein Popcorn abbekommt | 40–80 s | 5.3 |
+| [Käse-Curling](#käse-curling) | Wer in zwei Durchgängen näher bei der Mitte liegt | 45–75 s | 5.3 |
+| [Kühlschrank-Kunst](#kühlschrank-kunst) | Wer zuerst 3 Bilder besser trifft | 40–70 s | 5.3 |
+| [Greifarm](#greifarm) | Wer zuerst 5 goldene Chäsli holt | 25–50 s | 5.3 |
 
 Die Dauer stammt aus Testrunden mit automatischen Spielern. Echte Runden können kürzer oder länger sein.
 
@@ -30,7 +36,7 @@ Die Dauer stammt aus Testrunden mit automatischen Spielern. Echte Runden können
 Zwei Handys spielen live gegeneinander. Wer zuerst drei Runden gewinnt, gewinnt die Partie.
 
 1. **Einladen:** Eine Person tippt auf BeddlBattle und schickt den Link oder den Code. Ein Konto braucht niemand.
-2. **Glücksrad:** Das Rad lost eines der achtzehn Mini-Spiele aus. In einer Partie kommt kein Spiel doppelt.
+2. **Glücksrad:** Das Rad lost eines der Mini-Spiele aus. In einer Partie kommt kein Spiel doppelt.
 3. **Erklärkarte:** Beide tippen auf «Bereit!».
 4. **Veto:** Wer das Spiel nicht will, tippt auf «Veto: anderes Spiel». Das Rad dreht dann nochmals. Jede Person hat ein Veto pro Partie.
 5. **Spielen:** Ab Runde 2 gilt in etwa zwei von drei Runden eine Sonderregel.
@@ -50,7 +56,7 @@ Dafür gibt es die Seite https://sibop-mur.github.io/beddlrush/beddlbattle/
 
 Auf dieser Seite sind alle 13 Figuren offen. Shop, Märkli und Ranglisten gibt es nur im richtigen Spiel, dessen Spielstand bleibt unberührt. Ein Häkchen zeigt, welche Spiele man schon gespielt hat.
 
-## Die achtzehn Mini-Spiele
+## Die 24 Mini-Spiele
 
 ### Wägelirase
 
@@ -232,6 +238,66 @@ Ware rollt im Takt der Musik über drei Bänder. Wer besser im Takt scannt, gewi
 - **Gut zu wissen:** Genau im Takt gibt es 2 Punkte, knapp daneben einen. 15 am Stück schicken der anderen Person Joghurt auf den Bildschirm.
 - **Sonderregeln:** Disco-Tempo (die Musik läuft viel schneller), Doppelpack (oft zwei Waren gleichzeitig), Abgelaufen (grüne Ware mit Fliegen nicht scannen).
 
+### Wägelischlange
+
+<img src="doku/schlange.jpg" width="240" alt="Wägelischlange: zwei lange Schlangen aus Einkaufswägeli auf dem Parkplatz">
+
+Auf dem Parkplatz stehen leere Wägeli. Wer darüberfährt, hängt sie an die eigene Schlange. Wer in eine Schlange fährt, verliert die Runde. Zwei Runden gewinnen.
+
+- **Steuerung:** Finger aufsetzen und ziehen. Anhalten geht nicht.
+- **Gut zu wissen:** Je länger die Schlange, desto besser lässt sich die andere Person einkreisen.
+- **Sonderregeln:** Glatteis (man rutscht in jeder Kurve), Feierabend (die parkierten Autos fahren plötzlich weg), Nachts (man sieht nur, was im Licht der Scheinwerfer ist).
+
+### Milchflut
+
+<img src="doku/milchflut.jpg" width="240" alt="Milchflut: Erdnüssli und Mandarinli hüpfen über die Regale, unten steigt die Milch">
+
+Der Milchtank ist geplatzt, und die Milch steigt. Beide hüpfen von Regal zu Regal nach oben. Wer in die Milch fällt, verliert die Runde. Zwei Runden gewinnen.
+
+- **Steuerung:** Finger nach links und rechts ziehen, gehüpft wird von selber.
+- **Gut zu wissen:** Wer der anderen Person auf den Kopf springt, fliegt höher, und sie wird nach unten geschubst. Die Milch steigt immer schneller.
+- **Sonderregeln:** Schoggimilch (hohe Wellen rollen durch die Milch), Seifige Regale (man rutscht weiter, als man will), Wackelregale (jedes Regal hält nur einmal).
+
+### Popcorn-Bomber
+
+<img src="doku/popcorn-bomber.jpg" width="240" alt="Popcorn-Bomber: ein Sack knallt, das Popcorn fliegt in alle vier Richtungen durch das Lager">
+
+Ein Lager voller Kartons. Beide legen Popcorn-Säcke, die nach zwei Sekunden in alle vier Richtungen knallen. Wer getroffen wird, verliert die Runde. Zwei Runden gewinnen.
+
+- **Steuerung:** Ziehen zum Laufen, der Knopf legt einen Sack.
+- **Gut zu wissen:** In den Kartons stecken Extras: mehr Säcke, ein grösserer Knall oder schnellere Schuhe. Nach 26 Sekunden gehen von aussen die Rollläden zu.
+- **Sonderregeln:** Kettenreaktion (das Popcorn fliegt doppelt so weit und zündet die nächsten Säcke), Caramel (nach dem Knall klebt der Boden), Stromausfall (man sieht nur die nächste Umgebung).
+
+### Käse-Curling
+
+<img src="doku/kaese-curling.jpg" width="240" alt="Käse-Curling: zwei Käselaibe rutschen in die Zielringe, davor wird gewischt">
+
+Beide schieben gleichzeitig einen Käselaib übers Eis, und die Laibe stossen sich weg. Nach drei Laiben pro Person zählt, wer am nächsten bei der Mitte liegt. Zwei Durchgänge gewinnen.
+
+- **Steuerung:** Zurückziehen und loslassen, dann schnell reiben: So rutscht der eigene Laib weiter.
+- **Gut zu wissen:** Zum Zielen bleiben zehn Sekunden. Wer gut trifft, schubst den anderen Laib vom Ziel weg.
+- **Sonderregeln:** Nasses Eis (alles rutscht viel weiter), Emmentaler (die Laibe drehen sich und fahren eine Kurve), Riesenlaib (der letzte Laib räumt alles weg).
+
+### Kühlschrank-Kunst
+
+<img src="doku/kuehlschrank-kunst.jpg" width="240" alt="Kühlschrank-Kunst: zwei gezeichnete Bäume hängen mit 78 und 46 Prozent am Kühlschrank, dazu ein Zettel von Grosi">
+
+Ein einfaches Bild erscheint drei Sekunden lang, dann zeichnen es beide auswendig. Am Schluss hängen beide Bilder an Grosis Kühlschrank und bekommen Prozente. Drei bessere Bilder gewinnen.
+
+- **Steuerung:** Mit dem Finger zeichnen, neun Sekunden pro Bild. «Neu» fängt von vorne an, «Fertig» gibt früher ab.
+- **Gut zu wissen:** Es zählt, wie genau die Linien sitzen. Wo auf dem Blatt und wie gross man zeichnet, spielt keine grosse Rolle. Grosi schreibt zu jedem Bild einen Kommentar.
+- **Sonderregeln:** In einem Strich (nicht absetzen), Spiegelverkehrt (der Stift malt auf der anderen Seite), Blind (den eigenen Strich sieht man erst am Schluss).
+
+### Greifarm
+
+<img src="doku/greifarm.jpg" width="240" alt="Greifarm: zwei Greifer im Automaten stossen zusammen, ein goldenes Chäsli fällt herunter">
+
+Der Greifautomat beim Eingang, aber beide spielen am gleichen Kasten. Wer zuerst fünf goldene Chäsli ins eigene Fach bringt, gewinnt.
+
+- **Steuerung:** Ziehen zum Fahren, loslassen zum Zupacken.
+- **Gut zu wissen:** Hängt das Chäsli schief, fällt es beim schnellen Fahren heraus. Wer den anderen Greifer rammt, schüttelt ihm das Chäsli heraus.
+- **Sonderregeln:** Langes Seil (die Greifer schwingen viel stärker), Licht aus (nur das Gold leuchtet), Stinkkäse (einer der goldenen stinkt und kostet einen Punkt).
+
 ## Strafen und Gemeinheiten
 
 In der Wägelirase und im Bandgumper liegen rosa Säckli. Wer eines holt, schickt dem anderen eine Gemeinheit. Im Kassen-Beat kommt der Joghurt von einer langen Serie.
@@ -246,6 +312,19 @@ In der Wägelirase und im Bandgumper liegen rosa Säckli. Wer eines holt, schick
 | Karton | Wägelirase, Bandgumper | Ein Karton steht plötzlich im Weg | einmalig | Säckli |
 
 Ein Unfall in der Wägelirase kostet 1,3 Sekunden. Im Windschatten holt man das meiste davon wieder auf: Am Ziel bleiben 0,2 bis 0,9 Sekunden Rückstand.
+
+## Wägelirase: Zusammen fahren
+
+<img src="doku/zusammen.jpg" width="520" alt="Links fahren Erdnüssli und Mandarinli nebeneinander durch den Laden, rechts schaut eine Person zu und kann mit drei Knöpfen anfeuern">
+
+Gibt es erst in der Testversion. Zwei Handys fahren gleichzeitig dieselbe endlose Strecke.
+
+1. **Einladen:** Im Wägelirase auf «Zusammen fahren» tippen und den Link oder den Code schicken.
+2. **Fahren:** Alles wie sonst, mit Rappen, Power-ups und Themenbereichen. Jede Person hat ein Leben.
+3. **Zuschauen:** Wer einen Unfall baut, sieht das Wägeli der anderen Person und feuert sie mit «Hopp hopp!», «Achtung!» oder «Stark!» an.
+4. **Zusammenzählen:** Am Schluss zählen die Meter von beiden zusammen. Das Handy merkt sich den Rekord mit jedem Namen. Die gesammelten Rappen behält jede Person für sich.
+
+Ladendetektiv, Überraschungen, Melonen und die zweite Chance gibt es hier nicht. Wer hinten liegt, fährt bis zu 8 % schneller. Auf der Rangliste zählt nur die Fahrt allein.
 
 ## Spiele für eine Person
 
@@ -263,7 +342,9 @@ Dazu gehören 13 Figuren, der Rappen-Shop und die Kisten aus der Märkli-Karte.
 
 | Datum | Version | Was neu ist |
 |---|---|---|
+| 27.12.2026 | 5.3 | Sechs neue Mini-Spiele, jetzt 24: Wägelischlange, Milchflut, Popcorn-Bomber, Käse-Curling, Kühlschrank-Kunst und Greifarm. Der Knopf oben schaltet jetzt den ganzen Ton aus: Musik und Geräusche in allen Spielen |
 | 26.12.2026 | 5.2 | Stichprobe ist weg, jetzt achtzehn Mini-Spiele. Der Musik-Knopf gilt für alle Seiten, und im Kassen-Beat ist ohne Musik keine Melodie mehr zu hören |
+| 26.12.2026 | Test | Wägelirase zu zweit: zusammen fahren und nach dem Unfall zuschauen |
 | 26.12.2026 | 5.2 | Eigene Seite nur für BeddlBattle: jedes Mini-Spiel einzeln, gegen den Computer oder mit Freunden |
 | 25.12.2026 | 5.2 | Sieben neue Mini-Spiele, jetzt neunzehn. In der Taschenlampe verdecken die Regale die Sicht. Auf der Testseite lässt sich jedes Spiel einzeln starten. Die Musik kommt auf dem iPhone nach einem Anruf oder App-Wechsel wieder. Im Wägelirase wird die zweite Chance teurer, je weiter man ist, und das Start-Schild ist nicht mehr im Shop |
 | 25.12.2026 | 5.1 | Sechs neue Mini-Spiele, Veto, Seifenboden, Grosseinkauf und klemmendes Rad |

@@ -6,7 +6,7 @@ import { ctx, W, H, dpr } from '../kern/leinwand.js';
 import { circle } from '../zeichnen/formen.js';
 import { TOP, drawNote, drawPill, drawPoints, isWide } from './bild.js';
 import { drawFinger } from './requisiten.js';
-import { clock, quick, round2 } from './runde.js';
+import { clock, isHost, quick, round2 } from './runde.js';
 
 // ---------- Feld ----------
 
@@ -15,24 +15,42 @@ export const FIELD = { w: 390, h: 600 };
 
 // Quer ist wenig Platz: Dann zeigt man nur diesen Teil des Feldes, von oben bis unten
 let part = [0, FIELD.h];
+let lies = false; // oder man legt das ganze Feld auf die Seite
 
 // Beim Start jedes Spiels
-export function openField(from = 0, to = FIELD.h) {
+export function openField(from = 0, to = FIELD.h, lie = false) {
   part = [from, to];
+  lies = lie;
   resetStick();
 }
 
+// Liegt das Feld auf der Seite? Dann ist sein oberer Rand links
+export const isLying = () => lies && isWide();
+
 export function fieldView() {
+  if (isLying()) {
+    const k = Math.min((W - SIDE - 10) / FIELD.h, (H - TOP - 6) / FIELD.w);
+    return { k, x: beside(FIELD.h * k), y: TOP + (H - TOP - FIELD.w * k) / 2 };
+  }
   const [from, to] = isWide() ? part : [0, FIELD.h];
   const k = Math.min(W / FIELD.w, (H - TOP) / (to - from));
-  return { k, x: (W - FIELD.w * k) / 2, y: TOP + (H - TOP - (to + from) * k) / 2 };
+  const w = FIELD.w * k;
+  return { k, x: isWide() ? beside(w) : (W - w) / 2, y: TOP + (H - TOP - (to + from) * k) / 2 };
 }
+
+// Quer liegt das Feld in der Mitte, aber links bleibt Platz für Punkte und Hinweis
+const SIDE = 166;
+const beside = w => Math.max((W - w) / 2, Math.min(W - w - 8, SIDE));
 
 // draw zeichnet in Feld-Einheiten
 export function inField(draw, c = ctx) {
   const { k, x, y } = fieldView();
   c.save();
   c.translate(x, y);
+  if (isLying()) {
+    c.translate(0, FIELD.w * k);
+    c.rotate(-Math.PI / 2);
+  }
   c.scale(k, k);
   draw(c);
   c.restore();
@@ -40,7 +58,23 @@ export function inField(draw, c = ctx) {
 
 export function toField(px, py) {
   const { k, x, y } = fieldView();
+  if (isLying()) return [FIELD.w - (py - y) / k, (px - x) / k];
   return [(px - x) / k, (py - y) / k];
+}
+
+export function toScreen(fx, fy) {
+  const { k, x, y } = fieldView();
+  if (isLying()) return [x + fy * k, y + (FIELD.w - fx) * k];
+  return [x + fx * k, y + fy * k];
+}
+
+// Im Feld etwas zeichnen, das immer aufrecht steht. draw zeichnet um 0/0
+export function upright(x, y, draw, c = ctx) {
+  c.save();
+  c.translate(x, y);
+  if (isLying()) c.rotate(Math.PI / 2);
+  draw(c);
+  c.restore();
 }
 
 // Punkte und Hinweis: über dem Feld, quer links daneben. low = Hinweis unten, wenn er oben die eigene Figur verdeckt
@@ -72,6 +106,24 @@ export function newBackdrop() {
     }
     ctx.drawImage(cv, 0, 0, W, H);
   };
+}
+
+// Dunkelheit über dem ganzen Bild. holes(c) malt in Feld-Einheiten, wo es hell bleibt: je deckender, desto heller
+let night = null;
+const SOFT = 0.6; // kleinere Auflösung, das gibt weiche Ränder
+export function drawDarkness(dark, holes) {
+  night ||= document.createElement('canvas');
+  const [w, h] = [Math.ceil(W * SOFT), Math.ceil(H * SOFT)];
+  if (night.width !== w || night.height !== h) [night.width, night.height] = [w, h];
+  const c = night.getContext('2d');
+  c.setTransform(SOFT, 0, 0, SOFT, 0, 0);
+  c.globalCompositeOperation = 'source-over';
+  c.clearRect(0, 0, W, H);
+  c.fillStyle = `rgba(6,9,28,${dark})`;
+  c.fillRect(0, 0, W, H);
+  c.globalCompositeOperation = 'destination-out';
+  inField(holes, c);
+  ctx.drawImage(night, 0, 0, W, H);
 }
 
 // ---------- Steuerkreis: Finger irgendwo aufsetzen und ziehen ----------
@@ -184,6 +236,9 @@ export function drawStick(col = 'rgba(20,33,61,.34)') {
 }
 export const touching = () => (finger === null ? null : tip);
 
+// Wohin man im Feld steuert, auch wenn es auf der Seite liegt
+export const fieldSteer = () => (isLying() ? { x: -steer.y, y: steer.x } : steer);
+
 // ---------- Wo sind wir? ----------
 
 // Wohin jemand steuert, sagt am meisten: Ändert sich das, geht die Meldung sofort weg, sonst reicht es ab und zu
@@ -198,6 +253,8 @@ export function resetLink() {
 
 // So alt ist eine Meldung, wenn sie ankommt (s)
 export const lag = () => link.lag;
+// So viel später beginnt der Gastgeber eine Runde: Sein «Los!» braucht so lange zum anderen, so starten beide im selben Moment
+export const headStart = () => (isHost() ? lag() : 0);
 // So lange hat man nichts mehr gehört (s)
 export const silence = () => clock() - link.at;
 

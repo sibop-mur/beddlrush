@@ -1,6 +1,6 @@
 // BeddlRush Offline-Modus: Spieldateien zwischenspeichern, Rangliste immer live laden.
 // Neue Datei im Spiel? Unten und in index.html eintragen. Bei jeder Änderung die Versionsnummer erhöhen.
-const CACHE = 'beddlrush-v29';
+const CACHE = 'beddlrush-v30';
 const FILES = [
   './',
   'index.html',
@@ -89,13 +89,19 @@ const FILES = [
   'js/battle/bild.js',
   'js/battle/bitzeli.js',
   'js/battle/blitz.js',
+  'js/battle/bomber.js',
+  'js/battle/curling.js',
+  'js/battle/durchgang.js',
   'js/battle/fangen.js',
   'js/battle/gemein.js',
+  'js/battle/greifarm.js',
   'js/battle/hockey.js',
   'js/battle/karren.js',
   'js/battle/kasse.js',
+  'js/battle/kunst.js',
   'js/battle/laden.js',
   'js/battle/leitung.js',
+  'js/battle/milchflut.js',
   'js/battle/muesterli.js',
   'js/battle/paerli.js',
   'js/battle/pannen.js',
@@ -107,6 +113,7 @@ const FILES = [
   'js/battle/requisiten.js',
   'js/battle/ritter.js',
   'js/battle/runde.js',
+  'js/battle/schlange.js',
   'js/battle/schnaeppli.js',
   'js/battle/spiel.js',
   'js/battle/spiele.js',
@@ -116,6 +123,7 @@ const FILES = [
   'js/battle/turm.js',
   'js/battle/turmteile.js',
   'js/battle/undercover.js',
+  'js/battle/vorlagen.js',
   'js/battle/wagenrennen.js',
   'js/battle/wcpapier.js',
   'js/kiste/ablauf.js',
