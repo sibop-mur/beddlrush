@@ -5,7 +5,6 @@ import { clamp, mod, randomOf } from '../kern/helfer.js';
 import { battle } from '../kern/zustand.js';
 import { ctx, W, H, dpr } from '../kern/leinwand.js';
 import { burst } from '../kern/effekte.js';
-import { musicOn } from '../ton/musik.js';
 import { audio, beep, noiseHit, tone } from '../ton/ton.js';
 import { paintItem } from '../zeichnen/artikel.js';
 import { circle, ellipse, glow, linearGradient, poly, roundRect } from '../zeichnen/formen.js';
@@ -194,12 +193,8 @@ const CHORDS = [
 const chordOf = step => CHORDS[mod(Math.floor(step / 8), CHORDS.length)];
 const pitch = n => midi(chordOf(n.step)[1 + n.lane]);
 
-// Jeder Treffer spielt einen Ton der Melodie. Ist die Musik aus, piepst nur die Kasse
+// Jeder Treffer spielt einen Ton der Melodie
 function hitSound(n, exact) {
-  if (!musicOn) {
-    beep(1050, 0.07, 'square', 0.03);
-    return;
-  }
   const f = pitch(n);
   beep(f, 0.16, 'triangle', 0.1);
   beep(f * 2, 0.07, 'square', exact ? 0.03 : 0.012);
@@ -223,11 +218,6 @@ function playAhead(now) {
 
 function playStep(step, at) {
   const i = mod(step, 8);
-  if (!musicOn) {
-    // ohne Musik nur ein leiser Schlag, damit man den Takt trotzdem hat
-    if (i % 2 === 0) noiseHit(at, 2400, 0.03, 0.05, 'bandpass');
-    return;
-  }
   const early = step < 0; // der Takt vor der ersten Ware
   const [bass, ...tones] = chordOf(step);
   if (i % 2 === 0) {

@@ -1,7 +1,8 @@
-// Kopfzeile: links der Weg zurück, rechts Shop und Musik. Während einer Runde stehen dort Punkte und Pause.
+// Kopfzeile: links der Weg zurück, rechts Shop und Ton. Während einer Runde stehen dort Punkte und Pause.
 // Welche Knöpfe man sieht, regelt css/style.css über data-top (wahl, start, pause, spiel, battle) und die Klasse "fenster".
 import { $ } from '../kern/dom.js';
 import { games, mode } from '../kern/zustand.js';
+import { soundOn } from '../ton/ton.js';
 import { crateOpen } from '../kiste/ablauf.js';
 import { showModes } from './auswahl.js';
 import { closeRoom, closeMatchMenu } from './battlefenster.js';
@@ -50,11 +51,13 @@ let shown = '';
 export function updateTop() {
   const at = place();
   const win = !!openWindow();
-  if (at + win === shown) return;
-  shown = at + win;
+  const now = [at, win, soundOn].join();
+  if (now === shown) return;
+  shown = now;
   const el = document.querySelector('header');
   el.dataset.top = at;
   el.classList.toggle('fenster', win);
   $('back').querySelector('span').textContent = win ? 'Zurück' : 'Spiele';
   $('back').setAttribute('aria-label', win ? 'Zurück' : 'Zurück zur Spielauswahl');
+  $('sound').setAttribute('aria-pressed', soundOn);
 }

@@ -258,12 +258,12 @@ header[data-top='battle'] .stat,
 header:is([data-top='pause'], [data-top='spiel'], [data-top='battle'], .fenster) #shopB,
 header.fenster[data-top='battle'] #pause,
 header[data-top='pause'] #pause,
-header[data-top='spiel'] #music {
+header[data-top='spiel'] #sound {
   display: none;
 }
 #back,
 #shopB,
-#music {
+#sound {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -293,7 +293,7 @@ header[data-top='spiel'] #music {
   text-align: left;
 }
 #shopB svg,
-#music svg {
+#sound svg {
   width: 30px;
   height: 30px;
 }
@@ -306,13 +306,13 @@ header[data-top='spiel'] #music {
 #shopB small::after {
   content: ' Rp';
 }
-#music {
+#sound {
   width: 44px;
 }
-#music[aria-pressed='true'] .off {
+#sound[aria-pressed='true'] .off {
   display: none;
 }
-#music[aria-pressed='false'] :not(.off) {
+#sound[aria-pressed='false'] :not(.off) {
   opacity: 0.6;
 }
 h1 {
@@ -1965,7 +1965,7 @@ ol li canvas {
   min-height: 44px;
 }
 #baR {
-  width: min(280px, 100%);
+  width: min(312px, 100%);
   margin: 4px auto 18px;
   filter: drop-shadow(0 2px 4px rgba(20, 33, 61, 0.4));
 }
@@ -1997,7 +1997,7 @@ ol li canvas {
   white-space: nowrap;
 }
 #baTab th:first-child {
-  width: 46%;
+  width: 53%;
   padding-left: 0;
   text-align: left;
 }

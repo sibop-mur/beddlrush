@@ -1,11 +1,17 @@
-// Ton freischalten und wach halten.
+// Ton freischalten, wach halten und ganz abstellen.
 //
 // Wird das iPhone gesperrt, ruft jemand an oder spielt eine andere App etwas ab, stellt Safari unseren Ton ab. Danach meldet es
 // manchmal «läuft», obwohl nichts zu hören ist: Die Uhr des Tons steht still. Einfaches Wecken reicht dann nicht, der Ton muss
 // zuerst ganz schlafen gehen. Hilft auch das nicht, gibt es beim nächsten Tipp einen neuen Ton.
 
+import { load, store } from '../kern/speicher.js';
+
 export let audio = null;
 export let speaker = null; // hier laufen alle Töne durch
+
+// Der Knopf oben gilt für Musik und Geräusche. Früher war er nur für die Musik da, daher der Name im Speicher
+const KEY = 'beddlrush-music';
+export let soundOn = load(KEY) !== '0';
 
 const STILL = 500; // steht die Uhr so lange (ms), läuft der Ton nicht wirklich
 const PAUSE = 1000; // Zeit für einen Weckversuch (ms), der zweite bekommt doppelt so viel, ab dem dritten dreimal
@@ -88,18 +94,24 @@ export function awake() {
 
 // Bei jedem Tippen. Das allererste Mal erlauben Browser den Ton nur so
 export function unlockAudio() {
+  if (!soundOn) return;
   try {
     if (!audio || fails > PATIENCE) create();
     if (!awake() && !started && audio.state !== 'running') audio.resume().catch(ignore);
   } catch (e) {}
 }
 
-// Ganz neuer Ton, nur beim Tippen möglich
-export function freshAudio() {
-  try {
-    create();
-    audio.resume().catch(ignore);
-  } catch (e) {}
+// Nur beim Tippen möglich. Ausgeschaltet gibt es gar keinen Ton mehr, dann bleibt es sicher still, und andere Musik auf dem
+// Handy läuft weiter. Aus und wieder an holt den Ton auch dann zurück, wenn ihn das Handy verschluckt hat
+export function setSound(on) {
+  soundOn = on;
+  store(KEY, on ? '1' : '0');
+  if (on) {
+    unlockAudio();
+    return;
+  }
+  audio?.close().catch(ignore);
+  audio = speaker = null;
 }
 
 // Handy weggelegt oder andere App offen: Ton richtig schlafen legen, dann stört er dort nicht und wacht nachher sauber auf

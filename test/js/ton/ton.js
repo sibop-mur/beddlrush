@@ -2,7 +2,7 @@
 
 import { audio, speaker } from './wecker.js';
 
-export { audio, unlockAudio, freshAudio } from './wecker.js';
+export { audio, soundOn, setSound, unlockAudio } from './wecker.js';
 
 // Lautstärkeregler, der stumm beginnt. Ohne das spielt Safari den ersten Moment eines geplanten Tons
 // manchmal in voller Lautstärke, das knackt.

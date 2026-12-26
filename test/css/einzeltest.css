@@ -77,6 +77,12 @@
   font-weight: 800;
   line-height: 21px;
 }
+.ettile i.fresh {
+  width: auto;
+  padding: 0 8px;
+  border-radius: 12px;
+  background: var(--org);
+}
 .ettile:hover,
 .ettile:focus-visible,
 .etwhole:hover {

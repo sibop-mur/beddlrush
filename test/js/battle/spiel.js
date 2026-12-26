@@ -1,14 +1,14 @@
 // BeddlBattle: Verbindung zum Rest des Spiels. Reicht Bild, Finger und Tasten an das weiter, was in der Partie gerade läuft
 import { battle, setBattle } from '../kern/zustand.js';
 import { ctx, W, H, dpr } from '../kern/leinwand.js';
-import { drawConfetti, updateFx } from '../kern/effekte.js';
+import { drawConfetti, shakeCanvas, updateFx } from '../kern/effekte.js';
 import { totalWins } from './bilanz.js';
 import { RED, drawPill, drawScore } from './bild.js';
 import { WINS, game, openReceipt, updateMatch } from './partie.js';
 import { net, roomView } from './raum.js';
 import { drawSunny, drawWheel, wheelSound } from './rad.js';
 import { drawCountdown, drawEnd, drawGo, drawRoundResult } from './szenen.js';
-import { GAMES } from './spiele.js';
+import { COUNT, GAMES } from './spiele.js';
 
 const live = () => battle.phase === 'spiel';
 const onField = () => ['los', 'spiel', 'fazit'].includes(battle.phase);
@@ -32,8 +32,10 @@ function draw() {
   }
   if (battle.phase === 'ende') drawEnd();
   else {
-    if (onField()) game().draw();
-    else if (GAMES[battle.key]) drawWheel();
+    if (onField()) {
+      shakeCanvas();
+      game().draw();
+    } else if (GAMES[battle.key]) drawWheel();
     else drawSunny(W / 2, H * 0.4); // gibt es nicht auf dem Glücksrad
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (battle.phase === 'los') drawCountdown();
@@ -57,13 +59,13 @@ const wins = n => `${n} ${n === 1 ? 'Sieg' : 'Siege'}`;
 
 export const battleGame = {
   name: 'BeddlBattle',
-  intro: 'Achtzehn Mini-Spiele gegen Freunde, live übers Handy.',
+  intro: `${COUNT} Mini-Spiele gegen Freunde, live übers Handy.`,
   help: [
     [
       'So geht es',
       [
         'Schick den Link oder den Code. Die andere Person braucht kein Konto',
-        'Das Glücksrad lost jede Runde eines der achtzehn Spiele aus',
+        `Das Glücksrad lost jede Runde eines der ${COUNT} Spiele aus`,
         'Veto: Einmal pro Partie darf jede Person ein Spiel ablehnen, dann dreht das Rad nochmals',
         `Wer zuerst ${WINS} Runden gewinnt, gewinnt die Partie`,
         'Ab Runde 2 gibt es oft eine Sonderregel, im Finale läuft alles schneller',

@@ -3,7 +3,7 @@ import { $ } from './kern/dom.js';
 import { load } from './kern/speicher.js';
 import { mode, band, setBand, setBattle, setMode, games } from './kern/zustand.js';
 import { resize, watchSize, watchQuality } from './kern/leinwand.js';
-import { musicOn, musicTick, setMusic } from './ton/musik.js';
+import { musicTick } from './ton/musik.js';
 import { isUnlocked } from './fortschritt/profil.js';
 import { connectBoards } from './rangliste/verbinden.js';
 import { continueBelts, newBandState } from './bandgumper/baender.js';
@@ -53,7 +53,6 @@ function boot(data) {
   if (!isUnlocked(band.char)) band.char = 'nuss';
   buildPick();
   setChar(band.char);
-  setMusic(musicOn);
   if (band.phase === 'play' || band.phase === 'pause') {
     band.phase = 'play';
     pause();

@@ -11,10 +11,10 @@ window.BEDDL_CONFIG = {
 };
 
 // Gleiche Adresse wie das richtige Spiel: Rekorde und Rappen von dort bleiben unberührt.
-// Nur der Musik-Knopf gilt überall gleich: Wer die Musik im richtigen Spiel ausschaltet, will sie auch hier nicht hören
+// Nur der Ton-Knopf gilt überall gleich: Wer den Ton im richtigen Spiel ausschaltet, will ihn auch hier nicht hören
 const MUSIC = 'beddlrush-music';
 try {
-  // früher hatte die Testseite ihren eigenen Musik-Knopf
+  // früher hatte die Testseite ihren eigenen Knopf
   if (localStorage.getItem('test-' + MUSIC) === '0') localStorage.setItem(MUSIC, '0');
   localStorage.removeItem('test-' + MUSIC);
 } catch (e) {} // Speicher gesperrt

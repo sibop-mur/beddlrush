@@ -10,17 +10,25 @@ import { bandrennen } from './bandrennen.js';
 import { beat } from './beat.js';
 import { bitzeli } from './bitzeli.js';
 import { blitz } from './blitz.js';
+import { bomber } from './bomber.js';
+import { curling } from './curling.js';
 import { duo } from './duo.js';
 import { fangen } from './fangen.js';
+import { greifarm } from './greifarm.js';
 import { hockey } from './hockey.js';
 import { kasse } from './kasse.js';
+import { kunst } from './kunst.js';
+import { milchflut } from './milchflut.js';
 import { muesterli } from './muesterli.js';
 import { paerli } from './paerli.js';
+import { pfanne } from './pfanne.js';
 import { priis } from './priis.js';
 import { putschauto } from './putschauto.js';
 import { ritter } from './ritter.js';
+import { schlange } from './schlange.js';
 import { schnaeppli } from './schnaeppli.js';
 import { taschenlampe } from './taschenlampe.js';
+import { tomaten } from './tomaten.js';
 import { turm } from './turm.js';
 import { undercover } from './undercover.js';
 import { wagenrennen } from './wagenrennen.js';
@@ -45,7 +53,16 @@ export const GAMES = {
   meh: bitzeli,
   blitz,
   beat,
+  pfanne,
+  tomaten,
+  schlange,
+  milch: milchflut,
+  bomber,
+  curling,
+  kunst,
+  greif: greifarm,
 };
+export const COUNT = Object.keys(GAMES).length;
 
 // dazu, was es nicht auf dem Glücksrad gibt
 export const ALL_GAMES = { ...GAMES, duo };

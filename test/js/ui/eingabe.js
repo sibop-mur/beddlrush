@@ -1,8 +1,7 @@
 // Knöpfe, Tasten und Wischen
 import { $, stage } from '../kern/dom.js';
 import { mode, games } from '../kern/zustand.js';
-import { unlockAudio, freshAudio } from '../ton/ton.js';
-import { musicOn, setMusic } from '../ton/musik.js';
+import { setSound, soundOn, unlockAudio } from '../ton/ton.js';
 import { clearLastEntry } from '../rangliste/geraet.js';
 import { setView } from '../rangliste/anzeige.js';
 import { endChance } from '../waegelirase/spiel.js';
@@ -48,10 +47,8 @@ function bindMenu() {
       g.start();
     }
   });
-  // Aus und wieder an holt die Musik auch dann zurück, wenn das Handy den Ton verschluckt hat
-  onClick('music', () => {
-    if (!musicOn) freshAudio();
-    setMusic(!musicOn);
+  onClick('sound', () => {
+    setSound(!soundOn);
   });
   onClick('pause', pause);
   // Runde aus der Pause heraus beenden: Punkte zählen, ohne Punkte geht es gleich zur Auswahl
@@ -199,10 +196,8 @@ export function bindInput() {
   bindTouch();
   bindFingers();
   bindKeys();
-  // Menümusik: der erste Tipp irgendwo schaltet den Ton frei. Ist sie aus, stört das Menü keine andere Musik auf dem Handy
-  addEventListener('pointerup', () => {
-    if (musicOn || games[mode].playing()) unlockAudio();
-  });
+  // Menümusik: der erste Tipp irgendwo schaltet den Ton frei
+  addEventListener('pointerup', unlockAudio);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) pause();
   });
