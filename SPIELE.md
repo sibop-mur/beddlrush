@@ -317,14 +317,14 @@ Ein Unfall in der Wägelirase kostet 1,3 Sekunden. Im Windschatten holt man das 
 
 <img src="doku/zusammen.jpg" width="520" alt="Links fahren Erdnüssli und Mandarinli nebeneinander durch den Laden, rechts schaut eine Person zu und kann mit drei Knöpfen anfeuern">
 
-Gibt es erst in der Testversion. Zwei Handys fahren gleichzeitig dieselbe endlose Strecke.
+Neu seit Version 5.4. Zwei Handys fahren gleichzeitig dieselbe endlose Strecke.
 
 1. **Einladen:** Im Wägelirase auf «Zusammen fahren» tippen und den Link oder den Code schicken.
-2. **Fahren:** Alles wie sonst, mit Rappen, Power-ups und Themenbereichen. Jede Person hat ein Leben.
+2. **Fahren:** Alles wie sonst, mit Rappen, Power-ups und Themenbereichen. Jede Person hat ein Leben. Der Name der anderen Person steht nur kurz beim Start über ihrem Wägeli, danach nur noch oben. So bleibt die Strecke frei.
 3. **Zuschauen:** Wer einen Unfall baut, sieht das Wägeli der anderen Person und feuert sie mit «Hopp hopp!», «Achtung!» oder «Stark!» an.
 4. **Zusammenzählen:** Am Schluss zählen die Meter von beiden zusammen. Das Handy merkt sich den Rekord mit jedem Namen. Die gesammelten Rappen behält jede Person für sich.
 
-Ladendetektiv, Überraschungen, Melonen und die zweite Chance gibt es hier nicht. Wer hinten liegt, fährt bis zu 8 % schneller. Auf der Rangliste zählt nur die Fahrt allein.
+Ladendetektiv, Überraschungen, Melonen, x2 und die zweite Chance gibt es hier nicht. Wer hinten liegt, fährt bis zu 8 % schneller. Auf der Rangliste zählt nur die Fahrt allein.
 
 ## Spiele für eine Person
 
@@ -342,6 +342,7 @@ Dazu gehören 13 Figuren, der Rappen-Shop und die Kisten aus der Märkli-Karte.
 
 | Datum | Version | Was neu ist |
 |---|---|---|
+| 27.12.2026 | 5.4 | «Zusammen fahren» im Wägelirase: zu zweit auf derselben Strecke. Namen und Zurufe verdecken die Strecke nicht mehr, auch nicht im Rennen vom BeddlBattle. Wer das Handy quer hält, sieht dort weiter voraus |
 | 27.12.2026 | 5.3 | Sechs neue Mini-Spiele, jetzt 24: Wägelischlange, Milchflut, Popcorn-Bomber, Käse-Curling, Kühlschrank-Kunst und Greifarm. Der Knopf oben schaltet jetzt den ganzen Ton aus: Musik und Geräusche in allen Spielen |
 | 26.12.2026 | 5.2 | Stichprobe ist weg, jetzt achtzehn Mini-Spiele. Der Musik-Knopf gilt für alle Seiten, und im Kassen-Beat ist ohne Musik keine Melodie mehr zu hören |
 | 26.12.2026 | Test | Wägelirase zu zweit: zusammen fahren und nach dem Unfall zuschauen |

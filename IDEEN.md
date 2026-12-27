@@ -51,6 +51,7 @@ Für zwei zusammen, nicht gegeneinander. Auf jedem Handy steht ein Pult mit ande
 
 - **Putzete** (zwei Putzmaschinen, wer in 35 Sekunden mehr Boden putzt): war auf der Testseite, aber zu langweilig. Das fertige Spiel liegt im Verlauf des Projekts unter `test/js/battle/putzete.js` (Stand `8e5ebf8`) und lässt sich von dort zurückholen.
 - **Welcher Sack?** (Hütchenspiel mit Einkaufssäcken): war auf der Testseite und ist wieder draussen. Es liegt im Verlauf unter `test/js/battle/welchersack.js` (Stand `ff83ee8`).
+- **Stichprobe** (beide schmuggeln vielleicht etwas durch die Selbstbedienungskasse: durchwinken oder nachschauen?): war bis Version 5.2 im Spiel, wirkte aber unnötig und ist wieder draussen. Sie liegt im Verlauf unter `js/battle/stichprobe.js` (Stand `3917052`).
 - **Tomatenschlacht** (hinter der Kiste aufstehen, zielen, werfen und wieder ducken) und **Schäri, Stei, Pfanne!** (wer gewinnt, haut mit der Salami zu, wer verliert, schützt sich mit der Pfanne): waren auf der Testseite und sind wieder draussen. Sie liegen im Verlauf unter `test/js/battle/tomaten.js` und `test/js/battle/pfanne.js` (Stand `e3d2130`).
 
 ## BeddlBattle: Ideen für die Taschenlampe

@@ -5,12 +5,18 @@ import { CAM_DIST, AISLE_HALF } from './regeln.js';
 // Kamera: n = nächste sichtbare Stelle, f = Brennweite, hor = Horizont, w/h = Bildgrösse
 export const camera = { n: -CAM_DIST, f: 300, hor: 200, camY: 3, w: 390, h: 700, camX: 0 };
 
+const CAM_MIN = 1.6; // m, tiefer kommt die Kamera nie
+const fullWidth = w => (w * 1.02 * CAM_DIST) / (2 * AISLE_HALF); // damit ist der Gang beim Wägeli so breit wie das Bild
+
+// Ein breites Bild ist zu niedrig für den Horizont. So stark darf man höchstens zoomen, damit er nicht über die Stelle top rutscht
+export const zoomBelow = (top, w, cartY) => ((cartY - top) * CAM_DIST) / (CAM_MIN * fullWidth(w));
+
 // dz: so viele Meter fährt die Kamera näher ans Wägeli heran (0 = weite Ansicht)
 export function setCamera(w, h, cartY, horY, camX, zoom = 1, camMax = 3.1, dz = 0) {
   camera.w = w;
   camera.h = h;
-  camera.f = ((w * 1.02 * CAM_DIST) / (2 * AISLE_HALF)) * zoom;
-  camera.camY = clamp(((cartY - horY) * CAM_DIST) / camera.f, 1.6, camMax);
+  camera.f = fullWidth(w) * zoom;
+  camera.camY = clamp(((cartY - horY) * CAM_DIST) / camera.f, CAM_MIN, camMax);
   camera.hor = cartY - (camera.camY * camera.f) / CAM_DIST;
   camera.camX = camX || 0;
   camera.n = dz - CAM_DIST;

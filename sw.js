@@ -1,6 +1,6 @@
 // BeddlRush Offline-Modus: Spieldateien zwischenspeichern, Rangliste immer live laden.
 // Neue Datei im Spiel? Unten und in index.html eintragen. Bei jeder Änderung die Versionsnummer erhöhen.
-const CACHE = 'beddlrush-v30';
+const CACHE = 'beddlrush-v31';
 const FILES = [
   './',
   'index.html',
@@ -91,6 +91,7 @@ const FILES = [
   'js/battle/blitz.js',
   'js/battle/bomber.js',
   'js/battle/curling.js',
+  'js/battle/duo.js',
   'js/battle/durchgang.js',
   'js/battle/fangen.js',
   'js/battle/gemein.js',

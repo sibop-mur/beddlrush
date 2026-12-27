@@ -14,7 +14,7 @@ import { STAGES } from '../waegelirase/welten.js';
 import { project, floorQuad } from '../waegelirase/kamera.js';
 import { drawCart } from '../waegelirase/wagen.js';
 import { runGame, runText } from '../waegelirase/spiel.js';
-import { TOP, drawNameTag, drawRaceBar, isWide, newsY } from './bild.js';
+import { drawRaceBar, drawStartName, newsY } from './bild.js';
 import { drawSplats, resetNasty, sendNasty, takeNasty, updateNasty, wipe, dark } from './gemein.js';
 import {
   KINDS,
@@ -249,11 +249,11 @@ function drawFoe(c, zr) {
   if (zr < 1.1) return; // gleichauf: dort fährt das eigene Wägeli
   foe.st.z = zr;
   drawCart(c, foe.st);
-  const p = project(foe.st.x, foe.st.y + 2.15, zr);
+  const p = project(foe.st.x, foe.st.y + 1.5, zr);
   if (!p) return;
-  const size = clamp(p[2] * 0.3, 10, 20);
-  drawNameTag(c, battle.foe.n, p[0], p[1], size);
-  if (foe.trouble) drawTroubleIcon(c, foe.trouble, p[0], p[1] - size * 1.9, size * 0.95);
+  const r = clamp(p[2] * 0.25, 8, 17);
+  drawStartName(c, p[0], p[1] - p[2] * 0.6, clamp(p[2] * 0.3, 10, 15));
+  if (foe.trouble) drawTroubleIcon(c, foe.trouble, p[0], p[1] - r, r); // gleich über dem Kopf
 }
 
 // ---------- Zeichnen ----------
@@ -303,14 +303,10 @@ function draw() {
   runGame.draw();
   if (battle.phase === 'spiel') drawTrouble();
   drawRaceBar(run.dist / LENGTH, foe.dist / LENGTH, 'Kasse');
-  // Rappen und Windschatten machen schneller. Auf kleinen Bildschirmen steht das unter den Meldungen, quer unten links
-  const news = newsY(0.22);
-  const wide = isWide();
-  let y = news - TOP - 52 < 32 ? news + 82 : TOP + 52;
-  if (wide) y = H - 24;
-  drawSpeed(12, y, `+${Math.round(boost() * 100)} %`, 92, () => drawPickup(ctx, 'coin', run.t * 3));
-  if (wind > 0.02) drawSpeed(wide ? 12 : 110, wide ? y - 34 : y, 'Windschatten', 146, drawBreeze);
-  drawSplats(news);
+  // Rappen und Windschatten machen schneller. Das steht unten links, weiter oben käme die Strecke dahinter hervor
+  drawSpeed(12, H - 24, `+${Math.round(boost() * 100)} %`, 92, () => drawPickup(ctx, 'coin', run.t * 3));
+  if (wind > 0.02) drawSpeed(12, H - 58, 'Windschatten', 146, drawBreeze);
+  drawSplats(newsY(0.22));
 }
 
 function drawSpeed(x, y, txt, w, icon) {

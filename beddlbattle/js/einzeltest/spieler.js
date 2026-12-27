@@ -6,7 +6,7 @@ import { clamp, mod, randomOf } from '../kern/helfer.js';
 import { newFloor } from '../battle/laden.js';
 import { clock, gameTime, isHost, reported } from '../battle/runde.js';
 import { battleGame } from '../battle/spiel.js';
-import { GAMES } from '../battle/spiele.js';
+import { ALL_GAMES } from '../battle/spiele.js';
 import { BELT_LEN, BELT_PAD, BELT_W, beltAt, beltSpeed, jumpTime } from '../bandgumper/baender.js';
 import { COUNTRIES } from '../priisduell/laender.js';
 import { CLEAR_HEIGHT, LANE_W } from '../waegelirase/regeln.js';
@@ -418,6 +418,11 @@ const PLAYERS = {
     driveTo(me, to, to[0] === zx && to[1] === zy ? 0.45 : 0.15);
   },
 
+  duo({ s, bags, cheerButtons }, dt) {
+    if (!s.watching) PLAYERS.wagen({ bags }, dt);
+    else if (!s.out[1] && thought(dt, 2, 6)) press(randomOf(cheerButtons()));
+  },
+
   hockey({ s, toScreen, MID, END, SIDE, ABOVE }, dt) {
     // Er sieht alles etwas später, wie eine Person
     const late = 0.32 - 0.17 * skill;
@@ -587,7 +592,7 @@ export function newPlayer(level) {
         at = now;
       }
       if (battle.phase === 'spiel' && !reported() && clock() > 0) {
-        PLAYERS[battle.key]?.(GAMES[battle.key].peek(), dt);
+        PLAYERS[battle.key]?.(ALL_GAMES[battle.key].peek(), dt);
       }
     },
   };

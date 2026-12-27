@@ -10,14 +10,12 @@ import { CHARS } from '../fortschritt/profil.js';
 import { lineAvailable } from '../battle/leitung.js';
 import { net, openRoom, present, roomView, setReady, startMatch } from '../battle/raum.js';
 import { battleGame } from '../battle/spiel.js';
-import { GAMES } from '../battle/spiele.js';
+import { ALL_GAMES } from '../battle/spiele.js';
 import { pickMode, setModeUI } from '../ui/auswahl.js';
 import { chooseGame, closeRoom, endText } from '../ui/battlefenster.js';
 import { CLOSE } from '../ui/kopfzeile.js';
-import { WHOLE, button, el, grid, icon, markPlayed, titleOf } from './bausteine.js';
+import { OWN_PAGE, WHOLE, button, el, grid, icon, markPlayed, titleOf } from './bausteine.js';
 import { computerSits, loadComputer, seatComputer, setLevel } from './gegner.js';
-
-export const OWN_PAGE = !!window.BEDDL_CONFIG?.nurBattle; // Seite nur für BeddlBattle
 
 const LEVELS = { leicht: ['Leicht', 0.35], mittel: ['Mittel', 0.65], stark: ['Stark', 0.92] };
 const MEMORY = 'beddlrush-einzeltest';
@@ -121,7 +119,8 @@ function showSheet(key) {
   loadComputer().catch(() => {}); // er braucht einen Moment
   Object.assign(pick, { key, rule: '' });
   $('etT').textContent = titleOf(key);
-  $('etP').textContent = key === WHOLE ? 'Das Glücksrad lost die Spiele aus. Drei Siege gewinnen.' : GAMES[key].goal;
+  $('etP').textContent =
+    key === WHOLE ? 'Das Glücksrad lost die Spiele aus. Drei Siege gewinnen.' : ALL_GAMES[key].goal;
   $('etI').replaceChildren(icon(key, 72));
   $('etW').setAttribute('aria-labelledby', 'etT');
   $('etRules').hidden = $('etS').hidden = key === WHOLE;
@@ -146,7 +145,8 @@ function choose(change) {
   Object.assign(pick, change);
   store(MEMORY, `${pick.level},${pick.final ? 1 : 0}`);
   if (pick.key !== WHOLE) {
-    const { rules } = GAMES[pick.key];
+    const { rules, team } = ALL_GAMES[pick.key];
+    $('etRules').hidden = $('etS').hidden = !!team;
     const all = [['', 'Ohne'], ...Object.entries(rules).map(([k, r]) => [k, r.n])];
     $('etR').replaceChildren(...chips(all, pick.rule, rule => ({ rule })));
     $('etRT').textContent = rules[pick.rule]?.t || 'Das normale Spiel';
@@ -157,18 +157,21 @@ function choose(change) {
   showWho();
 }
 
+const isTeam = () => !!ALL_GAMES[pick.key]?.team;
+const aloneText = () => (isTeam() ? 'Mit Computer' : 'Gegen Computer');
+
 // Gegen wen? Solange jemand am anderen Handy sitzt, gibt es nur diesen einen Knopf
 function showWho() {
   const same = together();
   const friend = $('etFriend');
   const name = net?.foe?.n;
   $('etSolo').hidden = same;
-  $('etAlone').querySelector('b').textContent = 'Gegen Computer';
+  $('etAlone').querySelector('b').textContent = aloneText();
   friend.classList.toggle('zwei', !same);
   friend.querySelector('b').textContent = !same
     ? 'Freund einladen'
     : net.state === 'ende'
-      ? `Gegen ${name} spielen`
+      ? `${isTeam() ? 'Mit' : 'Gegen'} ${name} spielen`
       : 'Dieses Spiel nehmen';
   friend.disabled = !lineAvailable();
   $('etFT').textContent = lineAvailable()
@@ -214,7 +217,7 @@ async function playAlone() {
   } finally {
     clearTimeout(wait);
     b.disabled = false;
-    b.querySelector('b').textContent = 'Gegen Computer';
+    b.querySelector('b').textContent = aloneText();
   }
 }
 
@@ -273,7 +276,7 @@ function showEnd() {
   $('etAgain').hidden = !solo;
   if (!solo) return;
   $('baAgain').hidden = true;
-  $('baRal').textContent = countSolo();
+  if (!ALL_GAMES[battle.key].team) $('baRal').textContent = countSolo();
   if (!host && here) $('baP').textContent = `${foe.n} sucht das nächste Spiel aus. Lass diese Seite offen.`;
 }
 

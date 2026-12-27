@@ -2,11 +2,12 @@
 import { loadJSON, storeJSON } from '../kern/speicher.js';
 import { GOLD, NAVY, RED } from '../battle/bild.js';
 import { colorOf } from '../battle/rad.js';
-import { ALL_GAMES } from '../battle/spiele.js';
+import { ALL_GAMES, GAMES } from '../battle/spiele.js';
 import { circle, poly } from '../zeichnen/formen.js';
 
+export const OWN_PAGE = !!window.BEDDL_CONFIG?.nurBattle; // Seite nur für BeddlBattle
 export const WHOLE = 'partie'; // steht für die ganze Partie mit Glücksrad
-export const KEYS = Object.keys(ALL_GAMES);
+export const KEYS = Object.keys(OWN_PAGE ? GAMES : ALL_GAMES); // «Zusammen fahren» gehört zum Wägelirase
 export const titleOf = key => (key === WHOLE ? 'Ganze Partie' : ALL_GAMES[key].name);
 
 // Die neusten Spiele stehen zuoberst und heissen «Neu», bis man sie gespielt hat
@@ -62,7 +63,7 @@ function drawWheel(c) {
 // Jedes Spiel hat dieselbe Farbe wie auf dem Glücksrad
 function colorFor(key) {
   if (key === WHOLE) return '#ffd76a';
-  const col = colorOf(KEYS.indexOf(key));
+  const col = colorOf(Object.keys(ALL_GAMES).indexOf(key));
   return col === '#ffffff' ? '#dfe6f4' : col;
 }
 

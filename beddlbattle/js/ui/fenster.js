@@ -4,6 +4,7 @@ import { confetti } from '../kern/effekte.js';
 import { band, games, mode } from '../kern/zustand.js';
 import { waitingChars } from '../fortschritt/profil.js';
 import { earnStamps } from '../fortschritt/maerkli.js';
+import { lineAvailable } from '../battle/leitung.js';
 import { shopGoal } from '../fortschritt/shop.js';
 import { qualifies, currentBoard } from '../rangliste/gemeinsam.js';
 import { renderTop, showBest } from '../rangliste/anzeige.js';
@@ -80,6 +81,7 @@ export function showOverlay(t, p, btn, pick) {
   // nur am Rundenende, siehe endRound
   $('share').hidden = $('endPts').hidden = true;
   $('quit').hidden = true;
+  $('duoB').hidden = mode !== 'wagen' || btn === 'Weiter' || !lineAvailable();
   showBest(-1);
   showRoundStamps(null);
   $('goRow').before($('figB'));

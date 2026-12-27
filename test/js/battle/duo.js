@@ -2,6 +2,7 @@
 // Jede Person hat ein Leben. Wer einen Unfall baut, schaut der anderen zu und kann sie anfeuern, bis auch sie es nicht mehr schafft.
 // Dieses Spiel kommt nicht aufs Glücksrad, man startet es im Wägelirase.
 // Die Strecke lost der Gastgeber in Stücken aus und schickt sie weit im Voraus, damit beide dasselbe vor sich haben.
+import { REDUCED_MOTION } from '../kern/dom.js';
 import { clamp } from '../kern/helfer.js';
 import { loadJSON, storeJSON } from '../kern/speicher.js';
 import { battle, run, setRun } from '../kern/zustand.js';
@@ -11,21 +12,22 @@ import { arpeggio, beep } from '../ton/ton.js';
 import { honk } from '../ton/hupe.js';
 import { profile, saveProfile } from '../fortschritt/profil.js';
 import { myCart } from '../fortschritt/shop.js';
-import { drawText, roundRect } from '../zeichnen/formen.js';
+import { drawText, poly, roundRect, textWidth } from '../zeichnen/formen.js';
 import { drawSideCart } from '../zeichnen/wagenseite.js';
 import { DEATH_TEXTS, FLY_H, LANE_W, newRunState } from '../waegelirase/regeln.js';
 import { addObstacle, buildFurther } from '../waegelirase/strecke.js';
 import { STAGES, segmentAt, stageAt } from '../waegelirase/welten.js';
 import { camera, project } from '../waegelirase/kamera.js';
 import { drawCart } from '../waegelirase/wagen.js';
-import { runGame, runText, watchRide } from '../waegelirase/spiel.js';
+import { runGame, watchRide } from '../waegelirase/spiel.js';
 import {
   GREEN,
   NAVY,
+  RED,
   drawButton,
-  drawNameTag,
   drawPill,
   drawRibbon,
+  drawStartName,
   fitText,
   iconOf,
   inside,
@@ -50,6 +52,8 @@ const SHOWN_AHEAD = 1.4;
 const RECORDS = 'beddlrush-zusammen'; // so weit kam man mit wem: { Name: Meter }
 
 const CHEERS = ['Hopp hopp!', 'Achtung!', 'Stark!'];
+const CALL_TIME = 1.8; // s, so lange steht da, was die andere Person ruft
+const SEEN_TIME = 4; // s nach ihrem Unfall steht da, dass sie jetzt zuschaut
 
 let s = null;
 let foe = null; // das andere Wägeli: { dist, goal, heard, v, vy, st }
@@ -89,7 +93,7 @@ function build(end) {
 }
 
 function plan() {
-  site = Object.assign(newRunState(), { built: 0, sent: 0 });
+  site = Object.assign(newRunState(), { ally: true, built: 0, sent: 0 });
   return build(FIRST);
 }
 
@@ -144,7 +148,7 @@ function start(first) {
     outT: 0, // Zeit seit dem letzten Unfall
     watching: false,
     coins: 0,
-    cheer: null, // { k, t }: das ruft die andere Person gerade
+    call: null, // { txt, bg, t }: das ruft die andere Person gerade, oder ihr Unfall
     said: 9, // Zeit seit dem eigenen Zuruf
     done: false,
   };
@@ -175,7 +179,7 @@ const allOut = () => s.out[0] > 0 && s.out[1] > 0;
 
 function update(dt) {
   s.said += dt;
-  if (s.cheer) s.cheer.t += dt;
+  if (s.call) s.call.t += dt;
   updateFoe(dt);
   if (s.watching) watch(dt);
   else ride(dt);
@@ -266,7 +270,7 @@ function receive({ o, out, part, cheer }) {
   if (part) addPart(part);
   else if (out) foeOut(Math.max(1, Math.floor(+out)));
   else if (CHEERS[cheer]) {
-    s.cheer = { k: cheer, t: 0 };
+    s.call = { txt: CHEERS[cheer], bg: GREEN, t: 0 };
     beep(880, 0.09, 'triangle', 0.06, 1175);
   }
   if (!o || s.out[1]) return;
@@ -284,7 +288,7 @@ function foeOut(dist) {
   Object.assign(foe, { goal: dist, dist, v: 0 });
   Object.assign(foe.st, { dead: 'x', deadT: 0, phase: 'dead', rakete: 0 });
   beep(160, 0.45, 'sawtooth', 0.05, 60);
-  if (!s.out[0]) runText(`Unfall bei ${battle.foe.n}!`, '#e63946');
+  s.call = { txt: 'Unfall!', bg: RED, t: 0 };
 }
 
 function updateFoe(dt) {
@@ -312,42 +316,80 @@ function updateFoe(dt) {
   st.dk += ((st.duck > 0 ? 1 : 0) - st.dk) * Math.min(1, dt * 22);
 }
 
-// Meistens fährt man nebeneinander. In derselben Spur ist das andere Wägeli durchsichtig, damit man noch etwas sieht
+// Meistens fährt man nebeneinander. In derselben Spur ist das andere Wägeli durchsichtig, damit man sieht, was dahinter kommt
 function drawFoe(c, zr) {
   if (s.watching || zr < camera.n + 1.1) return; // schon halb hinter der Kamera
   const { st } = foe;
-  const near = clamp(1 - Math.abs(zr) / 5, 0, 1);
   const same = clamp(1.25 - Math.abs(st.x - run.x) / (LANE_W * 0.75), 0, 1);
+  const thin = zr < -0.2 ? 0.88 : 0.7 - 0.5 * clamp((zr - 2.5) / 14, 0, 1);
   c.save();
-  c.globalAlpha = 1 - (zr < -0.2 ? 0.88 : 0.7) * Math.min(1, near * 2.2) * same;
+  c.globalAlpha = 1 - thin * same;
   st.z = zr;
   drawCart(c, st);
   c.restore();
   const p = project(st.x, st.y + 2.15, zr);
-  if (p && !st.dead) drawNameTag(c, battle.foe.n, p[0], p[1], clamp(p[2] * 0.3, 10, 17));
+  if (p && !st.dead) drawStartName(c, p[0], p[1], clamp(p[2] * 0.3, 10, 15));
 }
 
 // ---------- Zeichnen ----------
 
 const metres = i => s.out[i] || Math.floor(i ? foe.dist : s.watching ? 0 : run.dist);
 
-// Statt des Punktestands steht oben, wie weit beide sind
+// linker Rand und Breite der Tafel oben
+function board() {
+  const w = isWide() ? W - 16 : Math.min(W - 16, 520);
+  return [(W - w) / 2, w];
+}
+
+// Statt des Punktestands steht oben, wie weit beide sind. Quer liegt dort in der Mitte schon die Strecke,
+// darum steht es dann in den Ecken
 function drawTop() {
-  const w = Math.min(W - 16, 520);
-  const x = (W - w) / 2;
+  const [x, w] = board();
+  const wide = isWide();
+  const room = wide ? 72 : w * 0.24;
+  const boxes = wide
+    ? [
+        [x, 206],
+        [x + w - 134, 134],
+      ]
+    : [[x, w]];
   ctx.fillStyle = 'rgba(20,33,61,.94)';
-  roundRect(ctx, x, 8, w, 50, 16);
-  ctx.fill();
+  for (const [left, width] of boxes) {
+    roundRect(ctx, left, 8, width, 50, 16);
+    ctx.fill();
+  }
   for (const i of [0, 1]) {
     const [at, align] = i ? [x + w - 50, 'right'] : [x + 50, 'left'];
     ctx.globalAlpha = s.out[i] ? 0.45 : 1;
     ctx.drawImage(iconOf(i), i ? x + w - 46 : x + 4, 12, 42, 42);
     ctx.globalAlpha = 1;
-    fitText(nameOf(i), at, 25, 15, w * 0.24, '#ffffff', { align });
-    fitText(`${metres(i)} m`, at, 45, 18, w * 0.24, s.out[i] ? '#ff9aa2' : '#ffb35c', { align });
+    fitText(nameOf(i), at, 25, 15, room, '#ffffff', { align });
+    fitText(`${metres(i)} m`, at, 45, 18, room, s.out[i] ? '#ff9aa2' : '#ffb35c', { align });
   }
-  drawText('Zusammen', W / 2, 25, 14, '#c9d6f2');
-  drawText(`${metres(0) + metres(1)} m`, W / 2, 45, 19, '#ffffff');
+  const mid = wide ? x + 162 : W / 2;
+  drawText('Zusammen', mid, 25, 14, '#c9d6f2');
+  fitText(`${metres(0) + metres(1)} m`, mid, 45, 19, room, '#ffffff');
+}
+
+// Zurufe und der Unfall der anderen Person stehen klein bei ihrem Bild oben rechts, nicht mitten in der Strecke
+function drawCall({ txt, bg, t }) {
+  const [x, w] = board();
+  const wide = textWidth(txt, 17) + 26;
+  ctx.save();
+  ctx.globalAlpha = clamp((CALL_TIME - t) / 0.3, 0, 1);
+  ctx.translate(x + w - 25, 61);
+  if (!REDUCED_MOTION) ctx.scale(Math.min(1, t / 0.14), Math.min(1, t / 0.14));
+  ctx.fillStyle = bg;
+  poly(ctx, [
+    [0, 0],
+    [-10, 13],
+    [10, 13],
+  ]);
+  ctx.fill();
+  roundRect(ctx, 21 - wide, 10, wide, 32, 14);
+  ctx.fill();
+  drawText(txt, 21 - wide / 2, 27, 17, '#ffffff');
+  ctx.restore();
 }
 
 function draw() {
@@ -372,12 +414,8 @@ function draw() {
       }),
     );
   } else if (s.watching) drawRibbon(`Unfall bei ${foeName}!`, H * 0.42, '#e63946', { size: 26, age: foe.st.deadT });
-  else if (s.out[1]) drawPill(`${foeName} schaut dir zu`, H - 26, { size: 14 });
-  if (s.cheer && s.cheer.t < 1.8 && !s.out[0]) {
-    ctx.globalAlpha = clamp((1.8 - s.cheer.t) / 0.3, 0, 1);
-    drawRibbon(`${foeName}: ${CHEERS[s.cheer.k]}`, H * 0.34, GREEN, { size: 22, age: s.cheer.t });
-    ctx.globalAlpha = 1;
-  }
+  else if (s.out[1] && foe.st.deadT < SEEN_TIME) drawPill(`${foeName} schaut dir zu`, H - 26, { size: 14 });
+  if (s.call?.t < CALL_TIME && !s.out[0]) drawCall(s.call);
 }
 
 // ---------- Kassenzettel ----------

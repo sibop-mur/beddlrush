@@ -310,6 +310,20 @@ export function drawNameTag(c, name, x, y, size) {
   drawTextOn(c, name, x, y + size * 0.06, size, '#ffffff');
 }
 
+// In den Rennen durch den Gang steht der Name nur beim Start über dem anderen Wägeli: Später wäre er genau dort im Weg,
+// wo die Strecke herkommt. Oben im Bild steht er ohnehin
+const NAME_TIME = 2.5; // s nach dem «Los!»
+export function drawStartName(c, x, y, size) {
+  const left = battle.phase === 'spiel' ? NAME_TIME - battle.t : battle.phase === 'los' ? 1 : 0;
+  if (left <= 0) return;
+  const { n } = battle.foe;
+  const half = textWidth(n, size) / 2 + 6;
+  c.save();
+  c.globalAlpha = Math.min(1, left / 0.5);
+  drawTextOn(c, n, clamp(x, half, W - half), y, size, '#ffffff', 'rgba(20,33,61,.8)');
+  c.restore();
+}
+
 // grosser Knopf auf der Leinwand
 export function drawButton({ x, y, w, h }, txt, col, edge, { size = 25, down = false, ink = '#ffffff' } = {}) {
   const dy = down ? 4 : 0;

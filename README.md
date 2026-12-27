@@ -5,7 +5,7 @@
 Vier Supermarkt-Spiele fürs iPhone, direkt im Browser. Spiel als Erdnüssli, Mandarinli oder eine freischaltbare Figur, sammle Rappen und knack den Highscore.
 
 - **Bandgumper:** Spring per Tippen über die Kassenbänder und lande nur auf freien Stellen.
-- **Wägelirase:** Sitz im Einkaufswagen und rase durch die Gänge. Wisch zum Ausweichen, Springen und Ducken.
+- **Wägelirase:** Sitz im Einkaufswagen und rase durch die Gänge, allein oder zu zweit. Wisch zum Ausweichen, Springen und Ducken.
 - **Priis-Duell:** Zwei Produkte, ein Preis. Tipp auf das teurere.
 - **BeddlBattle:** Du gegen einen Freund, live von Handy zu Handy. Das Glücksrad lost aus 24 Mini-Spielen aus, drei Siege gewinnen.
 
@@ -25,7 +25,7 @@ Aufs iPhone als App: Link in Safari öffnen → Teilen → Zum Home-Bildschirm.
 - Wägelirase: Themenbereiche Kühlecke, Night Shopping, Gemüse-Markt, Aktionstag, Bayram-Basar, Drogerie & Apotheke und im Dezember Weihnachtsmarkt, jeder mit eigener Musik, eigenen Hindernissen und eigenen Münzen
 - Wägelirase: Überraschungen ab 1500 m (Ladenschluss, Ausverkauf, frisch geputzter Boden). Ab 2500 m wird es bis 6000 m langsam schneller und dichter, dafür zählt jeder Meter doppelt
 - Wägelirase: Ladendetektiv, Rampen, Rekord-Linie, Rappen-Regen, Zweite Chance (je weiter, desto teurer) und Power-ups (Magnet, Schutzschild, x2, Sprungfedern, Rakete, Mystery-Box)
-- Wägelirase zusammen (bisher nur auf der Testseite): Zu zweit auf derselben Strecke, wer einen Unfall baut, schaut zu und feuert an
+- Wägelirase «Zusammen fahren»: Per Link oder Code zu zweit auf derselben Strecke. Wer einen Unfall baut, schaut zu und feuert an, am Schluss zählen die Meter von beiden
 - Priis-Duell: 154 Schweizer oder 200 deutsche Produkte (Flagge im Startfenster), 5 Stufen, Serien und 3 Herzen (keine offiziellen Preise eines Ladens)
 - BeddlBattle: Link schicken oder fünfstelligen Code durchgeben, ein Konto braucht es nicht. 24 Mini-Spiele (Wägelirase, Bandgumper, Priis-Duell, Fangen, Müsterli, WC-Papier, Putschauto, Päärli, Schnäppli, Baguette-Ritter, Undercover, Taschenlampe, Kasse offen!, Glace-Hockey, Wackelturm, Bitzeli meh, Blitz-Stress, Kassen-Beat, Wägelischlange, Milchflut, Popcorn-Bomber, Käse-Curling, Kühlschrank-Kunst, Greifarm), keines kommt zweimal. Einmal pro Partie darf jede Person ein Spiel ablehnen (Veto)
 - BeddlBattle: ab der zweiten Runde oft eine Sonderregel, bei 2:2 ein schnelleres Finale, Gemeinheiten für das andere Handy (Joghurt, Licht aus, Karton, Seifenboden, Grosseinkauf), Windschatten für die Person hinten, Kassenzettel, Revanche und eine Bilanz gegen jeden Namen
@@ -61,7 +61,7 @@ Aufs iPhone als App: Link in Safari öffnen → Teilen → Zum Home-Bildschirm.
 | `IDEEN.md` | Ideen, die noch nicht beschlossen sind |
 | `test/` | Testseite: dasselbe Spiel mit Hilfen zum Ausprobieren und ohne gemeinsame Rangliste. Über «Einzeltest» startet jedes Mini-Spiel direkt, gegen den Computer oder ein zweites Handy |
 | `beddlbattle/` | Eigene Seite nur für BeddlBattle: jedes Mini-Spiel einzeln oder die ganze Partie, gegen den Computer oder mit Freunden. Eine Kopie des Spiels mit eigenem Startbild, eigener `config.js`, eigenem Icon und ohne gemeinsame Rangliste |
-| `werkzeug/seiten.py` | Baut `test/` und `beddlbattle/` nach einer Änderung am Spiel neu: `python3 werkzeug/seiten.py test` und `python3 werkzeug/seiten.py beddlbattle`. Solange es «Zusammen fahren» erst auf der Testseite gibt, entsteht `test/` auf einem eigenen Arbeitszweig |
+| `werkzeug/seiten.py` | Baut `test/` und `beddlbattle/` nach einer Änderung am Spiel neu: `python3 werkzeug/seiten.py test` und `python3 werkzeug/seiten.py beddlbattle` |
 
 ### Aufbau von `js/`
 

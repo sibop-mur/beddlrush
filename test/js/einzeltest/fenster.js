@@ -14,10 +14,8 @@ import { ALL_GAMES } from '../battle/spiele.js';
 import { pickMode, setModeUI } from '../ui/auswahl.js';
 import { chooseGame, closeRoom, endText } from '../ui/battlefenster.js';
 import { CLOSE } from '../ui/kopfzeile.js';
-import { WHOLE, button, el, grid, icon, markPlayed, titleOf } from './bausteine.js';
+import { OWN_PAGE, WHOLE, button, el, grid, icon, markPlayed, titleOf } from './bausteine.js';
 import { computerSits, loadComputer, seatComputer, setLevel } from './gegner.js';
-
-export const OWN_PAGE = !!window.BEDDL_CONFIG?.nurBattle; // Seite nur für BeddlBattle
 
 const LEVELS = { leicht: ['Leicht', 0.35], mittel: ['Mittel', 0.65], stark: ['Stark', 0.92] };
 const MEMORY = 'beddlrush-einzeltest';

@@ -8,7 +8,7 @@ import { circle, roundRect, drawText, drawSignText } from '../zeichnen/formen.js
 import { drawTimer, TIMER_R } from '../zeichnen/powerups.js';
 import { LANE_W, VIEW_FAR, AISLE_HALF, powerupTime } from './regeln.js';
 import { STAGES, segmentAt, stageAt } from './welten.js';
-import { camera, setCamera, project } from './kamera.js';
+import { camera, setCamera, project, zoomBelow } from './kamera.js';
 import { drawNameSign } from './namensschilder.js';
 import { drawSurroundings, drawGate, drawRecordLine, drawAisleSign, drawPennants } from './umgebung.js';
 import { EVENTS, eventLeft } from './ueberraschung.js';
@@ -269,9 +269,13 @@ function drawEventTimer() {
   ctx.fill();
 }
 
+// Zu zweit steht oben noch eine Tafel, im BeddlBattle dazu die Rennleiste. Wer das Handy quer hält, soll die Strecke
+// darunter trotzdem bis zum Horizont sehen
+const zoomNow = () => (run.race ? Math.min(1.25, zoomBelow(run.ally ? 16 : 98, W, H * 0.83)) : 1.25);
+
 export function drawRun() {
   shakeCanvas();
-  renderRun(ctx, W, H, run, H * 0.83, H * 0.36, 1.25, undefined, run.cam * CAM_ZOOM_IN);
+  renderRun(ctx, W, H, run, H * 0.83, H * 0.36, zoomNow(), undefined, run.cam * CAM_ZOOM_IN);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   drawStageFx();
   if (run.rakete > 0 && run.phase === 'play' && !REDUCED_MOTION) drawWind(ctx, W, H, run.t, run.rakete);
@@ -288,10 +292,11 @@ export function drawRun() {
   drawPops();
   // aktive Power-ups mit Restzeit
   let hx = 10 + TIMER_R;
+  const hy = (run.race ? 66 : 10) + TIMER_R; // zu zweit steht oben noch der Punktestand
   for (const t of ['rakete', 'feder', 'x2', 'magnet', 'schild', 'pflaster']) {
     const v = run[t === 'schild' ? 'shield' : t];
     if (!(v > 0)) continue;
-    drawTimer(ctx, hx, 10 + TIMER_R, t, v / powerupTime(t), t !== 'pflaster' && v < 2, run.t);
+    drawTimer(ctx, hx, hy, t, v / powerupTime(t), t !== 'pflaster' && v < 2, run.t);
     hx += TIMER_R * 2 + 7;
   }
   if (!run.race) drawEventTimer();

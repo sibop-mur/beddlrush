@@ -414,7 +414,7 @@ const RACE_CRASH_TIME = 0.9; // s, im Rennen zu zweit geht es nach einem Unfall 
 function updateCrash(dt) {
   run.deadT += dt;
   if (run.race) {
-    if (run.deadT > RACE_CRASH_TIME) driveOn();
+    if (run.deadT > RACE_CRASH_TIME && !run.ally) driveOn();
     return;
   }
   moveDetective(dt);
@@ -603,6 +603,12 @@ function moveObstacles(dt) {
   }
 }
 
+// Auf Dächern, bei hohen Sprüngen und mit der Rakete schaut man etwas von weiter oben
+function moveCameraUp(dt, ground) {
+  const camUp = run.rakete > 0 ? 1 : clamp(ground * 0.4 + Math.max(0, run.y - 1.6) * 0.5, 0, 0.8);
+  run.camUp += (camUp - run.camUp) * Math.min(1, dt * 4);
+}
+
 // Höhe: Rakete, Sprung, Rampe und Wägeli-Dach
 function updateHeight(dt) {
   if (run.rakete > 0) {
@@ -631,8 +637,7 @@ function updateHeight(dt) {
     run.y = ground;
     run.vy = 0;
   }
-  const camUp = run.rakete > 0 ? 1 : clamp(ground * 0.4 + Math.max(0, run.y - 1.6) * 0.5, 0, 0.8);
-  run.camUp += (camUp - run.camUp) * Math.min(1, dt * 4);
+  moveCameraUp(dt, ground);
   run.duck = Math.max(0, run.duck - dt);
   run.dk += ((run.duck > 0 ? 1 : 0) - run.dk) * Math.min(1, dt * 22);
 }
@@ -807,7 +812,7 @@ function updateRide(dt) {
   run.pts = Math.floor(run.ptsF);
   // alle 500 m ein kleiner Meter-Hinweis (das grosse Banner gehört der Begrüssung der neuen Welt)
   if (run.dist >= run.mile) {
-    if (run.mile === DOUBLE_FROM) {
+    if (run.mile === DOUBLE_FROM && !run.race) {
       runText('2 Punkte pro Meter!', '#ff8c1a');
       arpeggio([784, 988, 1175, 1568], 70, 0.05);
     } else runText(run.mile + ' m!', '#ff8c1a');
@@ -816,7 +821,8 @@ function updateRide(dt) {
   runHud();
 }
 
-function updateRun(dt) {
+// was sich immer bewegt: Texte, Effekte und Kamera
+function updateScene(dt) {
   updateFx(dt);
   run.t += dt;
   for (const f of run.fx) f.age += dt;
@@ -824,6 +830,31 @@ function updateRun(dt) {
   run.fly = updateFlying(run.fly, dt);
   run.waves = updateWaves(run.waves, dt);
   moveCameraIn(dt);
+}
+
+// Zuschauen: Das Wägeli bewegt battle/duo.js, hier kommt nur dazu, was darum herum passiert
+export function watchRide(dt) {
+  updateScene(dt);
+  const { k: stage, i: stageNr } = segmentAt(run, run.dist);
+  if (stageNr !== run.stI) enterStage(stage, stageNr);
+  updateWeather(dt, stage);
+  moveObstacles(dt);
+  run.camX += (run.x * 0.55 - run.camX) * Math.min(1, dt * 6);
+  moveCameraUp(dt, run.gnd);
+  for (const k of [...run.cns, ...run.pks]) {
+    const near = run.magnet > 0 && k.t === undefined ? k.z - run.dist < 6 : reaches(k, 0.6, 0.6);
+    if (near && k.z - run.dist > -0.8 && Math.abs(run.y + 0.6 - k.y) < 1) k.got = true;
+  }
+  // Sie fährt noch, also hat das Schild geholfen oder das Hindernis ist gerade noch geschafft
+  for (const o of run.obs) {
+    const inside = o.z < run.dist - 0.3 && o.z + o.len > run.dist + 0.3;
+    if (inside && o.l === run.lane && run.y < 0.3 && run.phase === 'play' && TALL_TYPES.has(o.t)) o.gone = true;
+  }
+  removePassed();
+}
+
+function updateRun(dt) {
+  updateScene(dt);
   if (run.phase === 'dead') updateCrash(dt);
   else if (run.phase === 'chance') updateChance(dt);
   else if (run.phase === 'play') updateRide(dt);
@@ -908,6 +939,14 @@ export const runGame = {
         'Ladenschluss: Unter den Rollgittern ducken, über die Absperrbänder springen',
         'Ausverkauf: viele Kunden, viele Rappen',
         'Frisch geputzt: Der Boden ist rutschig',
+      ],
+    ],
+    [
+      'Zusammen fahren',
+      [
+        'Lad jemanden mit einem Link oder Code ein, ihr fahrt gleichzeitig dieselbe Strecke',
+        'Jede Person hat ein Leben. Wer einen Unfall baut, schaut zu und kann anfeuern',
+        'Es zählt, wie weit ihr zusammen kommt. Rappen behält jede Person für sich',
       ],
     ],
     [

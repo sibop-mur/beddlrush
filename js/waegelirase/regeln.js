@@ -228,6 +228,7 @@ export function newRunState() {
     brT: 0,
     // Rennen zu zweit im BeddlBattle, siehe battle/wagenrennen.js
     race: false,
+    ally: false, // zusammen unterwegs mit nur einem Leben, siehe battle/duo.js
     from: 0, // Tempo und Dichte wie so viele Meter weiter
     pace: 1, // Faktor aufs Tempo
     lightsOff: 0, // so lange ist das Licht aus

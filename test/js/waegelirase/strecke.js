@@ -20,9 +20,9 @@ import {
 import { STAGES, stageAt } from './welten.js';
 import { eventAt, planEvent } from './ueberraschung.js';
 
-// Power-up auslosen (nie zweimal dasselbe hintereinander)
+// Power-up auslosen (nie zweimal dasselbe hintereinander). Zusammen zählen nur die Meter, dort bringt x2 nichts
 function pickPowerup() {
-  const ks = Object.keys(POWERUPS).filter(k => k !== run.lastPu && POWERUPS[k].w > 0);
+  const ks = Object.keys(POWERUPS).filter(k => k !== run.lastPu && POWERUPS[k].w > 0 && !(run.ally && k === 'x2'));
   let x = Math.random() * ks.reduce((a, k) => a + POWERUPS[k].w, 0);
   for (const k of ks) {
     x -= POWERUPS[k].w;

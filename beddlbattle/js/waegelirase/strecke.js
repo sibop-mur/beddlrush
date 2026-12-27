@@ -20,9 +20,9 @@ import {
 import { STAGES, stageAt } from './welten.js';
 import { eventAt, planEvent } from './ueberraschung.js';
 
-// Power-up auslosen (nie zweimal dasselbe hintereinander)
+// Power-up auslosen (nie zweimal dasselbe hintereinander). Zusammen zählen nur die Meter, dort bringt x2 nichts
 function pickPowerup() {
-  const ks = Object.keys(POWERUPS).filter(k => k !== run.lastPu && POWERUPS[k].w > 0);
+  const ks = Object.keys(POWERUPS).filter(k => k !== run.lastPu && POWERUPS[k].w > 0 && !(run.ally && k === 'x2'));
   let x = Math.random() * ks.reduce((a, k) => a + POWERUPS[k].w, 0);
   for (const k of ks) {
     x -= POWERUPS[k].w;
@@ -264,16 +264,21 @@ export function extendTrack() {
   }
 }
 
-// Rennen zu zweit: die ganze Strecke bis zur Stelle end im Voraus bauen, danach kommt nichts mehr dazu
-export function buildTrack(end) {
+// Zu zweit: die Strecke bis zur Stelle end im Voraus bauen, ohne dass jemand fährt
+export function buildFurther(end) {
   while (run.nextZ < end) {
     run.dist = Math.max(0, run.nextZ - VIEW_FAR);
     run.v = rideSpeed(run.dist + run.from);
     addNextRow();
   }
+  for (const o of run.obs) if (o.t === 'kunde') o.to = shopperLane(o);
+}
+
+// dasselbe für ein Rennen mit Ziel: Danach kommt nichts mehr dazu
+export function buildTrack(end) {
+  buildFurther(end);
   run.dist = 0;
   run.nextZ = Infinity;
-  for (const o of run.obs) if (o.t === 'kunde') o.to = shopperLane(o);
 }
 
 // Rappen-Spur in der Luft für die Rakete
